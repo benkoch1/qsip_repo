@@ -1,0 +1,246 @@
+### Given a data frame (of all treatments and all taxa), along with a data frame specifying treatment comparisons to make, 
+### For all taxa, calculate growth rates, carbon fluxes, excess atom fraction, and return statistics to assess whether the means of weighted average density (WAD) differ significantly between treatments
+#
+#     output = all.taxa.calcs(X.all, comparisons, M.soil, vars=c("taxon", "density.g.ml", "copies", "tube", "trt.code", "g.soil"), prop.O.from.water=0.50, v.frac=50, copies.cell=6, pgC.cell=0.1, CI=0.90, draws=1000, tailed.test=1)
+#
+#     X.all: data frame with data for all taxa and treatments
+#     comparisons: data frame specifying which treatments to compare; must contain these columns: "comparisonID", "iso.compare", "trt.code.1", "trt.code.2", "trt.refs", "days"
+#     M.soil: data frame with mass of soil for each replicate; must contain two columns, one for replicate ID and one for mass of soil
+#     vars: vector of variable names for the taxon, x, y, replicate ID, treatment ID, and soil mass columns in the data frames; default is c("taxon", "density.g.ml", "copies", "tube", "trt.code", "g.soil")
+#     prop.O.from.water: proportion of oxygen atoms in DNA that come from environmental water; default is 0.50
+#     v.frac: volume of a fraction within a tube (uL); default is 50
+#     copies.cell: assumed number of 16S copies per cell; default is 6
+#     pgC.cell: assumed mass of carbon per cell (units: picograms); default is 0.1
+#     CI: confidence interval (0-1); default is 0.90
+#     draws: number of bootstrap iterations; default is 1000
+#     tailed.test: specifies whether a 2-tailed or 1-tailed permutation test should be performed in calculating the p-value; default is 2; note: if 1-tailed is specified, then the function assumes group 2 (trt.code.2) is the 'heavy' treatment and group 1 (trt.code.1) is the 'light' treatment
+#     -------------------------------------------------------
+#     output: 
+#     data frame of:  taxonID: identifier for the taxon (factor)
+#                     comparisonID: identifier for the treatment comparison
+#                     trt.code.1: ID code for treatment 1 (factor)
+#                     trt.code.2:  ID code for treatment 1 (factor)
+#                     wad1.obs.mean: mean of observed weighted average density values for each tube (rep) in treatment 1
+#                     wad2.obs.mean: mean of observed weighted average density values for each tube (rep) in treatment 2
+#                     wad1.boot.mean: mean of bootstrapped weighted average densities treatment 1
+#                     wad1.boot.median: median of bootstrapped weighted average densities treatment 1
+#                     wad1.boot.CI.L: lower end of confidence interval of bootstrapped weighted average densities for treatment 1
+#                     wad1.boot.CI.U: upper end of confidence interval of bootstrapped weighted average densities for treatment 1
+#                     wad2.boot.mean: mean of bootstrapped weighted average densities treatment 2
+#                     wad2.boot.median: median of bootstrapped weighted average densities treatment 2
+#                     wad2.boot.CI.L: lower end of confidence interval of bootstrapped weighted average densities for treatment 2
+#                     wad2.boot.CI.U: upper end of confidence interval of bootstrapped weighted average densities for treatment 2
+#                     wad.diff.obs: observed difference in WADs between treatments (i.e. subtracting mean WAD -- across reps -- for group 1 from that for group 2)
+#                     wad.diff.boot.mean: mean of the bootstrapped differences in WAD between group 2 and group 1
+#                     wad.diff.boot.median: median of the bootstrapped differences in WAD between group 2 and group 1
+#                     wad.diff.boot.CI.L: lower end of confidence interval of the bootstrapped differences in WAD between group 2 and group 1
+#                     wad.diff.boot.CI.U: upper end of confidence interval of the bootstrapped differences in WAD between group 2 and group 1
+#                     wad.diff.p.value: P-value (obtained by permutation test); the probability of observing a difference between treatments that is as large or larger than the observed difference, if the null hypothesis (that the treatments have equal WADs) is true
+#                     ape.obs: observed excess atom fraction based on the two treatments in the comparison
+#                     ape.boot.mean: mean of the bootstrapped excess atom fraction values
+#                     ape.boot.median: median of the bootstrapped excess atom fraction values
+#                     ape.boot.CI.L: lower confidence intervals of the bootstrapped excess atom fraction values
+#                     ape.boot.CI.U: upper confidence intervals of the bootstrapped excess atom fraction values
+#                     r.obs: observed intrinsic rate of increase based on the two treatments in the comparison
+#                     r.boot.mean: mean of the bootstrapped intrinsic rate of increase values
+#                     r.boot.median: median of the bootstrapped intrinsic rate of increase values
+#                     r.boot.CI.L: lower confidence intervals of the bootstrapped intrinsic rate of increase values
+#                     r.boot.CI.U: upper confidence intervals of the bootstrapped intrinsic rate of increase values
+#                     f.obs: observed carbon flux based on the two treatments in the comparison
+#                     f.boot.mean: mean of the bootstrapped carbon flux values
+#                     f.boot.median: median of the bootstrapped carbon flux values
+#                     f.boot.CI.L: lower confidence intervals of the bootstrapped carbon flux values
+#                     f.boot.CI.U: upper confidence intervals of the bootstrapped carbon flux values
+#                     message: warning message listing replicates in either of the 2 treatments (does not include the reference group) that had no occurrences (i.e., all y values for a rep are 0); value for message is "none" when all replicates are present (single character value)
+#
+#     notes:          requires the functions 'WAD.func', 'boot.TUBE.func', 'diff.wad.calc', 'MW.calc', 'ape.calc', 'r.calc', 'f.calc', & 'comparison.message'
+#                     not implemented yet: include an argument to specify which quantities the user wants calculated e.g., ('wad.diff', 'ape', 'f', 'r', 'all')
+#                     (not all inputs would be needed for certain quantities)
+#                     treatment code names cannot contain spaces
+#                     the reference treatments in the comparisons data frame can be separated by semicolons, commas, or spaces (or a combination of semicolons and spaces or commas and spaces)
+#                     if the comparisons data frame is imported as a csv file, using commas to separate reference treatments may be problematic unless quoting is used (recommend using tab-delimited text files for import)
+#                     this function (along with ape, r, f) cannot handle comparing doubly-labeled treatments (yet)
+#                     'copies' is really 'copies.ul'
+#     assumptions:    same as those in all the functions listed above
+#
+#     Written by Ben Koch & Natasja van Gestel
+
+all.taxa.calcs <- function(X.all, comparisons, M.soil, vars=c("taxon", "density.g.ml", "copies", "tube", "trt.code", "g.soil"), prop.O.from.water=0.50, v.frac=50, copies.cell=6, pgC.cell=0.1, CI=0.90, draws=1000, tailed.test=1){
+  #Create an empty data frame for the output:
+  info <- data.frame(matrix(nrow=0, ncol=36))
+  
+  #Establish the number of comparisons and the number of treatments and the number of taxa:
+  N.comparisons <- length(levels(factor(comparisons$comparisonID)))
+  N.treatments <- length(levels(factor(X.all[,vars[5]])))   #Note: could make this faster by only calculating bootstrap indices for the treatments listed in the 'comparisons' dataframe, rather than all treatments in the original data
+  N.taxa <- length(levels(X.all[,vars[1]]))
+
+  #Create an empty dataframe for building a key that relates treatment codes to the names of treatments used in the output lists:
+  TRTID <- data.frame(trt.mat.name=character(N.treatments), trt.code=character(N.treatments), stringsAsFactors=FALSE)
+  
+  #Generate bootstrap samples for all taxon-treatment combinations:
+  for (p in 1:N.treatments){
+    #Calculate the number of reps over which to resample - for each treatment:
+    test.data <- X.all[X.all[,vars[5]]==as.character(levels(factor(X.all[,vars[5]]))[p]),]
+    N.reps <- length(levels(factor(test.data[,vars[4]])))
+
+    #Calculate bootstrap vectors of the resampled indices by which to calculate mean WADs, mean of total 16S copies, and mass of soil across reps:
+    trt.indices <- matrix(nrow=draws, ncol=N.reps)
+    for (h in 1:draws){
+      trt.indices[h,] <- sample(1:N.reps, N.reps, replace=TRUE)
+    }
+    
+    #Name the matrix for the current treatment:
+    assign(paste("TRT_", as.character(levels(factor(X.all[,vars[5]]))[p]), sep=""), trt.indices)
+    #Write the current treatment code and the name of the treatment used in the output matrix to the 'key' dataframe:
+    TRTID$trt.mat.name[p] <- paste("TRT_", as.character(levels(factor(X.all[,vars[5]]))[p]), sep="")
+    TRTID$trt.code[p] <- as.character(levels(factor(X.all[,vars[5]]))[p])
+  }
+  #Convert columns in the TRTID 'key' dataframe to factor:
+  TRTID$trt.mat.name <- factor(TRTID$trt.mat.name)
+  TRTID$trt.code <- factor(TRTID$trt.code)
+  
+  #Reference the bootstrap samples created above to do the comparison calculations:
+  for (c in 1:N.comparisons){  #for each comparison...
+    #Get the code specifying which isotopes are being compared in the current comparison:
+    iso.compare <- as.character(comparisons$iso.compare[c])
+
+    if (is.na(iso.compare)){}
+    else{
+      #Get a vector of codes for the treatments that are to be used as 'reference' treatments (without heavy isotopes) in the current comparison:
+      raw.trt.refs <- comparisons$trt.refs[1]
+      pattern <- "([[:space:]]*(,|;)[[:space:]]*)|([[:space:]]+)"
+      m <- gregexpr(pattern, raw.trt.refs, perl=TRUE)
+      trt.refs <- unlist(regmatches(raw.trt.refs, m, invert=TRUE))
+
+      #Get the duration of the incubation period for the current comparison:
+      days <- comparisons$days[c]
+
+      #Get the names of the matrices of resampled indices for the 'light' and 'heavy' treatments:
+      mat.name.light <- as.character(TRTID$trt.mat.name[TRTID$trt.code == as.character(comparisons$trt.code.1[c])])
+      mat.name.heavy <- as.character(TRTID$trt.mat.name[TRTID$trt.code == as.character(comparisons$trt.code.2[c])])
+
+      for (i in 1:N.taxa){  #for each taxon...
+        #Subset the data by taxon and comparison and calculate the necessary values from the 'reference' treatments:
+        X.light <- X.all[X.all[,vars[1]]==levels(X.all[,vars[1]])[i] & X.all[,vars[5]]==as.character(comparisons$trt.code.1[c]),]
+        X.heavy <- X.all[X.all[,vars[1]]==levels(X.all[,vars[1]])[i] & X.all[,vars[5]]==as.character(comparisons$trt.code.2[c]),]
+        X.reference <- X.all[X.all[,vars[1]]==levels(X.all[,vars[1]])[i] & X.all[,vars[5]] %in% trt.refs,]
+        MW.out <- MW.calc(X=X.reference, vars=vars[2:4])
+
+        #First, for the 'light' treatment:
+          #Calculate observed weighted average density (WAD), total 16S copies, and mass of soil for each rep:
+          obs.wads <- data.frame(matrix(nrow=length(levels(factor(X.light[,vars[4]]))), ncol=4))
+          names(obs.wads) <- c("wad", "tot.copies", "g.soil", "rep")
+          for (g in 1:length(levels(factor(X.light[,vars[4]])))){
+            obs.wads$rep[g] <- levels(factor(X.light[,vars[4]]))[g]
+            obs.wads$wad[g] <- WAD.func(y=X.light[X.light[,vars[4]] == levels(factor(X.light[,vars[4]]))[g], vars[3]], x=X.light[X.light[,vars[4]] == levels(factor(X.light[,vars[4]]))[g], vars[2]])
+            obs.wads$tot.copies[g] <- sum(X.light[X.light[,vars[4]] == levels(factor(X.light[,vars[4]]))[g], vars[3]])*v.frac
+            obs.wads$g.soil[g] <- M.soil[M.soil[,vars[4]] == levels(factor(X.light[,vars[4]]))[g], vars[6]]
+          }
+          obs.wads$rep <- factor(obs.wads$rep)
+      
+          #Calculate a bootstrap vector of mean WADs across reps along with total 16S copies & mass of soil:
+          resampled.tot.copies <- matrix(obs.wads$tot.copies[eval(parse(text=mat.name.light))], nrow=draws, ncol=dim(obs.wads)[1])
+          resampled.g.soil <- matrix(obs.wads$g.soil[eval(parse(text=mat.name.light))], nrow=draws, ncol=dim(obs.wads)[1])
+          resampled.wads <- matrix(obs.wads$wad[eval(parse(text=mat.name.light))], nrow=draws, ncol=dim(obs.wads)[1])
+          boot.wads <- apply(resampled.wads, 1, mean, na.rm=T)
+      
+          boot.out.light <- list(
+                              boot.tot.copies = resampled.tot.copies,
+                              boot.g.soil = resampled.g.soil,
+                              boot.wads = boot.wads,
+                              obs.wads = obs.wads,
+                              obs.wad.mean = mean(obs.wads$wad, na.rm=T), 
+                              boot.wads.mean=mean(boot.wads, na.rm=T), 
+                              boot.wads.median=median(boot.wads, na.rm=T), 
+                              boot.wads.CI=quantile(boot.wads, probs=c((1-CI)/2, 1-((1-CI)/2)), na.rm=T)
+          )
+
+        #Next, for the 'heavy' treatment:
+          #Calculate observed weighted average density (WAD), total 16S copies, and mass of soil for each rep:
+          obs.wads <- data.frame(matrix(nrow=length(levels(factor(X.heavy[,vars[4]]))), ncol=4))
+          names(obs.wads) <- c("wad", "tot.copies", "g.soil", "rep")
+          for (g in 1:length(levels(factor(X.heavy[,vars[4]])))){
+            obs.wads$rep[g] <- levels(factor(X.heavy[,vars[4]]))[g]
+            obs.wads$wad[g] <- WAD.func(y=X.heavy[X.heavy[,vars[4]] == levels(factor(X.heavy[,vars[4]]))[g], vars[3]], x=X.heavy[X.heavy[,vars[4]] == levels(factor(X.heavy[,vars[4]]))[g], vars[2]])
+            obs.wads$tot.copies[g] <- sum(X.heavy[X.heavy[,vars[4]] == levels(factor(X.heavy[,vars[4]]))[g], vars[3]])*v.frac
+            obs.wads$g.soil[g] <- M.soil[M.soil[,vars[4]] == levels(factor(X.heavy[,vars[4]]))[g], vars[6]]
+          }
+          obs.wads$rep <- factor(obs.wads$rep)
+      
+          #Calculate a bootstrap vector of mean WADs across reps along with total 16S copies & mass of soil:
+          resampled.tot.copies <- matrix(obs.wads$tot.copies[eval(parse(text=mat.name.heavy))], nrow=draws, ncol=dim(obs.wads)[1])
+          resampled.g.soil <- matrix(obs.wads$g.soil[eval(parse(text=mat.name.heavy))], nrow=draws, ncol=dim(obs.wads)[1])
+          resampled.wads <- matrix(obs.wads$wad[eval(parse(text=mat.name.heavy))], nrow=draws, ncol=dim(obs.wads)[1])
+          boot.wads <- apply(resampled.wads, 1, mean, na.rm=T)
+      
+          boot.out.heavy <- list(
+                              boot.tot.copies = resampled.tot.copies,
+                              boot.g.soil = resampled.g.soil,
+                              boot.wads = boot.wads,
+                              obs.wads = obs.wads,
+                              obs.wad.mean = mean(obs.wads$wad, na.rm=T), 
+                              boot.wads.mean=mean(boot.wads, na.rm=T), 
+                              boot.wads.median=median(boot.wads, na.rm=T), 
+                              boot.wads.CI=quantile(boot.wads, probs=c((1-CI)/2, 1-((1-CI)/2)), na.rm=T)
+          )
+
+        #Calculate the appropriate output values:
+        diff.wad.out <- diff.wad.calc(X1=X.light, X2=X.heavy, boot.out1=boot.out.light, boot.out2=boot.out.heavy, var=vars[5], CI=CI, draws=draws, tailed.test=tailed.test)
+        ape.out <- ape.calc(X.light=X.light, X.heavy=X.heavy, boot.out.light=boot.out.light, boot.out.heavy=boot.out.heavy, MW.out=MW.out, iso.compare=iso.compare, var=vars[5], CI=CI)
+        r.out <- r.calc(X.light=X.light, X.heavy=X.heavy, boot.out.light=boot.out.light, boot.out.heavy=boot.out.heavy, MW.out=MW.out, iso.compare=iso.compare, days=days, var=vars[5], prop.O.from.water=prop.O.from.water, CI=CI)
+        f.out <- f.calc(X.light=X.light, X.heavy=X.heavy, boot.out.light=boot.out.light, boot.out.heavy=boot.out.heavy, MW.out=MW.out, iso.compare=iso.compare, days=days, var=vars[5], prop.O.from.water=prop.O.from.water, copies.cell=copies.cell, pgC.cell=pgC.cell, CI=CI)
+
+        #Write the appropriate output values for the current taxon-comparison to a data frame:
+        info.to.add <- data.frame(
+                          taxonID=levels(X.all[,vars[1]])[i],
+                          comparisonID=comparisons$comparisonID[c],
+                          trt.code.1=as.character(comparisons$trt.code.1[c]),
+                          trt.code.2=as.character(comparisons$trt.code.2[c]),
+
+                          wad1.obs.mean=diff.wad.out$obs.wads.by.group$obs.wad.mean[1],
+                          wad2.obs.mean=diff.wad.out$obs.wads.by.group$obs.wad.mean[2],
+                          wad1.boot.mean=diff.wad.out$boot.wads.by.group$boot.wads.mean[1],
+                          wad1.boot.median=diff.wad.out$boot.wads.by.group$boot.wads.median[1],
+                          wad1.boot.CI.L=diff.wad.out$boot.wads.by.group$boot.wads.CI.L[1],
+                          wad1.boot.CI.U=diff.wad.out$boot.wads.by.group$boot.wads.CI.U[1],
+                          wad2.boot.mean=diff.wad.out$boot.wads.by.group$boot.wads.mean[2],
+                          wad2.boot.median=diff.wad.out$boot.wads.by.group$boot.wads.median[2],
+                          wad2.boot.CI.L=diff.wad.out$boot.wads.by.group$boot.wads.CI.L[2],
+                          wad2.boot.CI.U=diff.wad.out$boot.wads.by.group$boot.wads.CI.U[2],
+                          wad.diff.obs=diff.wad.out$obs.diff,
+                          wad.diff.boot.mean=diff.wad.out$boot.diffs.mean,
+                          wad.diff.boot.median=diff.wad.out$boot.diffs.median,
+                          wad.diff.boot.CI.L=as.numeric(diff.wad.out$boot.diffs.CI[1]),
+                          wad.diff.boot.CI.U=as.numeric(diff.wad.out$boot.diffs.CI[2]),
+                          wad.diff.p.value=diff.wad.out$p.value,
+            
+                          ape.obs=ape.out$obs.ape,
+                          ape.boot.mean=ape.out$boot.apes.mean,
+                          ape.boot.median=ape.out$boot.apes.median,
+                          ape.boot.CI.L=as.numeric(ape.out$boot.apes.CI[1]),
+                          ape.boot.CI.U=as.numeric(ape.out$boot.apes.CI[2]),
+
+                          r.obs=r.out$obs.r,
+                          r.boot.mean=r.out$boot.r.mean,
+                          r.boot.median=r.out$boot.r.median,
+                          r.boot.CI.L=as.numeric(r.out$boot.r.CI[1]),
+                          r.boot.CI.U=as.numeric(r.out$boot.r.CI[2]),
+
+                          f.obs=f.out$obs.f,
+                          f.boot.mean=f.out$boot.f.mean,
+                          f.boot.median=f.out$boot.f.median,
+                          f.boot.CI.L=as.numeric(f.out$boot.f.CI[1]),
+                          f.boot.CI.U=as.numeric(f.out$boot.f.CI[2]),
+                        
+                          message=diff.wad.out$message
+        )
+        info <- rbind(info, info.to.add)
+      }
+    }
+  }
+  #Convert appropriate variables to factors:
+  info$taxonID <- factor(info$taxonID)
+  info$trt.code.1 <- factor(info$trt.code.1)
+  info$trt.code.2 <- factor(info$trt.code.2)
+  return(info) 
+}
