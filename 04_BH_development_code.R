@@ -1,4 +1,4 @@
-# This code performs various calculations & analyses that examine how well the functions are working
+# This code performs various calculations & analyses that test assumptions & explore how to further develop the functions
 
 
 #Compare 18O growth results to the case where prop.O.from.water=0.50:
@@ -30,6 +30,9 @@
   data.18O <- read.table("qSIP_data/BH_18O_alltaxa.txt", header=T, sep="\t", stringsAsFactors=T)
   data.18O
 
+  #Remove the outlier for proportion of oxygen from water for one of the unlabeled replicates:
+  data.18O$prop.O.from.water[data.18O$prop.O.from.water < 0] <- NA
+
   #Create a data frame listing the mean weighted-average densities, GC content, MW, & C content for the reference treatments for each taxon:
   wad.ref.18O <- data.frame(taxon=levels(data.18O$taxon), wad=NA, GC=NA, GC.calc=NA, MW=NA, Catoms=NA, Oatoms=NA)
   for (k in 1:dim(wad.ref.18O)[1]){
@@ -50,16 +53,28 @@
     obs.labeled.MW <- tax.data$MW * (data.18O$wad.g.ml[j]/tax.data$wad)
     heavy.max.MW <- tax.data$MW + (tax.data$Oatoms*2)
     data.18O$eaf.18O.DNA.calc[j] <- (obs.labeled.MW-tax.data$MW)/(heavy.max.MW-tax.data$MW) * ape.of.fully.labeled.18O
+    data.18O$wad.diff[j] <- data.18O$wad.g.ml[j] - tax.data$wad
   }
 
-  #Plot calculated excess atom fraction 18O:
-  min(c(data.18O$wad.g.ml, data.18O$wad.g.ml), na.rm=TRUE)
-  max(c(data.18O$wad.g.ml, data.18O$wad.g.ml), na.rm=TRUE)
+  #Plot excess atom fraction 18O vs difference in WAD:
+  min(c(data.18O$wad.diff, all.comparisons$wad.diff.boot.median[all.comparisons$comparisonID %in% c(1,2,5,6)]), na.rm=TRUE)
+  max(c(data.18O$wad.diff, all.comparisons$wad.diff.boot.median[all.comparisons$comparisonID %in% c(1,2,5,6)]), na.rm=TRUE)
   min(c(data.18O$eaf.18O.DNA, data.18O$eaf.18O.DNA.calc), na.rm=TRUE)
   max(c(data.18O$eaf.18O.DNA, data.18O$eaf.18O.DNA.calc), na.rm=TRUE)
   par(mai=c(1.02, 1.02, 0.82, 0.42))
-  plot(x=data.18O$wad.g.ml, y=data.18O$eaf.18O.DNA.calc, bty="l", type="p", pch=21, col="blue", bg="blue", xlim=c(1.66, 1.72), ylim=c(-0.10, 0.30), xlab=expression(paste("Weighted average density (g ml"^-1, ")", sep="")), ylab=expression(paste("Excess atom fraction "^18, "O (calculated)", sep="")))
-  points(x=data.18O$wad.g.ml, y=data.18O$eaf.18O.DNA, pch=21, col="red", bg="red")
+  plot(x=data.18O$wad.diff, y=data.18O$eaf.18O.DNA.calc, bty="l", type="p", pch=21, col="blue", bg="blue", xlim=c(-0.005,0.025), ylim=c(-0.10,0.30), xlab=expression(paste("Weighted average density difference (g ml"^-1, ")", sep="")), ylab=expression(paste("Excess atom fraction "^18, "O", sep="")))
+  points(x=data.18O$wad.diff, y=data.18O$eaf.18O.DNA, pch=21, col="red", bg="red")
+  points(x=all.comparisons$wad.diff.boot.median[all.comparisons$comparisonID %in% c(1,2,5,6)], y=all.comparisons$ape.boot.median[all.comparisons$comparisonID %in% c(1,2,5,6)], pch=21, col="black", bg="green", cex=0.5)
+  legend(x=-0.005, y=0.30, legend=c("measured EAF (E. coli)", "calculated EAF (E. coli)", "calculated EAF (all taxa)"), pch=21, col=c("red", "blue", "black"), pt.bg=c("red", "blue", "green"), pt.cex=c(1,1,0.5))
+
+  #Plot excess atom fraction 18O vs proportion oxygen from water
+  min(all.comparisons$wad.diff.boot.median[all.comparisons$comparisonID %in% c(1,2,5,6)], na.rm=TRUE)
+  max(all.comparisons$wad.diff.boot.median[all.comparisons$comparisonID %in% c(1,2,5,6)], na.rm=TRUE)
+  par(mai=c(1.02, 1.02, 0.82, 0.42))
+  plot(x=data.18O$prop.O.from.water, y=data.18O$eaf.18O.DNA, bty="l", type="p", pch=21, col="red", bg="red", xlim=c(-0.1,1), ylim=c(-0.10,0.30), xlab="Proportion of oxygen in DNA from water", ylab=expression(paste("Excess atom fraction "^18, "O", sep="")))
+  # points(x=data.18O$prop.O.from.water, y=data.18O$eaf.18O.DNA.calc, pch=21, col="blue", bg="blue")
+  summary(lm(data.18O$eaf.18O.DNA~data.18O$prop.O.from.water))
+  # summary(lm(data.18O$eaf.18O.DNA.calc~data.18O$prop.O.from.water))
 
 
 #Comparing GC content calculated with the density-GC equations from McHugh and Schildkraut
