@@ -25,10 +25,47 @@
   dev.off()
 
 
-  #Comparing GC content calculated with the density-GC equations from McHugh and Schildkraut
-    pdf(file="qSIP_output/Figures/GC_McHugh_vs_Schildkraut.pdf", width=6, height=6)
-    par(mfrow=c(2,1))
-    hist(GC.taxa.McHugh$GC, xlim=c(0,1), ylim=c(0,50), xlab="GC content", main="McHugh")
-    hist(GC.taxa.Schildkraut$GC, xlim=c(0,1), ylim=c(0,50), xlab="GC content", main="Schildkraut")
-    par(mfrow=c(1,1))
-    dev.off()
+#Import Theresa and Ember's 18O data & look at density-excess atom fraction relationship:
+  #Read in 18O data:
+  data.18O <- read.table("qSIP_data/BH_18O_alltaxa.txt", header=T, sep="\t", stringsAsFactors=T)
+  data.18O
+
+  #Create a data frame listing the mean weighted-average densities, GC content, MW, & C content for the reference treatments for each taxon:
+  wad.ref.18O <- data.frame(taxon=levels(data.18O$taxon), wad=NA, GC=NA, GC.calc=NA, MW=NA, Catoms=NA, Oatoms=NA)
+  for (k in 1:dim(wad.ref.18O)[1]){
+    wad.ref.18O$wad[k] <- mean(data.18O$wad.g.ml[data.18O$taxon == wad.ref.18O$taxon[k] & data.18O$eaf.18O.H2O <= 0.002])
+    wad.ref.18O$GC[k] <- unique(data.18O$GC[data.18O$taxon == wad.ref.18O$taxon[k]])
+  }
+    # Calculate GC content, molecular weight, and C content:
+    # wad.ref.18O$GC.calc <- (1/0.098)*(wad.ref.18O$wad-1.66)  #From Schildkraut et al. 1962
+    wad.ref.18O$GC.calc <- (1/0.0835059954345993)*(wad.ref.18O$wad-1.64605745338531)  #From McHugh & Morrissey unpublished data
+    wad.ref.18O$MW <- (wad.ref.18O$GC.calc*0.496) + 307.691     #Molecular weight (g/mol) varies with GC content
+    wad.ref.18O$Catoms <- (-0.5*wad.ref.18O$GC.calc) + 10       #Carbon content varies with GC content
+    wad.ref.18O$Oatoms <- 6                                     #Oxygen content is constant for DNA regardless of GC content
+
+  #Calculate excess atom fraction 18O:
+  ape.of.fully.labeled.18O <- 1-(2005.20/(1000000+379.9+2005.20))   #atom percent excess of a substance with 100% 18O atoms (relative to VSMOW; see IAEA 1995, Werner & Brand 2001)
+  for (j in 1:dim(data.18O)[1]){
+    tax.data <- wad.ref.18O[wad.ref.18O$taxon == data.18O$taxon[j],]
+    obs.labeled.MW <- tax.data$MW * (data.18O$wad.g.ml[j]/tax.data$wad)
+    heavy.max.MW <- tax.data$MW + (tax.data$Oatoms*2)
+    data.18O$eaf.18O.DNA.calc[j] <- (obs.labeled.MW-tax.data$MW)/(heavy.max.MW-tax.data$MW) * ape.of.fully.labeled.18O
+  }
+
+  #Plot calculated excess atom fraction 18O:
+  min(c(data.18O$wad.g.ml, data.18O$wad.g.ml), na.rm=TRUE)
+  max(c(data.18O$wad.g.ml, data.18O$wad.g.ml), na.rm=TRUE)
+  min(c(data.18O$eaf.18O.DNA, data.18O$eaf.18O.DNA.calc), na.rm=TRUE)
+  max(c(data.18O$eaf.18O.DNA, data.18O$eaf.18O.DNA.calc), na.rm=TRUE)
+  par(mai=c(1.02, 1.02, 0.82, 0.42))
+  plot(x=data.18O$wad.g.ml, y=data.18O$eaf.18O.DNA.calc, bty="l", type="p", pch=21, col="blue", bg="blue", xlim=c(1.66, 1.72), ylim=c(-0.10, 0.30), xlab=expression(paste("Weighted average density (g ml"^-1, ")", sep="")), ylab=expression(paste("Excess atom fraction "^18, "O (calculated)", sep="")))
+  points(x=data.18O$wad.g.ml, y=data.18O$eaf.18O.DNA, pch=21, col="red", bg="red")
+
+
+#Comparing GC content calculated with the density-GC equations from McHugh and Schildkraut
+  pdf(file="qSIP_output/Figures/GC_McHugh_vs_Schildkraut.pdf", width=6, height=6)
+  par(mfrow=c(2,1))
+  hist(GC.taxa.McHugh$GC, xlim=c(0,1), ylim=c(0,50), xlab="GC content", main="McHugh")
+  hist(GC.taxa.Schildkraut$GC, xlim=c(0,1), ylim=c(0,50), xlab="GC content", main="Schildkraut")
+  par(mfrow=c(1,1))
+  dev.off()
