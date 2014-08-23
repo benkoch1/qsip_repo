@@ -25,6 +25,34 @@
   dev.off()
 
 
+#Look at median and max growth results across a range of values for prop.O.from.water (for Week1 priming treatment 18O growth rate only):
+  #First make sure that r.obs is reflective of r.boot.median:
+  min(c(all.comparisons$r.obs, all.comparisons$r.boot.median), na.rm=TRUE)
+  max(c(all.comparisons$r.obs, all.comparisons$r.boot.median), na.rm=TRUE)
+  plot(x=all.comparisons$r.obs, y=all.comparisons$r.boot.median, bty="l", type="p", pch=21, col="blue", bg="blue", xlim=c(-0.02,0.60), ylim=c(-0.02,0.60))
+  abline(a=0, b=1)
+
+  POFW <- data.frame(prop.O.from.water=seq(0.1, 1, 0.1), r.median=numeric(10), r.max=numeric(10))
+  for (i in 1:dim(POFW)[1]){
+    set.seed(100)
+    comparisons <- all.taxa.calcs(X.all=data.melted, comparisons=Tcompare[2,], M.soil=Sdat, vars=c("taxon", "density.g.ml", "copies", "tube", "trt.code", "g.soil"), prop.O.from.water=POFW$prop.O.from.water[i], v.frac=50, copies.cell=6, pgC.cell=0.1, CI=0.90, draws=1, tailed.test=1)
+    POFW$r.median[i] <- median(comparisons$r.obs, na.rm=TRUE)
+    POFW$r.max[i] <- max(comparisons$r.obs, na.rm=TRUE)
+  }
+
+  #Plot results:
+  min(c(POFW$r.median, POFW$r.max), na.rm=TRUE)
+  max(c(POFW$r.median, POFW$r.max), na.rm=TRUE)
+  
+  pdf(file="qSIP_output/Figures/PropOxygenFromWaterSensitivity.pdf", width=6, height=6)
+  par(mai=c(1.02, 1.02, 0.82, 0.42))
+  plot(x=POFW$prop.O.from.water, y=POFW$r.max, bty="l", type="n", xlim=c(0,1), ylim=c(0,1), xlab="Proportion of oxygen in DNA from water (U)", ylab=expression(paste("r (day"^-1, ")", sep="")))
+  points(x=POFW$prop.O.from.water, y=POFW$r.max, pch=21, col="black", bg="green")
+  points(x=POFW$prop.O.from.water, y=POFW$r.median, pch=21, col="black", bg="red")
+  legend(x=1, y=1, xjust=1, yjust=1, legend=c("median observed r across all taxa", "maximum observed r across all taxa"), pch=21, col="black", pt.bg=c("red","green"), pt.cex=1)
+  dev.off()
+  
+
 #Import Theresa and Ember's 18O data & look at density-excess atom fraction relationship:
   #Read in 18O data:
   data.18O <- read.table("qSIP_data/BH_18O_alltaxa.txt", header=T, sep="\t", stringsAsFactors=T)
