@@ -17,7 +17,7 @@
   
   pdf(file="qSIP_output/Figures/ProportionOxygenFromWater_33_vs_50.pdf", width=6, height=6)
   par(mai=c(1.02, 1.02, 0.82, 0.42))
-  plot(x=comparisons.18O.5$r.boot.median, y=comparisons.18O.3$r.boot.median, bty="l", type="p", pch=21, bg="black", xlim=c(-0.02, 0.34), ylim=c(-0.02, 0.34), xlab=expression(paste("r (day"^-1, ") using 0.50", sep="")), ylab=expression(paste("r (day"^-1, ") using 0.33", sep="")), main="18O growth rates (median of bootstrap estimates)")
+  plot(x=comparisons.18O.5$r.boot.median, y=comparisons.18O.3$r.boot.median, bty="l", type="p", pch=21, bg="black", xlim=c(-0.5, 1.25), ylim=c(-0.5, 1.25), xlab=expression(paste("r (day"^-1, ") using 0.50", sep="")), ylab=expression(paste("r (day"^-1, ") using 0.33", sep="")), main="18O growth rates (median of bootstrap estimates)")
   # plot(x=comparisons.18O.5$r.boot.median, y=comparisons.18O.3$r.boot.median, bty="l", type="p", pch=21, bg="black", xlim=c(-0.08, 1.1), ylim=c(-0.08, 1.1), xlab=expression(paste("r (day"^-1, ") using 0.50", sep="")), ylab=expression(paste("r (day"^-1, ") using 0.33", sep="")), main="18O growth rates (median & CI of bootstrap estimates)")
   # arrows(x0=comparisons.18O.5$r.boot.CI.L, y0=comparisons.18O.3$r.boot.median, x1=comparisons.18O.5$r.boot.CI.U, y1=comparisons.18O.3$r.boot.median, length=0, angle=90, code=3, col="black")
   # arrows(x0=comparisons.18O.5$r.boot.median, y0=comparisons.18O.3$r.boot.CI.L, x1=comparisons.18O.5$r.boot.median, y1=comparisons.18O.3$r.boot.CI.U, length=0, angle=90, code=3, col="black")
@@ -46,10 +46,10 @@
   
   pdf(file="qSIP_output/Figures/PropOxygenFromWaterSensitivity.pdf", width=6, height=6)
   par(mai=c(1.02, 1.02, 0.82, 0.42))
-  plot(x=POFW$prop.O.from.water, y=POFW$r.max, bty="l", type="n", xlim=c(0,1), ylim=c(0,1), xlab="Proportion of oxygen in DNA from water (U)", ylab=expression(paste("r (day"^-1, ")", sep="")))
+  plot(x=POFW$prop.O.from.water, y=POFW$r.max, bty="l", type="n", xlim=c(0,1), ylim=c(0,25), xlab="Proportion of oxygen in DNA from water (U)", ylab=expression(paste("r (day"^-1, ")", sep="")))
   points(x=POFW$prop.O.from.water, y=POFW$r.max, pch=21, col="black", bg="green")
   points(x=POFW$prop.O.from.water, y=POFW$r.median, pch=21, col="black", bg="red")
-  legend(x=1, y=1, xjust=1, yjust=1, legend=c("median observed r across all taxa", "maximum observed r across all taxa"), pch=21, col="black", pt.bg=c("red","green"), pt.cex=1)
+  legend(x=1, y=25, xjust=1, yjust=1, legend=c("median observed r across all taxa", "maximum observed r across all taxa"), pch=21, col="black", pt.bg=c("red","green"), pt.cex=1)
   dev.off()
   
 
