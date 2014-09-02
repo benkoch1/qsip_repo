@@ -35,7 +35,7 @@
 #     Written by Ben Koch & Natasja van Gestel
 
 
-r.calc <- function(X.light, X.heavy, boot.out.light, boot.out.heavy, MW.out, iso.compare, days, var="trt.code", prop.O.from.water=0.50, CI=0.90){
+r.calc <- function(X.light, X.heavy, boot.out.light, boot.out.heavy, MW.out, iso.compare, days, var="trt.code", growth.model="linear", prop.O.from.water=0.50, CI=0.90){
   obs.labeled.MW <- MW.out$MW * (boot.out.heavy$obs.wad.mean/boot.out.light$obs.wad.mean)
   boot.labeled.MW <- MW.out$MW * (boot.out.heavy$boot.wads/boot.out.light$boot.wads)
 
@@ -44,16 +44,27 @@ r.calc <- function(X.light, X.heavy, boot.out.light, boot.out.heavy, MW.out, iso
   }
   else if (iso.compare == "13C"){                                     #if the treatments being compared are 13C (heavy) vs 12C (light) do the 13-carbon calculation...
     heavy.MW <- MW.out$MW + MW.out$Catoms
-    obs.r <- log((heavy.MW-MW.out$MW)/(heavy.MW-obs.labeled.MW))/days
-    boot.r <- log((heavy.MW-MW.out$MW)/(heavy.MW-boot.labeled.MW))/days
+    # obs.r <- log((heavy.MW-MW.out$MW)/(heavy.MW-obs.labeled.MW))/days
+    # boot.r <- log((heavy.MW-MW.out$MW)/(heavy.MW-boot.labeled.MW))/days
   }
   else if (iso.compare == "18O"){                                     #if the treatments being compared are 18O (heavy) vs 16O (light) do the 18-oxygen calculation...
     heavy.MW <- MW.out$MW + (MW.out$Oatoms*2*prop.O.from.water)
-    obs.r <- log((heavy.MW-MW.out$MW)/(heavy.MW-obs.labeled.MW))/days
-    boot.r <- log((heavy.MW-MW.out$MW)/(heavy.MW-boot.labeled.MW))/days
+    # obs.r <- log((heavy.MW-MW.out$MW)/(heavy.MW-obs.labeled.MW))/days
+    # boot.r <- log((heavy.MW-MW.out$MW)/(heavy.MW-boot.labeled.MW))/days
   }
   else {                                                              #if the iso.compare code is anything else, print an error message
     stop(paste("Error: unable to calculate r for the specified isotope comparison '", iso.compare, "'", sep=""))
+  }
+  if (growth.model=="linear"){                                         #if growth.model is "linear", calculate r using a linear growth model
+    obs.r <- ((obs.labeled.MW-MW.out$MW)/(heavy.MW-obs.labeled.MW))/days
+    boot.r <- ((boot.labeled.MW-MW.out$MW)/(heavy.MW-boot.labeled.MW))/days
+  }
+  else if (growth.model=="exponential"){                              #if growth.model is "exponential", calculate r using an exponential growth model
+    obs.r <- log((heavy.MW-MW.out$MW)/(heavy.MW-obs.labeled.MW))/days
+    boot.r <- log((heavy.MW-MW.out$MW)/(heavy.MW-boot.labeled.MW))/days
+  }
+  else {                                                              #if the growth.model is anything else, print an error message
+    stop(paste("Error: unable to calculate r for the specified growth model '", growth.model, "'", sep=""))
   }
   boot.r.CI <- quantile(boot.r, probs=c((1-CI)/2, 1-((1-CI)/2)), na.rm=T)
 
