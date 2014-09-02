@@ -1,6 +1,6 @@
 ### Given two treatments and the incubation period, returns an estimate (with uncertainty) of the intrinsic rate of increase (r, units: per day) based on the degree of labeling by the heavy isotope
 #
-#     output = r.calc(X.light, X.heavy, boot.out.light, boot.out.heavy, MW.out, iso.compare, days, var="trt.code", prop.O.from.water=0.50, CI=0.90)
+#     output = r.calc(X.light, X.heavy, boot.out.light, boot.out.heavy, MW.out, iso.compare, days, var="trt.code", growth.model="linear", prop.O.from.water=0.50, CI=0.90)
 #
 #     X.light: data frame with data for treatment 1, the unlabeled, or 'light', treatment
 #     X.heavy: data frame with data for treatment 2, the labeled, or 'heavy', treatment
@@ -10,6 +10,7 @@
 #     iso.compare: code specifying which isotopes are being compared; "13C" specifies the comparison between 13C (heavy) vs 12C (light) treatments; "18O" specifies the comparison between 18O (heavy) vs 16O (light) treatments; any other value returns an error
 #     days: duration of the incubation period in days
 #     var: variable name for the treatment ID columns in the data frames; default is "trt.code"
+#     growth.model: model to use for calculating growth ("linear" or "exponential"); default is "linear"
 #     prop.O.from.water: proportion of oxygen atoms in DNA that come from environmental water; default is 0.50
 #     CI: confidence interval (0-1); default is 0.90
 #     -------------------------------------------------------
@@ -23,7 +24,7 @@
 #
 #     notes:          requires the functions 'WAD.func', 'boot.WAD.func', 'MW.calc', & 'comparison.message'
 #                     number of reps need not be equal between the two groups
-#     assumptions:    assumes an exponential growth model: Nt=N0*e^(rt)
+#     assumptions:    assumes either a linear growth model ( Nt=N0*(1+rt) ) or an exponential growth model ( Nt=N0*e^(rt) )
 #                     assumes a fixed GC content, molecular weight, and carbon content for each taxon based on the mean observed WAD
 #                     oxygen content is fixed for DNA regardless of GC content
 #                     the weighted average density of unlabeled DNA is a good proxy for GC content of the taxon, according to the well-known relationship between GC content and the density of DNA (Schildkraut et al. 1962)
@@ -44,13 +45,9 @@ r.calc <- function(X.light, X.heavy, boot.out.light, boot.out.heavy, MW.out, iso
   }
   else if (iso.compare == "13C"){                                     #if the treatments being compared are 13C (heavy) vs 12C (light) do the 13-carbon calculation...
     heavy.MW <- MW.out$MW + MW.out$Catoms
-    # obs.r <- log((heavy.MW-MW.out$MW)/(heavy.MW-obs.labeled.MW))/days
-    # boot.r <- log((heavy.MW-MW.out$MW)/(heavy.MW-boot.labeled.MW))/days
   }
   else if (iso.compare == "18O"){                                     #if the treatments being compared are 18O (heavy) vs 16O (light) do the 18-oxygen calculation...
     heavy.MW <- MW.out$MW + (MW.out$Oatoms*2*prop.O.from.water)
-    # obs.r <- log((heavy.MW-MW.out$MW)/(heavy.MW-obs.labeled.MW))/days
-    # boot.r <- log((heavy.MW-MW.out$MW)/(heavy.MW-boot.labeled.MW))/days
   }
   else {                                                              #if the iso.compare code is anything else, print an error message
     stop(paste("Error: unable to calculate r for the specified isotope comparison '", iso.compare, "'", sep=""))

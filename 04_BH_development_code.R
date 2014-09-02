@@ -3,7 +3,7 @@
 
 #Compare 18O growth results to the case where prop.O.from.water=0.50:
   set.seed(100)
-  all.comparisons.5 <- all.taxa.calcs(X.all=data.melted, comparisons=Tcompare, M.soil=Sdat, vars=c("taxon", "density.g.ml", "copies", "tube", "trt.code", "g.soil"), prop.O.from.water=0.50, v.frac=50, copies.cell=6, pgC.cell=0.1, CI=0.90, draws=1000, tailed.test=1)
+  all.comparisons.5 <- all.taxa.calcs(X.all=data.melted, comparisons=Tcompare, M.soil=Sdat, vars=c("taxon", "density.g.ml", "copies", "tube", "trt.code", "g.soil"), growth.model="linear", prop.O.from.water=0.50, v.frac=50, copies.cell=6, pgC.cell=0.1, CI=0.90, draws=1000, tailed.test=1)
   
   all.comparisons.3 <- all.comparisons
   #Get only the 18O comparisons:
@@ -35,7 +35,7 @@
   POFW <- data.frame(prop.O.from.water=seq(0.1, 1, 0.1), r.median=numeric(10), r.max=numeric(10))
   for (i in 1:dim(POFW)[1]){
     set.seed(100)
-    comparisons <- all.taxa.calcs(X.all=data.melted, comparisons=Tcompare[2,], M.soil=Sdat, vars=c("taxon", "density.g.ml", "copies", "tube", "trt.code", "g.soil"), prop.O.from.water=POFW$prop.O.from.water[i], v.frac=50, copies.cell=6, pgC.cell=0.1, CI=0.90, draws=1, tailed.test=1)
+    comparisons <- all.taxa.calcs(X.all=data.melted, comparisons=Tcompare[2,], M.soil=Sdat, vars=c("taxon", "density.g.ml", "copies", "tube", "trt.code", "g.soil"), growth.model="linear", prop.O.from.water=POFW$prop.O.from.water[i], v.frac=50, copies.cell=6, pgC.cell=0.1, CI=0.90, draws=1, tailed.test=1)
     POFW$r.median[i] <- median(comparisons$r.obs, na.rm=TRUE)
     POFW$r.max[i] <- max(comparisons$r.obs, na.rm=TRUE)
   }

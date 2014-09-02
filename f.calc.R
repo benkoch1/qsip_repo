@@ -1,6 +1,6 @@
 ### Given two treatments and the incubation period, returns an estimate (with uncertainty) of the flux of carbon into biomass (units: picograms of carbon per gram of soil per day) based on the degree of labeling by the heavy isotope
 #
-#     output = f.calc(X.light, X.heavy, boot.out.light, boot.out.heavy, MW.out, iso.compare, days, var="trt.code", prop.O.from.water=0.50, copies.cell=6, pgC.cell=0.1, CI=0.90)
+#     output = f.calc(X.light, X.heavy, boot.out.light, boot.out.heavy, MW.out, iso.compare, days, var="trt.code", growth.model="linear", prop.O.from.water=0.50, copies.cell=6, pgC.cell=0.1, CI=0.90)
 #
 #     X.light: data frame with data for treatment 1, the unlabeled, or 'light', treatment
 #     X.heavy: data frame with data for treatment 2, the labeled, or 'heavy', treatment
@@ -10,6 +10,7 @@
 #     iso.compare: code specifying which isotopes are being compared; "13C" specifies the comparison between 13C (heavy) vs 12C (light) treatments; "18O" specifies the comparison between 18O (heavy) vs 16O (light) treatments; any other value returns an error
 #     days: duration of the incubation period in days
 #     var: variable name for the treatment ID columns in the data frames; default is "trt.code"
+#     growth.model: model to use for calculating growth ("linear" or "exponential"); default is "linear"
 #     prop.O.from.water: proportion of oxygen atoms in DNA that come from environmental water; default is 0.50
 #     copies.cell: assumed number of 16S copies per cell; default is 6
 #     pgC.cell: assumed mass of carbon per cell (units: picograms); default is 0.1
@@ -25,7 +26,7 @@
 #
 #     notes:          requires the functions 'WAD.func', 'boot.TUBE.func', 'MW.calc', & 'comparison.message'
 #                     number of reps need not be equal between the two groups
-#     assumptions:    assumes an exponential growth model: Nt=N0*e^(rt)
+#     assumptions:    assumes either a linear growth model ( Nt=N0*(1+rt) ) or an exponential growth model ( Nt=N0*e^(rt) )
 #                     assumes a fixed GC content, molecular weight, and carbon content for each taxon based on the mean observed WAD
 #                     oxygen content is fixed for DNA regardless of GC content
 #                     the weighted average density of unlabeled DNA is a good proxy for GC content of the taxon, according to the well-known relationship between GC content and the density of DNA (Schildkraut et al. 1962)
@@ -37,7 +38,7 @@
 #     Written by Ben Koch & Natasja van Gestel
 
 
-f.calc <- function(X.light, X.heavy, boot.out.light, boot.out.heavy, MW.out, iso.compare, days, var="trt.code", prop.O.from.water=0.50, copies.cell=6, pgC.cell=0.1, CI=0.90){
+f.calc <- function(X.light, X.heavy, boot.out.light, boot.out.heavy, MW.out, iso.compare, days, var="trt.code", growth.model="linear", prop.O.from.water=0.50, copies.cell=6, pgC.cell=0.1, CI=0.90){
   obs.labeled.MW <- MW.out$MW * (boot.out.heavy$obs.wad.mean/boot.out.light$obs.wad.mean)
   boot.labeled.MW <- MW.out$MW * (boot.out.heavy$boot.wads/boot.out.light$boot.wads)
 
@@ -46,16 +47,23 @@ f.calc <- function(X.light, X.heavy, boot.out.light, boot.out.heavy, MW.out, iso
   }
   else if (iso.compare == "13C"){                                     #if the treatments being compared are 13C (heavy) vs 12C (light) do the 13-carbon calculation...
     heavy.MW <- MW.out$MW + MW.out$Catoms
-    obs.r <- log((heavy.MW-MW.out$MW)/(heavy.MW-obs.labeled.MW))/days
-    boot.r <- log((heavy.MW-MW.out$MW)/(heavy.MW-boot.labeled.MW))/days
   }
   else if (iso.compare == "18O"){                                     #if the treatments being compared are 18O (heavy) vs 16O (light) do the 18-oxygen calculation...
     heavy.MW <- MW.out$MW + (MW.out$Oatoms*2*prop.O.from.water)
-    obs.r <- log((heavy.MW-MW.out$MW)/(heavy.MW-obs.labeled.MW))/days
-    boot.r <- log((heavy.MW-MW.out$MW)/(heavy.MW-boot.labeled.MW))/days
   }
   else {                                                              #if the iso.compare code is anything else, print an error message
     stop(paste("Error: unable to calculate flux for the specified isotope comparison '", iso.compare, "'", sep=""))
+  }
+  if (growth.model=="linear"){                                         #if growth.model is "linear", calculate r using a linear growth model
+    obs.r <- ((obs.labeled.MW-MW.out$MW)/(heavy.MW-obs.labeled.MW))/days
+    boot.r <- ((boot.labeled.MW-MW.out$MW)/(heavy.MW-boot.labeled.MW))/days
+  }
+  else if (growth.model=="exponential"){                              #if growth.model is "exponential", calculate r using an exponential growth model
+    obs.r <- log((heavy.MW-MW.out$MW)/(heavy.MW-obs.labeled.MW))/days
+    boot.r <- log((heavy.MW-MW.out$MW)/(heavy.MW-boot.labeled.MW))/days
+  }
+  else {                                                              #if the growth.model is anything else, print an error message
+    stop(paste("Error: unable to calculate r for the specified growth model '", growth.model, "'", sep=""))
   }
 
   obs.copies.soil <- mean(c(boot.out.light$obs.wads$tot.copies/boot.out.light$obs.wads$g.soil, boot.out.heavy$obs.wads$tot.copies/boot.out.heavy$obs.wads$g.soil), na.rm=T)

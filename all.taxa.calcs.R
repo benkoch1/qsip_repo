@@ -1,12 +1,13 @@
 ### Given a data frame (of all treatments and all taxa), along with a data frame specifying treatment comparisons to make, 
 ### For all taxa, calculate growth rates, carbon fluxes, excess atom fraction, and return statistics to assess whether the means of weighted average density (WAD) differ significantly between treatments
 #
-#     output = all.taxa.calcs(X.all, comparisons, M.soil, vars=c("taxon", "density.g.ml", "copies", "tube", "trt.code", "g.soil"), prop.O.from.water=0.50, v.frac=50, copies.cell=6, pgC.cell=0.1, CI=0.90, draws=1000, tailed.test=1)
+#     output = all.taxa.calcs(X.all, comparisons, M.soil, vars=c("taxon", "density.g.ml", "copies", "tube", "trt.code", "g.soil"), growth.model="linear", prop.O.from.water=0.50, v.frac=50, copies.cell=6, pgC.cell=0.1, CI=0.90, draws=1000, tailed.test=1)
 #
 #     X.all: data frame with data for all taxa and treatments
 #     comparisons: data frame specifying which treatments to compare; must contain these columns: "comparisonID", "iso.compare", "trt.code.1", "trt.code.2", "trt.refs", "days"
 #     M.soil: data frame with mass of soil for each replicate; must contain two columns, one for replicate ID and one for mass of soil
 #     vars: vector of variable names for the taxon, x, y, replicate ID, treatment ID, and soil mass columns in the data frames; default is c("taxon", "density.g.ml", "copies", "tube", "trt.code", "g.soil")
+#     growth.model: model to use for calculating growth ("linear" or "exponential"); default is "linear"
 #     prop.O.from.water: proportion of oxygen atoms in DNA that come from environmental water; default is 0.50
 #     v.frac: volume of a fraction within a tube (uL); default is 50
 #     copies.cell: assumed number of 16S copies per cell; default is 6
@@ -65,7 +66,7 @@
 #
 #     Written by Ben Koch & Natasja van Gestel
 
-all.taxa.calcs <- function(X.all, comparisons, M.soil, vars=c("taxon", "density.g.ml", "copies", "tube", "trt.code", "g.soil"), prop.O.from.water=0.50, v.frac=50, copies.cell=6, pgC.cell=0.1, CI=0.90, draws=1000, tailed.test=1){
+all.taxa.calcs <- function(X.all, comparisons, M.soil, vars=c("taxon", "density.g.ml", "copies", "tube", "trt.code", "g.soil"), growth.model="linear", prop.O.from.water=0.50, v.frac=50, copies.cell=6, pgC.cell=0.1, CI=0.90, draws=1000, tailed.test=1){
   #Create an empty data frame for the output:
   info <- data.frame(matrix(nrow=0, ncol=36))
   
@@ -187,8 +188,8 @@ all.taxa.calcs <- function(X.all, comparisons, M.soil, vars=c("taxon", "density.
         #Calculate the appropriate output values:
         diff.wad.out <- diff.wad.calc(X1=X.light, X2=X.heavy, boot.out1=boot.out.light, boot.out2=boot.out.heavy, var=vars[5], CI=CI, draws=draws, tailed.test=tailed.test)
         ape.out <- ape.calc(X.light=X.light, X.heavy=X.heavy, boot.out.light=boot.out.light, boot.out.heavy=boot.out.heavy, MW.out=MW.out, iso.compare=iso.compare, var=vars[5], CI=CI)
-        r.out <- r.calc(X.light=X.light, X.heavy=X.heavy, boot.out.light=boot.out.light, boot.out.heavy=boot.out.heavy, MW.out=MW.out, iso.compare=iso.compare, days=days, var=vars[5], prop.O.from.water=prop.O.from.water, CI=CI)
-        f.out <- f.calc(X.light=X.light, X.heavy=X.heavy, boot.out.light=boot.out.light, boot.out.heavy=boot.out.heavy, MW.out=MW.out, iso.compare=iso.compare, days=days, var=vars[5], prop.O.from.water=prop.O.from.water, copies.cell=copies.cell, pgC.cell=pgC.cell, CI=CI)
+        r.out <- r.calc(X.light=X.light, X.heavy=X.heavy, boot.out.light=boot.out.light, boot.out.heavy=boot.out.heavy, MW.out=MW.out, iso.compare=iso.compare, days=days, var=vars[5], growth.model=growth.model, prop.O.from.water=prop.O.from.water, CI=CI)
+        f.out <- f.calc(X.light=X.light, X.heavy=X.heavy, boot.out.light=boot.out.light, boot.out.heavy=boot.out.heavy, MW.out=MW.out, iso.compare=iso.compare, days=days, var=vars[5], growth.model=growth.model, prop.O.from.water=prop.O.from.water, copies.cell=copies.cell, pgC.cell=pgC.cell, CI=CI)
 
         #Write the appropriate output values for the current taxon-comparison to a data frame:
         info.to.add <- data.frame(
