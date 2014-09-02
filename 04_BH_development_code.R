@@ -1,6 +1,48 @@
 # This code performs various calculations & analyses that test assumptions & explore how to further develop the functions
 
 
+#Compare linear growth estimates with exponential growth estimates:
+  set.seed(100)
+  all.comparisons.exp <- all.taxa.calcs(X.all=data.melted, comparisons=Tcompare, M.soil=Sdat, vars=c("taxon", "density.g.ml", "copies", "tube", "trt.code", "g.soil"), growth.model="exponential", prop.O.from.water=0.327, v.frac=50, copies.cell=6, pgC.cell=0.1, CI=0.90, draws=1000, tailed.test=1)
+
+  #Compare estimates for each treatment:
+  comparisons.exp.1 <- all.comparisons.exp[all.comparisons.exp$comparisonID == 1,]
+  comparisons.lin.1 <- all.comparisons[all.comparisons$comparisonID == 1,]
+  comparisons.exp.2 <- all.comparisons.exp[all.comparisons.exp$comparisonID == 2,]
+  comparisons.lin.2 <- all.comparisons[all.comparisons$comparisonID == 2,]
+  comparisons.exp.3 <- all.comparisons.exp[all.comparisons.exp$comparisonID == 3,]
+  comparisons.lin.3 <- all.comparisons[all.comparisons$comparisonID == 3,]
+  comparisons.exp.5 <- all.comparisons.exp[all.comparisons.exp$comparisonID == 5,]
+  comparisons.lin.5 <- all.comparisons[all.comparisons$comparisonID == 5,]
+  comparisons.exp.6 <- all.comparisons.exp[all.comparisons.exp$comparisonID == 6,]
+  comparisons.lin.6 <- all.comparisons[all.comparisons$comparisonID == 6,]
+  comparisons.exp.7 <- all.comparisons.exp[all.comparisons.exp$comparisonID == 7,]
+  comparisons.lin.7 <- all.comparisons[all.comparisons$comparisonID == 7,]
+
+  pdf(file="qSIP_output/Figures/Linear_vs_ExponentialGrowth.pdf", width=10, height=7.5)
+  par(mfrow=c(2,3))
+  par(mai=c(1,1,0.2,0.05))        #set the margins (bottom, left, top, right) in inches
+  plot(x=comparisons.lin.1$r.boot.median, y=comparisons.exp.1$r.boot.median, bty="l", type="p", pch=21, bg="black", xlim=c(-0.5, 1.25), ylim=c(-0.5, 1.25), xlab=expression(paste("r (day"^-1, ") linear model", sep="")), ylab=expression(paste("r (day"^-1, ") exponential model", sep="")))
+  mtext(paste(comparisons.exp.1$trt.code.1[1], "v", comparisons.exp.1$trt.code.2[1], sep=" "), side=3, line=-0.1, cex=0.75)
+  abline(a=0, b=1, col="red")
+  plot(x=comparisons.lin.2$r.boot.median, y=comparisons.exp.2$r.boot.median, bty="l", type="p", pch=21, bg="black", xlim=c(-0.5, 1.25), ylim=c(-0.5, 1.25), xlab=expression(paste("r (day"^-1, ") linear model", sep="")), ylab=expression(paste("r (day"^-1, ") exponential model", sep="")))
+  mtext(paste(comparisons.exp.2$trt.code.1[1], "v", comparisons.exp.2$trt.code.2[1], sep=" "), side=3, line=-0.1, cex=0.75)
+  abline(a=0, b=1, col="red")
+  plot(x=comparisons.lin.3$r.boot.median, y=comparisons.exp.3$r.boot.median, bty="l", type="p", pch=21, bg="black", xlim=c(-0.5, 1.25), ylim=c(-0.5, 1.25), xlab=expression(paste("r (day"^-1, ") linear model", sep="")), ylab=expression(paste("r (day"^-1, ") exponential model", sep="")))
+  mtext(paste(comparisons.exp.3$trt.code.1[1], "v", comparisons.exp.3$trt.code.2[1], sep=" "), side=3, line=-0.1, cex=0.75)
+  abline(a=0, b=1, col="red")
+  plot(x=comparisons.lin.5$r.boot.median, y=comparisons.exp.5$r.boot.median, bty="l", type="p", pch=21, bg="black", xlim=c(-0.5, 1.25), ylim=c(-0.5, 1.25), xlab=expression(paste("r (day"^-1, ") linear model", sep="")), ylab=expression(paste("r (day"^-1, ") exponential model", sep="")))
+  mtext(paste(comparisons.exp.5$trt.code.1[1], "v", comparisons.exp.5$trt.code.2[1], sep=" "), side=3, line=-0.1, cex=0.75)
+  abline(a=0, b=1, col="red")
+  plot(x=comparisons.lin.6$r.boot.median, y=comparisons.exp.6$r.boot.median, bty="l", type="p", pch=21, bg="black", xlim=c(-0.5, 1.25), ylim=c(-0.5, 1.25), xlab=expression(paste("r (day"^-1, ") linear model", sep="")), ylab=expression(paste("r (day"^-1, ") exponential model", sep="")))
+  mtext(paste(comparisons.exp.6$trt.code.1[1], "v", comparisons.exp.6$trt.code.2[1], sep=" "), side=3, line=-0.1, cex=0.75)
+  abline(a=0, b=1, col="red")
+  plot(x=comparisons.lin.7$r.boot.median, y=comparisons.exp.7$r.boot.median, bty="l", type="p", pch=21, bg="black", xlim=c(-0.5, 1.25), ylim=c(-0.5, 1.25), xlab=expression(paste("r (day"^-1, ") linear model", sep="")), ylab=expression(paste("r (day"^-1, ") exponential model", sep="")))
+  mtext(paste(comparisons.exp.7$trt.code.1[1], "v", comparisons.exp.7$trt.code.2[1], sep=" "), side=3, line=-0.1, cex=0.75)
+  abline(a=0, b=1, col="red")
+  dev.off()
+
+
 #Compare 18O growth results to the case where prop.O.from.water=0.50:
   set.seed(100)
   all.comparisons.5 <- all.taxa.calcs(X.all=data.melted, comparisons=Tcompare, M.soil=Sdat, vars=c("taxon", "density.g.ml", "copies", "tube", "trt.code", "g.soil"), growth.model="linear", prop.O.from.water=0.50, v.frac=50, copies.cell=6, pgC.cell=0.1, CI=0.90, draws=1000, tailed.test=1)
