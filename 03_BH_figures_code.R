@@ -90,8 +90,10 @@
     par(mai=c(0.44,0.42,0.2,0.05), cex=1, mex=0.75)				#set the margins (bottom, left, top, right) in inches
     inds1 <- all.comparisons$comparisonID == 1
     ranks <- order(all.comparisons$r.boot.median[inds1])
-    x.min <- min(all.comparisons$r.boot.CI.L, na.rm=TRUE)
-    x.max <- max(all.comparisons$r.boot.CI.U, na.rm=TRUE)
+    # x.min <- min(all.comparisons$r.boot.CI.L, na.rm=TRUE)
+    # x.max <- max(all.comparisons$r.boot.CI.U, na.rm=TRUE)
+    x.min <- -1
+    x.max <- 1.5
 
     r.add.panel <- function(comparisonID){
       inds <- all.comparisons$comparisonID == comparisonID
@@ -130,8 +132,10 @@
     par(mai=c(0.44,0.42,0.2,0.05), cex=1, mex=0.75)				#set the margins (bottom, left, top, right) in inches
     inds1 <- all.comparisons$comparisonID == 1
     ranks <- order(all.comparisons$f.boot.median[inds1]/1000)
-    x.min <- min(all.comparisons$f.boot.CI.L/1000, na.rm=TRUE)
-    x.max <- max(all.comparisons$f.boot.CI.U/1000, na.rm=TRUE)
+    # x.min <- min(all.comparisons$f.boot.CI.L/1000, na.rm=TRUE)
+    # x.max <- max(all.comparisons$f.boot.CI.U/1000, na.rm=TRUE)
+    x.min <- -5
+    x.max <- 50
 
     f.add.panel <- function(comparisonID){
       inds <- all.comparisons$comparisonID == comparisonID
@@ -170,8 +174,10 @@
     inds2 <- all.comparisons$comparisonID == 2            #growth with priming
     ranks <- order(all.comparisons$r.boot.median[inds1])
     inds3 <- all.comparisons$comparisonID == 3            #growth on glucose with priming
-    x.min <- min(c(all.comparisons$r.boot.CI.L[inds2], all.comparisons$r.boot.CI.L[inds3]), na.rm=TRUE)
-    x.max <- max(c(all.comparisons$r.boot.CI.U[inds2], all.comparisons$r.boot.CI.U[inds3]), na.rm=TRUE)
+    # x.min <- min(c(all.comparisons$r.boot.CI.L[inds2], all.comparisons$r.boot.CI.L[inds3]), na.rm=TRUE)
+    # x.max <- max(c(all.comparisons$r.boot.CI.U[inds2], all.comparisons$r.boot.CI.U[inds3]), na.rm=TRUE)
+    x.min <- -1
+    x.max <- 1.5
     plot(all.comparisons$r.boot.median[inds3][ranks]~all.comparisons$r.boot.median[inds2][ranks], type="n", bty="l", xlab=expression(paste("Growth rate (r) with priming (day"^-1, ")", sep="")), ylab=expression(paste("Growth rate (r) on glucose with priming (day"^-1, ")", sep="")), xlim=c(x.min, x.max), ylim=c(x.min, x.max), main="Week 1")
     #plot(y=c(0,x.max), x=c(0,x.max), type="n", bty="l", xlab=expression(paste("Growth rate (r) with priming (day"^-1, ")", sep="")), ylab=expression(paste("Growth rate (r) on glucose with priming (day"^-1, ")", sep="")), xaxs="i", yaxs="i", main="Week 1")
     abline(h=0, col="red")
@@ -192,8 +198,10 @@
     inds6 <- all.comparisons$comparisonID == 6            #growth with priming
     ranks <- order(all.comparisons$r.boot.median[inds1])
     inds7 <- all.comparisons$comparisonID == 7            #growth on glucose with priming
-    x.min <- min(c(all.comparisons$r.boot.CI.L[inds6], all.comparisons$r.boot.CI.L[inds7]), na.rm=TRUE)
-    x.max <- max(c(all.comparisons$r.boot.CI.U[inds6], all.comparisons$r.boot.CI.U[inds7]), na.rm=TRUE)
+    # x.min <- min(c(all.comparisons$r.boot.CI.L[inds6], all.comparisons$r.boot.CI.L[inds7]), na.rm=TRUE)
+    # x.max <- max(c(all.comparisons$r.boot.CI.U[inds6], all.comparisons$r.boot.CI.U[inds7]), na.rm=TRUE)
+    x.min <- -1
+    x.max <- 1.5
     plot(all.comparisons$r.boot.median[inds7][ranks]~all.comparisons$r.boot.median[inds6][ranks], type="n", bty="l", xlab=expression(paste("Growth rate (r) with priming (day"^-1, ")", sep="")), ylab=expression(paste("Growth rate (r) on glucose with priming (day"^-1, ")", sep="")), xlim=c(x.min, x.max), ylim=c(x.min, x.max), main="Week 6")
     #plot(y=c(0,x.max), x=c(0,x.max), type="n", bty="l", xlab=expression(paste("Growth rate (r) with priming (day"^-1, ")", sep="")), ylab=expression(paste("Growth rate (r) on glucose with priming (day"^-1, ")", sep="")), xaxs="i", yaxs="i", main="Week 1")
     abline(h=0, col="red")
@@ -320,8 +328,10 @@
     inds1 <- all.comparisons$comparisonID == 1
     ranks <- order(all.comparisons$r.boot.median[inds1])
     tax.order <- data.frame(axis.loc=seq(1, 130), ranks)
-    x.min <- min(all.comparisons$r.boot.CI.L, na.rm=TRUE)
-    x.max <- max(all.comparisons$r.boot.CI.U, na.rm=TRUE)
+    # x.min <- min(all.comparisons$r.boot.CI.L, na.rm=TRUE)
+    # x.max <- max(all.comparisons$r.boot.CI.U, na.rm=TRUE)
+    x.min <- -1
+    x.max <- 1.5
 
     r.add.panel <- function(comparisonID){
       inds <- all.comparisons$comparisonID == comparisonID
@@ -370,8 +380,10 @@
     inds1 <- all.comparisons$comparisonID == 1
     ranks <- order(all.comparisons$f.boot.median[inds1]/1000)
     tax.order <- data.frame(axis.loc=seq(1, 130), ranks)
-    x.min <- min(all.comparisons$f.boot.CI.L/1000, na.rm=TRUE)
-    x.max <- max(all.comparisons$f.boot.CI.U/1000, na.rm=TRUE)
+    # x.min <- min(all.comparisons$f.boot.CI.L/1000, na.rm=TRUE)
+    # x.max <- max(all.comparisons$f.boot.CI.U/1000, na.rm=TRUE)
+    x.min <- -5
+    x.max <- 50
 
     f.add.panel <- function(comparisonID){
       inds <- all.comparisons$comparisonID == comparisonID
@@ -420,8 +432,10 @@
     ranks <- order(all.comparisons$r.boot.median[inds1])
     tax.order <- data.frame(axis.loc=seq(1, 130), ranks)
     inds3 <- all.comparisons$comparisonID == 3            #growth on glucose with priming
-    x.min <- min(c(all.comparisons$r.boot.CI.L[inds2], all.comparisons$r.boot.CI.L[inds3]), na.rm=TRUE)
-    x.max <- max(c(all.comparisons$r.boot.CI.U[inds2], all.comparisons$r.boot.CI.U[inds3]), na.rm=TRUE)
+    # x.min <- min(c(all.comparisons$r.boot.CI.L[inds2], all.comparisons$r.boot.CI.L[inds3]), na.rm=TRUE)
+    # x.max <- max(c(all.comparisons$r.boot.CI.U[inds2], all.comparisons$r.boot.CI.U[inds3]), na.rm=TRUE)
+    x.min <- -1
+    x.max <- 1.5
     plot(all.comparisons$r.boot.median[inds3][ranks]~all.comparisons$r.boot.median[inds2][ranks], type="n", bty="l", xlab=expression(paste("Growth rate (r) with priming (day"^-1, ")", sep="")), ylab=expression(paste("Growth rate (r) on glucose with priming (day"^-1, ")", sep="")), xlim=c(x.min, x.max), ylim=c(x.min, x.max), main="Week 1")
     #plot(y=c(0,x.max), x=c(0,x.max), type="n", bty="l", xlab=expression(paste("Growth rate (r) with priming (day"^-1, ")", sep="")), ylab=expression(paste("Growth rate (r) on glucose with priming (day"^-1, ")", sep="")), xaxs="i", yaxs="i", main="Week 1")
     abline(h=0, col="red")
@@ -458,8 +472,10 @@
     ranks <- order(all.comparisons$r.boot.median[inds1])
     tax.order <- data.frame(axis.loc=seq(1, 130), ranks)
     inds7 <- all.comparisons$comparisonID == 7            #growth on glucose with priming
-    x.min <- min(c(all.comparisons$r.boot.CI.L[inds6], all.comparisons$r.boot.CI.L[inds7]), na.rm=TRUE)
-    x.max <- max(c(all.comparisons$r.boot.CI.U[inds6], all.comparisons$r.boot.CI.U[inds7]), na.rm=TRUE)
+    # x.min <- min(c(all.comparisons$r.boot.CI.L[inds6], all.comparisons$r.boot.CI.L[inds7]), na.rm=TRUE)
+    # x.max <- max(c(all.comparisons$r.boot.CI.U[inds6], all.comparisons$r.boot.CI.U[inds7]), na.rm=TRUE)
+    x.min <- -1
+    x.max <- 1.5
     plot(all.comparisons$r.boot.median[inds7][ranks]~all.comparisons$r.boot.median[inds6][ranks], type="n", bty="l", xlab=expression(paste("Growth rate (r) with priming (day"^-1, ")", sep="")), ylab=expression(paste("Growth rate (r) on glucose with priming (day"^-1, ")", sep="")), xlim=c(x.min, x.max), ylim=c(x.min, x.max), main="Week 6")
     #plot(y=c(0,x.max), x=c(0,x.max), type="n", bty="l", xlab=expression(paste("Growth rate (r) with priming (day"^-1, ")", sep="")), ylab=expression(paste("Growth rate (r) on glucose with priming (day"^-1, ")", sep="")), xaxs="i", yaxs="i", main="Week 6")
     abline(h=0, col="red")
@@ -594,8 +610,10 @@
     par(mai=c(0.44,0.42,0.2,0.05), cex=1, mex=0.75)				#set the margins (bottom, left, top, right) in inches
     phyla <- levels(data.melted$phylum)
     phyla.cols <- rainbow(length(phyla))
-    x.min <- min(all.comparisons$r.boot.CI.L, na.rm=TRUE)
-    x.max <- max(all.comparisons$r.boot.CI.U, na.rm=TRUE)
+    # x.min <- min(all.comparisons$r.boot.CI.L, na.rm=TRUE)
+    # x.max <- max(all.comparisons$r.boot.CI.U, na.rm=TRUE)
+    x.min <- -1
+    x.max <- 1.5
 
     r.add.panel <- function(comparisonID){
       inds <- all.comparisons$comparisonID == comparisonID
@@ -643,8 +661,10 @@
     par(mai=c(0.44,0.42,0.2,0.05), cex=1, mex=0.75)				#set the margins (bottom, left, top, right) in inches
     phyla <- levels(data.melted$phylum)
     phyla.cols <- rainbow(length(phyla))
-    x.min <- min(all.comparisons$f.boot.CI.L/1000, na.rm=TRUE)
-    x.max <- max(all.comparisons$f.boot.CI.U/1000, na.rm=TRUE)
+    # x.min <- min(all.comparisons$f.boot.CI.L/1000, na.rm=TRUE)
+    # x.max <- max(all.comparisons$f.boot.CI.U/1000, na.rm=TRUE)
+    x.min <- -5
+    x.max <- 50
 
     f.add.panel <- function(comparisonID){
       inds <- all.comparisons$comparisonID == comparisonID
@@ -802,8 +822,10 @@
     inds1 <- all.comparisons$comparisonID == 1
     ranks <- order(all.comparisons$r.boot.median[inds1])
     tax.order <- data.frame(axis.loc=seq(1, 130), ranks)
-    x.min <- min(all.comparisons$r.boot.CI.L, na.rm=TRUE)
-    x.max <- max(all.comparisons$r.boot.CI.U, na.rm=TRUE)
+    # x.min <- min(all.comparisons$r.boot.CI.L, na.rm=TRUE)
+    # x.max <- max(all.comparisons$r.boot.CI.U, na.rm=TRUE)
+    x.min <- -1
+    x.max <- 1.5
 
     r.add.panel <- function(comparisonID){
       inds <- all.comparisons$comparisonID == comparisonID
@@ -854,8 +876,10 @@
     inds1 <- all.comparisons$comparisonID == 1
     ranks <- order(all.comparisons$f.boot.median[inds1]/1000)
     tax.order <- data.frame(axis.loc=seq(1, 130), ranks)
-    x.min <- min(all.comparisons$f.boot.CI.L/1000, na.rm=TRUE)
-    x.max <- max(all.comparisons$f.boot.CI.U/1000, na.rm=TRUE)
+    # x.min <- min(all.comparisons$f.boot.CI.L/1000, na.rm=TRUE)
+    # x.max <- max(all.comparisons$f.boot.CI.U/1000, na.rm=TRUE)
+    x.min <- -5
+    x.max <- 50
 
     f.add.panel <- function(comparisonID){
       inds <- all.comparisons$comparisonID == comparisonID
