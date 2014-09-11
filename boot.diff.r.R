@@ -1,6 +1,6 @@
 ### Given 2 data frames (of 2 treatments) and the incubation period, return an estimate (with uncertainty) of the intrinsic rate of increase (r, units: per day) based on the degree of labeling by the heavy isotope
 #
-#     output = boot.diff.r(X.light, X.heavy, X.reference, iso.compare, days, vars=c("density.g.ml", "copies", "tube", "trt.code"), growth.model="linear", prop.O.from.water=0.50, CI=0.90, draws=1000)
+#     output = boot.diff.r(X.light, X.heavy, X.reference, iso.compare, days, vars=c("density.g.ml", "copies", "tube", "trt.code"), growth.model="exponential", prop.O.from.water=0.50, CI=0.90, draws=1000)
 #
 #     X.light: data frame with data for treatment 1, the unlabeled, or 'light', treatment
 #     X.heavy: data frame with data for treatment 2, the labeled, or 'heavy', treatment
@@ -8,7 +8,7 @@
 #     iso.compare: code specifying which isotopes are being compared; "13C" specifies the comparison between 13C (heavy) vs 12C (light) treatments; "18O" specifies the comparison between 18O (heavy) vs 16O (light) treatments; any other value returns an error
 #     days: duration of the incubation period in days
 #     vars: vector of variable names for the x, y, replicate ID, and treatment ID columns in the data frames; default is c("density.g.ml", "copies" ,"tube", "trt.code")
-#     growth.model: model to use for calculating growth ("linear" or "exponential"); default is "linear"
+#     growth.model: model to use for calculating growth ("linear" or "exponential"); default is "exponential"
 #     prop.O.from.water: proportion of oxygen atoms in DNA that come from environmental water; default is 0.50
 #     CI: confidence interval (0-1); default is 0.90
 #     draws: number of bootstrap iterations; default is 1000
@@ -36,7 +36,7 @@
 #     Written by Ben Koch & Natasja van Gestel
 
 
-boot.diff.r <- function(X.light, X.heavy, X.reference, iso.compare, days, vars=c("density.g.ml", "copies", "tube", "trt.code"), growth.model="linear", prop.O.from.water=0.50, CI=0.90, draws=1000){
+boot.diff.r <- function(X.light, X.heavy, X.reference, iso.compare, days, vars=c("density.g.ml", "copies", "tube", "trt.code"), growth.model="exponential", prop.O.from.water=0.50, CI=0.90, draws=1000){
   group1 <- boot.WAD.func(X=X.light, vars=vars[1:3], CI=CI, draws=draws)
   group2 <- boot.WAD.func(X=X.heavy, vars=vars[1:3], CI=CI, draws=draws)
   MW.output <- MW.calc(X.reference, vars=c(vars[1], vars[2], vars[3]))

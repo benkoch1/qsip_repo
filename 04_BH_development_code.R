@@ -3,21 +3,22 @@
 
 #Compare linear growth estimates with exponential growth estimates:
   set.seed(100)
-  all.comparisons.exp <- all.taxa.calcs(X.all=data.melted, comparisons=Tcompare, M.soil=Sdat, vars=c("taxon", "density.g.ml", "copies", "tube", "trt.code", "g.soil"), growth.model="exponential", prop.O.from.water=0.327, v.frac=50, copies.cell=6, pgC.cell=0.1, CI=0.90, draws=1000, tailed.test=1)
+  all.comparisons.lin <- all.taxa.calcs(X.all=data.melted, comparisons=Tcompare, M.soil=Sdat, vars=c("taxon", "density.g.ml", "copies", "tube", "trt.code", "g.soil"), growth.model="linear", prop.O.from.water=0.327, v.frac=50, copies.cell=6, pgC.cell=0.1, CI=0.90, draws=1000, tailed.test=1)
 
   #Compare estimates for each treatment:
+  all.comparisons.exp <- all.comparisons
   comparisons.exp.1 <- all.comparisons.exp[all.comparisons.exp$comparisonID == 1,]
-  comparisons.lin.1 <- all.comparisons[all.comparisons$comparisonID == 1,]
+  comparisons.lin.1 <- all.comparisons.lin[all.comparisons.lin$comparisonID == 1,]
   comparisons.exp.2 <- all.comparisons.exp[all.comparisons.exp$comparisonID == 2,]
-  comparisons.lin.2 <- all.comparisons[all.comparisons$comparisonID == 2,]
+  comparisons.lin.2 <- all.comparisons.lin[all.comparisons.lin$comparisonID == 2,]
   comparisons.exp.3 <- all.comparisons.exp[all.comparisons.exp$comparisonID == 3,]
-  comparisons.lin.3 <- all.comparisons[all.comparisons$comparisonID == 3,]
+  comparisons.lin.3 <- all.comparisons.lin[all.comparisons.lin$comparisonID == 3,]
   comparisons.exp.5 <- all.comparisons.exp[all.comparisons.exp$comparisonID == 5,]
-  comparisons.lin.5 <- all.comparisons[all.comparisons$comparisonID == 5,]
+  comparisons.lin.5 <- all.comparisons.lin[all.comparisons.lin$comparisonID == 5,]
   comparisons.exp.6 <- all.comparisons.exp[all.comparisons.exp$comparisonID == 6,]
-  comparisons.lin.6 <- all.comparisons[all.comparisons$comparisonID == 6,]
+  comparisons.lin.6 <- all.comparisons.lin[all.comparisons.lin$comparisonID == 6,]
   comparisons.exp.7 <- all.comparisons.exp[all.comparisons.exp$comparisonID == 7,]
-  comparisons.lin.7 <- all.comparisons[all.comparisons$comparisonID == 7,]
+  comparisons.lin.7 <- all.comparisons.lin[all.comparisons.lin$comparisonID == 7,]
 
   pdf(file="qSIP_output/Figures/Linear_vs_ExponentialGrowth.pdf", width=10, height=7.5)
   par(mfrow=c(2,3))
@@ -45,7 +46,7 @@
 
 #Compare 18O growth results to the case where prop.O.from.water=0.50:
   set.seed(100)
-  all.comparisons.5 <- all.taxa.calcs(X.all=data.melted, comparisons=Tcompare, M.soil=Sdat, vars=c("taxon", "density.g.ml", "copies", "tube", "trt.code", "g.soil"), growth.model="linear", prop.O.from.water=0.50, v.frac=50, copies.cell=6, pgC.cell=0.1, CI=0.90, draws=1000, tailed.test=1)
+  all.comparisons.5 <- all.taxa.calcs(X.all=data.melted, comparisons=Tcompare, M.soil=Sdat, vars=c("taxon", "density.g.ml", "copies", "tube", "trt.code", "g.soil"), growth.model="exponential", prop.O.from.water=0.50, v.frac=50, copies.cell=6, pgC.cell=0.1, CI=0.90, draws=1000, tailed.test=1)
   
   all.comparisons.3 <- all.comparisons
   #Get only the 18O comparisons:
@@ -77,7 +78,7 @@
   POFW <- data.frame(prop.O.from.water=seq(0.1, 1, 0.1), r.median=numeric(10), r.max=numeric(10))
   for (i in 1:dim(POFW)[1]){
     set.seed(100)
-    comparisons <- all.taxa.calcs(X.all=data.melted, comparisons=Tcompare[2,], M.soil=Sdat, vars=c("taxon", "density.g.ml", "copies", "tube", "trt.code", "g.soil"), growth.model="linear", prop.O.from.water=POFW$prop.O.from.water[i], v.frac=50, copies.cell=6, pgC.cell=0.1, CI=0.90, draws=1, tailed.test=1)
+    comparisons <- all.taxa.calcs(X.all=data.melted, comparisons=Tcompare[2,], M.soil=Sdat, vars=c("taxon", "density.g.ml", "copies", "tube", "trt.code", "g.soil"), growth.model="exponential", prop.O.from.water=POFW$prop.O.from.water[i], v.frac=50, copies.cell=6, pgC.cell=0.1, CI=0.90, draws=1, tailed.test=1)
     POFW$r.median[i] <- median(comparisons$r.obs, na.rm=TRUE)
     POFW$r.max[i] <- max(comparisons$r.obs, na.rm=TRUE)
   }

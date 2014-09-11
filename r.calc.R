@@ -1,6 +1,6 @@
 ### Given two treatments and the incubation period, returns an estimate (with uncertainty) of the intrinsic rate of increase (r, units: per day) based on the degree of labeling by the heavy isotope
 #
-#     output = r.calc(X.light, X.heavy, boot.out.light, boot.out.heavy, MW.out, iso.compare, days, var="trt.code", growth.model="linear", prop.O.from.water=0.50, CI=0.90)
+#     output = r.calc(X.light, X.heavy, boot.out.light, boot.out.heavy, MW.out, iso.compare, days, var="trt.code", growth.model="exponential", prop.O.from.water=0.50, CI=0.90)
 #
 #     X.light: data frame with data for treatment 1, the unlabeled, or 'light', treatment
 #     X.heavy: data frame with data for treatment 2, the labeled, or 'heavy', treatment
@@ -10,7 +10,7 @@
 #     iso.compare: code specifying which isotopes are being compared; "13C" specifies the comparison between 13C (heavy) vs 12C (light) treatments; "18O" specifies the comparison between 18O (heavy) vs 16O (light) treatments; any other value returns an error
 #     days: duration of the incubation period in days
 #     var: variable name for the treatment ID columns in the data frames; default is "trt.code"
-#     growth.model: model to use for calculating growth ("linear" or "exponential"); default is "linear"
+#     growth.model: model to use for calculating growth ("linear" or "exponential"); default is "exponential"
 #     prop.O.from.water: proportion of oxygen atoms in DNA that come from environmental water; default is 0.50
 #     CI: confidence interval (0-1); default is 0.90
 #     -------------------------------------------------------
@@ -36,7 +36,7 @@
 #     Written by Ben Koch & Natasja van Gestel
 
 
-r.calc <- function(X.light, X.heavy, boot.out.light, boot.out.heavy, MW.out, iso.compare, days, var="trt.code", growth.model="linear", prop.O.from.water=0.50, CI=0.90){
+r.calc <- function(X.light, X.heavy, boot.out.light, boot.out.heavy, MW.out, iso.compare, days, var="trt.code", growth.model="exponential", prop.O.from.water=0.50, CI=0.90){
   obs.labeled.MW <- MW.out$MW * (boot.out.heavy$obs.wad.mean/boot.out.light$obs.wad.mean)
   boot.labeled.MW <- MW.out$MW * (boot.out.heavy$boot.wads/boot.out.light$boot.wads)
 
