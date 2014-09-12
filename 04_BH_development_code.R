@@ -1,9 +1,52 @@
 # This code performs various calculations & analyses that test assumptions & explore how to further develop the functions
 
 
+#Compare linear growth estimates with exponential growth estimates:
+  set.seed(100)
+  all.comparisons.lin <- all.taxa.calcs(X.all=data.melted, comparisons=Tcompare, M.soil=Sdat, vars=c("taxon", "density.g.ml", "copies", "tube", "trt.code", "g.soil"), growth.model="linear", prop.O.from.water=0.327, v.frac=50, copies.cell=6, pgC.cell=0.1, CI=0.90, draws=1000, tailed.test=1)
+
+  #Compare estimates for each treatment:
+  all.comparisons.exp <- all.comparisons
+  comparisons.exp.1 <- all.comparisons.exp[all.comparisons.exp$comparisonID == 1,]
+  comparisons.lin.1 <- all.comparisons.lin[all.comparisons.lin$comparisonID == 1,]
+  comparisons.exp.2 <- all.comparisons.exp[all.comparisons.exp$comparisonID == 2,]
+  comparisons.lin.2 <- all.comparisons.lin[all.comparisons.lin$comparisonID == 2,]
+  comparisons.exp.3 <- all.comparisons.exp[all.comparisons.exp$comparisonID == 3,]
+  comparisons.lin.3 <- all.comparisons.lin[all.comparisons.lin$comparisonID == 3,]
+  comparisons.exp.5 <- all.comparisons.exp[all.comparisons.exp$comparisonID == 5,]
+  comparisons.lin.5 <- all.comparisons.lin[all.comparisons.lin$comparisonID == 5,]
+  comparisons.exp.6 <- all.comparisons.exp[all.comparisons.exp$comparisonID == 6,]
+  comparisons.lin.6 <- all.comparisons.lin[all.comparisons.lin$comparisonID == 6,]
+  comparisons.exp.7 <- all.comparisons.exp[all.comparisons.exp$comparisonID == 7,]
+  comparisons.lin.7 <- all.comparisons.lin[all.comparisons.lin$comparisonID == 7,]
+
+  pdf(file="qSIP_output/Figures/Linear_vs_ExponentialGrowth.pdf", width=10, height=7.5)
+  par(mfrow=c(2,3))
+  par(mai=c(1,1,0.2,0.05))        #set the margins (bottom, left, top, right) in inches
+  plot(x=comparisons.lin.1$r.boot.median, y=comparisons.exp.1$r.boot.median, bty="l", type="p", pch=21, bg="black", xlim=c(-0.5, 1.25), ylim=c(-0.5, 1.25), xlab=expression(paste("r (day"^-1, ") linear model", sep="")), ylab=expression(paste("r (day"^-1, ") exponential model", sep="")))
+  mtext(paste(comparisons.exp.1$trt.code.1[1], "v", comparisons.exp.1$trt.code.2[1], sep=" "), side=3, line=-0.1, cex=0.75)
+  abline(a=0, b=1, col="red")
+  plot(x=comparisons.lin.2$r.boot.median, y=comparisons.exp.2$r.boot.median, bty="l", type="p", pch=21, bg="black", xlim=c(-0.5, 1.25), ylim=c(-0.5, 1.25), xlab=expression(paste("r (day"^-1, ") linear model", sep="")), ylab=expression(paste("r (day"^-1, ") exponential model", sep="")))
+  mtext(paste(comparisons.exp.2$trt.code.1[1], "v", comparisons.exp.2$trt.code.2[1], sep=" "), side=3, line=-0.1, cex=0.75)
+  abline(a=0, b=1, col="red")
+  plot(x=comparisons.lin.3$r.boot.median, y=comparisons.exp.3$r.boot.median, bty="l", type="p", pch=21, bg="black", xlim=c(-0.5, 1.25), ylim=c(-0.5, 1.25), xlab=expression(paste("r (day"^-1, ") linear model", sep="")), ylab=expression(paste("r (day"^-1, ") exponential model", sep="")))
+  mtext(paste(comparisons.exp.3$trt.code.1[1], "v", comparisons.exp.3$trt.code.2[1], sep=" "), side=3, line=-0.1, cex=0.75)
+  abline(a=0, b=1, col="red")
+  plot(x=comparisons.lin.5$r.boot.median, y=comparisons.exp.5$r.boot.median, bty="l", type="p", pch=21, bg="black", xlim=c(-0.5, 1.25), ylim=c(-0.5, 1.25), xlab=expression(paste("r (day"^-1, ") linear model", sep="")), ylab=expression(paste("r (day"^-1, ") exponential model", sep="")))
+  mtext(paste(comparisons.exp.5$trt.code.1[1], "v", comparisons.exp.5$trt.code.2[1], sep=" "), side=3, line=-0.1, cex=0.75)
+  abline(a=0, b=1, col="red")
+  plot(x=comparisons.lin.6$r.boot.median, y=comparisons.exp.6$r.boot.median, bty="l", type="p", pch=21, bg="black", xlim=c(-0.5, 1.25), ylim=c(-0.5, 1.25), xlab=expression(paste("r (day"^-1, ") linear model", sep="")), ylab=expression(paste("r (day"^-1, ") exponential model", sep="")))
+  mtext(paste(comparisons.exp.6$trt.code.1[1], "v", comparisons.exp.6$trt.code.2[1], sep=" "), side=3, line=-0.1, cex=0.75)
+  abline(a=0, b=1, col="red")
+  plot(x=comparisons.lin.7$r.boot.median, y=comparisons.exp.7$r.boot.median, bty="l", type="p", pch=21, bg="black", xlim=c(-0.5, 1.25), ylim=c(-0.5, 1.25), xlab=expression(paste("r (day"^-1, ") linear model", sep="")), ylab=expression(paste("r (day"^-1, ") exponential model", sep="")))
+  mtext(paste(comparisons.exp.7$trt.code.1[1], "v", comparisons.exp.7$trt.code.2[1], sep=" "), side=3, line=-0.1, cex=0.75)
+  abline(a=0, b=1, col="red")
+  dev.off()
+
+
 #Compare 18O growth results to the case where prop.O.from.water=0.50:
   set.seed(100)
-  all.comparisons.5 <- all.taxa.calcs(X.all=data.melted, comparisons=Tcompare, M.soil=Sdat, vars=c("taxon", "density.g.ml", "copies", "tube", "trt.code", "g.soil"), prop.O.from.water=0.50, v.frac=50, copies.cell=6, pgC.cell=0.1, CI=0.90, draws=1000, tailed.test=1)
+  all.comparisons.5 <- all.taxa.calcs(X.all=data.melted, comparisons=Tcompare, M.soil=Sdat, vars=c("taxon", "density.g.ml", "copies", "tube", "trt.code", "g.soil"), growth.model="exponential", prop.O.from.water=0.50, v.frac=50, copies.cell=6, pgC.cell=0.1, CI=0.90, draws=1000, tailed.test=1)
   
   all.comparisons.3 <- all.comparisons
   #Get only the 18O comparisons:
@@ -17,8 +60,7 @@
   
   pdf(file="qSIP_output/Figures/ProportionOxygenFromWater_33_vs_50.pdf", width=6, height=6)
   par(mai=c(1.02, 1.02, 0.82, 0.42))
-  plot(x=comparisons.18O.5$r.boot.median, y=comparisons.18O.3$r.boot.median, bty="l", type="p", pch=21, bg="black", xlim=c(-0.02, 0.34), ylim=c(-0.02, 0.34), xlab=expression(paste("r (day"^-1, ") using 0.50", sep="")), ylab=expression(paste("r (day"^-1, ") using 0.33", sep="")), main="18O growth rates (median of bootstrap estimates)")
-  # plot(x=comparisons.18O.5$r.boot.median, y=comparisons.18O.3$r.boot.median, bty="l", type="p", pch=21, bg="black", xlim=c(-0.08, 1.1), ylim=c(-0.08, 1.1), xlab=expression(paste("r (day"^-1, ") using 0.50", sep="")), ylab=expression(paste("r (day"^-1, ") using 0.33", sep="")), main="18O growth rates (median & CI of bootstrap estimates)")
+  plot(x=comparisons.18O.5$r.boot.median, y=comparisons.18O.3$r.boot.median, bty="l", type="p", pch=21, bg="black", xlim=c(-0.08, 0.35), ylim=c(-0.08, 0.35), xlab=expression(paste("r (day"^-1, ") using 0.50", sep="")), ylab=expression(paste("r (day"^-1, ") using 0.33", sep="")), main="18O growth rates (median & CI of bootstrap estimates)")
   # arrows(x0=comparisons.18O.5$r.boot.CI.L, y0=comparisons.18O.3$r.boot.median, x1=comparisons.18O.5$r.boot.CI.U, y1=comparisons.18O.3$r.boot.median, length=0, angle=90, code=3, col="black")
   # arrows(x0=comparisons.18O.5$r.boot.median, y0=comparisons.18O.3$r.boot.CI.L, x1=comparisons.18O.5$r.boot.median, y1=comparisons.18O.3$r.boot.CI.U, length=0, angle=90, code=3, col="black")
   abline(a=0, b=1, col="red")
@@ -35,7 +77,7 @@
   POFW <- data.frame(prop.O.from.water=seq(0.1, 1, 0.1), r.median=numeric(10), r.max=numeric(10))
   for (i in 1:dim(POFW)[1]){
     set.seed(100)
-    comparisons <- all.taxa.calcs(X.all=data.melted, comparisons=Tcompare[2,], M.soil=Sdat, vars=c("taxon", "density.g.ml", "copies", "tube", "trt.code", "g.soil"), prop.O.from.water=POFW$prop.O.from.water[i], v.frac=50, copies.cell=6, pgC.cell=0.1, CI=0.90, draws=1, tailed.test=1)
+    comparisons <- all.taxa.calcs(X.all=data.melted, comparisons=Tcompare[2,], M.soil=Sdat, vars=c("taxon", "density.g.ml", "copies", "tube", "trt.code", "g.soil"), growth.model="exponential", prop.O.from.water=POFW$prop.O.from.water[i], v.frac=50, copies.cell=6, pgC.cell=0.1, CI=0.90, draws=1, tailed.test=1)
     POFW$r.median[i] <- median(comparisons$r.obs, na.rm=TRUE)
     POFW$r.max[i] <- max(comparisons$r.obs, na.rm=TRUE)
   }
@@ -46,10 +88,10 @@
   
   pdf(file="qSIP_output/Figures/PropOxygenFromWaterSensitivity.pdf", width=6, height=6)
   par(mai=c(1.02, 1.02, 0.82, 0.42))
-  plot(x=POFW$prop.O.from.water, y=POFW$r.max, bty="l", type="n", xlim=c(0,1), ylim=c(0,1), xlab="Proportion of oxygen in DNA from water (U)", ylab=expression(paste("r (day"^-1, ")", sep="")))
+  plot(x=POFW$prop.O.from.water, y=POFW$r.max, bty="l", type="n", xlim=c(0,1), ylim=c(0,0.8), xlab="Proportion of oxygen in DNA from water (U)", ylab=expression(paste("r (day"^-1, ")", sep="")))
   points(x=POFW$prop.O.from.water, y=POFW$r.max, pch=21, col="black", bg="green")
   points(x=POFW$prop.O.from.water, y=POFW$r.median, pch=21, col="black", bg="red")
-  legend(x=1, y=1, xjust=1, yjust=1, legend=c("median observed r across all taxa", "maximum observed r across all taxa"), pch=21, col="black", pt.bg=c("red","green"), pt.cex=1)
+  legend(x=1, y=0.8, xjust=1, yjust=1, legend=c("median observed r across all taxa", "maximum observed r across all taxa"), pch=21, col="black", pt.bg=c("red","green"), pt.cex=1)
   dev.off()
   
 
@@ -106,6 +148,7 @@
 
 
 #Comparing GC content calculated with the density-GC equations from McHugh and Schildkraut
+#(Must first run the 'all.taxa.calcs' script with the Schildkraut equation in effect and then calculate GC content for all taxa to get the 'GC.taxa.Schildkraut$GC' vector for plotting below)
   pdf(file="qSIP_output/Figures/GC_McHugh_vs_Schildkraut.pdf", width=6, height=6)
   par(mfrow=c(2,1))
   hist(GC.taxa.McHugh$GC, xlim=c(0,1), ylim=c(0,50), xlab="GC content", main="McHugh")
