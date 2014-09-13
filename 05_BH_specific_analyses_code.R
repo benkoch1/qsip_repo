@@ -118,5 +118,176 @@
 
     dev.off()
 
+
+#_2_Create a refined plot of primed-glucose growth rates (r determined by 13C; units=day-1) vs. primed growth rates (r determined by 18O; units=day-1)
+  #Plot 2 panels: week 1 & week 6 - SQUARE AXES
+    dev.off()
+    dimensions <- c((8.9/2.54), (17.8/2.54))
+    dev.new(width=dimensions[1], height=dimensions[2])
+    # pdf(file="qSIP_output/Figures/_Pretty_GlucGrowth_v_Growth_Square.pdf", width=dimensions[1], height=dimensions[2])
+    layout(mat=matrix(c(1,2), 2, 1), heights=c(1/2,1/2))
+    phyla <- levels(data.melted$phylum)
+    phyla.cols <- rainbow(length(phyla))
+    inds1 <- all.comparisons$comparisonID == 1
+    inds2 <- all.comparisons$comparisonID == 2            #growth with priming (week 1)
+    inds3 <- all.comparisons$comparisonID == 3            #growth on glucose with priming (week 1)
+    inds6 <- all.comparisons$comparisonID == 6            #growth with priming (week 6)
+    inds7 <- all.comparisons$comparisonID == 7            #growth on glucose with priming (week 6)
+    ranks <- order(all.comparisons$r.boot.median[inds1])
+    tax.order <- data.frame(axis.loc=seq(1, 130), ranks)
+    min(c(all.comparisons$r.boot.CI.L[inds2], all.comparisons$r.boot.CI.L[inds3], all.comparisons$r.boot.CI.L[inds6], all.comparisons$r.boot.CI.L[inds7]), na.rm=TRUE)
+    max(c(all.comparisons$r.boot.CI.U[inds2], all.comparisons$r.boot.CI.U[inds3], all.comparisons$r.boot.CI.U[inds6], all.comparisons$r.boot.CI.U[inds7]), na.rm=TRUE)
+    max(c(all.comparisons$r.boot.median[inds2], all.comparisons$r.boot.median[inds6]), na.rm=TRUE)
+    max(c(all.comparisons$r.boot.median[inds3], all.comparisons$r.boot.median[inds7]), na.rm=TRUE)
+    x.min <- 0
+    x.max <- 0.33
+    y.min <- 0
+    y.max <- 0.33
+    
+    #Week 1:
+    par(mai=c(0.44,0.54,0.2,0.05), cex=1, mex=0.75)
+    plot(all.comparisons$r.boot.median[inds3][ranks]~all.comparisons$r.boot.median[inds2][ranks], type="n", bty="l", xlab="", ylab="", xaxt="n", yaxt="n", xlim=c(x.min, x.max), ylim=c(y.min, y.max), main="")
+    par(mgp=c(3,0,0))				  #set spacing for the x-axis labels (the second value)
+    axis(side=1, tck=-0.015, las=1, cex.axis=0.6)
+    par(mgp=c(3,0.5,0))			#set spacing for the y-axis labels (the second value)
+    axis(side=2, tck=-0.015, las=1, cex.axis=0.6)
+    mtext(expression(paste("Growth on added carbon (day"^-1, ")", sep="")), side=2, line=2.1, cex=0.75)
+    mtext("Week 1", side=3, line=-0.1, cex=0.75)
+    abline(a=0, b=1, lty=2)
+    legend(x=-0.02, y=1.05*y.max, xjust=0, yjust=1, legend=phyla, bty="n", text.col=phyla.cols, cex=0.6)
+    for (p in 1:length(phyla)){
+      comparison.x <- all.comparisons[inds2,]
+      comp.ranked.x <- comparison.x[tax.order$ranks,]
+      mids.x <- comp.ranked.x$r.boot.median[as.character(comp.ranked.x$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
+      lowers.x <- comp.ranked.x$r.boot.CI.L[as.character(comp.ranked.x$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
+      uppers.x <- comp.ranked.x$r.boot.CI.U[as.character(comp.ranked.x$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
+      comparison.y <- all.comparisons[inds3,]
+      comp.ranked.y <- comparison.y[tax.order$ranks,]
+      mids.y <- comp.ranked.y$r.boot.median[as.character(comp.ranked.y$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
+      lowers.y <- comp.ranked.y$r.boot.CI.L[as.character(comp.ranked.y$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
+      uppers.y <- comp.ranked.y$r.boot.CI.U[as.character(comp.ranked.y$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
+      points(x=mids.x, y=mids.y, pch=21, cex=0.4, col=phyla.cols[p], bg=phyla.cols[p])
+      arrows(x0=lowers.x, y0=mids.y, x1=uppers.x, y1=mids.y, length=0, angle=90, code=3, col=phyla.cols[p])
+      arrows(x0=mids.x, y0=lowers.y, x1=mids.x, y1=uppers.y, length=0, angle=90, code=3, col=phyla.cols[p])
+    }
+
+    #Week 6:
+    par(mai=c(0.44,0.54,0.2,0.05), cex=1, mex=0.75)
+    plot(all.comparisons$r.boot.median[inds7][ranks]~all.comparisons$r.boot.median[inds6][ranks], type="n", bty="l", xlab="", ylab="", xaxt="n", yaxt="n", xlim=c(x.min, x.max), ylim=c(y.min, y.max), main="")
+    par(mgp=c(3,0,0))				  #set spacing for the x-axis labels (the second value)
+    axis(side=1, tck=-0.015, las=1, cex.axis=0.6)
+    mtext(expression(paste("Growth in the presence of added carbon (day"^-1, ")", sep="")), side=1, line=1.4, cex=0.75)
+    par(mgp=c(3,0.5,0))			#set spacing for the y-axis labels (the second value)
+    axis(side=2, tck=-0.015, las=1, cex.axis=0.6)
+    mtext(expression(paste("Growth on added carbon (day"^-1, ")", sep="")), side=2, line=2.1, cex=0.75)
+    mtext("Week 6", side=3, line=-0.1, cex=0.75)
+    abline(a=0, b=1, lty=2)
+    for (p in 1:length(phyla)){
+      comparison.x <- all.comparisons[inds6,]
+      comp.ranked.x <- comparison.x[tax.order$ranks,]
+      mids.x <- comp.ranked.x$r.boot.median[as.character(comp.ranked.x$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
+      lowers.x <- comp.ranked.x$r.boot.CI.L[as.character(comp.ranked.x$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
+      uppers.x <- comp.ranked.x$r.boot.CI.U[as.character(comp.ranked.x$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
+      comparison.y <- all.comparisons[inds7,]
+      comp.ranked.y <- comparison.y[tax.order$ranks,]
+      mids.y <- comp.ranked.y$r.boot.median[as.character(comp.ranked.y$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
+      lowers.y <- comp.ranked.y$r.boot.CI.L[as.character(comp.ranked.y$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
+      uppers.y <- comp.ranked.y$r.boot.CI.U[as.character(comp.ranked.y$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
+      points(x=mids.x, y=mids.y, pch=21, cex=0.4, col=phyla.cols[p], bg=phyla.cols[p])
+      arrows(x0=lowers.x, y0=mids.y, x1=uppers.x, y1=mids.y, length=0, angle=90, code=3, col=phyla.cols[p])
+      arrows(x0=mids.x, y0=lowers.y, x1=mids.x, y1=uppers.y, length=0, angle=90, code=3, col=phyla.cols[p])
+    }
+
+    dev.off()
+
+
+  #Plot 2 panels: week 1 & week 6 - SQUASHED AXES
+    dev.off()
+    dimensions <- c((8.9/2.54), (17.8/2.54))
+    dev.new(width=dimensions[1], height=dimensions[2])
+    # pdf(file="qSIP_output/Figures/_Pretty_GlucGrowth_v_Growth_Squashed.pdf", width=dimensions[1], height=dimensions[2])
+    layout(mat=matrix(c(1,2), 2, 1), heights=c(1/2,1/2))
+    phyla <- levels(data.melted$phylum)
+    phyla.cols <- rainbow(length(phyla))
+    inds1 <- all.comparisons$comparisonID == 1
+    inds2 <- all.comparisons$comparisonID == 2            #growth with priming (week 1)
+    inds3 <- all.comparisons$comparisonID == 3            #growth on glucose with priming (week 1)
+    inds6 <- all.comparisons$comparisonID == 6            #growth with priming (week 6)
+    inds7 <- all.comparisons$comparisonID == 7            #growth on glucose with priming (week 6)
+    ranks <- order(all.comparisons$r.boot.median[inds1])
+    tax.order <- data.frame(axis.loc=seq(1, 130), ranks)
+    min(c(all.comparisons$r.boot.CI.L[inds2], all.comparisons$r.boot.CI.L[inds3], all.comparisons$r.boot.CI.L[inds6], all.comparisons$r.boot.CI.L[inds7]), na.rm=TRUE)
+    max(c(all.comparisons$r.boot.CI.U[inds2], all.comparisons$r.boot.CI.U[inds3], all.comparisons$r.boot.CI.U[inds6], all.comparisons$r.boot.CI.U[inds7]), na.rm=TRUE)
+    max(c(all.comparisons$r.boot.median[inds2], all.comparisons$r.boot.median[inds6]), na.rm=TRUE)
+    max(c(all.comparisons$r.boot.median[inds3], all.comparisons$r.boot.median[inds7]), na.rm=TRUE)
+    x.min <- 0
+    x.max <- 0.33
+    y.min <- 0
+    y.max <- 0.11
   
+    #Week 1:
+    par(mai=c(0.44,0.54,0.2,0.05), cex=1, mex=0.75)
+    plot(all.comparisons$r.boot.median[inds3][ranks]~all.comparisons$r.boot.median[inds2][ranks], type="n", bty="l", xlab="", ylab="", xaxt="n", yaxt="n", xlim=c(x.min, x.max), ylim=c(y.min, y.max), main="")
+    par(mgp=c(3,0,0))				  #set spacing for the x-axis labels (the second value)
+    axis(side=1, tck=-0.015, las=1, cex.axis=0.6)
+    par(mgp=c(3,0.5,0))			#set spacing for the y-axis labels (the second value)
+    axis(side=2, tck=-0.015, las=1, cex.axis=0.6)
+    mtext(expression(paste("Growth on added carbon (day"^-1, ")", sep="")), side=2, line=2.1, cex=0.75)
+    mtext("Week 1", side=3, line=-0.1, cex=0.75)
+    abline(a=0, b=1, lty=2)
+    for (p in 1:length(phyla)){
+      comparison.x <- all.comparisons[inds2,]
+      comp.ranked.x <- comparison.x[tax.order$ranks,]
+      mids.x <- comp.ranked.x$r.boot.median[as.character(comp.ranked.x$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
+      lowers.x <- comp.ranked.x$r.boot.CI.L[as.character(comp.ranked.x$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
+      uppers.x <- comp.ranked.x$r.boot.CI.U[as.character(comp.ranked.x$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
+      comparison.y <- all.comparisons[inds3,]
+      comp.ranked.y <- comparison.y[tax.order$ranks,]
+      mids.y <- comp.ranked.y$r.boot.median[as.character(comp.ranked.y$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
+      lowers.y <- comp.ranked.y$r.boot.CI.L[as.character(comp.ranked.y$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
+      uppers.y <- comp.ranked.y$r.boot.CI.U[as.character(comp.ranked.y$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
+      points(x=mids.x, y=mids.y, pch=21, cex=0.4, col=phyla.cols[p], bg=phyla.cols[p])
+      arrows(x0=lowers.x, y0=mids.y, x1=uppers.x, y1=mids.y, length=0, angle=90, code=3, col=phyla.cols[p])
+      arrows(x0=mids.x, y0=lowers.y, x1=mids.x, y1=uppers.y, length=0, angle=90, code=3, col=phyla.cols[p])
+    }
+
+    #Week 6:
+    par(mai=c(0.44,0.54,0.2,0.05), cex=1, mex=0.75)
+    plot(all.comparisons$r.boot.median[inds7][ranks]~all.comparisons$r.boot.median[inds6][ranks], type="n", bty="l", xlab="", ylab="", xaxt="n", yaxt="n", xlim=c(x.min, x.max), ylim=c(y.min, y.max), main="")
+    par(mgp=c(3,0,0))				  #set spacing for the x-axis labels (the second value)
+    axis(side=1, tck=-0.015, las=1, cex.axis=0.6)
+    mtext(expression(paste("Growth in the presence of added carbon (day"^-1, ")", sep="")), side=1, line=1.4, cex=0.75)
+    par(mgp=c(3,0.5,0))			#set spacing for the y-axis labels (the second value)
+    axis(side=2, tck=-0.015, las=1, cex.axis=0.6)
+    mtext(expression(paste("Growth on added carbon (day"^-1, ")", sep="")), side=2, line=2.1, cex=0.75)
+    mtext("Week 6", side=3, line=-0.1, cex=0.75)
+    abline(a=0, b=1, lty=2)
+    legend(x=0.143, y=1.05*y.max, xjust=0, yjust=1, legend=phyla, bty="n", text.col=phyla.cols, cex=0.6)
+    for (p in 1:length(phyla)){
+      comparison.x <- all.comparisons[inds6,]
+      comp.ranked.x <- comparison.x[tax.order$ranks,]
+      mids.x <- comp.ranked.x$r.boot.median[as.character(comp.ranked.x$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
+      lowers.x <- comp.ranked.x$r.boot.CI.L[as.character(comp.ranked.x$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
+      uppers.x <- comp.ranked.x$r.boot.CI.U[as.character(comp.ranked.x$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
+      comparison.y <- all.comparisons[inds7,]
+      comp.ranked.y <- comparison.y[tax.order$ranks,]
+      mids.y <- comp.ranked.y$r.boot.median[as.character(comp.ranked.y$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
+      lowers.y <- comp.ranked.y$r.boot.CI.L[as.character(comp.ranked.y$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
+      uppers.y <- comp.ranked.y$r.boot.CI.U[as.character(comp.ranked.y$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
+      points(x=mids.x, y=mids.y, pch=21, cex=0.4, col=phyla.cols[p], bg=phyla.cols[p])
+      arrows(x0=lowers.x, y0=mids.y, x1=uppers.x, y1=mids.y, length=0, angle=90, code=3, col=phyla.cols[p])
+      arrows(x0=mids.x, y0=lowers.y, x1=mids.x, y1=uppers.y, length=0, angle=90, code=3, col=phyla.cols[p])
+    }
+
+    dev.off()
+
+
+
+
+
+
+
+
+
+
 
