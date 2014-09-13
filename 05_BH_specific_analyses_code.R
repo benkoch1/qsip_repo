@@ -119,7 +119,7 @@
     dev.off()
 
 
-#_2_Create a refined plot of primed-glucose growth rates (r determined by 13C; units=day-1) vs. primed growth rates (r determined by 18O; units=day-1)
+#_2a_Create a refined plot of primed-glucose growth rates (r determined by 13C; units=day-1) vs. primed growth rates (r determined by 18O; units=day-1)
   #Plot 2 panels: week 1 & week 6 - SQUARE AXES
     dev.off()
     dimensions <- c((8.9/2.54), (17.8/2.54))
@@ -282,12 +282,29 @@
     dev.off()
 
 
+#_2b_For those taxa that exhibit growth on glucose, what is the range in the ratio of (growth on glucose/growth in presence of glucose)?
+  #Week 1:
+    inds2 <- all.comparisons$comparisonID == 2            #growth with priming (week 1)
+    inds3 <- all.comparisons$comparisonID == 3            #growth on glucose with priming (week 1)
+    ranks <- order(all.comparisons$r.boot.CI.L[inds3])
+    w1.growth.on.glucose <- all.comparisons$r.boot.median[inds3][ranks]
+    w1.growth.with.glucose <- all.comparisons$r.boot.median[inds2][ranks]
+    w1.ratio.for.gluc.growers <- w1.growth.on.glucose[all.comparisons$r.boot.CI.L[inds3][ranks] > 0] / w1.growth.with.glucose[all.comparisons$r.boot.CI.L[inds3][ranks] > 0]
 
+  #Week 6:
+    inds6 <- all.comparisons$comparisonID == 6            #growth with priming (week 6)
+    inds7 <- all.comparisons$comparisonID == 7            #growth on glucose with priming (week 6)
+    ranks <- order(all.comparisons$r.boot.CI.L[inds7])
+    w6.growth.on.glucose <- all.comparisons$r.boot.median[inds7][ranks]
+    w6.growth.with.glucose <- all.comparisons$r.boot.median[inds6][ranks]
+    w6.ratio.for.gluc.growers <- w6.growth.on.glucose[all.comparisons$r.boot.CI.L[inds7][ranks] > 0] / w6.growth.with.glucose[all.comparisons$r.boot.CI.L[inds7][ranks] > 0]
 
+    dev.off()
+    dev.new(width=6, height=6)
+    # pdf(file="qSIP_output/Figures/_Ugly_GlucGrowth_to_Growth_for_GlucGrowers.pdf", width=6, height=6)
+    boxplot(list(w1.ratio.for.gluc.growers, w6.ratio.for.gluc.growers), names=c("Week 1", "Week 6"), ylim=c(0,1), ylab="growth on glucose / growth with glucose", main="for only those taxa with positive growth on glucose")
 
-
-
-
+    dev.off()
 
 
 
