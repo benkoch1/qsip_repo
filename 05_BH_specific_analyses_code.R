@@ -290,6 +290,9 @@
     w1.growth.on.glucose <- all.comparisons$r.boot.median[inds3][ranks]
     w1.growth.with.glucose <- all.comparisons$r.boot.median[inds2][ranks]
     w1.ratio.for.gluc.growers <- w1.growth.on.glucose[all.comparisons$r.boot.CI.L[inds3][ranks] > 0] / w1.growth.with.glucose[all.comparisons$r.boot.CI.L[inds3][ranks] > 0]
+    range(w1.ratio.for.gluc.growers)
+    mean(w1.ratio.for.gluc.growers)
+    median(w1.ratio.for.gluc.growers)
 
   #Week 6:
     inds6 <- all.comparisons$comparisonID == 6            #growth with priming (week 6)
@@ -298,6 +301,9 @@
     w6.growth.on.glucose <- all.comparisons$r.boot.median[inds7][ranks]
     w6.growth.with.glucose <- all.comparisons$r.boot.median[inds6][ranks]
     w6.ratio.for.gluc.growers <- w6.growth.on.glucose[all.comparisons$r.boot.CI.L[inds7][ranks] > 0] / w6.growth.with.glucose[all.comparisons$r.boot.CI.L[inds7][ranks] > 0]
+    range(w6.ratio.for.gluc.growers)
+    mean(w6.ratio.for.gluc.growers)
+    median(w6.ratio.for.gluc.growers)
 
     dev.off()
     dev.new(width=6, height=6)
