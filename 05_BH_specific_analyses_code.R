@@ -318,7 +318,7 @@
     dev.off()
     dimensions <- c((18.3/2.54), (13.725/2.54))
     dev.new(width=dimensions[1], height=dimensions[2])
-    # pdf(file="qSIP_output/Figures/_Pretty_Growth_by_Phylum.pdf", width=dimensions[1], height=dimensions[2])
+    # pdf(file="qSIP_output/Figures/_Pretty_Growth_by_Phylum_6panel.pdf", width=dimensions[1], height=dimensions[2])
     layout(mat=matrix(c(1,2,3,4,5,6), 2, 3, byrow=TRUE), widths=lcm(c(((dimensions[1]-0.27)/3)+0.27,(dimensions[1]-0.27)/3,(dimensions[1]-0.27)/3)*2.54), heights=lcm(c((dimensions[2]-0.08)/2,((dimensions[2]-0.08)/2)+0.08)*2.54))
     phyla <- levels(taxa.id$phylum)
     phyla.cols <- rainbow(length(phyla))
@@ -419,7 +419,101 @@
     dev.off()
 
 
-#_3b_Determine whether any taxa that grew on glucose did not grow in the presence of glucose (ideally, there shouldn't be any):
+#_3b_Create a plot of average growth rates for each phylum (exclude 13C growth):
+  #Plot 4 panels: week 1 & week 6
+    dev.off()
+    dimensions <- c(((18.3-5.8714)/2.54), (13.725/2.54))
+    dev.new(width=dimensions[1], height=dimensions[2])
+    # pdf(file="qSIP_output/Figures/_Pretty_Growth_by_Phylum_4panel.pdf", width=dimensions[1], height=dimensions[2])
+    layout(mat=matrix(c(1,2,3,4), 2, 2, byrow=TRUE), widths=lcm(c(((dimensions[1]-0.27)/2)+0.27,(dimensions[1]-0.27)/2)*2.54), heights=lcm(c((dimensions[2]-0.08)/2,((dimensions[2]-0.08)/2)+0.08)*2.54))
+    phyla <- levels(taxa.id$phylum)
+    phyla.cols <- rainbow(length(phyla))
+    phykey <- data.frame(phy.num=1:length(phyla), abbr=substr(phyla, 1, 3), phyla=phyla)  #re-assign the 'phy.num' variable to different phyla to change the order for which phyla are plotted
+    PHY <- data.frame(taxonID=taxa.id$taxon, phyla=taxa.id$phylum)
+    for (i in 1:dim(PHY)[1]){
+      PHY$abbr[i] <- as.character(phykey$abbr[phykey$phyla == PHY$phyla[i]])
+      PHY$phy.num[i] <- phykey$phy.num[phykey$phyla == PHY$phyla[i]]
+    }
+    PHY$abbr <- factor(PHY$abbr)
+    y.min <- min(all.comparisons$r.boot.median, na.rm=TRUE)
+    y.max <- max(all.comparisons$r.boot.median, na.rm=TRUE)
+
+    r.by.phylum.add.panel <- function(comparisonID, y.axis, x.axis.lab=FALSE, overlay=FALSE){
+      inds <- all.comparisons$comparisonID == comparisonID
+      if (overlay != TRUE){
+        plot(y=rep(x.max, length(phykey$abbr)), x=1:length(phykey$abbr), type="n", bty="n", xlab="", ylab="", xaxt="n", yaxt="n", ylim=c(y.min, y.max), main="")
+      }
+      for (p in 1:length(phykey$abbr)){
+        AT <- unique(PHY$phy.num[PHY$abbr == phykey$abbr[p]])
+        LAB <- phykey$abbr[p]
+        y <- all.comparisons$r.boot.median[inds & all.comparisons$taxonID %in% PHY$taxonID[PHY$abbr == phykey$abbr[p]]]
+        x <- rep(AT, length(y))
+        N <- length(y)
+        boxplot(y~x, add=TRUE, at=AT, bty="l", xlab="", ylab="", xaxt="n", yaxt="n", col="gray96", outpch=21, medlwd=2, boxcol=phyla.cols[p], medcol=phyla.cols[p], whiskcol=phyla.cols[p], staplecol=phyla.cols[p], outcol=phyla.cols[p], outbg="gray96", boxwex=0.85, cex=0.4, outline=TRUE, frame=FALSE)
+        par(xpd=NA)
+        text(x=x, y=max(y, na.rm=TRUE)+0.01, labels=N, adj=c(0.5,0), cex=0.45, col="gray60")
+        par(xpd=FALSE)
+      }
+      axis(side=1, at=c(x.min, x.max)*1000, labels=FALSE, tck=0)
+       if (x.axis.lab == TRUE){
+        par(mgp=c(3,0.5,0))				  #set spacing for the x-axis labels (the second value)
+        axis(side=1, at=1:length(phykey$abbr), labels=phykey$abbr, tck=-0.015, las=3, cex.axis=0.6)
+      }
+      else {
+        par(mgp=c(3,0,0))				  #set spacing for the x-axis labels (the second value)
+        axis(side=1, at=1:length(phykey$abbr), labels=FALSE, tck=-0.015, las=1, cex.axis=0.6)
+      }
+      if (y.axis == TRUE){
+        par(mgp=c(3,0.45,0))			#set spacing for the y-axis labels (the second value)
+        axis(side=2, at=c(-1000, 1000), labels=FALSE, tck=0)
+      }
+    }
+
+    par(mai=c(0.27,0.52,0.1,0.05), cex=1, mex=0.75)
+    r.by.phylum.add.panel(comparisonID=1, y.axis=TRUE, x.axis.lab=FALSE)
+    par(mgp=c(3,0.45,0))			#set spacing for the y-axis labels (the second value)
+    axis(side=2, tck=-0.015, las=1, cex.axis=0.6)
+    mtext(expression(paste(italic(r), " (day"^-1, ")", sep="")), side=2, line=1.95, cex=0.75)
+    text(x=1*1.03, y=y.max*1.01, labels="Week 1", adj=c(0,1), cex=0.6)
+    text(x=1*1.03, y=y.max*0.95, labels="control", adj=c(0,1), cex=0.6)
+    text(x=1*1.03, y=y.max*0.89, labels=expression(paste(""^18, "O", sep="")), adj=c(0,1), cex=0.6)
+    par(xpd=NA)
+    segments(x0=1-(13*0.04), y0=0, x1=30.5, y1=0, col="black", lty=2)
+    par(xpd=FALSE)
+    r.by.phylum.add.panel(comparisonID=1, y.axis=TRUE, x.axis.lab=FALSE, overlay=TRUE)
+
+    par(mai=c(0.27,0.25,0.1,0.05), cex=1, mex=0.75)
+    r.by.phylum.add.panel(comparisonID=2, y.axis=FALSE, x.axis.lab=FALSE)
+    text(x=1*1.03, y=y.max*1.01, labels="Week 1", adj=c(0,1), cex=0.6)
+    text(x=1*1.03, y=y.max*0.95, labels="added carbon", adj=c(0,1), cex=0.6)
+    text(x=1*1.03, y=y.max*0.89, labels=expression(paste(""^18, "O", sep="")), adj=c(0,1), cex=0.6)
+
+    par(mai=c(0.44,0.52,0.1,0.05), cex=1, mex=0.75)
+    r.by.phylum.add.panel(comparisonID=5, y.axis=TRUE, x.axis.lab=TRUE)
+    par(mgp=c(3,0.45,0))			#set spacing for the y-axis labels (the second value)
+    axis(side=2, tck=-0.015, las=1, cex.axis=0.6)
+    mtext(expression(paste(italic(r), " (day"^-1, ")", sep="")), side=2, line=1.95, cex=0.75)
+    text(x=1*1.03, y=y.max*1.01, labels="Week 6", adj=c(0,1), cex=0.6)
+    text(x=1*1.03, y=y.max*0.95, labels="control", adj=c(0,1), cex=0.6)
+    text(x=1*1.03, y=y.max*0.89, labels=expression(paste(""^18, "O", sep="")), adj=c(0,1), cex=0.6)
+    par(xpd=NA)
+    segments(x0=1-(13*0.04), y0=0, x1=30.5, y1=0, col="black", lty=2)
+    par(xpd=FALSE)
+    r.by.phylum.add.panel(comparisonID=5, y.axis=TRUE, x.axis.lab=TRUE, overlay=TRUE)
+
+    par(mai=c(0.44,0.25,0.1,0.05), cex=1, mex=0.75)
+    r.by.phylum.add.panel(comparisonID=6, y.axis=FALSE, x.axis.lab=TRUE)
+    text(x=1*1.03, y=y.max*1.01, labels="Week 6", adj=c(0,1), cex=0.6)
+    text(x=1*1.03, y=y.max*0.95, labels="added carbon", adj=c(0,1), cex=0.6)
+    text(x=1*1.03, y=y.max*0.89, labels=expression(paste(""^18, "O", sep="")), adj=c(0,1), cex=0.6)
+    par(xpd=NA)
+    legend(x=7, y=1.2*y.max, xjust=0, yjust=1, legend=phyla, bty="n", text.col=phyla.cols, cex=0.5)
+    par(xpd=FALSE)
+
+    dev.off()
+
+
+#_3c_Determine whether any taxa that grew on glucose did not grow in the presence of glucose (ideally, there shouldn't be any):
   #Week 1: calculate the number of taxa that grew, grew with priming, grew on glucose with priming:
     #Total number of taxa:
     N.taxa <- length(levels(factor(all.comparisons$taxonID[all.comparisons$comparisonID %in% c(1,2,3)])))
