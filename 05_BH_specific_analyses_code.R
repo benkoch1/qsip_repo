@@ -739,6 +739,11 @@
     setdiff(w6.glucose.growers, w6.control.growers)  #In week 6, there were 3 taxa that grew on added glucose but did not grow in the control treatment (no added carbon)
 
 
+#_4a_Calculate sum of carbon flux across taxa (to see how this compares to measured rates of soil respiration):
+  #(units of flux in the all.comparisons data.frame are in pg C g soil-1 day-1)
+  #NOTE: flux units are converted to ngC g soil-1 day-1 below:
+  Tcompare
+  tapply(all.comparisons$f.boot.median, all.comparisons$comparisonID, sum, na.rm=TRUE)*(1/1000)
 
 
 
