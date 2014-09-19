@@ -741,13 +741,62 @@
 
 #_4a_Calculate sum of carbon flux across taxa (to see how this compares to measured rates of soil respiration):
   #(units of flux in the all.comparisons data.frame are in pg C g soil-1 day-1)
-  #NOTE: flux units are converted to ngC g soil-1 day-1 below:
-  Tcompare
-  tapply(all.comparisons$f.boot.median, all.comparisons$comparisonID, sum, na.rm=TRUE)*(1/1000)
+  #First, a quick and dirty way: look at sum of bootstrapped medians:
+    #NOTE: flux units are converted to ngC g soil-1 day-1 below:
+    Tcompare
+    tapply(all.comparisons$f.boot.median, all.comparisons$comparisonID, sum, na.rm=TRUE)*(1/1000)
 
+  #Next, construct CI's for the total C flux:
+    #Read in the bootstrapped C fluxes calculated earlier:
+    C.flux.boots <- read.table("qSIP_output/bootstrapped_C_fluxes.txt", header=TRUE, sep="")
+    names(C.flux.boots)
+    dim(C.flux.boots)
+    
+    inds1 <- C.flux.boots$comparisonID == 1            #growth in control treatment (week 1)
+    inds2 <- C.flux.boots$comparisonID == 2            #growth with priming (week 1)
+    inds3 <- C.flux.boots$comparisonID == 3            #growth on glucose with priming (week 1)
+    inds5 <- C.flux.boots$comparisonID == 5            #growth in control treatment (week 6)
+    inds6 <- C.flux.boots$comparisonID == 6            #growth with priming (week 6)
+    inds7 <- C.flux.boots$comparisonID == 7            #growth on glucose with priming (week 6)
 
+    #Create a dataframe for all assemblage-wide C-fluxes (ng C g soil-1 day-1):
+    C.flux.assemblage <- data.frame(comparisonID=numeric(6), percentile05=numeric(6), percentile50=numeric(6), percentile95=numeric(6))
 
+    #Week 1, Control, 18O
+    C.f.boots.1 <- as.numeric(apply(C.flux.boots[inds1,5:dim(C.flux.boots)[2]], 2, sum, na.rm=TRUE))
+    C.flux.assemblage[1,2:4] <- (1/1000)*quantile(C.f.boots.1, probs=c(0.05, 0.50, 0.95), na.rm=TRUE)   #NOTE: flux units are converted to ngC g soil-1 day-1 here
+    C.flux.assemblage[1,1] <- unique(C.flux.boots$comparisonID[inds1])
+    
+    #Week 1, added carbon, 18O
+    C.f.boots.2 <- as.numeric(apply(C.flux.boots[inds2,5:dim(C.flux.boots)[2]], 2, sum, na.rm=TRUE))
+    C.flux.assemblage[2,2:4] <- (1/1000)*quantile(C.f.boots.2, probs=c(0.05, 0.50, 0.95), na.rm=TRUE)   #NOTE: flux units are converted to ngC g soil-1 day-1 here
+    C.flux.assemblage[2,1] <- unique(C.flux.boots$comparisonID[inds2])
+ 
+    #Week 1, added carbon, 13C
+    C.f.boots.3 <- as.numeric(apply(C.flux.boots[inds3,5:dim(C.flux.boots)[2]], 2, sum, na.rm=TRUE))
+    C.flux.assemblage[3,2:4] <- (1/1000)*quantile(C.f.boots.3, probs=c(0.05, 0.50, 0.95), na.rm=TRUE)   #NOTE: flux units are converted to ngC g soil-1 day-1 here
+    C.flux.assemblage[3,1] <- unique(C.flux.boots$comparisonID[inds3])
+ 
+    #Week 6, Control, 18O
+    C.f.boots.5 <- as.numeric(apply(C.flux.boots[inds5,5:dim(C.flux.boots)[2]], 2, sum, na.rm=TRUE))
+    C.flux.assemblage[4,2:4] <- (1/1000)*quantile(C.f.boots.5, probs=c(0.05, 0.50, 0.95), na.rm=TRUE)   #NOTE: flux units are converted to ngC g soil-1 day-1 here
+    C.flux.assemblage[4,1] <- unique(C.flux.boots$comparisonID[inds5])
+ 
+    #Week 6, added carbon, 18O
+    C.f.boots.6 <- as.numeric(apply(C.flux.boots[inds6,5:dim(C.flux.boots)[2]], 2, sum, na.rm=TRUE))
+    C.flux.assemblage[5,2:4] <- (1/1000)*quantile(C.f.boots.6, probs=c(0.05, 0.50, 0.95), na.rm=TRUE)   #NOTE: flux units are converted to ngC g soil-1 day-1 here
+    C.flux.assemblage[5,1] <- unique(C.flux.boots$comparisonID[inds6])
+ 
+    #Week 6, added carbon, 13C
+    C.f.boots.7 <- as.numeric(apply(C.flux.boots[inds7,5:dim(C.flux.boots)[2]], 2, sum, na.rm=TRUE))
+    C.flux.assemblage[6,2:4] <- (1/1000)*quantile(C.f.boots.7, probs=c(0.05, 0.50, 0.95), na.rm=TRUE)   #NOTE: flux units are converted to ngC g soil-1 day-1 here
+    C.flux.assemblage[6,1] <- unique(C.flux.boots$comparisonID[inds7])
+  
+    C.flux.assemblage <- data.frame(comparisonID=C.flux.assemblage[,1], week=c(1,1,1,6,6,6), tmt=c("control","added carbon","added carbon","control","added carbon","added carbon"), isotope=c("18O","18O","13C","18O","18O","13C"), C.flux.assemblage[,2:4])
+    C.flux.assemblage
 
+    #Write the results (all.comparisons) to a text file:
+    write.table(C.flux.assemblage, "qSIP_output/assemblage_C_fluxes.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
 
 
 
