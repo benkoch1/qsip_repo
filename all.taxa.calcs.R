@@ -70,6 +70,9 @@ all.taxa.calcs <- function(X.all, comparisons, M.soil, vars=c("taxon", "density.
   #Create an empty data frame for the output:
   info <- data.frame(matrix(nrow=0, ncol=36))
   
+  #Create an empty data frame for the bootstrapped C flux output:
+  C.flux.boots <- data.frame(matrix(nrow=0, ncol=draws+4))
+  
   #Establish the number of comparisons and the number of treatments and the number of taxa:
   N.comparisons <- length(levels(factor(comparisons$comparisonID)))
   N.treatments <- length(levels(factor(X.all[,vars[5]])))   #Note: could make this faster by only calculating bootstrap indices for the treatments listed in the 'comparisons' dataframe, rather than all treatments in the original data
@@ -191,6 +194,17 @@ all.taxa.calcs <- function(X.all, comparisons, M.soil, vars=c("taxon", "density.
         r.out <- r.calc(X.light=X.light, X.heavy=X.heavy, boot.out.light=boot.out.light, boot.out.heavy=boot.out.heavy, MW.out=MW.out, iso.compare=iso.compare, days=days, var=vars[5], growth.model=growth.model, prop.O.from.water=prop.O.from.water, CI=CI)
         f.out <- f.calc(X.light=X.light, X.heavy=X.heavy, boot.out.light=boot.out.light, boot.out.heavy=boot.out.heavy, MW.out=MW.out, iso.compare=iso.compare, days=days, var=vars[5], growth.model=growth.model, prop.O.from.water=prop.O.from.water, copies.cell=copies.cell, pgC.cell=pgC.cell, CI=CI)
 
+        #Write the vector of bootstrapped C fluxes to an output dataframe to enable calculating assemblage-level C flux:
+        f.to.add <- data.frame(matrix(nrow=1, ncol=draws+4))
+        f.to.add[1] <- levels(X.all[,vars[1]])[i]
+        f.to.add[2] <- comparisons$comparisonID[c]
+        f.to.add[3] <- as.character(comparisons$trt.code.1[c])
+        f.to.add[4] <- as.character(comparisons$trt.code.2[c])
+        f.to.add[5:dim(f.to.add)[2]] <- f.out$boot.f
+        names(f.to.add) <- c("taxonID", "comparisonID", "trt.code.1", "trt.code.2", paste("f", 1:draws, sep=""))
+        
+        C.flux.boots <- rbind(C.flux.boots, f.to.add)
+
         #Write the appropriate output values for the current taxon-comparison to a data frame:
         info.to.add <- data.frame(
                           taxonID=levels(X.all[,vars[1]])[i],
@@ -239,7 +253,14 @@ all.taxa.calcs <- function(X.all, comparisons, M.soil, vars=c("taxon", "density.
       }
     }
   }
-  #Convert appropriate variables to factors:
+  #Convert appropriate variables in 'C.flux.boots' to factors:
+  C.flux.boots$taxonID <- factor(C.flux.boots$taxonID)
+  C.flux.boots$trt.code.1 <- factor(C.flux.boots$trt.code.1)
+  C.flux.boots$trt.code.2 <- factor(C.flux.boots$trt.code.2)
+  #Export the C flux bootstrapped estimates to a text file:
+  write.table(C.flux.boots, "qSIP_output/bootstrapped_C_fluxes.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
+  
+  #Convert appropriate variables in 'info' to factors:
   info$taxonID <- factor(info$taxonID)
   info$trt.code.1 <- factor(info$trt.code.1)
   info$trt.code.2 <- factor(info$trt.code.2)
