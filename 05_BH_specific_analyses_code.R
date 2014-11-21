@@ -799,10 +799,40 @@
     write.table(C.flux.assemblage, "qSIP_output/assemblage_C_fluxes.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
 
 
+#_4b_Calculate average carbon flux across all taxa (across all bootstrapped estimates):
+  #(units of flux in the C.flux.boots data.frame are in pg C g soil-1 day-1)
+    mean(unlist(C.flux.boots[C.flux.boots$comparisonID == 1, (5:dim(C.flux.boots)[2])]), na.rm=TRUE)
+    mean(unlist(C.flux.boots[C.flux.boots$comparisonID == 2, (5:dim(C.flux.boots)[2])]), na.rm=TRUE)
+    median(unlist(C.flux.boots[C.flux.boots$comparisonID == 1, (5:dim(C.flux.boots)[2])]), na.rm=TRUE)
+    median(unlist(C.flux.boots[C.flux.boots$comparisonID == 2, (5:dim(C.flux.boots)[2])]), na.rm=TRUE)
 
+#_4c_Calculate indirect effect of added carbon on C flux:
+  #increase in carbon flux due to added glucose minus the 13C-based carbon flux
+  #(units of flux in the C.flux.boots data.frame are in pg C g soil-1 day-1)
+    #increase in carbon flux due to added glucose:
+    C.flux.boots[C.flux.boots$comparisonID == 2, (5:dim(C.flux.boots)[2])] - C.flux.boots[C.flux.boots$comparisonID == 1, (5:dim(C.flux.boots)[2])]
+    #13C-based carbon flux:
+    C.flux.boots[C.flux.boots$comparisonID == 3, (5:dim(C.flux.boots)[2])]
+    #indirect effect of added carbon on C flux:
+    C.flux.indirect.taxa <- data.frame(taxonID=rep(NA, length(C.flux.boots$taxonID[C.flux.boots$comparisonID == 1])), f.mean=rep(NA, length(C.flux.boots$taxonID[C.flux.boots$comparisonID == 1])), f.median=rep(NA, length(C.flux.boots$taxonID[C.flux.boots$comparisonID == 1])), f.CI.05=rep(NA, length(C.flux.boots$taxonID[C.flux.boots$comparisonID == 1])), f.CI.95=rep(NA, length(C.flux.boots$taxonID[C.flux.boots$comparisonID == 1])))
+    C.flux.indirect.taxa$taxonID <- C.flux.boots$taxonID[C.flux.boots$comparisonID == 1]
+    #mean for all taxa:
+    C.flux.indirect.taxa$f.mean <- as.numeric(apply((C.flux.boots[C.flux.boots$comparisonID == 2, (5:dim(C.flux.boots)[2])] - C.flux.boots[C.flux.boots$comparisonID == 1, (5:dim(C.flux.boots)[2])]) - C.flux.boots[C.flux.boots$comparisonID == 3, (5:dim(C.flux.boots)[2])], 1, mean, na.rm=TRUE))
+    #median for all taxa:
+    C.flux.indirect.taxa$f.median <- as.numeric(apply((C.flux.boots[C.flux.boots$comparisonID == 2, (5:dim(C.flux.boots)[2])] - C.flux.boots[C.flux.boots$comparisonID == 1, (5:dim(C.flux.boots)[2])]) - C.flux.boots[C.flux.boots$comparisonID == 3, (5:dim(C.flux.boots)[2])], 1, median, na.rm=TRUE))
+    #CIs for all taxa:
+    C.flux.indirect.taxa$f.CI.05 <- as.numeric(apply((C.flux.boots[C.flux.boots$comparisonID == 2, (5:dim(C.flux.boots)[2])] - C.flux.boots[C.flux.boots$comparisonID == 1, (5:dim(C.flux.boots)[2])]) - C.flux.boots[C.flux.boots$comparisonID == 3, (5:dim(C.flux.boots)[2])], 1, quantile, probs=0.05, na.rm=TRUE))
+    C.flux.indirect.taxa$f.CI.95 <- as.numeric(apply((C.flux.boots[C.flux.boots$comparisonID == 2, (5:dim(C.flux.boots)[2])] - C.flux.boots[C.flux.boots$comparisonID == 1, (5:dim(C.flux.boots)[2])]) - C.flux.boots[C.flux.boots$comparisonID == 3, (5:dim(C.flux.boots)[2])], 1, quantile, probs=0.95, na.rm=TRUE))
+    C.flux.indirect.taxa
 
-
-
-
-
+    #Create phylum means & medians of taxon medians (ROUGH):
+    C.flux.indirect.phyla <- data.frame(phylum=rep(NA, length(levels(taxa.id$phylum))), f.mean=rep(NA, length(levels(taxa.id$phylum))), f.median=rep(NA, length(levels(taxa.id$phylum))))
+    for (p in 1:length(levels(taxa.id$phylum))){
+      taxa.in.phylum <- taxa.id$taxon[taxa.id$phylum == levels(taxa.id$phylum)[p]]
+      C.flux.indirect.phyla$phylum[p] <- levels(taxa.id$phylum)[p]
+      C.flux.indirect.phyla$f.mean[p] <- mean(C.flux.indirect.taxa$f.median[C.flux.indirect.taxa$taxonID %in% taxa.in.phylum], na.rm=TRUE)
+      C.flux.indirect.phyla$f.median[p] <- median(C.flux.indirect.taxa$f.median[C.flux.indirect.taxa$taxonID %in% taxa.in.phylum], na.rm=TRUE)
+    }
+    C.flux.indirect.phyla
+    plot(x=c(1:length(C.flux.indirect.phyla$phylum)), y=C.flux.indirect.phyla$f.median[order(C.flux.indirect.phyla$f.median, decreasing=TRUE)])
 
