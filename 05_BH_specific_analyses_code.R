@@ -1,6 +1,10 @@
 # This code performs additional analyses and creates additional graphs for the BH_qSIP dataset
 
 
+#Import colors for phyla for use below:
+  cols.for.phyla <- read.table("qSIP_data/BH_PhylaColors.txt", header=T, sep="\t", comment.char="")
+
+
 #_1a_Create a refined plot containing both wad.diff and ape (Weeks 1 & 6):
   #first, determine the empirical relationship between wad.diff and ape for 13C and 18O comparisons:
     plot(y=all.comparisons$wad.diff.obs, x=all.comparisons$ape.obs) #includes both 18O and 13C comparisons
@@ -142,7 +146,8 @@
     # pdf(file="qSIP_output/Figures/_Pretty_waddiff&ape_Week1.pdf", width=dimensions[1], height=dimensions[2])
     layout(mat=matrix(c(1,2,3), 1, 3, byrow=TRUE), widths=c(1/3,1/3,1/3))
     phyla <- levels(data.melted$phylum)
-    phyla.cols <- rainbow(length(phyla))
+    # phyla.cols <- rainbow(length(phyla))
+    phyla.cols <- unique(cols.for.phyla$col2)
     x.min <- min(all.comparisons$wad.diff.boot.CI.L[all.comparisons$comparisonID %in% c(1,2,3)], na.rm=TRUE)
     x.max <- max(all.comparisons$wad.diff.boot.CI.U[all.comparisons$comparisonID %in% c(1,2,3)], na.rm=TRUE)
     AT.ape.18O <- format(seq(-0.4, 0.6, 0.2), digits=1)
@@ -190,7 +195,7 @@
     text(x=x.min*1.03, y=130*1.01, labels="control", adj=c(0,1), cex=0.6)
     text(x=x.min*1.03, y=130*0.95, labels=expression(paste(""^18, "O", sep="")), adj=c(0,1), cex=0.6)
     par(xpd=NA)
-    legend(x=0.033, y=0.88*130, xjust=0.5, yjust=1, legend=phyla, bty="n", text.col=phyla.cols, cex=0.6)
+    legend(x=0.033, y=0.88*130, xjust=0.5, yjust=1, legend=phyla, bty="n", text.col=as.character(phyla.cols), cex=0.6)
     par(xpd=FALSE)
     par(mai=c(0.44,0.25,0.44,0.05), cex=1, mex=0.75)
     wad.diff.add.panel(comparisonID=2, AT.iso=AT.18O, y.axis=FALSE)
