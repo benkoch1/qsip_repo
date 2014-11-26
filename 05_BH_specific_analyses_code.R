@@ -143,11 +143,11 @@
     dev.off()
     dimensions <- c((18.3/2.54), (7.726101/2.54))
     dev.new(width=dimensions[1], height=dimensions[2])
-    # pdf(file="qSIP_output/Figures/_Pretty_waddiff&ape_Week1.pdf", width=dimensions[1], height=dimensions[2])
+    # pdf(file="qSIP_output/Figures/_Pretty_waddiff&ape_Week1_colorbrewer.pdf", width=dimensions[1], height=dimensions[2])
     layout(mat=matrix(c(1,2,3), 1, 3, byrow=TRUE), widths=c(1/3,1/3,1/3))
     phyla <- levels(data.melted$phylum)
     # phyla.cols <- rainbow(length(phyla))
-    phyla.cols <- unique(cols.for.phyla$col2)
+    phyla.cols <- cols.for.phyla$col
     x.min <- min(all.comparisons$wad.diff.boot.CI.L[all.comparisons$comparisonID %in% c(1,2,3)], na.rm=TRUE)
     x.max <- max(all.comparisons$wad.diff.boot.CI.U[all.comparisons$comparisonID %in% c(1,2,3)], na.rm=TRUE)
     AT.ape.18O <- format(seq(-0.4, 0.6, 0.2), digits=1)
@@ -167,8 +167,8 @@
         mids <- curr.comp.ranked$wad.diff.boot.median[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
         lowers <- curr.comp.ranked$wad.diff.boot.CI.L[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
         uppers <- curr.comp.ranked$wad.diff.boot.CI.U[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
-        points(x=mids, y=tax.nums, pch=21, cex=0.4, col=phyla.cols[p], bg=phyla.cols[p])
-        arrows(x0=lowers, y0=tax.nums, x1=uppers, y1=tax.nums, length=0, angle=90, code=3, col=phyla.cols[p])
+        points(x=mids, y=tax.nums, pch=21, cex=0.4, col=as.character(phyla.cols)[p], bg=as.character(phyla.cols)[p])
+        arrows(x0=lowers, y0=tax.nums, x1=uppers, y1=tax.nums, length=0, angle=90, code=3, col=as.character(phyla.cols)[p])
       }
       axis(side=1, at=c(x.min, x.max)*1000, labels=FALSE, tck=0)
       axis(side=3, at=c(x.min, x.max)*1000, labels=FALSE, tck=0)
