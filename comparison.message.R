@@ -24,11 +24,11 @@ comparison.message <- function(X.light, X.heavy, boot.out.light, boot.out.heavy,
     message <- "none"
   }
   else if (length(g1.reps.NAs) != 0 & length(g2.reps.NAs) == 0){
-    message <- paste("Warning: no occurrences in rep ", paste(g1.reps.NAs, collapse=" & "), " (", X.light[1,var], ")", sep="")
+    message <- paste("Warning: no occurrences in rep ", paste(g1.reps.NAs, collapse=" & "), " (", paste(unique(X.light[,var]), collapse="/"), ")", sep="")
   }
   else if (length(g1.reps.NAs) == 0 & length(g2.reps.NAs) != 0){
-    message <- paste("Warning: no occurrences in rep ", paste(g2.reps.NAs, collapse=" & "), " (", X.heavy[1,var], ")", sep="")
+    message <- paste("Warning: no occurrences in rep ", paste(g2.reps.NAs, collapse=" & "), " (", paste(unique(X.heavy[,var]), ")", sep="")
   }
-  else  message <- paste("Warning: no occurrences in rep ", paste(g1.reps.NAs, collapse=" & "), " (", X.light[1,var], ") and rep ", paste(g2.reps.NAs, collapse=" & "), " (", X.heavy[1,var], ")", sep="")
+  else  message <- paste("Warning: no occurrences in rep ", paste(g1.reps.NAs, collapse=" & "), " (", paste(unique(X.light[,var]), ") and rep ", paste(g2.reps.NAs, collapse=" & "), " (", paste(unique(X.heavy[,var]), ")", sep="")
   message
 }
