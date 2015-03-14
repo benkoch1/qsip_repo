@@ -258,6 +258,7 @@ all.taxa.calcs <- function(X.all, comparisons, M.soil, vars=c("taxon", "density.
   C.flux.boots$trt.code.1 <- factor(C.flux.boots$trt.code.1)
   C.flux.boots$trt.code.2 <- factor(C.flux.boots$trt.code.2)
   #Export the C flux bootstrapped estimates to a text file:
+  dir.create(path=paste(getwd(), "/qSIP_output", sep=""), showWarnings=FALSE)
   write.table(C.flux.boots, "qSIP_output/bootstrapped_C_fluxes.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
   
   #Convert appropriate variables in 'info' to factors:
