@@ -111,7 +111,7 @@ all.taxa.calcs <- function(X.all, comparisons, M.soil, vars=c("taxon", "density.
     if (is.na(iso.compare)){}
     else{
       #Get a vector of codes for the treatments that are to be used as 'reference' treatments (without heavy isotopes) in the current comparison:
-      raw.trt.refs <- comparisons$trt.refs[1]
+      raw.trt.refs <- comparisons$trt.refs[c]
       pattern <- "([[:space:]]*(,|;)[[:space:]]*)|([[:space:]]+)"
       m <- gregexpr(pattern, raw.trt.refs, perl=TRUE)
       trt.refs <- unlist(regmatches(raw.trt.refs, m, invert=TRUE))
