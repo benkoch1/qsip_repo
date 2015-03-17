@@ -10,7 +10,9 @@
 #     draws: number of bootstrap iterations; default is 1000
 #     -------------------------------------------------------
 #     output: 
-#     list of:  boot.wads: bootstrapped weighted-average densities (vector of length=draws)
+#     list of:  boot.tot.copies: matrix (draws x number of replicates) of randomly sampled total copies per tube that comprise each bootstrap sample
+#               boot.g.soil: matrix (draws x number of replicates) of randomly sampled grams of soil per tube that comprise each bootstrap sample
+#               boot.wads: bootstrapped weighted-average densities (vector of length=draws)
 #               obs.wads: data frame of observed weighted average density for each replicate
 #               obs.wad.mean: mean of observed weighted average density for each replicate (single value)
 #               boot.wads.mean: mean of bootstrapped weighted average densities (single value)
