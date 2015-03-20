@@ -70,8 +70,8 @@ all.taxa.calcs <- function(X.all, comparisons, M.soil, vars=c("taxon", "density.
   #Create an empty data frame for the output:
   info <- data.frame(matrix(nrow=0, ncol=36))
   
-  #Create an empty data frame for the bootstrapped C flux output:
-  C.flux.boots <- data.frame(matrix(nrow=0, ncol=draws+4))
+  #Create empty data frames for the bootstrapped C flux and bootstrapped growth rate outputs, and also the bootstrapped ape, wad.diff, wad2, and wad1 values:
+  C.flux.boots <- r.boots <- ape.boots <- wad.diff.boots <- wad2.boots <- wad1.boots <- data.frame(matrix(nrow=0, ncol=draws+4))
   
   #Establish the number of comparisons and the number of treatments and the number of taxa:
   N.comparisons <- length(levels(factor(comparisons$comparisonID)))
@@ -194,21 +194,36 @@ all.taxa.calcs <- function(X.all, comparisons, M.soil, vars=c("taxon", "density.
         r.out <- r.calc(X.light=X.light, X.heavy=X.heavy, boot.out.light=boot.out.light, boot.out.heavy=boot.out.heavy, MW.out=MW.out, iso.compare=iso.compare, days=days, var=vars[5], growth.model=growth.model, prop.O.from.water=prop.O.from.water, CI=CI)
         f.out <- f.calc(X.light=X.light, X.heavy=X.heavy, boot.out.light=boot.out.light, boot.out.heavy=boot.out.heavy, MW.out=MW.out, iso.compare=iso.compare, days=days, var=vars[5], growth.model=growth.model, prop.O.from.water=prop.O.from.water, copies.cell=copies.cell, pgC.cell=pgC.cell, CI=CI)
 
-        #Write the vector of bootstrapped C fluxes to an output dataframe to enable calculating assemblage-level C flux:
-        f.to.add <- data.frame(matrix(nrow=1, ncol=draws+4))
-        f.to.add[1] <- levels(X.all[,vars[1]])[i]
-        f.to.add[2] <- comparisons$comparisonID[c]
-        f.to.add[3] <- as.character(comparisons$trt.code.1[c])
-        f.to.add[4] <- as.character(comparisons$trt.code.2[c])
+        #Write the vector of bootstrapped C fluxes and bootstrapped growth rates (and bootstrapped ape, wad.diff, wad2, & wad1) to output dataframes to enable downstream calculations (such as assemblage-level C flux):
+        f.to.add <- r.to.add <- ape.to.add <- wad.diff.to.add <- wad2.to.add <- wad1.to.add <- data.frame(matrix(nrow=1, ncol=draws+4))
+        f.to.add[1] <- r.to.add[1] <- ape.to.add[1] <- wad.diff.to.add[1] <- wad2.to.add[1] <- wad1.to.add[1] <- levels(X.all[,vars[1]])[i]
+        f.to.add[2] <- r.to.add[2] <- ape.to.add[2] <- wad.diff.to.add[2] <- wad2.to.add[2] <- wad1.to.add[2] <- as.character(comparisons$comparisonID[c])
+        f.to.add[3] <- r.to.add[3] <- ape.to.add[3] <- wad.diff.to.add[3] <- wad2.to.add[3] <- wad1.to.add[3] <- as.character(comparisons$trt.code.1[c])
+        f.to.add[4] <- r.to.add[4] <- ape.to.add[4] <- wad.diff.to.add[4] <- wad2.to.add[4] <- wad1.to.add[4] <- as.character(comparisons$trt.code.2[c])
+        wad1.to.add[5:dim(wad1.to.add)[2]] <- diff.wad.out$boot.wads1
+        wad2.to.add[5:dim(wad2.to.add)[2]] <- diff.wad.out$boot.wads2
+        wad.diff.to.add[5:dim(wad.diff.to.add)[2]] <- diff.wad.out$boot.diffs
+        ape.to.add[5:dim(ape.to.add)[2]] <- ape.out$boot.apes
+        r.to.add[5:dim(r.to.add)[2]] <- r.out$boot.r
         f.to.add[5:dim(f.to.add)[2]] <- f.out$boot.f
+        names(wad1.to.add) <- c("taxonID", "comparisonID", "trt.code.1", "trt.code.2", paste("wad1.", 1:draws, sep=""))
+        names(wad2.to.add) <- c("taxonID", "comparisonID", "trt.code.1", "trt.code.2", paste("wad2.", 1:draws, sep=""))
+        names(wad.diff.to.add) <- c("taxonID", "comparisonID", "trt.code.1", "trt.code.2", paste("wad.diff", 1:draws, sep=""))
+        names(ape.to.add) <- c("taxonID", "comparisonID", "trt.code.1", "trt.code.2", paste("ape", 1:draws, sep=""))
+        names(r.to.add) <- c("taxonID", "comparisonID", "trt.code.1", "trt.code.2", paste("r", 1:draws, sep=""))
         names(f.to.add) <- c("taxonID", "comparisonID", "trt.code.1", "trt.code.2", paste("f", 1:draws, sep=""))
         
+        wad1.boots <- rbind(wad1.boots, wad1.to.add)
+        wad2.boots <- rbind(wad2.boots, wad2.to.add)
+        wad.diff.boots <- rbind(wad.diff.boots, wad.diff.to.add)
+        ape.boots <- rbind(ape.boots, ape.to.add)
+        r.boots <- rbind(r.boots, r.to.add)
         C.flux.boots <- rbind(C.flux.boots, f.to.add)
 
         #Write the appropriate output values for the current taxon-comparison to a data frame:
         info.to.add <- data.frame(
                           taxonID=levels(X.all[,vars[1]])[i],
-                          comparisonID=comparisons$comparisonID[c],
+                          comparisonID=as.character(comparisons$comparisonID[c]),
                           trt.code.1=as.character(comparisons$trt.code.1[c]),
                           trt.code.2=as.character(comparisons$trt.code.2[c]),
 
@@ -253,16 +268,43 @@ all.taxa.calcs <- function(X.all, comparisons, M.soil, vars=c("taxon", "density.
       }
     }
   }
-  #Convert appropriate variables in 'C.flux.boots' to factors:
+  #Convert appropriate variables in 'C.flux.boots' and in 'r.boots' (and 'ape.boots', 'wad.diff.boots', 'wad2.boots', 'wad1.boots') to factors:
+  wad1.boots$taxonID <- factor(wad1.boots$taxonID)
+  wad1.boots$comparisonID <- factor(wad1.boots$comparisonID)
+  wad1.boots$trt.code.1 <- factor(wad1.boots$trt.code.1)
+  wad1.boots$trt.code.2 <- factor(wad1.boots$trt.code.2)
+  wad2.boots$taxonID <- factor(wad2.boots$taxonID)
+  wad2.boots$comparisonID <- factor(wad2.boots$comparisonID)
+  wad2.boots$trt.code.1 <- factor(wad2.boots$trt.code.1)
+  wad2.boots$trt.code.2 <- factor(wad2.boots$trt.code.2)
+  wad.diff.boots$taxonID <- factor(wad.diff.boots$taxonID)
+  wad.diff.boots$comparisonID <- factor(wad.diff.boots$comparisonID)
+  wad.diff.boots$trt.code.1 <- factor(wad.diff.boots$trt.code.1)
+  wad.diff.boots$trt.code.2 <- factor(wad.diff.boots$trt.code.2)
+  ape.boots$taxonID <- factor(ape.boots$taxonID)
+  ape.boots$comparisonID <- factor(ape.boots$comparisonID)
+  ape.boots$trt.code.1 <- factor(ape.boots$trt.code.1)
+  ape.boots$trt.code.2 <- factor(ape.boots$trt.code.2)
+  r.boots$taxonID <- factor(r.boots$taxonID)
+  r.boots$comparisonID <- factor(r.boots$comparisonID)
+  r.boots$trt.code.1 <- factor(r.boots$trt.code.1)
+  r.boots$trt.code.2 <- factor(r.boots$trt.code.2)
   C.flux.boots$taxonID <- factor(C.flux.boots$taxonID)
+  C.flux.boots$comparisonID <- factor(C.flux.boots$comparisonID)
   C.flux.boots$trt.code.1 <- factor(C.flux.boots$trt.code.1)
   C.flux.boots$trt.code.2 <- factor(C.flux.boots$trt.code.2)
-  #Export the C flux bootstrapped estimates to a text file:
+  #Export the C flux bootstrapped estimates and growth rate bootstrapped estimates (and ape, wad.diff, wad2, & wad1 bootstrapped estimates) to a text file:
   dir.create(path=paste(getwd(), "/qSIP_output", sep=""), showWarnings=FALSE)
+  write.table(wad1.boots, "qSIP_output/bootstrapped_wad1.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
+  write.table(wad2.boots, "qSIP_output/bootstrapped_wad2.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
+  write.table(wad.diff.boots, "qSIP_output/bootstrapped_wad_diff.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
+  write.table(ape.boots, "qSIP_output/bootstrapped_ape.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
+  write.table(r.boots, "qSIP_output/bootstrapped_r.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
   write.table(C.flux.boots, "qSIP_output/bootstrapped_C_fluxes.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
   
   #Convert appropriate variables in 'info' to factors:
   info$taxonID <- factor(info$taxonID)
+  info$comparisonID <- factor(info$comparisonID)
   info$trt.code.1 <- factor(info$trt.code.1)
   info$trt.code.2 <- factor(info$trt.code.2)
   return(info) 
