@@ -131,4 +131,5 @@
 
 
 #Write the results (all.comparisons) to a text file:
+  dir.create(path=paste(getwd(), "/qSIP_output", sep=""), showWarnings=FALSE)
   write.table(all.comparisons, "qSIP_output/all_comparisons.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
