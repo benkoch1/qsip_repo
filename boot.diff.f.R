@@ -30,7 +30,8 @@
 #                     names of the replicate ID columns in the three data frames must also match the name of the replicate ID column in the M.soil data frame
 #                     values for replicate ID in the three data frames must be unique among treatments and must match exactly with those in the M.soil data frame
 #                     number of reps need not be equal between the two groups
-#     assumptions:    assumes either a linear growth model ( Nt=N0*(1+rt) ) or an exponential growth model ( Nt=N0*e^(rt) )
+#     assumptions:    assumes either a linear growth model ( Nt=N0+(rt) ) or an exponential growth model ( Nt=N0*e^(rt) )
+#                     note that the units of r differ between the linear model (copies/day) and the exponential model (1/day), but the flux calculations are adjusted according to the model specified so that the final units of carbon flux are the same (picograms of carbon per gram of soil per day)
 #                     assumes a fixed GC content, molecular weight, and carbon content for each taxon based on the mean observed WAD
 #                     oxygen content is fixed for DNA regardless of GC content
 #                     the weighted average density of unlabeled DNA is a good proxy for GC content of the taxon, according to the well-known relationship between GC content and the density of DNA (Schildkraut et al. 1962)

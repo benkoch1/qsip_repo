@@ -102,7 +102,7 @@
     T104T1v2.ape.out <- boot.diff.ape(X.light=T104T1, X.heavy=T104T2, X.reference=T104ref, iso.compare="18O", vars=c("density.g.ml", "copies", "tube", "trt.code"), CI=0.90, draws=1000)
     T104T1v2.ape.out
   #Calculate the intrinsic rate of increase (r, with bootstrapped estimates of uncertainty) for taxon 104 as determined by 18O incorporation
-    T104T1v2.r.out <- boot.diff.r(X.light=T104T1, X.heavy=T104T2, X.reference=T104ref, iso.compare="18O", days=7, vars=c("density.g.ml", "copies", "tube", "trt.code"), growth.model="exponential", prop.O.from.water=0.327, CI=0.90, draws=1000)
+    T104T1v2.r.out <- boot.diff.r(X.light=T104T1, X.heavy=T104T2, X.reference=T104ref, M.soil=Sdat, iso.compare="18O", days=7, vars=c("density.g.ml", "copies", "tube", "trt.code", "g.soil"), growth.model="exponential", prop.O.from.water=0.327, v.frac=50, CI=0.90, draws=1000)
     T104T1v2.r.out
   #Calculate the bootstrapped (and observed) weighted average density estimates for taxon 104 in treatment '1_C_16O' along with the corresponding values for soil mass and total 16S copies from the tubes chosen for each bootstrap sample
     T104T1.tube.out <- boot.TUBE.func(X=T104T1, M.soil=Sdat, vars=c("density.g.ml", "copies", "tube", "g.soil"), v.frac=50, CI=0.90, draws=1000)
