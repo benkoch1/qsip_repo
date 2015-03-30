@@ -1,4 +1,4 @@
-### Given 2 data frames (of 2 treatments) and the incubation period, return an estimate (with uncertainty) of the intrinsic rate of increase (r, units for exponential model: per day; units for linear model: copies per day) based on the degree of labeling by the heavy isotope
+### Given 2 data frames (of 2 treatments) and the incubation period, return an estimate (with uncertainty) of the intrinsic rate of increase (r, units for exponential model: per day; units for linear model: copies per day per g soil) based on the degree of labeling by the heavy isotope
 #
 #     output = boot.diff.r(X.light, X.heavy, X.reference, M.soil=NULL, iso.compare, days, vars=c("density.g.ml", "copies", "tube", "trt.code", "g.soil"), growth.model="exponential", prop.O.from.water=0.50, v.frac=NULL, CI=0.90, draws=1000)
 #
@@ -17,7 +17,7 @@
 #     draws: number of bootstrap iterations; default is 1000
 #     -------------------------------------------------------
 #     output: 
-#     list of:        boot.r: vector of bootstrapped estimates of intrinsic rate of increase (per day) based on the two treatments
+#     list of:        boot.r: vector of bootstrapped estimates of intrinsic rate of increase (per day OR copies per day per g soil) based on the two treatments
 #                     obs.r: observed intrinsic rate of increase based on the two treatments
 #                     boot.r.mean: mean of the bootstrapped intrinsic rate of increase values
 #                     boot.r.median: median of the bootstrapped intrinsic rate of increase values
@@ -30,7 +30,7 @@
 #                     values for replicate ID in the three data frames must be unique among treatments and must match exactly with those in the M.soil data frame
 #                     number of reps need not be equal between the two groups
 #     assumptions:    assumes either a linear growth model ( Nt=N0+(rt) ) or an exponential growth model ( Nt=N0*e^(rt) )
-#                     note that the units of r differ between the linear model (copies/day) and the exponential model (1/day)
+#                     note that the units of r differ between the linear model (copies * day-1 * g soil-1) and the exponential model (1/day)
 #                     assumes a fixed GC content, molecular weight, and carbon content for each taxon based on the mean observed WAD
 #                     oxygen content is fixed for DNA regardless of GC content
 #                     the weighted average density of unlabeled DNA is a good proxy for GC content of the taxon, according to the well-known relationship between GC content and the density of DNA (Schildkraut et al. 1962)

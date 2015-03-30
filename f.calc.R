@@ -27,7 +27,7 @@
 #     notes:          requires the functions 'WAD.func', 'boot.TUBE.func', 'MW.calc', & 'comparison.message'
 #                     number of reps need not be equal between the two groups
 #     assumptions:    assumes either a linear growth model ( Nt=N0+(rt) ) or an exponential growth model ( Nt=N0*e^(rt) )
-#                     note that the units of r differ between the linear model (copies/day) and the exponential model (1/day), but the flux calculations are adjusted according to the model specified so that the final units of carbon flux are the same (picograms of carbon per gram of soil per day)
+#                     note that the units of r differ between the linear model (copies * day-1 * g soil-1) and the exponential model (1/day), but the flux calculations are adjusted according to the model specified so that the final units of carbon flux are the same (picograms of carbon per gram of soil per day)
 #                     assumes a fixed GC content, molecular weight, and carbon content for each taxon based on the mean observed WAD
 #                     oxygen content is fixed for DNA regardless of GC content
 #                     the weighted average density of unlabeled DNA is a good proxy for GC content of the taxon, according to the well-known relationship between GC content and the density of DNA (Schildkraut et al. 1962)
@@ -59,14 +59,17 @@ f.calc <- function(X.light, X.heavy, boot.out.light, boot.out.heavy, MW.out, iso
     obs.copies <- mean(c(boot.out.light$obs.wads$tot.copies, boot.out.heavy$obs.wads$tot.copies), na.rm=T)
     boot.copies <- apply(cbind(boot.out.light$boot.tot.copies, boot.out.heavy$boot.tot.copies), 1, mean, na.rm=T)
     
-    obs.r <- obs.copies * ((heavy.MW-obs.labeled.MW)/(heavy.MW-MW.out$MW)) * (((obs.labeled.MW-MW.out$MW)/(heavy.MW-obs.labeled.MW))/days)
-    boot.r <- boot.copies * ((heavy.MW-boot.labeled.MW)/(heavy.MW-MW.out$MW)) * (((boot.labeled.MW-MW.out$MW)/(heavy.MW-boot.labeled.MW))/days)
+    obs.r.tube <- obs.copies * ((heavy.MW-obs.labeled.MW)/(heavy.MW-MW.out$MW)) * (((obs.labeled.MW-MW.out$MW)/(heavy.MW-obs.labeled.MW))/days)
+    boot.r.tube <- boot.copies * ((heavy.MW-boot.labeled.MW)/(heavy.MW-MW.out$MW)) * (((boot.labeled.MW-MW.out$MW)/(heavy.MW-boot.labeled.MW))/days)
 
     obs.soil <- mean(c(boot.out.light$obs.wads$g.soil, boot.out.heavy$obs.wads$g.soil), na.rm=T)
     boot.soil <- apply(cbind(boot.out.light$boot.g.soil, boot.out.heavy$boot.g.soil), 1, mean, na.rm=T)
 
-    obs.f <- obs.r * (1/obs.soil) * (1/copies.cell) * pgC.cell
-    boot.f <- boot.r * (1/boot.soil) * (1/copies.cell) * pgC.cell
+    obs.r <- obs.r.tube * (1/obs.soil)
+    boot.r <- boot.r.tube * (1/boot.soil)
+
+    obs.f <- obs.r * (1/copies.cell) * pgC.cell
+    boot.f <- boot.r * (1/copies.cell) * pgC.cell
   }
   else if (growth.model=="exponential"){                              #if growth.model is "exponential", calculate r using an exponential growth model
     obs.r <- log((heavy.MW-MW.out$MW)/(heavy.MW-obs.labeled.MW))/days

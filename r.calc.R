@@ -1,4 +1,4 @@
-### Given two treatments and the incubation period, returns an estimate (with uncertainty) of the intrinsic rate of increase (r, units for exponential model: per day; units for linear model: copies per day) based on the degree of labeling by the heavy isotope
+### Given two treatments and the incubation period, returns an estimate (with uncertainty) of the intrinsic rate of increase (r, units for exponential model: per day; units for linear model: copies per day per g soil) based on the degree of labeling by the heavy isotope
 #
 #     output = r.calc(X.light, X.heavy, boot.out.light, boot.out.heavy, MW.out, iso.compare, days, var="trt.code", growth.model="exponential", prop.O.from.water=0.50, CI=0.90)
 #
@@ -15,7 +15,7 @@
 #     CI: confidence interval (0-1); default is 0.90
 #     -------------------------------------------------------
 #     output: 
-#     list of:        boot.r: vector of bootstrapped estimates of intrinsic rate of increase (per day) based on the two treatments
+#     list of:        boot.r: vector of bootstrapped estimates of intrinsic rate of increase (per day OR copies per day per g soil) based on the two treatments
 #                     obs.r: observed intrinsic rate of increase based on the two treatments
 #                     boot.r.mean: mean of the bootstrapped intrinsic rate of increase values
 #                     boot.r.median: median of the bootstrapped intrinsic rate of increase values
@@ -25,7 +25,7 @@
 #     notes:          requires the functions 'WAD.func', 'boot.WAD.func', 'boot.TUBE.func', 'MW.calc', & 'comparison.message'
 #                     number of reps need not be equal between the two groups
 #     assumptions:    assumes either a linear growth model ( Nt=N0+(rt) ) or an exponential growth model ( Nt=N0*e^(rt) )
-#                     note that the units of r differ between the linear model (copies/day) and the exponential model (1/day)
+#                     note that the units of r differ between the linear model (copies * day-1 * g soil-1) and the exponential model (1/day)
 #                     assumes a fixed GC content, molecular weight, and carbon content for each taxon based on the mean observed WAD
 #                     oxygen content is fixed for DNA regardless of GC content
 #                     the weighted average density of unlabeled DNA is a good proxy for GC content of the taxon, according to the well-known relationship between GC content and the density of DNA (Schildkraut et al. 1962)
@@ -60,8 +60,14 @@ r.calc <- function(X.light, X.heavy, boot.out.light, boot.out.heavy, MW.out, iso
     obs.copies <- mean(c(boot.out.light$obs.wads$tot.copies, boot.out.heavy$obs.wads$tot.copies), na.rm=T)
     boot.copies <- apply(cbind(boot.out.light$boot.tot.copies, boot.out.heavy$boot.tot.copies), 1, mean, na.rm=T)
     
-    obs.r <- obs.copies * ((heavy.MW-obs.labeled.MW)/(heavy.MW-MW.out$MW)) * (((obs.labeled.MW-MW.out$MW)/(heavy.MW-obs.labeled.MW))/days)
-    boot.r <- boot.copies * ((heavy.MW-boot.labeled.MW)/(heavy.MW-MW.out$MW)) * (((boot.labeled.MW-MW.out$MW)/(heavy.MW-boot.labeled.MW))/days)
+    obs.r.tube <- obs.copies * ((heavy.MW-obs.labeled.MW)/(heavy.MW-MW.out$MW)) * (((obs.labeled.MW-MW.out$MW)/(heavy.MW-obs.labeled.MW))/days)
+    boot.r.tube <- boot.copies * ((heavy.MW-boot.labeled.MW)/(heavy.MW-MW.out$MW)) * (((boot.labeled.MW-MW.out$MW)/(heavy.MW-boot.labeled.MW))/days)
+
+    obs.soil <- mean(c(boot.out.light$obs.wads$g.soil, boot.out.heavy$obs.wads$g.soil), na.rm=T)
+    boot.soil <- apply(cbind(boot.out.light$boot.g.soil, boot.out.heavy$boot.g.soil), 1, mean, na.rm=T)
+
+    obs.r <- obs.r.tube * (1/obs.soil)
+    boot.r <- boot.r.tube * (1/boot.soil)
   }
   else if (growth.model=="exponential"){                              #if growth.model is "exponential", calculate r using an exponential growth model
     obs.r <- log((heavy.MW-MW.out$MW)/(heavy.MW-obs.labeled.MW))/days
