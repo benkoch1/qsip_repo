@@ -4,6 +4,9 @@
 #Compare linear growth estimates with exponential growth estimates:
   set.seed(100)
   all.comparisons.lin <- all.taxa.calcs(X.all=data.melted, comparisons=Tcompare, M.soil=Sdat, vars=c("taxon", "density.g.ml", "copies", "tube", "trt.code", "g.soil"), growth.model="linear", prop.O.from.water=0.327, v.frac=50, copies.cell=6, pgC.cell=0.1, CI=0.90, draws=1000, tailed.test=1)
+  bootstrapped.filenames <- paste("qSIP_output/", c("bootstrapped_wad1.txt", "bootstrapped_wad2.txt", "bootstrapped_wad_diff.txt", "bootstrapped_ape.txt", "bootstrapped_r.txt", "bootstrapped_C_fluxes.txt"), sep="")
+  new.bootstrapped.filenames <- paste("qSIP_output/", "BH_linear_", c("bootstrapped_wad1.txt", "bootstrapped_wad2.txt", "bootstrapped_wad_diff.txt", "bootstrapped_ape.txt", "bootstrapped_r.txt", "bootstrapped_C_fluxes.txt"), sep="")
+  file.rename(from=bootstrapped.filenames, to=new.bootstrapped.filenames)
 
   #Compare estimates for each treatment:
   all.comparisons.exp <- all.comparisons
@@ -23,24 +26,18 @@
   pdf(file="qSIP_output/Figures/Linear_vs_ExponentialGrowth.pdf", width=10, height=7.5)
   par(mfrow=c(2,3))
   par(mai=c(1,1,0.2,0.05))        #set the margins (bottom, left, top, right) in inches
-  plot(x=comparisons.lin.1$r.boot.median, y=comparisons.exp.1$r.boot.median, bty="l", type="p", pch=21, bg="black", xlim=c(-0.5, 1.25), ylim=c(-0.5, 1.25), xlab=expression(paste("r (day"^-1, ") linear model", sep="")), ylab=expression(paste("r (day"^-1, ") exponential model", sep="")))
+  plot(x=comparisons.lin.1$r.boot.median, y=comparisons.exp.1$r.boot.median, bty="l", type="p", pch=21, bg="black", xlim=c(-4000, 400000), ylim=c(-0.05, 0.25), xlab=expression(paste("r (copies day"^-1, "g soil"^-1, ") linear model", sep="")), ylab=expression(paste("r (day"^-1, ") exponential model", sep="")))
   mtext(paste(comparisons.exp.1$trt.code.1[1], "v", comparisons.exp.1$trt.code.2[1], sep=" "), side=3, line=-0.1, cex=0.75)
-  abline(a=0, b=1, col="red")
-  plot(x=comparisons.lin.2$r.boot.median, y=comparisons.exp.2$r.boot.median, bty="l", type="p", pch=21, bg="black", xlim=c(-0.5, 1.25), ylim=c(-0.5, 1.25), xlab=expression(paste("r (day"^-1, ") linear model", sep="")), ylab=expression(paste("r (day"^-1, ") exponential model", sep="")))
+  plot(x=comparisons.lin.2$r.boot.median, y=comparisons.exp.2$r.boot.median, bty="l", type="p", pch=21, bg="black", xlim=c(-4000, 400000), ylim=c(-0.05, 0.25), xlab=expression(paste("r (copies day"^-1, "g soil"^-1, ") linear model", sep="")), ylab=expression(paste("r (day"^-1, ") exponential model", sep="")))
   mtext(paste(comparisons.exp.2$trt.code.1[1], "v", comparisons.exp.2$trt.code.2[1], sep=" "), side=3, line=-0.1, cex=0.75)
-  abline(a=0, b=1, col="red")
-  plot(x=comparisons.lin.3$r.boot.median, y=comparisons.exp.3$r.boot.median, bty="l", type="p", pch=21, bg="black", xlim=c(-0.5, 1.25), ylim=c(-0.5, 1.25), xlab=expression(paste("r (day"^-1, ") linear model", sep="")), ylab=expression(paste("r (day"^-1, ") exponential model", sep="")))
+  plot(x=comparisons.lin.3$r.boot.median, y=comparisons.exp.3$r.boot.median, bty="l", type="p", pch=21, bg="black", xlim=c(-4000, 400000), ylim=c(-0.05, 0.25), xlab=expression(paste("r (copies day"^-1, "g soil"^-1, ") linear model", sep="")), ylab=expression(paste("r (day"^-1, ") exponential model", sep="")))
   mtext(paste(comparisons.exp.3$trt.code.1[1], "v", comparisons.exp.3$trt.code.2[1], sep=" "), side=3, line=-0.1, cex=0.75)
-  abline(a=0, b=1, col="red")
-  plot(x=comparisons.lin.5$r.boot.median, y=comparisons.exp.5$r.boot.median, bty="l", type="p", pch=21, bg="black", xlim=c(-0.5, 1.25), ylim=c(-0.5, 1.25), xlab=expression(paste("r (day"^-1, ") linear model", sep="")), ylab=expression(paste("r (day"^-1, ") exponential model", sep="")))
+  plot(x=comparisons.lin.5$r.boot.median, y=comparisons.exp.5$r.boot.median, bty="l", type="p", pch=21, bg="black", xlim=c(-4000, 400000), ylim=c(-0.05, 0.25), xlab=expression(paste("r (copies day"^-1, "g soil"^-1, ") linear model", sep="")), ylab=expression(paste("r (day"^-1, ") exponential model", sep="")))
   mtext(paste(comparisons.exp.5$trt.code.1[1], "v", comparisons.exp.5$trt.code.2[1], sep=" "), side=3, line=-0.1, cex=0.75)
-  abline(a=0, b=1, col="red")
-  plot(x=comparisons.lin.6$r.boot.median, y=comparisons.exp.6$r.boot.median, bty="l", type="p", pch=21, bg="black", xlim=c(-0.5, 1.25), ylim=c(-0.5, 1.25), xlab=expression(paste("r (day"^-1, ") linear model", sep="")), ylab=expression(paste("r (day"^-1, ") exponential model", sep="")))
+  plot(x=comparisons.lin.6$r.boot.median, y=comparisons.exp.6$r.boot.median, bty="l", type="p", pch=21, bg="black", xlim=c(-4000, 400000), ylim=c(-0.05, 0.25), xlab=expression(paste("r (copies day"^-1, "g soil"^-1, ") linear model", sep="")), ylab=expression(paste("r (day"^-1, ") exponential model", sep="")))
   mtext(paste(comparisons.exp.6$trt.code.1[1], "v", comparisons.exp.6$trt.code.2[1], sep=" "), side=3, line=-0.1, cex=0.75)
-  abline(a=0, b=1, col="red")
-  plot(x=comparisons.lin.7$r.boot.median, y=comparisons.exp.7$r.boot.median, bty="l", type="p", pch=21, bg="black", xlim=c(-0.5, 1.25), ylim=c(-0.5, 1.25), xlab=expression(paste("r (day"^-1, ") linear model", sep="")), ylab=expression(paste("r (day"^-1, ") exponential model", sep="")))
+  plot(x=comparisons.lin.7$r.boot.median, y=comparisons.exp.7$r.boot.median, bty="l", type="p", pch=21, bg="black", xlim=c(-4000, 400000), ylim=c(-0.05, 0.25), xlab=expression(paste("r (copies day"^-1, "g soil"^-1, ") linear model", sep="")), ylab=expression(paste("r (day"^-1, ") exponential model", sep="")))
   mtext(paste(comparisons.exp.7$trt.code.1[1], "v", comparisons.exp.7$trt.code.2[1], sep=" "), side=3, line=-0.1, cex=0.75)
-  abline(a=0, b=1, col="red")
   dev.off()
 
 
