@@ -850,7 +850,7 @@
 
   #Next, construct CI's for the total C flux:
     #Read in the bootstrapped C fluxes calculated earlier:
-    C.flux.boots <- read.table("qSIP_output/bootstrapped_C_fluxes.txt", header=TRUE, sep="")
+    C.flux.boots <- read.table("qSIP_output/BH_bootstrapped_C_fluxes.txt", header=TRUE, sep="")
     names(C.flux.boots)
     dim(C.flux.boots)
     
@@ -898,7 +898,7 @@
     C.flux.assemblage
 
     #Write the results (all.comparisons) to a text file:
-    write.table(C.flux.assemblage, "qSIP_output/assemblage_C_fluxes.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
+    write.table(C.flux.assemblage, "qSIP_output/BH_assemblage_C_fluxes.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
 
 
 #_4b_Calculate average carbon flux across all taxa (across all bootstrapped estimates):
