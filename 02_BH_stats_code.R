@@ -45,4 +45,4 @@
 
 
 #Write the results (GC.taxa) to a text file:
-  write.table(GC.taxa, "qSIP_output/GC_taxa.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
+  write.table(GC.taxa, "qSIP_output/BH_GC_taxa.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)

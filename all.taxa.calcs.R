@@ -54,6 +54,17 @@
 #                     f.boot.CI.U: upper confidence intervals of the bootstrapped carbon flux values
 #                     message: warning message listing replicates in either of the 2 treatments (does not include the reference group) that had no occurrences (i.e., all y values for a rep are 0); value for message is "none" when all replicates are present (single character value)
 #
+#     addtl output:   the following data frames written to individual text files in a directory named "qSIP_output":
+#                       bootstrapped_wad1.txt
+#                       bootstrapped_wad2.txt
+#                       bootstrapped_wad_diff.txt
+#                       bootstrapped_ape.txt
+#                       bootstrapped_r.txt
+#                       bootstrapped_C_fluxes.txt
+#                     for all the above data frames, values are the quantities specified in the name of the data frame,
+#                     columns are individual bootstrap samples (i.e., mean of resampled data for a single iteration)
+#                     rows correspond to different taxa and treatment comparisons
+#
 #     notes:          requires the functions 'WAD.func', 'boot.TUBE.func', 'diff.wad.calc', 'MW.calc', 'ape.calc', 'r.calc', 'f.calc', & 'comparison.message'
 #                     not implemented yet: include an argument to specify which quantities the user wants calculated e.g., ('wad.diff', 'ape', 'f', 'r', 'all')
 #                     (not all inputs would be needed for certain quantities)
