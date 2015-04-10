@@ -44,6 +44,9 @@
 #Compare 18O growth results to the case where prop.O.from.water=0.50:
   set.seed(100)
   all.comparisons.5 <- all.taxa.calcs(X.all=data.melted, comparisons=Tcompare, M.soil=Sdat, vars=c("taxon", "density.g.ml", "copies", "tube", "trt.code", "g.soil"), growth.model="exponential", prop.O.from.water=0.50, v.frac=50, copies.cell=6, pgC.cell=0.1, CI=0.90, draws=1000, tailed.test=1)
+    #Delete the bootstrapped output files created in the call above:
+    bootstrapped.filenames <- paste("qSIP_output/", c("bootstrapped_wad1.txt", "bootstrapped_wad2.txt", "bootstrapped_wad_diff.txt", "bootstrapped_ape.txt", "bootstrapped_r.txt", "bootstrapped_C_fluxes.txt"), sep="")
+    unlink(bootstrapped.filenames)
   
   all.comparisons.3 <- all.comparisons
   #Get only the 18O comparisons:
@@ -75,6 +78,9 @@
   for (i in 1:dim(POFW)[1]){
     set.seed(100)
     comparisons <- all.taxa.calcs(X.all=data.melted, comparisons=Tcompare[2,], M.soil=Sdat, vars=c("taxon", "density.g.ml", "copies", "tube", "trt.code", "g.soil"), growth.model="exponential", prop.O.from.water=POFW$prop.O.from.water[i], v.frac=50, copies.cell=6, pgC.cell=0.1, CI=0.90, draws=1, tailed.test=1)
+      #Delete the bootstrapped output files created in the call above:
+      bootstrapped.filenames <- paste("qSIP_output/", c("bootstrapped_wad1.txt", "bootstrapped_wad2.txt", "bootstrapped_wad_diff.txt", "bootstrapped_ape.txt", "bootstrapped_r.txt", "bootstrapped_C_fluxes.txt"), sep="")
+      unlink(bootstrapped.filenames)
     POFW$r.median[i] <- median(comparisons$r.obs, na.rm=TRUE)
     POFW$r.max[i] <- max(comparisons$r.obs, na.rm=TRUE)
   }
