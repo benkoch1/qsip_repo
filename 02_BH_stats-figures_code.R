@@ -1,7 +1,7 @@
 # This code performs various analyses and produces various figures from the growth, flux, and excess atom fraction results
 
 
-#Calculate the number of taxa that grew, grew with priming, grew on glucose with priming:
+#_0a_Calculate the number of taxa that grew, grew with priming, grew on glucose with priming:
   #{
   #Week 1:
     #Total number of taxa:
@@ -35,7 +35,7 @@
 
 
 
-#Graph output [wad, eaf, r, f] (taxa in same order for all 6 panels within a graph, not colored phylogenetically):
+#_0b_Graph output [wad, eaf, r, f] (taxa in same order for all 6 panels within a graph, not colored phylogenetically):
   #{
   #difference in WADS:
     dev.off()
@@ -200,7 +200,7 @@
 
 
 
-#Graph output [wad, eaf, r, f] (taxa in same order for all 6 panels within a graph, colored by phylum):
+#_0c_Graph output [wad, eaf, r, f] (taxa in same order for all 6 panels within a graph, colored by phylum):
   #{
   #difference in WADS:
     dev.off()
@@ -405,7 +405,7 @@
 
 
 
-#Graph output [wad, eaf, r, f] (taxa re-sorted highest to lowest in each of the 6 panels within a graph, colored by phylum):
+#_0d_Graph output [wad, eaf, r, f] (taxa re-sorted highest to lowest in each of the 6 panels within a graph, colored by phylum):
   #{
   #difference in WADS:
     dev.off()
@@ -606,7 +606,7 @@
 
 
 
-#Graph output [wad, eaf, r, f] (taxa sorted the same way (and grouped by phylum) in all 6 panels within a graph, colored by phylum):
+#_0e_Graph output [wad, eaf, r, f] (taxa sorted the same way (and grouped by phylum) in all 6 panels within a graph, colored by phylum):
   #{
   #difference in WADS:
     dev.off()
@@ -819,7 +819,7 @@
 
 
 
-#Plot primed-glucose growth rates (r determined by 13C; units=day-1) vs. primed growth rates (r determined by 18O; units=day-1):
+#_0f_Plot primed-glucose growth rates (r determined by 13C; units=day-1) vs. primed growth rates (r determined by 18O; units=day-1):
 #(taxa not colored phylogenetically)
   #{
   #Week 1:
@@ -869,7 +869,7 @@
 
 
 
-#Plot primed-glucose growth rates (r determined by 13C; units=day-1) vs. primed growth rates (r determined by 18O; units=day-1):
+#_0g_Plot primed-glucose growth rates (r determined by 13C; units=day-1) vs. primed growth rates (r determined by 18O; units=day-1):
 #(taxa colored by phylum)
   #{
   #Week 1:
@@ -951,7 +951,7 @@
 
 
 
-#Calculate & plot the fraction of the growth rate with priming (r determined by 18O) attributable to glucose (r determined by 13C):
+#_0h_Calculate & plot the fraction of the growth rate with priming (r determined by 18O) attributable to glucose (r determined by 13C):
   #{
     #Week 1:
       dev.off()
@@ -1008,8 +1008,8 @@
   #plot difference in WADS & APE on same graph with two axes:
     dev.off()
     dimensions <- c((18.3/2.54), (13.725/2.54))
-    dev.new(width=dimensions[1], height=dimensions[2])
-    # pdf(file="qSIP_output/Figures/BH_Pretty_waddiff&ape.pdf", width=dimensions[1], height=dimensions[2])
+    # dev.new(width=dimensions[1], height=dimensions[2])
+    pdf(file="qSIP_output/Figures/BH_Pretty_waddiff&ape.pdf", width=dimensions[1], height=dimensions[2])
     layout(mat=matrix(c(1,2,3,4,5,6), 2, 3, byrow=TRUE), widths=c(1/3,1/3,1/3), heights=c(1/2,1/2))
     phyla <- levels(data.melted$phylum)
     phyla.cols <- rainbow(length(phyla))
@@ -1132,8 +1132,8 @@
   #plot difference in WADS & APE on same graph with two axes:
     dev.off()
     dimensions <- c((18.3/2.54), (7.726101/2.54))
-    dev.new(width=dimensions[1], height=dimensions[2])
-    # pdf(file="qSIP_output/Figures/BH_Pretty_waddiff&ape_Week1_colorbrewer.pdf", width=dimensions[1], height=dimensions[2])
+    # dev.new(width=dimensions[1], height=dimensions[2])
+    pdf(file="qSIP_output/Figures/BH_Pretty_waddiff&ape_Week1_colorbrewer.pdf", width=dimensions[1], height=dimensions[2])
     layout(mat=matrix(c(1,2,3), 1, 3, byrow=TRUE), widths=c(1/3,1/3,1/3))
     phyla <- levels(data.melted$phylum)
     # phyla.cols <- rainbow(length(phyla))
@@ -1218,8 +1218,8 @@
   #Plot 2 panels: week 1 & week 6 - SQUARE AXES
     dev.off()
     dimensions <- c((8.9/2.54), (17.8/2.54))
-    dev.new(width=dimensions[1], height=dimensions[2])
-    # pdf(file="qSIP_output/Figures/BH_Pretty_GlucGrowth_v_Growth_Square.pdf", width=dimensions[1], height=dimensions[2])
+    # dev.new(width=dimensions[1], height=dimensions[2])
+    pdf(file="qSIP_output/Figures/BH_Pretty_GlucGrowth_v_Growth_Square.pdf", width=dimensions[1], height=dimensions[2])
     layout(mat=matrix(c(1,2), 2, 1), heights=c(1/2,1/2))
     phyla <- levels(data.melted$phylum)
     phyla.cols <- rainbow(length(phyla))
@@ -1299,8 +1299,8 @@
   #Plot 2 panels: week 1 & week 6 - SQUASHED AXES
     dev.off()
     dimensions <- c((8.9/2.54), (17.8/2.54))
-    dev.new(width=dimensions[1], height=dimensions[2])
-    # pdf(file="qSIP_output/Figures/BH_Pretty_GlucGrowth_v_Growth_Squashed.pdf", width=dimensions[1], height=dimensions[2])
+    # dev.new(width=dimensions[1], height=dimensions[2])
+    pdf(file="qSIP_output/Figures/BH_Pretty_GlucGrowth_v_Growth_Squashed.pdf", width=dimensions[1], height=dimensions[2])
     layout(mat=matrix(c(1,2), 2, 1), heights=c(1/2,1/2))
     phyla <- levels(data.melted$phylum)
     phyla.cols <- rainbow(length(phyla))
@@ -1385,8 +1385,8 @@
   #Plot 2 panels: week 1 & week 6 - SQUARE AXES
     dev.off()
     dimensions <- c((8.9/2.54), (17.8/2.54))
-    dev.new(width=dimensions[1], height=dimensions[2])
-    # pdf(file="qSIP_output/Figures/BH_Pretty_GlucFlux_v_Flux_Square.pdf", width=dimensions[1], height=dimensions[2])
+    # dev.new(width=dimensions[1], height=dimensions[2])
+    pdf(file="qSIP_output/Figures/BH_Pretty_GlucFlux_v_Flux_Square.pdf", width=dimensions[1], height=dimensions[2])
     layout(mat=matrix(c(1,2), 2, 1), heights=c(1/2,1/2))
     phyla <- levels(data.melted$phylum)
     phyla.cols <- rainbow(length(phyla))
@@ -1466,8 +1466,8 @@
   #Plot 2 panels: week 1 & week 6 - SQUASHED AXES
     dev.off()
     dimensions <- c((8.9/2.54), (17.8/2.54))
-    dev.new(width=dimensions[1], height=dimensions[2])
-    # pdf(file="qSIP_output/Figures/BH_Pretty_GlucFlux_v_Flux_Squashed.pdf", width=dimensions[1], height=dimensions[2])
+    # dev.new(width=dimensions[1], height=dimensions[2])
+    pdf(file="qSIP_output/Figures/BH_Pretty_GlucFlux_v_Flux_Squashed.pdf", width=dimensions[1], height=dimensions[2])
     layout(mat=matrix(c(1,2), 2, 1), heights=c(1/2,1/2))
     phyla <- levels(data.melted$phylum)
     phyla.cols <- rainbow(length(phyla))
@@ -1570,8 +1570,8 @@
       median(w6.ratio.for.gluc.growers)
 
       dev.off()
-      dev.new(width=6, height=6)
-      # pdf(file="qSIP_output/Figures/BH_Ugly_GlucGrowth_to_Growth_for_GlucGrowers.pdf", width=6, height=6)
+      # dev.new(width=6, height=6)
+      pdf(file="qSIP_output/Figures/BH_Ugly_GlucGrowth_to_Growth_for_GlucGrowers.pdf", width=6, height=6)
       boxplot(list(w1.ratio.for.gluc.growers, w6.ratio.for.gluc.growers), names=c("Week 1", "Week 6"), ylim=c(0,1), ylab="growth on glucose / growth with glucose", main="for only those taxa with positive growth on glucose")
 
       dev.off()
@@ -1583,8 +1583,8 @@
   #Plot 6 panels: week 1 & week 6
     dev.off()
     dimensions <- c((18.3/2.54), (13.725/2.54))
-    dev.new(width=dimensions[1], height=dimensions[2])
-    # pdf(file="qSIP_output/Figures/BH_Pretty_Growth_by_Phylum_6panel.pdf", width=dimensions[1], height=dimensions[2])
+    # dev.new(width=dimensions[1], height=dimensions[2])
+    pdf(file="qSIP_output/Figures/BH_Pretty_Growth_by_Phylum_6panel.pdf", width=dimensions[1], height=dimensions[2])
     layout(mat=matrix(c(1,2,3,4,5,6), 2, 3, byrow=TRUE), widths=lcm(c(((dimensions[1]-0.27)/3)+0.27,(dimensions[1]-0.27)/3,(dimensions[1]-0.27)/3)*2.54), heights=lcm(c((dimensions[2]-0.08)/2,((dimensions[2]-0.08)/2)+0.08)*2.54))
     phyla <- levels(taxa.id$phylum)
     phyla.cols <- rainbow(length(phyla))
@@ -1691,8 +1691,8 @@
   #Plot 4 panels: week 1 & week 6
     dev.off()
     dimensions <- c(((18.3-5.8714)/2.54), (13.725/2.54))
-    dev.new(width=dimensions[1], height=dimensions[2])
-    # pdf(file="qSIP_output/Figures/BH_Pretty_Growth_by_Phylum_4panel.pdf", width=dimensions[1], height=dimensions[2])
+    # dev.new(width=dimensions[1], height=dimensions[2])
+    pdf(file="qSIP_output/Figures/BH_Pretty_Growth_by_Phylum_4panel.pdf", width=dimensions[1], height=dimensions[2])
     layout(mat=matrix(c(1,2,3,4), 2, 2, byrow=TRUE), widths=lcm(c(((dimensions[1]-0.27)/2)+0.27,(dimensions[1]-0.27)/2)*2.54), heights=lcm(c((dimensions[2]-0.08)/2,((dimensions[2]-0.08)/2)+0.08)*2.54))
     phyla <- levels(taxa.id$phylum)
     phyla.cols <- rainbow(length(phyla))
@@ -1949,33 +1949,3 @@
       C.flux.indirect.phyla
       plot(x=c(1:length(C.flux.indirect.phyla$phylum)), y=C.flux.indirect.phyla$f.median[order(C.flux.indirect.phyla$f.median, decreasing=TRUE)])
   #}
-
-
-
-
-#Calculate the GC content for all taxa (using reference treatments from Week 1):
-  taxa <- levels(factor(taxa.id$taxon))
-  N.taxa <- length(levels(factor(taxa.id$taxon)))
-  GC.taxa <- cbind(GC=numeric(dim(taxa.id)[1]), taxa.id)
-  for (n in 1:N.taxa){
-    Tref <- data.melted[data.melted$taxon==taxa[n] & (data.melted$trt.code=="1_C_16O" | data.melted$trt.code=="1_P_12Cplus16O"),]
-    Tref.MW.out <- MW.calc(X=Tref, vars=c("density.g.ml", "copies", "tube"))
-    GC.taxa$GC[n] <- Tref.MW.out$GC
-  }
-
-
-#Write the results (GC.taxa) to a text file:
-  write.table(GC.taxa, "qSIP_output/BH_GC_taxa.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
-
-
-
-
-#Comparing GC content calculated with the density-GC equations from McHugh and Schildkraut
-#(Must first run the 'all.taxa.calcs' script with the Schildkraut equation in effect and then calculate GC content for all taxa to get the 'GC.taxa.Schildkraut$GC' vector for plotting below)
-  pdf(file="qSIP_output/Figures/GC_McHugh_vs_Schildkraut.pdf", width=6, height=6)
-  par(mfrow=c(2,1))
-  hist(GC.taxa.McHugh$GC, xlim=c(0,1), ylim=c(0,50), xlab="GC content", main="McHugh")
-  hist(GC.taxa.Schildkraut$GC, xlim=c(0,1), ylim=c(0,50), xlab="GC content", main="Schildkraut")
-  par(mfrow=c(1,1))
-  dev.off()
-
