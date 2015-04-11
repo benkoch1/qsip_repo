@@ -1,5 +1,7 @@
-# This code performs various calculations & analyses that test assumptions & explore how to further develop the functions
-
+# This code performs various calculations & analyses that test various parameter assumptions & explore how to improve the models:
+  # Linear vs exponential growth
+  # Sensitivity to the proportion of oxygen from water parameter
+  # 18O culture incubation data and analysis
 
 #Compare linear growth estimates with exponential growth estimates:
   set.seed(100)
@@ -23,7 +25,7 @@
   comparisons.exp.7 <- all.comparisons.exp[all.comparisons.exp$comparisonID == 7,]
   comparisons.lin.7 <- all.comparisons.lin[all.comparisons.lin$comparisonID == 7,]
 
-  pdf(file="qSIP_output/Figures/Linear_vs_ExponentialGrowth.pdf", width=10, height=7.5)
+  pdf(file="qSIP_output/Figures/BH_Linear_vs_ExponentialGrowth.pdf", width=10, height=7.5)
   par(mfrow=c(2,3))
   par(mai=c(1,1,0.2,0.05))        #set the margins (bottom, left, top, right) in inches
   plot(x=comparisons.lin.1$r.boot.median, y=comparisons.exp.1$r.boot.median, bty="l", type="p", pch=21, bg="black", xlim=c(-4000, 400000), ylim=c(-0.05, 0.25), xlab=expression(paste("r (copies day"^-1, "g soil"^-1, ") linear model", sep="")), ylab=expression(paste("r (day"^-1, ") exponential model", sep="")))
@@ -58,7 +60,7 @@
   min(c(comparisons.18O.3$r.boot.CI.L, comparisons.18O.5$r.boot.CI.L), na.rm=TRUE)
   max(c(comparisons.18O.3$r.boot.CI.U, comparisons.18O.5$r.boot.CI.U), na.rm=TRUE)
   
-  pdf(file="qSIP_output/Figures/ProportionOxygenFromWater_33_vs_50.pdf", width=6, height=6)
+  pdf(file="qSIP_output/Figures/BH_ProportionOxygenFromWater_33_vs_50.pdf", width=6, height=6)
   par(mai=c(1.02, 1.02, 0.82, 0.42))
   plot(x=comparisons.18O.5$r.boot.median, y=comparisons.18O.3$r.boot.median, bty="l", type="p", pch=21, bg="black", xlim=c(-0.08, 0.35), ylim=c(-0.08, 0.35), xlab=expression(paste("r (day"^-1, ") using 0.50", sep="")), ylab=expression(paste("r (day"^-1, ") using 0.33", sep="")), main="18O growth rates (median & CI of bootstrap estimates)")
   # arrows(x0=comparisons.18O.5$r.boot.CI.L, y0=comparisons.18O.3$r.boot.median, x1=comparisons.18O.5$r.boot.CI.U, y1=comparisons.18O.3$r.boot.median, length=0, angle=90, code=3, col="black")
@@ -89,7 +91,7 @@
   min(c(POFW$r.median, POFW$r.max), na.rm=TRUE)
   max(c(POFW$r.median, POFW$r.max), na.rm=TRUE)
   
-  pdf(file="qSIP_output/Figures/PropOxygenFromWaterSensitivity.pdf", width=6, height=6)
+  pdf(file="qSIP_output/Figures/BH_PropOxygenFromWaterSensitivity.pdf", width=6, height=6)
   par(mai=c(1.02, 1.02, 0.82, 0.42))
   plot(x=POFW$prop.O.from.water, y=POFW$r.max, bty="l", type="n", xlim=c(0,1), ylim=c(0,0.8), xlab="Proportion of oxygen in DNA from water (U)", ylab=expression(paste("r (day"^-1, ")", sep="")))
   points(x=POFW$prop.O.from.water, y=POFW$r.max, pch=21, col="black", bg="green")
