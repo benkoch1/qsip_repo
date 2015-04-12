@@ -160,6 +160,8 @@
     # points(x=data.18O$prop.O.from.water, y=data.18O$eaf.18O.DNA.calc, pch=21, col="blue", bg="blue")
     summary(lm(data.18O$eaf.18O.DNA~data.18O$prop.O.from.water))
     # summary(lm(data.18O$eaf.18O.DNA.calc~data.18O$prop.O.from.water))
+
+    dev.off()
   #}
 
 

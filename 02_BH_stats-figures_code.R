@@ -1948,4 +1948,6 @@
       }
       C.flux.indirect.phyla
       plot(x=c(1:length(C.flux.indirect.phyla$phylum)), y=C.flux.indirect.phyla$f.median[order(C.flux.indirect.phyla$f.median, decreasing=TRUE)])
+
+      dev.off()
   #}
