@@ -10,6 +10,7 @@
   source("/Users/bk/Research/Projects/SIP_Modeling/qSIP/qSIP_repo/diff.wad.calc.R")    #diff.wad.calc
   source("/Users/bk/Research/Projects/SIP_Modeling/qSIP/qSIP_repo/boot.diff.wad.R")   #boot.diff.wad
   source("/Users/bk/Research/Projects/SIP_Modeling/qSIP/qSIP_repo/MW.calc.R")   #MW.calc
+  source("/Users/bk/Research/Projects/SIP_Modeling/qSIP/qSIP_repo/MW.calc.Schildkraut.R")   #MW.calc.Schildkraut
   source("/Users/bk/Research/Projects/SIP_Modeling/qSIP/qSIP_repo/comparison.message.R")    #comparison.message
   source("/Users/bk/Research/Projects/SIP_Modeling/qSIP/qSIP_repo/ape.calc.R")    #ape.calc
   source("/Users/bk/Research/Projects/SIP_Modeling/qSIP/qSIP_repo/boot.diff.ape.R")    #boot.diff.ape
