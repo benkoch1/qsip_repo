@@ -195,6 +195,7 @@
       }
 
     #Plot the comparison of GC content calculated with the density-GC equations from McHugh and Schildkraut:
+      # dev.new(width=6, height=6)
       pdf(file="qSIP_output/Figures/BH_GCcontent_McHugh_vs_Schildkraut.pdf", width=6, height=6)
       par(mfrow=c(2,1))
       hist(GC.taxa.McHugh$GC, xlim=c(0,1), ylim=c(0,50), xlab="GC content", main="McHugh")

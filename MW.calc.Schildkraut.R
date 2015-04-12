@@ -23,7 +23,7 @@
 #     Written by Ben Koch & Natasja van Gestel
 
 
-MW.calc <- function(X, vars=c("density.g.ml", "copies", "tube")){
+MW.calc.Schildkraut <- function(X, vars=c("density.g.ml", "copies", "tube")){
 
   # Create a dataframe of only x, y, and rep: 
    test.data <- data.frame(x=X[,vars[1]], y=X[,vars[2]], rep=factor(X[,vars[3]]))
