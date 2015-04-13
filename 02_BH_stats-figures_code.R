@@ -1903,7 +1903,7 @@
     C.flux.assemblage <- data.frame(comparisonID=C.flux.assemblage[,1], week=c(1,1,1,6,6,6), tmt=c("control","added carbon","added carbon","control","added carbon","added carbon"), isotope=c("18O","18O","13C","18O","18O","13C"), C.flux.assemblage[,2:4])
     C.flux.assemblage
 
-    #Write the results (all.comparisons) to a text file:
+    #Write the results (C.flux.assemblage) to a text file:
     write.table(C.flux.assemblage, "qSIP_output/BH_assemblage_C_fluxes.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
   #}
 
@@ -1950,4 +1950,83 @@
       plot(x=c(1:length(C.flux.indirect.phyla$phylum)), y=C.flux.indirect.phyla$f.median[order(C.flux.indirect.phyla$f.median, decreasing=TRUE)])
 
       dev.off()
+  #}
+
+
+#_5a_Calculate increment in growth rate on soil organic matter nover baseline growth
+  #{
+    #This quantity is calculated as: (18O12C vs 16O12C) - (16O13C va 16O12C) - (18O vs 16O)
+      #Bootstrapped C fluxes from the all.taxa.calcs output were already read in above (in step 4a):
+      #Read in the bootstrapped r's from the all.taxa.calcs output:
+      r.boots <- read.table("qSIP_output/BH_bootstrapped_r.txt", header=TRUE, sep="")
+      names(r.boots)
+      dim(r.boots)
+      Tcompare
+      
+      #These are the comparisonID's to do for Week 1 & Week 6:
+      #  2 - 3 - 1   #Week 1
+      #  6 - 7 - 5   #Week 6
+      
+      #Create data frames to store results:
+      SOM.growth.incr.wk1 <- data.frame(taxonID=factor(r.boots$taxonID[inds2]), r.boot.median=numeric(length(r.boots$taxonID[inds2])), r.boot.CI.L=numeric(length(r.boots$taxonID[inds2])), r.boot.CI.U=numeric(length(r.boots$taxonID[inds2])), f.boot.median=numeric(length(r.boots$taxonID[inds2])), f.boot.CI.L=numeric(length(r.boots$taxonID[inds2])), f.boot.CI.U=numeric(length(r.boots$taxonID[inds2])))
+      SOM.growth.incr.wk6 <- data.frame(taxonID=factor(r.boots$taxonID[inds6]), r.boot.median=numeric(length(r.boots$taxonID[inds2])), r.boot.CI.L=numeric(length(r.boots$taxonID[inds2])), r.boot.CI.U=numeric(length(r.boots$taxonID[inds2])), f.boot.median=numeric(length(r.boots$taxonID[inds2])), f.boot.CI.L=numeric(length(r.boots$taxonID[inds2])), f.boot.CI.U=numeric(length(r.boots$taxonID[inds2])))
+
+      #First calculate the desired quantity for r (growth rate):
+        #Get indices for these comparisons
+        inds1 <- r.boots$comparisonID == 1            #growth in control treatment (week 1)
+        inds2 <- r.boots$comparisonID == 2            #growth with priming (week 1)
+        inds3 <- r.boots$comparisonID == 3            #growth on glucose with priming (week 1)
+        inds5 <- r.boots$comparisonID == 5            #growth in control treatment (week 6)
+        inds6 <- r.boots$comparisonID == 6            #growth with priming (week 6)
+        inds7 <- r.boots$comparisonID == 7            #growth on glucose with priming (week 6)
+
+        #Ensure that taxa are in the same order for the three comparison IDs:
+        sum(r.boots$taxonID[inds2] != r.boots$taxonID[inds3])
+        sum(r.boots$taxonID[inds3] != r.boots$taxonID[inds1])
+        sum(r.boots$taxonID[inds6] != r.boots$taxonID[inds7])
+        sum(r.boots$taxonID[inds7] != r.boots$taxonID[inds5])
+
+        #Week 1 (increment in growth rate on soil organic matter nover baseline growth):
+        SOM.growth.incr.r.wk1.boots <- r.boots[inds2, 5:dim(r.boots)[2]] - r.boots[inds3, 5:dim(r.boots)[2]] - r.boots[inds1, 5:dim(r.boots)[2]]
+        SOM.growth.incr.wk1$r.boot.median <- as.numeric(apply(SOM.growth.incr.r.wk1.boots, 1, median, na.rm=TRUE))
+        SOM.growth.incr.wk1$r.boot.CI.L <- as.numeric(apply(SOM.growth.incr.r.wk1.boots, 1, quantile, probs=0.05, na.rm=TRUE))
+        SOM.growth.incr.wk1$r.boot.CI.U <- as.numeric(apply(SOM.growth.incr.r.wk1.boots, 1, quantile, probs=0.95, na.rm=TRUE))
+
+        #Week 6 (increment in growth rate on soil organic matter nover baseline growth):
+        SOM.growth.incr.r.wk6.boots <- r.boots[inds6, 5:dim(r.boots)[2]] - r.boots[inds7, 5:dim(r.boots)[2]] - r.boots[inds5, 5:dim(r.boots)[2]]
+        SOM.growth.incr.wk6$r.boot.median <- as.numeric(apply(SOM.growth.incr.r.wk6.boots, 1, median, na.rm=TRUE))
+        SOM.growth.incr.wk6$r.boot.CI.L <- as.numeric(apply(SOM.growth.incr.r.wk6.boots, 1, quantile, probs=0.05, na.rm=TRUE))
+        SOM.growth.incr.wk6$r.boot.CI.U <- as.numeric(apply(SOM.growth.incr.r.wk6.boots, 1, quantile, probs=0.95, na.rm=TRUE))
+
+
+      #Next calculate the desired quantity for f (C flux):
+        #Get indices for these comparisons
+        inds1 <- C.flux.boots$comparisonID == 1            #growth in control treatment (week 1)
+        inds2 <- C.flux.boots$comparisonID == 2            #growth with priming (week 1)
+        inds3 <- C.flux.boots$comparisonID == 3            #growth on glucose with priming (week 1)
+        inds5 <- C.flux.boots$comparisonID == 5            #growth in control treatment (week 6)
+        inds6 <- C.flux.boots$comparisonID == 6            #growth with priming (week 6)
+        inds7 <- C.flux.boots$comparisonID == 7            #growth on glucose with priming (week 6)
+
+        #Ensure that taxa are in the same order for the three comparison IDs:
+        sum(C.flux.boots$taxonID[inds2] != C.flux.boots$taxonID[inds3])
+        sum(C.flux.boots$taxonID[inds3] != C.flux.boots$taxonID[inds1])
+        sum(C.flux.boots$taxonID[inds6] != C.flux.boots$taxonID[inds7])
+        sum(C.flux.boots$taxonID[inds7] != C.flux.boots$taxonID[inds5])
+
+        #Week 1 (increment in growth rate on soil organic matter nover baseline growth):
+        SOM.growth.incr.f.wk1.boots <- C.flux.boots[inds2, 5:dim(C.flux.boots)[2]] - C.flux.boots[inds3, 5:dim(C.flux.boots)[2]] - C.flux.boots[inds1, 5:dim(C.flux.boots)[2]]
+        SOM.growth.incr.wk1$f.boot.median <- as.numeric(apply(SOM.growth.incr.f.wk1.boots, 1, median, na.rm=TRUE))
+        SOM.growth.incr.wk1$f.boot.CI.L <- as.numeric(apply(SOM.growth.incr.f.wk1.boots, 1, quantile, probs=0.05, na.rm=TRUE))
+        SOM.growth.incr.wk1$f.boot.CI.U <- as.numeric(apply(SOM.growth.incr.f.wk1.boots, 1, quantile, probs=0.95, na.rm=TRUE))
+
+        #Week 6 (increment in growth rate on soil organic matter nover baseline growth):
+        SOM.growth.incr.f.wk6.boots <- C.flux.boots[inds6, 5:dim(C.flux.boots)[2]] - C.flux.boots[inds7, 5:dim(C.flux.boots)[2]] - C.flux.boots[inds5, 5:dim(C.flux.boots)[2]]
+        SOM.growth.incr.wk6$f.boot.median <- as.numeric(apply(SOM.growth.incr.f.wk6.boots, 1, median, na.rm=TRUE))
+        SOM.growth.incr.wk6$f.boot.CI.L <- as.numeric(apply(SOM.growth.incr.f.wk6.boots, 1, quantile, probs=0.05, na.rm=TRUE))
+        SOM.growth.incr.wk6$f.boot.CI.U <- as.numeric(apply(SOM.growth.incr.f.wk6.boots, 1, quantile, probs=0.95, na.rm=TRUE))
+
+        #Write the results (SOM.growth.incr.wk1 & SOM.growth.incr.wk6) to text files:
+        write.table(SOM.growth.incr.wk1, "qSIP_output/BH_SOM_growth_increment_Week1.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
+        write.table(SOM.growth.incr.wk6, "qSIP_output/BH_SOM_growth_increment_Week6.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
   #}
