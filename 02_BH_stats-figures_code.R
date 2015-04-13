@@ -1108,7 +1108,7 @@
   #}
     
 
-#Import colors for phyla for use below in 1b:
+#Import colors for phyla for use below in 1b & 5b:
   cols.for.phyla <- read.table("qSIP_data/BH_PhylaColors.txt", header=T, sep="\t", comment.char="")
 
 
@@ -1953,7 +1953,7 @@
   #}
 
 
-#_5a_Calculate increment in growth rate on soil organic matter nover baseline growth
+#_5a_Calculate increment in growth rate on soil organic matter over baseline growth
   #{
     #This quantity is calculated as: (18O12C vs 16O12C) - (16O13C va 16O12C) - (18O vs 16O)
       #Bootstrapped C fluxes from the all.taxa.calcs output were already read in above (in step 4a):
@@ -2029,4 +2029,82 @@
         #Write the results (SOM.growth.incr.wk1 & SOM.growth.incr.wk6) to text files:
         write.table(SOM.growth.incr.wk1, "qSIP_output/BH_SOM_growth_increment_Week1.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
         write.table(SOM.growth.incr.wk6, "qSIP_output/BH_SOM_growth_increment_Week6.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
+  #}
+
+
+#_5b_Graph the increment in growth rate on soil organic matter over baseline growth:
+  #{
+    #Growth rate on SOM (increment over baseline growth rate) - in units of r and C flux:
+      dev.off()
+      # dev.new(width=7.5, height=7.5)
+      pdf(file="qSIP_output/Figures/BH_Taxa_same_order_PhylumGroups_SOM_growth_increment.pdf", width=7.5, height=7.5)
+      par(mfcol=c(2,2))
+      par(mai=c(0.44,0.42,0.2,0.05), cex=1, mex=0.75)				#set the margins (bottom, left, top, right) in inches
+      phyla <- levels(data.melted$phylum)
+      phyla.cols <- cols.for.phyla$col
+      ranks <- order(SOM.growth.incr.wk1$r.boot.median)
+      tax.order <- data.frame(axis.loc=seq(1, 130), ranks)
+      x.min.r <- min(c(SOM.growth.incr.wk1$r.boot.CI.L, SOM.growth.incr.wk6$r.boot.CI.L), na.rm=TRUE)
+      x.max.r <- max(c(SOM.growth.incr.wk1$r.boot.CI.U, SOM.growth.incr.wk6$r.boot.CI.U), na.rm=TRUE)
+      x.min.f <- min(c(SOM.growth.incr.wk1$f.boot.CI.L, SOM.growth.incr.wk6$f.boot.CI.L), na.rm=TRUE)/1000
+      x.max.f <- max(c(SOM.growth.incr.wk1$f.boot.CI.U, SOM.growth.incr.wk6$f.boot.CI.U), na.rm=TRUE)/1000
+      
+      r.add.panel <- function(DATA.WK, week){
+        plot(y=1:130, x=DATA.WK$r.boot.median[tax.order$ranks], type="n", bty="l", xlab="", ylab="", xaxt="n", yaxt="n", xlim=c(x.min.r, x.max.r), main="")
+        mtext(paste("Week ", week, sep=""), side=3, line=-0.1, cex=0.75)
+        counter <- 1
+        for (p in 1:length(phyla)){
+          curr.comp.ranked <- DATA.WK[tax.order$ranks,]
+          mids <- curr.comp.ranked$r.boot.median[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
+          lowers <- curr.comp.ranked$r.boot.CI.L[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
+          uppers <- curr.comp.ranked$r.boot.CI.U[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
+          tax.nums <- counter:(counter+length(mids)-1)
+          counter <- counter+length(mids)
+          points(x=mids, y=tax.nums, pch=21, cex=0.6, col=as.character(phyla.cols[p]), bg=as.character(phyla.cols[p]))
+          arrows(x0=lowers, y0=tax.nums, x1=uppers, y1=tax.nums, length=0, angle=90, code=3, col=as.character(phyla.cols[p]))
+        }
+        abline(v=0, col="black")
+        par(mgp=c(3,0,0))				  #set spacing for the x-axis labels (the second value)
+        axis(side=1, tck=-0.015, las=1, cex.axis=0.6)
+        # mtext(expression(paste("r (day"^-1, ")", sep="")), side=1, line=1.4, cex=0.75)
+        mtext(expression(paste("increment over baseline in growth on SOM (day"^-1, ")", sep="")), side=1, line=1.4, cex=0.65)
+        par(mgp=c(3,0.45,0))			#set spacing for the y-axis labels (the second value)
+        axis(side=2, at=1:130, labels=rep(NA, 103), tck=-0.015, las=1, cex.axis=0.6)
+        mtext("Taxon", side=2, line=1.35, cex=0.75)
+      }
+      
+      f.add.panel <- function(DATA.WK, week){
+        plot(y=1:130, x=DATA.WK$f.boot.median[tax.order$ranks]/1000, type="n", bty="l", xlab="", ylab="", xaxt="n", yaxt="n", xlim=c(x.min.f, x.max.f), main="")
+        mtext(paste("Week ", week, sep=""), side=3, line=-0.1, cex=0.75)
+        counter <- 1
+        for (p in 1:length(phyla)){
+          curr.comp.ranked <- DATA.WK[tax.order$ranks,]
+          mids <- curr.comp.ranked$f.boot.median[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
+          lowers <- curr.comp.ranked$f.boot.CI.L[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
+          uppers <- curr.comp.ranked$f.boot.CI.U[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
+          tax.nums <- counter:(counter+length(mids)-1)
+          counter <- counter+length(mids)
+          points(x=mids/1000, y=tax.nums, pch=21, cex=0.6, col=as.character(phyla.cols[p]), bg=as.character(phyla.cols[p]))
+          arrows(x0=lowers/1000, y0=tax.nums, x1=uppers/1000, y1=tax.nums, length=0, angle=90, code=3, col=as.character(phyla.cols[p]))
+        }
+        abline(v=0, col="black")
+        par(mgp=c(3,0,0))				  #set spacing for the x-axis labels (the second value)
+        axis(side=1, tck=-0.015, las=1, cex.axis=0.6)
+        # mtext(expression(paste("C flux into biomass (ng C g soil"^-1, " day"^-1, ")", sep="")), side=1, line=1.4, cex=0.75)
+        mtext(expression(paste("increment over baseline in growth on SOM (ng C g soil"^-1, " day"^-1, ")", sep="")), side=1, line=1.4, cex=0.65)
+        par(mgp=c(3,0.45,0))			#set spacing for the y-axis labels (the second value)
+        axis(side=2, at=1:130, labels=rep(NA, 103), tck=-0.015, las=1, cex.axis=0.6)
+        mtext("Taxon", side=2, line=1.35, cex=0.75)
+      }
+
+      r.add.panel(DATA.WK=SOM.growth.incr.wk1, week = "1")
+      legend(x=0.5*x.max.r, y=0.6*130, legend=phyla, bty="n", text.col=as.character(phyla.cols), cex=0.6)
+      r.add.panel(DATA.WK=SOM.growth.incr.wk6, week = "6")
+      f.add.panel(DATA.WK=SOM.growth.incr.wk1, week = "1")
+      f.add.panel(DATA.WK=SOM.growth.incr.wk6, week = "6")
+      rm(r.add.panel)
+      rm(f.add.panel)
+      par(mfrow=c(1,1))
+
+      dev.off()
   #}
