@@ -16,7 +16,7 @@
 #     notes:          requires the function 'WAD.func'
 #     assumptions:    assumes a fixed GC content, molecular weight, and carbon content for each taxon based on the mean observed WAD
 #                     oxygen content is fixed for DNA regardless of GC content
-#                     the weighted average density of unlabeled DNA is a good proxy for GC content of the taxon, according to the well-known relationship between GC content and the density of DNA (Schildkraut et al. 1962)
+#                     the weighted average density of unlabeled DNA is a good proxy for GC content of the taxon, according to the well-known relationship between GC content and the density of DNA (uses equation from McHugh & Morrissey unpublished data)
 #                       (NOTE: This is not caused by the effect of GC content on molecular weight, which is negligible. It is caused by differences in the relationship between base composition and binding with water that occurs in CsCl.)
 # 
 #     Written by Ben Koch & Natasja van Gestel

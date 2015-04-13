@@ -10,6 +10,7 @@
   source("/Users/bk/Research/Projects/SIP_Modeling/qSIP/qSIP_repo/diff.wad.calc.R")    #diff.wad.calc
   source("/Users/bk/Research/Projects/SIP_Modeling/qSIP/qSIP_repo/boot.diff.wad.R")   #boot.diff.wad
   source("/Users/bk/Research/Projects/SIP_Modeling/qSIP/qSIP_repo/MW.calc.R")   #MW.calc
+  source("/Users/bk/Research/Projects/SIP_Modeling/qSIP/qSIP_repo/MW.calc.Schildkraut.R")   #MW.calc.Schildkraut
   source("/Users/bk/Research/Projects/SIP_Modeling/qSIP/qSIP_repo/comparison.message.R")    #comparison.message
   source("/Users/bk/Research/Projects/SIP_Modeling/qSIP/qSIP_repo/ape.calc.R")    #ape.calc
   source("/Users/bk/Research/Projects/SIP_Modeling/qSIP/qSIP_repo/boot.diff.ape.R")    #boot.diff.ape
@@ -102,7 +103,7 @@
     T104T1v2.ape.out <- boot.diff.ape(X.light=T104T1, X.heavy=T104T2, X.reference=T104ref, iso.compare="18O", vars=c("density.g.ml", "copies", "tube", "trt.code"), CI=0.90, draws=1000)
     T104T1v2.ape.out
   #Calculate the intrinsic rate of increase (r, with bootstrapped estimates of uncertainty) for taxon 104 as determined by 18O incorporation
-    T104T1v2.r.out <- boot.diff.r(X.light=T104T1, X.heavy=T104T2, X.reference=T104ref, iso.compare="18O", days=7, vars=c("density.g.ml", "copies", "tube", "trt.code"), growth.model="exponential", prop.O.from.water=0.327, CI=0.90, draws=1000)
+    T104T1v2.r.out <- boot.diff.r(X.light=T104T1, X.heavy=T104T2, X.reference=T104ref, M.soil=Sdat, iso.compare="18O", days=7, vars=c("density.g.ml", "copies", "tube", "trt.code", "g.soil"), growth.model="exponential", prop.O.from.water=0.327, v.frac=50, CI=0.90, draws=1000)
     T104T1v2.r.out
   #Calculate the bootstrapped (and observed) weighted average density estimates for taxon 104 in treatment '1_C_16O' along with the corresponding values for soil mass and total 16S copies from the tubes chosen for each bootstrap sample
     T104T1.tube.out <- boot.TUBE.func(X=T104T1, M.soil=Sdat, vars=c("density.g.ml", "copies", "tube", "g.soil"), v.frac=50, CI=0.90, draws=1000)
@@ -124,11 +125,16 @@
   #       using set.seed ensures that subsequent function calls utilize the same random number seed, so results are replicated exactly)
   #       using system.time calculates how long it took the function to run
   #       set prop.O.from.water=0.327 according to McHugh et al. unpublished data from E. coli pure cultures incubated with 18O-H2O
+  #       rename the bootstrapped output files so that they are not overwritten if 'all.taxa.calcs' is re-run
   set.seed(100)
   system.time(all.comparisons <- all.taxa.calcs(X.all=data.melted, comparisons=Tcompare, M.soil=Sdat, vars=c("taxon", "density.g.ml", "copies", "tube", "trt.code", "g.soil"), growth.model="exponential", prop.O.from.water=0.327, v.frac=50, copies.cell=6, pgC.cell=0.1, CI=0.90, draws=1000, tailed.test=1))
+  bootstrapped.filenames <- paste("qSIP_output/", c("bootstrapped_wad1.txt", "bootstrapped_wad2.txt", "bootstrapped_wad_diff.txt", "bootstrapped_ape.txt", "bootstrapped_r.txt", "bootstrapped_C_fluxes.txt"), sep="")
+  new.bootstrapped.filenames <- paste("qSIP_output/", "BH_", c("bootstrapped_wad1.txt", "bootstrapped_wad2.txt", "bootstrapped_wad_diff.txt", "bootstrapped_ape.txt", "bootstrapped_r.txt", "bootstrapped_C_fluxes.txt"), sep="")
+  file.rename(from=bootstrapped.filenames, to=new.bootstrapped.filenames)
   summary(all.comparisons)
   dim(all.comparisons)
 
 
 #Write the results (all.comparisons) to a text file:
-  write.table(all.comparisons, "qSIP_output/all_comparisons.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
+  dir.create(path=paste(getwd(), "/qSIP_output", sep=""), showWarnings=FALSE)
+  write.table(all.comparisons, "qSIP_output/BH_all_comparisons.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
