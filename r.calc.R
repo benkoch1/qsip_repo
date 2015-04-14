@@ -57,17 +57,11 @@ r.calc <- function(X.light, X.heavy, boot.out.light, boot.out.heavy, MW.out, iso
     stop("Error: unable to calculate r for a linear growth model without data on total number of copies\n  Use output from 'boot.TUBE.func' for the 'boot.out.light' & 'boot.out.heavy' arguments")
   }
   else if (growth.model=="linear" & !is.null(boot.out.light$obs.wads$tot.copies) & !is.null(boot.out.heavy$obs.wads$tot.copies)){   #if growth.model is "linear" (& the appropriate output from 'boot.TUBE.func' is present), calculate r using a linear growth model
-    obs.copies <- mean(c(boot.out.light$obs.wads$tot.copies, boot.out.heavy$obs.wads$tot.copies), na.rm=T)
-    boot.copies <- apply(cbind(boot.out.light$boot.tot.copies, boot.out.heavy$boot.tot.copies), 1, mean, na.rm=T)
+    obs.copies.soil <- mean(c(boot.out.light$obs.wads$tot.copies/boot.out.light$obs.wads$g.soil, boot.out.heavy$obs.wads$tot.copies/boot.out.heavy$obs.wads$g.soil), na.rm=T)
+    boot.copies.soil <- apply(cbind(boot.out.light$boot.tot.copies/boot.out.light$boot.g.soil, boot.out.heavy$boot.tot.copies/boot.out.heavy$boot.g.soil), 1, mean, na.rm=T)
     
-    obs.r.tube <- obs.copies * ((heavy.MW-obs.labeled.MW)/(heavy.MW-MW.out$MW)) * (((obs.labeled.MW-MW.out$MW)/(heavy.MW-obs.labeled.MW))/days)
-    boot.r.tube <- boot.copies * ((heavy.MW-boot.labeled.MW)/(heavy.MW-MW.out$MW)) * (((boot.labeled.MW-MW.out$MW)/(heavy.MW-boot.labeled.MW))/days)
-
-    obs.soil <- mean(c(boot.out.light$obs.wads$g.soil, boot.out.heavy$obs.wads$g.soil), na.rm=T)
-    boot.soil <- apply(cbind(boot.out.light$boot.g.soil, boot.out.heavy$boot.g.soil), 1, mean, na.rm=T)
-
-    obs.r <- obs.r.tube * (1/obs.soil)
-    boot.r <- boot.r.tube * (1/boot.soil)
+    obs.r <- obs.copies.soil * ((heavy.MW-obs.labeled.MW)/(heavy.MW-MW.out$MW)) * (((obs.labeled.MW-MW.out$MW)/(heavy.MW-obs.labeled.MW))/days)
+    boot.r <- boot.copies.soil * ((heavy.MW-boot.labeled.MW)/(heavy.MW-MW.out$MW)) * (((boot.labeled.MW-MW.out$MW)/(heavy.MW-boot.labeled.MW))/days)
   }
   else if (growth.model=="exponential"){                              #if growth.model is "exponential", calculate r using an exponential growth model
     obs.r <- log((heavy.MW-MW.out$MW)/(heavy.MW-obs.labeled.MW))/days
