@@ -294,206 +294,85 @@
 
 
 
+#Some examples of how to use the population-level functions:
+  #Create a subset of the data containing only data for taxon 74 in all tubes of treatment 'Time0'
+    T74T0.tube <- ncopies.tube.melted[ncopies.tube.melted$taxon==74 & ncopies.tube.melted$tmt=="Time0",]
+  #Calculate the bootstrapped (and observed) copies/uL for taxon 74 in treatment 'Time0'
+    T74T0.tube.copies.out <- boot.pop(X=T74T0.tube, vars=c("copies", "tube"), CI=0.90, draws=1000)
+    T74T0.tube.copies.out
+  #Create a subset of the data containing only data for taxon 74 in all tubes of treatment '16O'
+    T74T1.tube <- ncopies.tube.melted[ncopies.tube.melted$taxon==74 & ncopies.tube.melted$tmt=="16O",]
+  #Calculate the bootstrapped (and observed) copies/uL for taxon 74 in treatment '16O'
+    T74T1.tube.copies.out <- boot.pop(X=T74T1.tube, vars=c("copies", "tube"), CI=0.90, draws=1000)
+    T74T1.tube.copies.out
+  #Create a subset of the data containing only data for taxon 74 in all tubes of treatment '18O'
+    T74T2.tube <- ncopies.tube.melted[ncopies.tube.melted$taxon==74 & ncopies.tube.melted$tmt=="18O",]
+  #Calculate the bootstrapped (and observed) copies/uL for taxon 74 in treatment '18O'
+    T74T2.tube.copies.out <- boot.pop(X=T74T2.tube, vars=c("copies", "tube"), CI=0.90, draws=1000)
+    T74T2.tube.copies.out
+  #Calculate the bootstrapped (and observed) copies/uL for taxon 74 in treatments '16O' and '18O' (both treatments at day 10 combined)
+    T74T12.tube.copies.out <- boot.pop(X=rbind(T74T1.tube, T74T2.tube), vars=c("copies", "tube"), CI=0.90, draws=1000)
+    T74T12.tube.copies.out
+  #Calculate the bootstrapped (and observed) copies/uL for taxon 74 in treatment 'Time0' along with the corresponding values for soil mass and total 16S copies from the tubes chosen for each bootstrap sample
+    T74T0.tube.copies.out <- boot.TUBE.pop(X=T74T0.tube, M.soil=Sdat, vars=c("copies", "tube", "g.soil"), v.frac=50, CI=0.90, draws=1000)
+    T74T0.tube.copies.out
+  #Calculate the bootstrapped (and observed) copies/uL for taxon 74 in treatment '16O' along with the corresponding values for soil mass and total 16S copies from the tubes chosen for each bootstrap sample
+    T74T1.tube.copies.out <- boot.TUBE.pop(X=T74T1.tube, M.soil=Sdat, vars=c("copies", "tube", "g.soil"), v.frac=50, CI=0.90, draws=1000)
+    T74T1.tube.copies.out
+  #Calculate the bootstrapped (and observed) copies/uL for taxon 74 in treatment '18O' along with the corresponding values for soil mass and total 16S copies from the tubes chosen for each bootstrap sample
+    T74T2.tube.copies.out <- boot.TUBE.pop(X=T74T2.tube, M.soil=Sdat, vars=c("copies", "tube", "g.soil"), v.frac=50, CI=0.90, draws=1000)
+    T74T2.tube.copies.out
+  #Calculate the bootstrapped (and observed) copies/uL for taxon 74 in treatments '16O' & '18O' (both treatments at day 10 combined) along with the corresponding values for soil mass and total 16S copies from the tubes chosen for each bootstrap sample
+    T74T12.tube.copies.out <- boot.TUBE.pop(X=rbind(T74T1.tube, T74T2.tube), M.soil=Sdat, vars=c("copies", "tube", "g.soil"), v.frac=50, CI=0.90, draws=1000)
+    T74T12.tube.copies.out
+  #Calculate the rate of population increase (r, with bootstrapped estimates of uncertainty) for taxon 74 as determined by the change in the number of 16S copies over time (using a linear growth model for 'Time0' and '16O' treatments only)
+    T74T0v1.r.out.lin <- boot.r.pop(T0=T74T0.tube, Tt=T74T1.tube, M.soil=Sdat, days=10, vars=c("copies", "tube", "tmt", "g.soil"), growth.model="linear", v.frac=50, CI=0.90, draws=1000)
+    T74T0v1.r.out.lin
+  #Calculate the rate of population increase (r, with bootstrapped estimates of uncertainty) for taxon 74 as determined by the change in the number of 16S copies over time (using an exponential growth model for 'Time0' and '16O' treatments only)
+    T74T0v1.r.out <- boot.r.pop(T0=T74T0.tube, Tt=T74T1.tube, M.soil=Sdat, days=10, vars=c("copies", "tube", "tmt", "g.soil"), growth.model="exponential", v.frac=50, CI=0.90, draws=1000)
+    T74T0v1.r.out
+  #Calculate the rate of population increase (r, with bootstrapped estimates of uncertainty) for taxon 74 as determined by the change in the number of 16S copies over time (using an exponential growth model for 'Time0' and '18O' treatments only)
+    T74T0v2.r.out <- boot.r.pop(T0=T74T0.tube, Tt=T74T2.tube, M.soil=Sdat, days=10, vars=c("copies", "tube", "tmt", "g.soil"), growth.model="exponential", v.frac=50, CI=0.90, draws=1000)
+    T74T0v2.r.out
+  #Calculate the rate of population increase (r, with bootstrapped estimates of uncertainty) for taxon 74 as determined by the change in the number of 16S copies over time (using an exponential growth model for 'Time0' to '16O' & '18O' treatments combined at day 10)
+    T74T0v12.r.out <- boot.r.pop(T0=T74T0.tube, Tt=rbind(T74T1.tube, T74T2.tube), M.soil=Sdat, days=10, vars=c("copies", "tube", "tmt", "g.soil"), growth.model="exponential", v.frac=50, CI=0.90, draws=1000)
+    T74T0v12.r.out
+  #Calculate the flux of carbon into biomass (f, with bootstrapped estimates of uncertainty) for taxon 74 as determined by the change in the number of 16S copies over time (using an exponential growth model for 'Time0' and '16O' treatments only)
+    T74T0v1.f.out <- boot.f.pop(T0=T74T0.tube, Tt=T74T1.tube, M.soil=Sdat, days=10, vars=c("copies", "tube", "tmt", "g.soil"), growth.model="exponential", v.frac=50, copies.cell=6, pgC.cell=0.1, CI=0.90, draws=1000)
+    T74T0v1.f.out
+  #Calculate the flux of carbon into biomass (f, with bootstrapped estimates of uncertainty) for taxon 74 as determined by the change in the number of 16S copies over time (using an exponential growth model for 'Time0' and '18O' treatments only)
+    T74T0v2.f.out <- boot.f.pop(T0=T74T0.tube, Tt=T74T2.tube, M.soil=Sdat, days=10, vars=c("copies", "tube", "tmt", "g.soil"), growth.model="exponential", v.frac=50, copies.cell=6, pgC.cell=0.1, CI=0.90, draws=1000)
+    T74T0v2.f.out
+  #Calculate the flux of carbon into biomass (f, with bootstrapped estimates of uncertainty) for taxon 74 as determined by the change in the number of 16S copies over time (using an exponential growth model for 'Time0' to '16O' & '18O' treatments combined at day 10)
+    T74T0v12.f.out <- boot.f.pop(T0=T74T0.tube, Tt=rbind(T74T1.tube, T74T2.tube), M.soil=Sdat, days=10, vars=c("copies", "tube", "tmt", "g.soil"), growth.model="exponential", v.frac=50, copies.cell=6, pgC.cell=0.1, CI=0.90, draws=1000)
+    T74T0v12.f.out
+
+
+#Run all population-based r & flux calculations for all taxa:
+  #NOTES: the treatments for time t (day 10) abundances are both the 16O and 18O treatments ('Time0' is the only treatment used for time 0)
+  #       using set.seed ensures that subsequent function calls utilize the same random number seed, so results are replicated exactly)
+  #       using system.time calculates how long it took the function to run
+  #       rename the bootstrapped output files so that they are not overwritten if 'all.taxa.calcs' is re-run
+  set.seed(100)
+  system.time(all.comparisons.pop <- all.taxa.calcs.pop(X.all=ncopies.tube.melted, comparisons=TcompareTime0, M.soil=Sdat, vars=c("taxon", "copies", "tube", "tmt", "g.soil"), growth.model="exponential", v.frac=50, copies.cell=6, pgC.cell=0.1, CI=0.90, draws=1000))
+  bootstrapped.filenames <- paste("qSIP_output/", c("bootstrapped_r_pop.txt", "bootstrapped_C_fluxes_pop.txt"), sep="")
+  new.bootstrapped.filenames <- paste("qSIP_output/", "TM_", c("bootstrapped_r_pop.txt", "bootstrapped_C_fluxes_pop.txt"), sep="")
+  file.rename(from=bootstrapped.filenames, to=new.bootstrapped.filenames)
+  summary(all.comparisons.pop)
+  dim(all.comparisons.pop)
+
+
+#Write the results (all.comparisons.pop) to a text file:
+  dir.create(path=paste(getwd(), "/qSIP_output", sep=""), showWarnings=FALSE)
+  write.table(all.comparisons.pop, "qSIP_output/TM_all_comparisons_pop.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
 
 
 
 
-
-
-
-
-
-
-
-
-#Calculate net intrinsic rates of increase (growth) for each taxon over the incubation period:
-
-
-#boot.pop
-  T74T0.tube <- ncopies.tube.melted[ncopies.tube.melted$taxon==74 & ncopies.tube.melted$tmt=="Time0",]
-  T74T0.tube.copies.out <- boot.pop(X=T74T0.tube, vars=c("copies", "tube"), CI=0.90, draws=1000)
-  T74T0.tube.copies.out
-  T74T1.tube <- ncopies.tube.melted[ncopies.tube.melted$taxon==74 & ncopies.tube.melted$tmt=="16O",]
-  T74T1.tube.copies.out <- boot.pop(X=T74T1.tube, vars=c("copies", "tube"), CI=0.90, draws=1000)
-  T74T1.tube.copies.out
-  T74T2.tube <- ncopies.tube.melted[ncopies.tube.melted$taxon==74 & ncopies.tube.melted$tmt=="18O",]
-  T74T2.tube.copies.out <- boot.pop(X=T74T2.tube, vars=c("copies", "tube"), CI=0.90, draws=1000)
-  T74T2.tube.copies.out
-  T74T12.tube.copies.out <- boot.pop(X=rbind(T74T1.tube, T74T2.tube), vars=c("copies", "tube"), CI=0.90, draws=1000)
-  T74T12.tube.copies.out
-
-
-
-#boot.TUBE.pop
-  T74T0.tube.copies.out <- boot.TUBE.pop(X=T74T0.tube, M.soil=Sdat, vars=c("copies", "tube", "g.soil"), v.frac=50, CI=0.90, draws=1000)
-  T74T0.tube.copies.out
-  T74T1.tube.copies.out <- boot.TUBE.pop(X=T74T1.tube, M.soil=Sdat, vars=c("copies", "tube", "g.soil"), v.frac=50, CI=0.90, draws=1000)
-  T74T1.tube.copies.out
-  T74T2.tube.copies.out <- boot.TUBE.pop(X=T74T2.tube, M.soil=Sdat, vars=c("copies", "tube", "g.soil"), v.frac=50, CI=0.90, draws=1000)
-  T74T2.tube.copies.out
-  T74T12.tube.copies.out <- boot.TUBE.pop(X=rbind(T74T1.tube, T74T2.tube), M.soil=Sdat, vars=c("copies", "tube", "g.soil"), v.frac=50, CI=0.90, draws=1000)
-  T74T12.tube.copies.out
-
-
-
-#comparison.message.pop
-  comparison.message.pop(T0=T74T0.tube, Tt=T74T2.tube, boot.out.T0=T74T0.tube.copies.out, boot.out.Tt=T74T2.tube.copies.out, var="tmt")
-  comparison.message.pop(T0=T74T0.tube, Tt=rbind(T74T1.tube, T74T2.tube), boot.out.T0=T74T0.tube.copies.out, boot.out.Tt=T74T12.tube.copies.out, var="tmt")
-
-
-
-#r.calc.pop
-  T0=T74T0.tube
-  Tt=T74T2.tube
-  boot.out.T0=T74T0.tube.copies.out
-  boot.out.Tt=T74T2.tube.copies.out
-  days=10
-  var="tmt"
-  growth.model="linear"
-  CI=0.90
-
-  r.calc.pop(T0=T74T0.tube, Tt=T74T2.tube, boot.out.T0=T74T0.tube.copies.out, boot.out.Tt=T74T2.tube.copies.out, days=10, var="tmt", growth.model="linear", CI=0.90)
-  r.calc.pop(T0=T74T0.tube, Tt=T74T2.tube, boot.out.T0=T74T0.tube.copies.out, boot.out.Tt=T74T2.tube.copies.out, days=10, var="tmt", growth.model="exponential", CI=0.90)
-
-
-
-#f.calc.pop
-  T0=T74T0.tube
-  Tt=T74T2.tube
-  boot.out.T0=T74T0.tube.copies.out
-  boot.out.Tt=T74T2.tube.copies.out
-  days=10
-  var="tmt"
-  growth.model="linear"
-  copies.cell=6
-  pgC.cell=0.1
-  CI=0.90
-  
-
-  f.calc.pop(T0=T74T0.tube, Tt=T74T2.tube, boot.out.T0=T74T0.tube.copies.out, boot.out.Tt=T74T2.tube.copies.out, days=10, var="tmt", growth.model="linear", copies.cell=6, pgC.cell=0.1, CI=0.90)
-  test <- f.calc.pop(T0=T74T0.tube, Tt=T74T2.tube, boot.out.T0=T74T0.tube.copies.out, boot.out.Tt=T74T2.tube.copies.out, days=10, var="tmt", growth.model="exponential", copies.cell=6, pgC.cell=0.1, CI=0.90)
-  test
-  hist(test$boot.f)
-
-#boot.r.pop
-  T0=T74T0.tube
-  Tt=T74T2.tube
-  M.soil=Sdat
-  days=10
-  vars=c("copies", "tube", "tmt", "g.soil")
-  growth.model="linear"
-  v.frac=50
-  CI=0.90
-  draws=1000
-
-
-  T74T0v1.r.out.lin <- boot.r.pop(T0=T74T0.tube, Tt=T74T1.tube, M.soil=Sdat, days=10, vars=c("copies", "tube", "tmt", "g.soil"), growth.model="linear", v.frac=50, CI=0.90, draws=1000)
-  T74T0v1.r.out.lin
-  T74T0v1.r.out <- boot.r.pop(T0=T74T0.tube, Tt=T74T1.tube, M.soil=Sdat, days=10, vars=c("copies", "tube", "tmt", "g.soil"), growth.model="exponential", v.frac=50, CI=0.90, draws=1000)
-  T74T0v1.r.out
-  T74T0v2.r.out <- boot.r.pop(T0=T74T0.tube, Tt=T74T2.tube, M.soil=Sdat, days=10, vars=c("copies", "tube", "tmt", "g.soil"), growth.model="exponential", v.frac=50, CI=0.90, draws=1000)
-  T74T0v2.r.out
-  T74T0v12.r.out <- boot.r.pop(T0=T74T0.tube, Tt=rbind(T74T1.tube, T74T2.tube), M.soil=Sdat, days=10, vars=c("copies", "tube", "tmt", "g.soil"), growth.model="exponential", v.frac=50, CI=0.90, draws=1000)
-  T74T0v12.r.out
-
-  
-
-#boot.f.pop
-  T74T0v1.f.out <- boot.f.pop(T0=T74T0.tube, Tt=T74T1.tube, M.soil=Sdat, days=10, vars=c("copies", "tube", "tmt", "g.soil"), growth.model="exponential", v.frac=50, copies.cell=6, pgC.cell=0.1, CI=0.90, draws=1000)
-  T74T0v1.f.out
-  T74T0v2.f.out <- boot.f.pop(T0=T74T0.tube, Tt=T74T2.tube, M.soil=Sdat, days=10, vars=c("copies", "tube", "tmt", "g.soil"), growth.model="exponential", v.frac=50, copies.cell=6, pgC.cell=0.1, CI=0.90, draws=1000)
-  T74T0v2.f.out
-  T74T0v12.f.out <- boot.f.pop(T0=T74T0.tube, Tt=rbind(T74T1.tube, T74T2.tube), M.soil=Sdat, days=10, vars=c("copies", "tube", "tmt", "g.soil"), growth.model="exponential", v.frac=50, copies.cell=6, pgC.cell=0.1, CI=0.90, draws=1000)
-  T74T0v12.f.out
-    
-    
-
-#all.taxa.calcs.pop
-  X.all=ncopies.tube.melted
-  comparisons=TcompareTime0
-  # comparisons=TcompareTime0_BH
-  # comparisons=TcompareTime0_Test
-  M.soil=Sdat
-  vars=c("taxon", "copies", "tube", "tmt", "g.soil")
-  growth.model="exponential"
-  v.frac=50
-  copies.cell=6
-  pgC.cell=0.1
-  CI=0.90
-  draws=10
-  
-  
-  #Run all net r & flux calculations (qPCR-based) for all taxa:
-    #NOTES: the treatments for time t (day 10) abundances are both the 16O and 18O treatments ('Time0' is the only treatment used for time 0)
-    #       using set.seed ensures that subsequent function calls utilize the same random number seed, so results are replicated exactly)
-    #       using system.time calculates how long it took the function to run
-    set.seed(100)
-    system.time(all.comparisons.TM <- all.taxa.calcs.pop(X.all=ncopies.tube.melted, comparisons=TcompareTime0, M.soil=Sdat, vars=c("taxon", "copies", "tube", "tmt", "g.soil"), growth.model="exponential", v.frac=50, copies.cell=6, pgC.cell=0.1, CI=0.90, draws=1000))
-    summary(all.comparisons.TM)
-    dim(all.comparisons.TM)
-
-
-  #Look at the rows of the output that contain at least one 'Inf' value:
-  all.comparisons.TM[apply(all.comparisons.TM[,5:14] == Inf & !is.na(all.comparisons.TM[,5:14]), 1, sum) > 0,] 
-  #Look at the rows of the output that contain at least one 'NA' value:
-  all.comparisons.TM[apply(is.na(all.comparisons.TM[,5:14]), 1, sum) > 0,] 
-  
-  
-  
-  
-  
-  
-  
-  
-  
-    #TURN THIS INTO A FUNCTION THAT PARALLELS 'r.calc' and/or 'boot.WAD.func'
-  
-                                    # net.r <- log((Nt)/(N0))/days
-  
-
-  
-  draws <- 1000
-  results.16O <- results.18O <- matrix(NA, nrow=draws, ncol=length(7:dim(ncopies.tube)[2]))
-  for (b in 1:draws){
-    mean(sample(, 5, replace=TRUE))
-    
-    index.T0 <- sample(c(1,4,7,10,13), 1, replace=TRUE)
-    index.16O <- sample(c(2,5,8,11,14), 1, replace=TRUE)
-    index.18O <- sample(c(3,6,9,12,15), 1, replace=TRUE)
-    results.16O[b,] <- as.numeric(log(ncopies.tube[index.16O, 7:dim(ncopies.tube)[2]] / ncopies.tube[index.T0, 7:dim(ncopies.tube)[2]]) / 7)
-    results.18O[b,] <- as.numeric(log(ncopies.tube[index.18O, 7:dim(ncopies.tube)[2]] / ncopies.tube[index.T0, 7:dim(ncopies.tube)[2]]) / 7)
-  }
-  
-  summ <- data.frame(matrix(NA, nrow=dim(results.16O)[2], ncol=7))
-  names(summ) <- c("taxon.id", "net.r.16O", "net.r.16O_L", "net.r.16O_U", "net.r.18O", "net.r.18O_L", "net.r.18O_U")
-  
-  summ$taxon.id <- as.numeric(names(ncopies.tube)[7:dim(ncopies.tube)[2]])
-
-  summ$net.r.16O <- apply(results.16O, 2, median, na.rm=TRUE)
-  summ$net.r.16O_L <- apply(results.16O, 2, quantile, probs=0.05, na.rm=TRUE)
-  summ$net.r.16O_U <- apply(results.16O, 2, quantile, probs=0.95, na.rm=TRUE)
-  
-  summ$net.r.18O <- apply(results.18O, 2, median, na.rm=TRUE)
-  summ$net.r.18O_L <- apply(results.18O, 2, quantile, probs=0.05, na.rm=TRUE)
-  summ$net.r.18O_U <- apply(results.18O, 2, quantile, probs=0.95, na.rm=TRUE)
-
-  par(mfrow=c(1,2))
-  plot(x=summ$taxon.id, y=summ$net.r.16O, pch=21, col="black", bg="black", ylim=c(-1,2))
-  arrows(x0=summ$taxon.id, y0=summ$net.r.16O_L, x1=summ$taxon.id, y1=summ$net.r.16O_U, length=0.05, angle=90, code=3, col="black")
-  plot(x=summ$taxon.id, y=summ$net.r.18O, pch=21, col="red", bg="red", ylim=c(-1,2))
-  arrows(x0=summ$taxon.id, y0=summ$net.r.18O_L, x1=summ$taxon.id, y1=summ$net.r.18O_U, length=0.05, angle=90, code=3, col="red")
-  par(mfrow=c(1,1))
-
-
-
-
-
-
-
-
-
-
-
+#Look at the rows of the output that contain at least one 'Inf' or '-Inf' value:
+  all.comparisons.pop[apply((all.comparisons.pop[,5:14] == Inf | all.comparisons.pop[,5:14] == -Inf), 1, sum) > 0,] 
+#Look at the rows of the output that contain at least one 'NA' value:
+  all.comparisons.pop[apply(is.na(all.comparisons.pop[,5:14]), 1, sum) > 0,] 
 
 
 

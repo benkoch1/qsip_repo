@@ -192,8 +192,8 @@ all.taxa.calcs.pop <- function(X.all, comparisons, M.soil, vars=c("taxon", "copi
   net.C.flux.boots$group.code.t <- factor(net.C.flux.boots$group.code.t)
   #Export the net C flux bootstrapped estimates and net growth rate bootstrapped estimates to a text file:
   dir.create(path=paste(getwd(), "/qSIP_output", sep=""), showWarnings=FALSE)
-  write.table(net.r.boots, "qSIP_output/bootstrapped_r_net.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
-  write.table(net.C.flux.boots, "qSIP_output/bootstrapped_C_fluxes_net.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
+  write.table(net.r.boots, "qSIP_output/bootstrapped_r_pop.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
+  write.table(net.C.flux.boots, "qSIP_output/bootstrapped_C_fluxes_pop.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
 
   #Convert appropriate variables in 'info' to factors:
   info$taxonID <- factor(info$taxonID)

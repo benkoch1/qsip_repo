@@ -1,6 +1,6 @@
 #     boot.out.T0: list containing output from boot.TUBE.pop for the 'time 0' treatment (corresponding to T0)
 #     boot.out.Tt: list containing output from boot.TUBE.pop for the 'time t' treatment (corresponding to Tt)
-#     (this function requires output from boot.TUBE.pop; output from boot.pop won't work
+#     (this function requires output from boot.TUBE.pop; output from boot.pop won't work)
 
 
 f.calc.pop <- function(T0, Tt, boot.out.T0, boot.out.Tt, days, var="trt.code", growth.model="exponential", copies.cell=6, pgC.cell=0.1, CI=0.90){
@@ -8,8 +8,7 @@ f.calc.pop <- function(T0, Tt, boot.out.T0, boot.out.Tt, days, var="trt.code", g
   if (growth.model=="linear"){                                        #if growth.model is "linear", calculate r using a linear growth model
     # Growth rate in units of total copies per g soil per day:
     obs.r <- (mean(boot.out.Tt$obs.N$tot.copies/boot.out.Tt$obs.N$g.soil, na.rm=TRUE) - mean(boot.out.T0$obs.N$tot.copies/boot.out.T0$obs.N$g.soil, na.rm=TRUE))/days
-    mat.boot.r <- ((boot.out.Tt$boot.tot.copies/boot.out.Tt$boot.g.soil) - (boot.out.T0$boot.tot.copies/boot.out.T0$boot.g.soil))/days
-    boot.r <- apply(mat.boot.r, 1, mean, na.rm=TRUE)
+    boot.r <- (apply(boot.out.Tt$boot.tot.copies/boot.out.Tt$boot.g.soil, 1, mean, na.rm=TRUE) - apply(boot.out.T0$boot.tot.copies/boot.out.T0$boot.g.soil, 1, mean, na.rm=TRUE))/days
 
     # Flux of carbon in pg C per g soil per day:
     obs.f <- obs.r * (1/copies.cell) * pgC.cell
@@ -18,8 +17,7 @@ f.calc.pop <- function(T0, Tt, boot.out.T0, boot.out.Tt, days, var="trt.code", g
   else if (growth.model=="exponential"){                              #if growth.model is "exponential", calculate r using an exponential growth model
     # Growth rate in units of per day:
     obs.r <- log(mean(boot.out.Tt$obs.N$tot.copies/boot.out.Tt$obs.N$g.soil, na.rm=TRUE) / mean(boot.out.T0$obs.N$tot.copies/boot.out.T0$obs.N$g.soil, na.rm=TRUE))/days
-    mat.boot.r <- log((boot.out.Tt$boot.tot.copies/boot.out.Tt$boot.g.soil) / (boot.out.T0$boot.tot.copies/boot.out.T0$boot.g.soil))/days
-    boot.r <- apply(mat.boot.r, 1, mean, na.rm=TRUE)
+    boot.r <- log(apply(boot.out.Tt$boot.tot.copies/boot.out.Tt$boot.g.soil, 1, mean, na.rm=TRUE) / apply(boot.out.T0$boot.tot.copies/boot.out.T0$boot.g.soil, 1, mean, na.rm=TRUE))/10
 
     obs.copies.soil <- mean(c(boot.out.Tt$obs.N$tot.copies/boot.out.Tt$obs.N$g.soil, boot.out.T0$obs.N$tot.copies/boot.out.T0$obs.N$g.soil), na.rm=T)
     boot.copies.soil <- apply(cbind(boot.out.Tt$boot.tot.copies/boot.out.Tt$boot.g.soil, boot.out.T0$boot.tot.copies/boot.out.T0$boot.g.soil), 1, mean, na.rm=T)
