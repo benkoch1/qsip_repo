@@ -1,3 +1,9 @@
+### Given a data frame, calculate number of copies (per uL) and bootstrapped CI based on all reps
+#
+#     output = boot.pop(X, vars=c("copies", "tube"), CI=0.90, draws=1000)
+#
+#     Written by Ben Koch
+
 
 boot.pop <- function(X, vars=c("copies", "tube"), CI=0.90, draws=1000){
 

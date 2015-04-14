@@ -2,6 +2,7 @@
 f.calc.pop <- function(T0, Tt, boot.out.T0, boot.out.Tt, days, var="trt.code", growth.model="exponential", copies.cell=6, pgC.cell=0.1, CI=0.90){
 
   if (growth.model=="linear"){                                         #if growth.model is "linear", calculate r using a linear growth model
+    #Shouldn't I just calculate tot copies/g soil for each rep and then do Tt-T0/d  (also for qSIP functions...)????
     obs.r <- (boot.out.Tt$obs.N.mean)-(boot.out.T0$obs.N.mean)/days
     boot.r <- (boot.out.Tt$boot.N)-(boot.out.T0$boot.N)/days
   }

@@ -20,6 +20,14 @@
   source("qSIP_repo/f.calc.R")   #f.calc
   source("qSIP_repo/boot.diff.f.R")   #boot.diff.f
   source("qSIP_repo/all.taxa.calcs.R")   #all.taxa.calcs
+  source("qSIP_repo/boot.pop.R")    #boot.pop
+  source("qSIP_repo/boot.TUBE.pop.R")   #boot.TUBE.pop
+  source("qSIP_repo/comparison.message.pop.R")    #comparison.message.pop
+  source("qSIP_repo/r.calc.pop.R")    #r.calc.pop
+  source("qSIP_repo/f.calc.pop.R")    #f.calc.pop
+  source("qSIP_repo/boot.r.pop.R")    #boot.r.pop
+  source("qSIP_repo/boot.f.pop.R")    #boot.f.pop
+  source("qSIP_repo/all.taxa.calcs.pop.R")    #all.taxa.calcs.pop
 
 
 #Import raw data & save taxon names to create a dataframe of taxonomic codes and data:
@@ -282,11 +290,6 @@
 
 #Write the taxa.id dataframe to a text file:
   write.table(taxa.id, "qSIP_output/TM_taxa_ID.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
-
-
-
-
-
 
 
 
