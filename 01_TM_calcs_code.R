@@ -306,37 +306,7 @@
 #Calculate net intrinsic rates of increase (growth) for each taxon over the incubation period:
 
 
-  boot.pop <- function(X, vars=c("copies", "tube"), CI=0.90, draws=1000){
-
-    # Create dataframe of only abundance and rep: 
-    test.data <- data.frame(N=X[,vars[1]], rep=factor(X[,vars[2]]))
-
-    # Pull out observed abundance for each rep:
-    obs.N <- data.frame(matrix(nrow=length(levels(test.data$rep)), ncol=2))
-    names(obs.N) <- c("copies", "rep")
-    for (r in 1:length(levels(test.data$rep))){
-      obs.N$rep[r] <- levels(test.data$rep)[r]
-      obs.N$copies[r] <- test.data$N[test.data$rep == levels(test.data$rep)[r]]
-    }
-    obs.N$rep <- factor(obs.N$rep)
-
-    # Bootstrapping: Calculate a bootstrap vector of mean abundance across reps:
-    boot.N <- numeric()
-    for (i in 1:draws){
-      boot.N[i] <- mean(sample(obs.N$copies, dim(obs.N)[1], replace=TRUE), na.rm=T)
-    }
-    boot.N.CI <- quantile(boot.N, probs=c((1-CI)/2, 1-((1-CI)/2)), na.rm=T)
-
-    reps.NAs <- obs.N$rep[is.na(obs.N$copies) | obs.N$copies == 0]
-    if (length(reps.NAs) == 0){
-      message <- "none"
-    }
-    else  message <- paste("Warning: no occurrences in rep ", paste(reps.NAs, collapse=" & "), sep="")
-
-    return(list(boot.N=boot.N, obs.N=obs.N, obs.N.mean=mean(obs.N$copies, na.rm=T), boot.N.mean=mean(boot.N, na.rm=T), boot.N.median=median(boot.N, na.rm=T), boot.N.CI=boot.N.CI, message=message))
-  }
-
-
+#boot.pop
   T74T0.tube <- ncopies.tube.melted[ncopies.tube.melted$taxon==74 & ncopies.tube.melted$tmt=="Time0",]
   T74T0.tube.copies.out <- boot.pop(X=T74T0.tube, vars=c("copies", "tube"), CI=0.90, draws=1000)
   T74T0.tube.copies.out
@@ -350,51 +320,8 @@
   T74T12.tube.copies.out
 
 
-  boot.TUBE.pop <- function(X, M.soil, vars=c("copies", "tube", "g.soil"), v.frac, CI=0.90, draws=1000){
 
-    # Create dataframe of only abundance and rep: 
-    test.data <- data.frame(N=X[,vars[1]], rep=factor(X[,vars[2]]))
-
-    # Calculate observed abundance, total 16S copies, and mass of soil for each rep:
-    obs.N <- data.frame(matrix(nrow=length(levels(factor(test.data$rep))), ncol=4))
-    names(obs.N) <- c("copies", "tot.copies", "g.soil", "rep")
-    for (r in 1:length(levels(test.data$rep))){
-      obs.N$rep[r] <- levels(test.data$rep)[r]
-      obs.N$copies[r] <- test.data$N[test.data$rep == levels(test.data$rep)[r]]
-      obs.N$tot.copies[r] <- test.data$N[test.data$rep == levels(test.data$rep)[r]]*v.frac
-      obs.N$g.soil[r] <- M.soil[M.soil[,vars[2]] == levels(test.data$rep)[r], vars[3]]
-    }
-    obs.N$rep <- factor(obs.N$rep)
-
-    # Bootstrapping: Calculate a bootstrap vector of mean WADs across reps along with total 16S copies & mass of soil:
-    boot.N <- numeric()
-    boot.tot.copies <- boot.g.soil <- matrix(nrow=draws, ncol=dim(obs.N)[1])
-    for (i in 1:draws){
-      indices <- sample(1:dim(obs.N)[1], dim(obs.N)[1], replace=TRUE)
-      boot.N[i] <- mean(obs.N$copies[indices], na.rm=T)
-      boot.tot.copies[i,] <- obs.N$tot.copies[indices]
-      boot.g.soil[i,] <- obs.N$g.soil[indices]
-    }
-    boot.N.CI <- quantile(boot.N, probs=c((1-CI)/2, 1-((1-CI)/2)), na.rm=T)
-  
-    reps.NAs <- obs.N$rep[is.na(obs.N$copies) | obs.N$copies == 0]
-    if (length(reps.NAs) == 0){
-      message <- "none"
-    }
-    else  message <- paste("Warning: no occurrences in rep ", paste(reps.NAs, collapse=" & "), sep="")
-
-    return(list(boot.tot.copies=boot.tot.copies, 
-                boot.g.soil=boot.g.soil, 
-                boot.N=boot.N, 
-                obs.N=obs.N, 
-                obs.N.mean=mean(obs.N$copies, na.rm=T), 
-                boot.N.mean=mean(boot.N, na.rm=T), 
-                boot.N.median=median(boot.N, na.rm=T), 
-                boot.N.CI=boot.N.CI, 
-                message=message))
-  }
-
-
+#boot.TUBE.pop
   T74T0.tube.copies.out <- boot.TUBE.pop(X=T74T0.tube, M.soil=Sdat, vars=c("copies", "tube", "g.soil"), v.frac=50, CI=0.90, draws=1000)
   T74T0.tube.copies.out
   T74T1.tube.copies.out <- boot.TUBE.pop(X=T74T1.tube, M.soil=Sdat, vars=c("copies", "tube", "g.soil"), v.frac=50, CI=0.90, draws=1000)
@@ -405,103 +332,24 @@
   T74T12.tube.copies.out
 
 
-  comparison.message.pop <- function(T0, Tt, boot.out.T0, boot.out.Tt, var="trt.code"){
-    g1.reps.NAs <- boot.out.T0$obs.N$rep[is.na(boot.out.T0$obs.N$copies) | boot.out.T0$obs.N$copies == 0]
-    g2.reps.NAs <- boot.out.Tt$obs.N$rep[is.na(boot.out.Tt$obs.N$copies) | boot.out.Tt$obs.N$copies == 0]
 
-    if (length(c(g1.reps.NAs, g2.reps.NAs)) == 0){
-      message <- "none"
-    }
-    else if (length(g1.reps.NAs) != 0 & length(g2.reps.NAs) == 0){
-      message <- paste("Warning: no occurrences in rep ", paste(g1.reps.NAs, collapse=" & "), " (", paste(unique(T0[,var]), collapse="/"), ")", sep="")
-    }
-    else if (length(g1.reps.NAs) == 0 & length(g2.reps.NAs) != 0){
-      message <- paste("Warning: no occurrences in rep ", paste(g2.reps.NAs, collapse=" & "), " (", paste(unique(Tt[,var]), collapse="/"), ")", sep="")
-    }
-    else  message <- paste("Warning: no occurrences in rep ", paste(g1.reps.NAs, collapse=" & "), " (", paste(unique(T0[,var]), collapse="/"), ") and rep ", paste(g2.reps.NAs, collapse=" & "), " (", paste(unique(Tt[,var]), collapse="/"), ")", sep="")
-    message
-  }
-
-
+#comparison.message.pop
   comparison.message.pop(T0=T74T0.tube, Tt=T74T2.tube, boot.out.T0=T74T0.tube.copies.out, boot.out.Tt=T74T2.tube.copies.out, var="tmt")
   comparison.message.pop(T0=T74T0.tube, Tt=rbind(T74T1.tube, T74T2.tube), boot.out.T0=T74T0.tube.copies.out, boot.out.Tt=T74T12.tube.copies.out, var="tmt")
 
 
-  r.calc.pop <- function(T0, Tt, boot.out.T0, boot.out.Tt, days, var="trt.code", growth.model="exponential", CI=0.90){
 
-    if (growth.model=="linear"){                                         #if growth.model is "linear", calculate r using a linear growth model
-      obs.r <- (boot.out.Tt$obs.N.mean)-(boot.out.T0$obs.N.mean)/days
-      boot.r <- (boot.out.Tt$boot.N)-(boot.out.T0$boot.N)/days
-    }
-    else if (growth.model=="exponential"){                              #if growth.model is "exponential", calculate r using an exponential growth model
-      obs.r <- log((boot.out.Tt$obs.N.mean)/(boot.out.T0$obs.N.mean))/days
-      boot.r <- log((boot.out.Tt$boot.N)/(boot.out.T0$boot.N))/days
-    }
-    else {                                                              #if the growth.model is anything else, print an error message
-      stop(paste("Error: unable to calculate r for the specified growth model '", growth.model, "'", sep=""))
-    }
-    boot.r.CI <- quantile(boot.r, probs=c((1-CI)/2, 1-((1-CI)/2)), na.rm=T)
-
-    message <- comparison.message.pop(T0=T0, Tt=Tt, boot.out.T0=boot.out.T0, boot.out.Tt=boot.out.Tt, var=var)
-
-    # Collect all output into a list:
-     return(list(boot.r=boot.r, 
-                 obs.r=obs.r, 
-                 boot.r.mean=mean(boot.r, na.rm=T), 
-                 boot.r.median=median(boot.r, na.rm=T), 
-                 boot.r.CI=boot.r.CI, 
-                 message=message)) 
-  }
-
-
+#r.calc.pop
   r.calc.pop(T0=T74T0.tube, Tt=T74T2.tube, boot.out.T0=T74T0.tube.copies.out, boot.out.Tt=T74T2.tube.copies.out, days=10, var="tmt", growth.model="exponential", CI=0.90)
 
 
-  f.calc.pop <- function(T0, Tt, boot.out.T0, boot.out.Tt, days, var="trt.code", growth.model="exponential", copies.cell=6, pgC.cell=0.1, CI=0.90){
 
-    if (growth.model=="linear"){                                         #if growth.model is "linear", calculate r using a linear growth model
-      obs.r <- (boot.out.Tt$obs.N.mean)-(boot.out.T0$obs.N.mean)/days
-      boot.r <- (boot.out.Tt$boot.N)-(boot.out.T0$boot.N)/days
-    }
-    else if (growth.model=="exponential"){                              #if growth.model is "exponential", calculate r using an exponential growth model
-      obs.r <- log((boot.out.Tt$obs.N.mean)/(boot.out.T0$obs.N.mean))/days
-      boot.r <- log((boot.out.Tt$boot.N)/(boot.out.T0$boot.N))/days
-    }
-    else {                                                              #if the growth.model is anything else, print an error message
-      stop(paste("Error: unable to calculate r for the specified growth model '", growth.model, "'", sep=""))
-    }
-
-    obs.copies.soil <- mean(c(boot.out.T0$obs.N$tot.copies/boot.out.T0$obs.N$g.soil, boot.out.Tt$obs.N$tot.copies/boot.out.Tt$obs.N$g.soil), na.rm=T)
-    boot.copies.soil <- apply(cbind(boot.out.T0$boot.tot.copies/boot.out.T0$boot.g.soil, boot.out.Tt$boot.tot.copies/boot.out.Tt$boot.g.soil), 1, mean, na.rm=T)
-
-    obs.f <- obs.r * obs.copies.soil * (1/copies.cell) * pgC.cell
-    boot.f <- boot.r * boot.copies.soil * (1/copies.cell) * pgC.cell
-    boot.f.CI <- quantile(boot.f, probs=c((1-CI)/2, 1-((1-CI)/2)), na.rm=T)
-
-    message <- comparison.message.pop(T0=T0, Tt=Tt, boot.out.T0=boot.out.T0, boot.out.Tt=boot.out.Tt, var=var)
-
-    # Collect all output into a list:
-     return(list(boot.f=boot.f, 
-                 obs.f=obs.f, 
-                 boot.f.mean=mean(boot.f, na.rm=T), 
-                 boot.f.median=median(boot.f, na.rm=T), 
-                 boot.f.CI=boot.f.CI, 
-                 message=message)) 
-  }
-
-
+#f.calc.pop
   f.calc.pop(T0=T74T0.tube, Tt=T74T2.tube, boot.out.T0=T74T0.tube.copies.out, boot.out.Tt=T74T2.tube.copies.out, days=10, var="tmt", growth.model="exponential", copies.cell=6, pgC.cell=0.1, CI=0.90)
 
 
-  boot.r.pop <- function(T0, Tt, days, vars=c("copies", "tube", "trt.code"), growth.model="exponential", CI=0.90, draws=1000){
-    group1 <- boot.pop(X=T0, vars=vars[1:2], CI=CI, draws=draws)
-    group2 <- boot.pop(X=Tt, vars=vars[1:2], CI=CI, draws=draws)
 
-    r.out <- r.calc.pop(T0=T0, Tt=Tt, boot.out.T0=group1, boot.out.Tt=group2, days=days, var=vars[3], growth.model=growth.model, CI=CI)
-    r.out
-  }
-
-
+#boot.r.pop
   T74T0v1.r.out <- boot.r.pop(T0=T74T0.tube, Tt=T74T1.tube, days=10, vars=c("copies", "tube", "tmt"), growth.model="exponential", CI=0.90, draws=1000)
   T74T0v1.r.out
   T74T0v2.r.out <- boot.r.pop(T0=T74T0.tube, Tt=T74T2.tube, days=10, vars=c("copies", "tube", "tmt"), growth.model="exponential", CI=0.90, draws=1000)
@@ -510,15 +358,8 @@
   T74T0v12.r.out
 
   
-  boot.f.pop <- function(T0, Tt, M.soil, days, vars=c("copies", "tube", "trt.code", "g.soil"), growth.model="exponential", v.frac=50, copies.cell=6, pgC.cell=0.1, CI=0.90, draws=1000){
-    group1 <- boot.TUBE.pop(X=T0, M.soil=M.soil, vars=vars[c(1:2,4)], v.frac=v.frac, CI=CI, draws=draws)
-    group2 <- boot.TUBE.pop(X=Tt, M.soil=M.soil, vars=vars[c(1:2,4)], v.frac=v.frac, CI=CI, draws=draws)
 
-    f.out <- f.calc.pop(T0=T0, Tt=Tt, boot.out.T0=group1, boot.out.Tt=group2, days=days, var=vars[3], growth.model=growth.model, copies.cell=copies.cell, pgC.cell=pgC.cell, CI=CI)
-    f.out
-  }
-
-
+#boot.f.pop
   T74T0v1.f.out <- boot.f.pop(T0=T74T0.tube, Tt=T74T1.tube, M.soil=Sdat, days=10, vars=c("copies", "tube", "tmt", "g.soil"), growth.model="exponential", v.frac=50, copies.cell=6, pgC.cell=0.1, CI=0.90, draws=1000)
   T74T0v1.f.out
   T74T0v2.f.out <- boot.f.pop(T0=T74T0.tube, Tt=T74T2.tube, M.soil=Sdat, days=10, vars=c("copies", "tube", "tmt", "g.soil"), growth.model="exponential", v.frac=50, copies.cell=6, pgC.cell=0.1, CI=0.90, draws=1000)
@@ -527,213 +368,8 @@
   T74T0v12.f.out
     
     
-  all.taxa.calcs.pop <- function(X.all, comparisons, M.soil, vars=c("taxon", "copies", "tube", "trt.code", "g.soil"), growth.model="exponential", v.frac=50, copies.cell=6, pgC.cell=0.1, CI=0.90, draws=1000){
-    #Create an empty data frame for the output:
-    info <- data.frame(matrix(nrow=0, ncol=15))
-  
-    #Create empty data frames for the bootstrapped net C flux and bootstrapped net growth rate outputs:
-    net.C.flux.boots <- net.r.boots <- data.frame(matrix(nrow=0, ncol=draws+4))
 
-    #Establish the the number of comparisons and the number of taxa:
-    N.comparisons <- length(levels(factor(comparisons$comparisonID)))
-    N.taxa <- length(levels(X.all[,vars[1]]))
-
-    #Establish the treatment groups and number of unique treatment groups for the T0 and Tt designations across all comparisons:
-    group.t.list <- group.0.list <- list(NULL)
-    group.desig <- data.frame(group.code.0=character(N.comparisons), group.code.t=character(N.comparisons), stringsAsFactors=FALSE)
-    for (c in 1:N.comparisons){  #for each comparison...
-      m0 <- gregexpr(pattern="([[:space:]]*(,|;)[[:space:]]*)|([[:space:]]+)", comparisons$trt.code.0[c], perl=TRUE)
-      mt <- gregexpr(pattern="([[:space:]]*(,|;)[[:space:]]*)|([[:space:]]+)", comparisons$trt.code.t[c], perl=TRUE)
-      group.0.list[[c]] <- sort(unlist(regmatches(comparisons$trt.code.0[c], m0, invert=TRUE)))
-      group.t.list[[c]] <- sort(unlist(regmatches(comparisons$trt.code.t[c], mt, invert=TRUE)))
-      group.desig$group.code.0[c] <- names(group.0.list)[[c]] <- paste(group.0.list[[c]], collapse=".")
-      group.desig$group.code.t[c] <- names(group.t.list)[[c]] <- paste(group.t.list[[c]], collapse=".")
-    }
-    groups.list <- c(group.0.list, group.t.list)
-    groups <- levels(factor(as.character(unlist(c(group.desig)))))
-    N.groups <- length(groups)
-
-    #Establish the treatments and the total number of treatments:
-    treatments <- levels(factor(unlist(c(group.0.list, group.t.list))))
-    N.treatments <- length(treatments)
-
-    #Create a dataframe for building a key that relates treatment codes to the names of treatments used in the output lists:
-    GROUPID <- data.frame(group.mat.name=character(N.groups), group.code=character(N.groups), trt.codes=character(N.groups), stringsAsFactors=FALSE)
-    GROUPID_comparisons <- data.frame(matrix(NA, nrow=N.groups, ncol=N.comparisons))
-    names(GROUPID_comparisons) <- paste("comparison", seq(1, N.comparisons, 1), sep="")
-    GROUPID <- data.frame(GROUPID, GROUPID_comparisons)
-  
-    for (p in 1:N.groups){
-      #Calculate the number of reps over which to resample - for each group:
-      test.data <- X.all[X.all[,vars[4]] %in% groups.list[[groups[p]]],]
-      N.reps <- length(levels(factor(test.data[,vars[3]])))
-
-      #Calculate bootstrap vectors of the resampled indices by which to calculate mean abundances and mass of soil across reps:
-      group.indices <- matrix(nrow=draws, ncol=N.reps)
-      for (h in 1:draws){
-        group.indices[h,] <- sample(1:N.reps, N.reps, replace=TRUE)
-      }
-    
-      #Name the matrix for the current treatment:
-      assign(paste("GROUP_", as.character(groups[p]), sep=""), group.indices)
-      #Write the current group code (and treatment codes) and the name of the group used in the output matrix to the 'key' dataframe:
-      GROUPID$group.mat.name[p] <- paste("GROUP_", as.character(groups[p]), sep="")
-      GROUPID$group.code[p] <- as.character(groups[p])
-      GROUPID$trt.codes[p] <- paste(groups.list[[groups[p]]], collapse="; ")
-      
-      #Define the T0 and Tt treatment designations associated with each comparison:
-      for (c in 1:N.comparisons){  #for each comparison...
-        if (names(group.0.list)[c] %in% groups[p]){
-          GROUPID[p, 3+c] <- "T0"
-        }
-        if (names(group.t.list)[c] %in% groups[p]){  
-          GROUPID[p, 3+c] <- "Tt"
-        }
-      }
-    }
-    #Convert columns in the GROUPID 'key' dataframe to factor:
-    GROUPID <- data.frame(unclass(GROUPID))
-  
-    for (c in 1:N.comparisons){  #for each comparison...
-      #Get the duration of the incubation period for the current comparison:
-      days <- comparisons$days[c]
-
-      #Get the names of the matrices of resampled indices for the 'T0' and 'Tt' groups:
-      mat.name.T0 <- as.character(GROUPID$group.mat.name[GROUPID[,3+c] == "T0" & !is.na(GROUPID[,3+c])])
-      mat.name.Tt <-  as.character(GROUPID$group.mat.name[GROUPID[,3+c] == "Tt" & !is.na(GROUPID[,3+c])])
-
-      #Reference the bootstrap samples created above to do the qPCR calculations:
-      for (i in 1:N.taxa){  #for each taxon...
-
-        #Subset the data by taxon:
-        T0 <- X.all[X.all[,vars[1]]==levels(X.all[,vars[1]])[i] & X.all[,vars[4]] %in% group.0.list[[c]],]
-        Tt <- X.all[X.all[,vars[1]]==levels(X.all[,vars[1]])[i] & X.all[,vars[4]] %in% group.t.list[[c]],]
-
-        #First, for the T0 group:
-          #Calculate observed abundance, total 16S copies, and mass of soil for each rep:
-          obs.N <- data.frame(matrix(nrow=length(levels(factor(T0[,vars[3]]))), ncol=4))
-          names(obs.N) <- c("copies", "tot.copies", "g.soil", "rep")
-          for (g in 1:length(levels(factor(T0[,vars[3]])))){
-            obs.N$rep[g] <- levels(factor(T0[,vars[3]]))[g]
-            obs.N$copies[g] <- T0[T0[,vars[3]]==levels(factor(T0[,vars[3]]))[g], vars[2]]
-            obs.N$tot.copies[g] <- T0[T0[,vars[3]]==levels(factor(T0[,vars[3]]))[g], vars[2]]*v.frac
-            obs.N$g.soil[g] <- M.soil[M.soil[,vars[3]] == levels(factor(T0[,vars[3]]))[g], vars[5]]
-          }
-          obs.N$rep <- factor(obs.N$rep)
-    
-          #Calculate a bootstrap vector of mean abundance across reps along with total 16S copies & mass of soil:
-          resampled.tot.copies <- matrix(obs.N$tot.copies[eval(parse(text=mat.name.T0))], nrow=draws, ncol=dim(obs.N)[1])
-          resampled.g.soil <- matrix(obs.N$g.soil[eval(parse(text=mat.name.T0))], nrow=draws, ncol=dim(obs.N)[1])
-          resampled.copies <- matrix(obs.N$copies[eval(parse(text=mat.name.T0))], nrow=draws, ncol=dim(obs.N)[1])
-          boot.N <- apply(resampled.copies, 1, mean, na.rm=T)
-    
-          boot.out.T0 <- list(
-                              boot.tot.copies = resampled.tot.copies,
-                              boot.g.soil = resampled.g.soil,
-                              boot.N = boot.N,
-                              obs.N = obs.N,
-                              obs.N.mean = mean(obs.N$copies, na.rm=T), 
-                              boot.N.mean=mean(boot.N, na.rm=T), 
-                              boot.N.median=median(boot.N, na.rm=T), 
-                              boot.N.CI=quantile(boot.N, probs=c((1-CI)/2, 1-((1-CI)/2)), na.rm=T)
-          )
-
-        #Next, for the Tt group:
-          #Calculate observed abundance, total 16S copies, and mass of soil for each rep:
-          obs.N <- data.frame(matrix(nrow=length(levels(factor(Tt[,vars[3]]))), ncol=4))
-          names(obs.N) <- c("copies", "tot.copies", "g.soil", "rep")
-          for (g in 1:length(levels(factor(Tt[,vars[3]])))){
-            obs.N$rep[g] <- levels(factor(Tt[,vars[3]]))[g]
-            obs.N$copies[g] <- Tt[Tt[,vars[3]]==levels(factor(Tt[,vars[3]]))[g], vars[2]]
-            obs.N$tot.copies[g] <- Tt[Tt[,vars[3]]==levels(factor(Tt[,vars[3]]))[g], vars[2]]*v.frac
-            obs.N$g.soil[g] <- M.soil[M.soil[,vars[3]] == levels(factor(Tt[,vars[3]]))[g], vars[5]]
-          }
-          obs.N$rep <- factor(obs.N$rep)
-  
-          #Calculate a bootstrap vector of mean abundance across reps along with total 16S copies & mass of soil:
-          resampled.tot.copies <- matrix(obs.N$tot.copies[eval(parse(text=mat.name.Tt))], nrow=draws, ncol=dim(obs.N)[1])
-          resampled.g.soil <- matrix(obs.N$g.soil[eval(parse(text=mat.name.Tt))], nrow=draws, ncol=dim(obs.N)[1])
-          resampled.copies <- matrix(obs.N$copies[eval(parse(text=mat.name.Tt))], nrow=draws, ncol=dim(obs.N)[1])
-          boot.N <- apply(resampled.copies, 1, mean, na.rm=T)
-  
-          boot.out.Tt <- list(
-                              boot.tot.copies = resampled.tot.copies,
-                              boot.g.soil = resampled.g.soil,
-                              boot.N = boot.N,
-                              obs.N = obs.N,
-                              obs.N.mean = mean(obs.N$copies, na.rm=T), 
-                              boot.N.mean=mean(boot.N, na.rm=T), 
-                              boot.N.median=median(boot.N, na.rm=T), 
-                              boot.N.CI=quantile(boot.N, probs=c((1-CI)/2, 1-((1-CI)/2)), na.rm=T)
-          )
-
-        #Calculate the appropriate output values:
-        r.out <- r.calc.pop(T0=T0, Tt=Tt, boot.out.T0=boot.out.T0, boot.out.Tt=boot.out.Tt, days=days, var=vars[4], growth.model=growth.model, CI=CI)
-        f.out <- f.calc.pop(T0=T0, Tt=Tt, boot.out.T0=boot.out.T0, boot.out.Tt=boot.out.Tt, days=days, var=vars[4], growth.model=growth.model, copies.cell=copies.cell, pgC.cell=pgC.cell, CI=CI)
-
-        #Write the vector of bootstrapped net C fluxes and bootstrapped net growth rates to output dataframes to enable downstream calculations:
-        net.f.to.add <- net.r.to.add <- data.frame(matrix(nrow=1, ncol=draws+4))
-        net.f.to.add[1] <- net.r.to.add[1] <- levels(X.all[,vars[1]])[i]
-        net.f.to.add[2] <- net.r.to.add[2] <- as.character(comparisons$comparisonID[c])
-        net.f.to.add[3] <- net.r.to.add[3] <- as.character(GROUPID$group.code[GROUPID[,3+c] == "T0" & !is.na(GROUPID[,3+c])])
-        net.f.to.add[4] <- net.r.to.add[4] <- as.character(GROUPID$group.code[GROUPID[,3+c] == "Tt" & !is.na(GROUPID[,3+c])])
-        net.r.to.add[5:dim(net.r.to.add)[2]] <- r.out$boot.r
-        net.f.to.add[5:dim(net.f.to.add)[2]] <- f.out$boot.f
-        names(net.r.to.add) <- c("taxonID", "comparisonID", "group.code.0", "group.code.t", paste("net.r", 1:draws, sep=""))
-        names(net.f.to.add) <- c("taxonID", "comparisonID", "group.code.0", "group.code.t", paste("net.f", 1:draws, sep=""))
-      
-        net.r.boots <- rbind(net.r.boots, net.r.to.add)
-        net.C.flux.boots <- rbind(net.C.flux.boots, net.f.to.add)
-
-        #Write the appropriate output values for the current taxon-comparison to a data frame:
-        info.to.add <- data.frame(
-                          taxonID=levels(X.all[,vars[1]])[i],
-                          comparisonID=as.character(comparisons$comparisonID[c]),
-                          group.code.0=as.character(GROUPID$group.code[GROUPID[,3+c] == "T0" & !is.na(GROUPID[,3+c])]),
-                          group.code.t=as.character(GROUPID$group.code[GROUPID[,3+c] == "Tt" & !is.na(GROUPID[,3+c])]),
-            
-                          net.r.obs=r.out$obs.r,
-                          net.r.boot.mean=r.out$boot.r.mean,
-                          net.r.boot.median=r.out$boot.r.median,
-                          net.r.boot.CI.L=as.numeric(r.out$boot.r.CI[1]),
-                          net.r.boot.CI.U=as.numeric(r.out$boot.r.CI[2]),
-
-                          net.f.obs=f.out$obs.f,
-                          net.f.boot.mean=f.out$boot.f.mean,
-                          net.f.boot.median=f.out$boot.f.median,
-                          net.f.boot.CI.L=as.numeric(f.out$boot.f.CI[1]),
-                          net.f.boot.CI.U=as.numeric(f.out$boot.f.CI[2]),
-                        
-                          message=r.out$message
-        )
-        info <- rbind(info, info.to.add)
-      }
-    }
-    #Convert appropriate variables in 'net.C.flux.boots' and in 'net.r.boots' to factors:
-    net.r.boots$taxonID <- factor(net.r.boots$taxonID)
-    net.r.boots$comparisonID <- factor(net.r.boots$comparisonID)
-    net.r.boots$group.code.0 <- factor(net.r.boots$group.code.0)
-    net.r.boots$group.code.t <- factor(net.r.boots$group.code.t)
-    net.C.flux.boots$taxonID <- factor(net.C.flux.boots$taxonID)
-    net.C.flux.boots$comparisonID <- factor(net.C.flux.boots$comparisonID)
-    net.C.flux.boots$group.code.0 <- factor(net.C.flux.boots$group.code.0)
-    net.C.flux.boots$group.code.t <- factor(net.C.flux.boots$group.code.t)
-    #Export the net C flux bootstrapped estimates and net growth rate bootstrapped estimates to a text file:
-    dir.create(path=paste(getwd(), "/qSIP_output", sep=""), showWarnings=FALSE)
-    write.table(net.r.boots, "qSIP_output/bootstrapped_r_net.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
-    write.table(net.C.flux.boots, "qSIP_output/bootstrapped_C_fluxes_net.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
-
-    #Convert appropriate variables in 'info' to factors:
-    info$taxonID <- factor(info$taxonID)
-    info$comparisonID <- factor(info$comparisonID)
-    info$group.code.0 <- factor(info$group.code.0)
-    info$group.code.t <- factor(info$group.code.t)
-    return(info) 
-  }
-  
-  
-  
-
+#all.taxa.calcs.pop
   X.all=ncopies.tube.melted
   comparisons=TcompareTime0
   # comparisons=TcompareTime0_BH
