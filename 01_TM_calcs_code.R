@@ -343,21 +343,57 @@
 
 
 #r.calc.pop
+  T0=T74T0.tube
+  Tt=T74T2.tube
+  boot.out.T0=T74T0.tube.copies.out
+  boot.out.Tt=T74T2.tube.copies.out
+  days=10
+  var="tmt"
+  growth.model="linear"
+  CI=0.90
+
+  r.calc.pop(T0=T74T0.tube, Tt=T74T2.tube, boot.out.T0=T74T0.tube.copies.out, boot.out.Tt=T74T2.tube.copies.out, days=10, var="tmt", growth.model="linear", CI=0.90)
   r.calc.pop(T0=T74T0.tube, Tt=T74T2.tube, boot.out.T0=T74T0.tube.copies.out, boot.out.Tt=T74T2.tube.copies.out, days=10, var="tmt", growth.model="exponential", CI=0.90)
 
 
 
 #f.calc.pop
-  f.calc.pop(T0=T74T0.tube, Tt=T74T2.tube, boot.out.T0=T74T0.tube.copies.out, boot.out.Tt=T74T2.tube.copies.out, days=10, var="tmt", growth.model="exponential", copies.cell=6, pgC.cell=0.1, CI=0.90)
+  T0=T74T0.tube
+  Tt=T74T2.tube
+  boot.out.T0=T74T0.tube.copies.out
+  boot.out.Tt=T74T2.tube.copies.out
+  days=10
+  var="tmt"
+  growth.model="linear"
+  copies.cell=6
+  pgC.cell=0.1
+  CI=0.90
+  
 
-
+  f.calc.pop(T0=T74T0.tube, Tt=T74T2.tube, boot.out.T0=T74T0.tube.copies.out, boot.out.Tt=T74T2.tube.copies.out, days=10, var="tmt", growth.model="linear", copies.cell=6, pgC.cell=0.1, CI=0.90)
+  test <- f.calc.pop(T0=T74T0.tube, Tt=T74T2.tube, boot.out.T0=T74T0.tube.copies.out, boot.out.Tt=T74T2.tube.copies.out, days=10, var="tmt", growth.model="exponential", copies.cell=6, pgC.cell=0.1, CI=0.90)
+  test
+  hist(test$boot.f)
 
 #boot.r.pop
-  T74T0v1.r.out <- boot.r.pop(T0=T74T0.tube, Tt=T74T1.tube, days=10, vars=c("copies", "tube", "tmt"), growth.model="exponential", CI=0.90, draws=1000)
+  T0=T74T0.tube
+  Tt=T74T2.tube
+  M.soil=Sdat
+  days=10
+  vars=c("copies", "tube", "tmt", "g.soil")
+  growth.model="linear"
+  v.frac=50
+  CI=0.90
+  draws=1000
+
+
+  T74T0v1.r.out.lin <- boot.r.pop(T0=T74T0.tube, Tt=T74T1.tube, M.soil=Sdat, days=10, vars=c("copies", "tube", "tmt", "g.soil"), growth.model="linear", v.frac=50, CI=0.90, draws=1000)
+  T74T0v1.r.out.lin
+  T74T0v1.r.out <- boot.r.pop(T0=T74T0.tube, Tt=T74T1.tube, M.soil=Sdat, days=10, vars=c("copies", "tube", "tmt", "g.soil"), growth.model="exponential", v.frac=50, CI=0.90, draws=1000)
   T74T0v1.r.out
-  T74T0v2.r.out <- boot.r.pop(T0=T74T0.tube, Tt=T74T2.tube, days=10, vars=c("copies", "tube", "tmt"), growth.model="exponential", CI=0.90, draws=1000)
+  T74T0v2.r.out <- boot.r.pop(T0=T74T0.tube, Tt=T74T2.tube, M.soil=Sdat, days=10, vars=c("copies", "tube", "tmt", "g.soil"), growth.model="exponential", v.frac=50, CI=0.90, draws=1000)
   T74T0v2.r.out
-  T74T0v12.r.out <- boot.r.pop(T0=T74T0.tube, Tt=rbind(T74T1.tube, T74T2.tube), days=10, vars=c("copies", "tube", "tmt"), growth.model="exponential", CI=0.90, draws=1000)
+  T74T0v12.r.out <- boot.r.pop(T0=T74T0.tube, Tt=rbind(T74T1.tube, T74T2.tube), M.soil=Sdat, days=10, vars=c("copies", "tube", "tmt", "g.soil"), growth.model="exponential", v.frac=50, CI=0.90, draws=1000)
   T74T0v12.r.out
 
   
