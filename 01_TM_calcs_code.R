@@ -1,0 +1,383 @@
+# This code imports the TM qSIP data sets and performs the basic calculations on the data
+
+
+#Set working directory and load libraries & scripts:
+  setwd("/Users/bk/Research/Projects/SIP_Modeling/qSIP")
+  library(reshape2)
+  source("qSIP_repo/WAD.func.R")   #WAD.func
+  source("qSIP_repo/fit.norm.func.R")   #fit.norm.func
+  source("qSIP_repo/boot.WAD.func.R")    #boot.WAD.func
+  source("qSIP_repo/diff.wad.calc.R")    #diff.wad.calc
+  source("qSIP_repo/boot.diff.wad.R")   #boot.diff.wad
+  source("qSIP_repo/MW.calc.R")   #MW.calc
+  source("qSIP_repo/MW.calc.Schildkraut.R")   #MW.calc.Schildkraut
+  source("qSIP_repo/comparison.message.R")    #comparison.message
+  source("qSIP_repo/ape.calc.R")    #ape.calc
+  source("qSIP_repo/boot.diff.ape.R")    #boot.diff.ape
+  source("qSIP_repo/r.calc.R")   #r.calc
+  source("qSIP_repo/boot.diff.r.R")   #boot.diff.r
+  source("qSIP_repo/boot.TUBE.func.R")    #boot.TUBE.func
+  source("qSIP_repo/f.calc.R")   #f.calc
+  source("qSIP_repo/boot.diff.f.R")   #boot.diff.f
+  source("qSIP_repo/all.taxa.calcs.R")   #all.taxa.calcs
+  source("qSIP_repo/boot.pop.R")    #boot.pop
+  source("qSIP_repo/boot.TUBE.pop.R")   #boot.TUBE.pop
+  source("qSIP_repo/comparison.message.pop.R")    #comparison.message.pop
+  source("qSIP_repo/r.calc.pop.R")    #r.calc.pop
+  source("qSIP_repo/f.calc.pop.R")    #f.calc.pop
+  source("qSIP_repo/boot.r.pop.R")    #boot.r.pop
+  source("qSIP_repo/boot.f.pop.R")    #boot.f.pop
+  source("qSIP_repo/all.taxa.calcs.pop.R")    #all.taxa.calcs.pop
+
+
+#Import raw data & save taxon names to create a dataframe of taxonomic codes and data:
+  #NOTE: treatment code names cannot contain spaces
+    data <- read.table("qSIP_data/TM_qSIP_data.txt", header=T, sep="\t", stringsAsFactors=T)
+    taxa.names <- taxa.names.raw <- names(data)[12:ncol(data)]
+  #Rename taxa columns; columns 12 and up are given a unique identifier code for taxon to match that in the to-be-created "taxa.id" data frame
+    names(data)[12:ncol(data)] <- seq(1,ncol(data)-11)
+    
+  #Add a column for the sum of proportional abundance of all taxa by fraction
+    data$sum.abundance <- rowSums(data[,12:ncol(data)])
+
+  #Do not correct the proportional abundances of all taxa by scaling by their sum because all taxa are included and they already sum to 1
+    data$sum.abundance
+
+  #Calculate number of copies per uL, based on relative abundance and total number of copies per uL
+    ncopies <- data$qPCR.16S.copies.ul*data[,12:(ncol(data)-1)]
+    ncopies <- cbind(data[,1:11], ncopies)  # add first 11 columns of data to ncopies
+
+  #Create tube IDs and add fraction numbers to ncopies
+    tube.key <- gsub(pattern="(.*)(\\d)\\-(.+)", replacement="\\2\\.\\1", x=ncopies$sample, perl=TRUE)
+    tube <- as.numeric(factor(tube.key))
+    fraction <- gsub(pattern="(.*)(\\d)\\-(.+)", replacement="\\3", x=ncopies$sample, perl=TRUE)
+    ncopies <- cbind(tube, fraction, ncopies)
+    ncopies$fraction <- as.numeric(as.character(ncopies$fraction))
+
+  #Melt data into long format by rep, tmt, density , DNA.ng.ul, etc.;
+  #Do this for ncopies and for relative abundance, then merge these to into 1 masterfile: data.melted
+    ncopies.melted <- melt(data=ncopies, id.vars=c("tube", "fraction", "rep", "tmt", "sample", "nD", "density.g.ml", "DNA.ng.ul", "DNA.percent.tube", "qPCR.16S.copies.ul", "qPCR.DNA.ng.ul", "ng.DNA.g.soil.calc", "copies.g.soil.calc"), measure.vars=as.character(1:364), variable.name="taxon", value.name="copies")
+    rel.abundance.melted <- melt(data=data, id.vars=c("rep", "tmt", "sample", "nD", "density.g.ml", "DNA.ng.ul", "DNA.percent.tube", "qPCR.16S.copies.ul", "qPCR.DNA.ng.ul", "ng.DNA.g.soil.calc", "copies.g.soil.calc"), measure.vars=as.character(1:364), variable.name="taxon", value.name="rel.abundance")
+    data.melted <- merge(ncopies.melted, rel.abundance.melted)
+
+  #Create a dataframe of taxonomic codes and data:
+    taxa.id <- data.frame(matrix(NA, nrow=length(taxa.names), ncol=7))
+    names(taxa.id)<- c("taxon", "kingdom", "phylum", "class", "order", "family", "genus")
+    for (i in 1:length(taxa.names)){      #separate taxonomic assignments based on the ".w__" separators
+      taxa.names[i] <- gsub(pattern="(.*)\\.\\.(.*)", replacement="\\1\\.\\2", x=taxa.names[i], perl=TRUE)              #replace any ".." with "."
+      taxa.names[i] <- gsub(pattern="(.*)\\.\\.(.*)", replacement="\\1\\.\\2", x=taxa.names[i], perl=TRUE)              #replace any ".." with "."
+      taxa.names[i] <- gsub(pattern="(.*)\\.\\.(.*)", replacement="\\1\\.\\2", x=taxa.names[i], perl=TRUE)              #replace any ".." with "."
+      taxa.names[i] <- gsub(pattern="(.*)\\.\\.(.*)", replacement="\\1\\.\\2", x=taxa.names[i], perl=TRUE)              #replace any ".." with "."
+      taxa.names[i] <- gsub(pattern="(.*)\\.\\.(.*)", replacement="\\1\\.\\2", x=taxa.names[i], perl=TRUE)              #replace any ".." with "."
+      taxa.id$taxon[i] <- i
+      taxa.id$kingdom[i] <- gsub(pattern="k[\\_]+([^\\_]*)\\.+\\w+\\_+\\.*([^\\_]*)\\.+\\w+\\_+\\.*([^\\_]*)\\.+\\w+\\_+\\.*([^\\_]*)\\.+\\w+\\_+\\.*([^\\_]*)\\.+\\w+\\_+\\.*(.*)", replacement="\\1", x=taxa.names[i], perl=TRUE)
+      taxa.id$phylum[i] <- gsub(pattern="k[\\_]+([^\\_]*)\\.+\\w+\\_+\\.*([^\\_]*)\\.+\\w+\\_+\\.*([^\\_]*)\\.+\\w+\\_+\\.*([^\\_]*)\\.+\\w+\\_+\\.*([^\\_]*)\\.+\\w+\\_+\\.*(.*)", replacement="\\2", x=taxa.names[i], perl=TRUE)
+      taxa.id$class[i] <- gsub(pattern="k[\\_]+([^\\_]*)\\.+\\w+\\_+\\.*([^\\_]*)\\.+\\w+\\_+\\.*([^\\_]*)\\.+\\w+\\_+\\.*([^\\_]*)\\.+\\w+\\_+\\.*([^\\_]*)\\.+\\w+\\_+\\.*(.*)", replacement="\\3", x=taxa.names[i], perl=TRUE)
+      taxa.id$order[i] <- gsub(pattern="k[\\_]+([^\\_]*)\\.+\\w+\\_+\\.*([^\\_]*)\\.+\\w+\\_+\\.*([^\\_]*)\\.+\\w+\\_+\\.*([^\\_]*)\\.+\\w+\\_+\\.*([^\\_]*)\\.+\\w+\\_+\\.*(.*)", replacement="\\4", x=taxa.names[i], perl=TRUE)
+      taxa.id$family[i] <- gsub(pattern="k[\\_]+([^\\_]*)\\.+\\w+\\_+\\.*([^\\_]*)\\.+\\w+\\_+\\.*([^\\_]*)\\.+\\w+\\_+\\.*([^\\_]*)\\.+\\w+\\_+\\.*([^\\_]*)\\.+\\w+\\_+\\.*(.*)", replacement="\\5", x=taxa.names[i], perl=TRUE)
+      taxa.id$genus[i] <- gsub(pattern="k[\\_]+([^\\_]*)\\.+\\w+\\_+\\.*([^\\_]*)\\.+\\w+\\_+\\.*([^\\_]*)\\.+\\w+\\_+\\.*([^\\_]*)\\.+\\w+\\_+\\.*([^\\_]*)\\.+\\w+\\_+\\.*(.*)", replacement="\\6", x=taxa.names[i], perl=TRUE)
+    }
+    for (i in 1:dim(taxa.id)[1]){       #deal with oddly-separated "Other" taxonomic assignments
+      for (j in 2:dim(taxa.id)[2]){
+        if (!is.null(taxa.id[i,j]) & grepl(pattern="Other", x=taxa.id[i,j], perl=TRUE)){
+          taxa.names[i] <- gsub(pattern="(.*)\\_\\_\\.(.*)", replacement="\\1\\_\\_\\2", x=taxa.names[i], perl=TRUE)              #replace any "__." with "__"
+          taxa.names[i] <- gsub(pattern="(.*)\\_\\_\\.(.*)", replacement="\\1\\_\\_\\2", x=taxa.names[i], perl=TRUE)              #replace any "__." with "__"
+          taxa.names[i] <- gsub(pattern="(.*)\\_\\_\\.(.*)", replacement="\\1\\_\\_\\2", x=taxa.names[i], perl=TRUE)              #replace any "__." with "__"
+          taxa.names[i] <- gsub(pattern="(.*)\\_\\_\\.(.*)", replacement="\\1\\_\\_\\2", x=taxa.names[i], perl=TRUE)              #replace any "__." with "__"
+          taxa.names[i] <- gsub(pattern="(.*)\\_\\_\\.(.*)", replacement="\\1\\_\\_\\2", x=taxa.names[i], perl=TRUE)              #replace any "__." with "__"
+          if (j==2) taxa.id$kingdom[i] <- gsub(pattern="k[\\_]+([^\\_\\.]*)\\.+(.*)\\.+(.*)\\.+(.*)\\.+(.*)\\.+(.*)", replacement="\\1", x=taxa.names[i], perl=TRUE)
+          if (j==3) taxa.id$phylum[i] <- gsub(pattern="k[\\_]+([^\\_\\.]*)\\.+(.*)\\.+(.*)\\.+(.*)\\.+(.*)\\.+(.*)", replacement="\\2", x=taxa.names[i], perl=TRUE)
+          if (j==4) taxa.id$class[i] <- gsub(pattern="k[\\_]+([^\\_\\.]*)\\.+(.*)\\.+(.*)\\.+(.*)\\.+(.*)\\.+(.*)", replacement="\\3", x=taxa.names[i], perl=TRUE)
+          if (j==5) taxa.id$order[i] <- gsub(pattern="k[\\_]+([^\\_\\.]*)\\.+(.*)\\.+(.*)\\.+(.*)\\.+(.*)\\.+(.*)", replacement="\\4", x=taxa.names[i], perl=TRUE)
+          if (j==6) taxa.id$family[i] <- gsub(pattern="k[\\_]+([^\\_\\.]*)\\.+(.*)\\.+(.*)\\.+(.*)\\.+(.*)\\.+(.*)", replacement="\\5", x=taxa.names[i], perl=TRUE)
+          if (j==7) taxa.id$genus[i] <- gsub(pattern="k[\\_]+([^\\_\\.]*)\\.+(.*)\\.+(.*)\\.+(.*)\\.+(.*)\\.+(.*)", replacement="\\6", x=taxa.names[i], perl=TRUE)
+        }
+      }
+    }
+    for (i in 1:dim(taxa.id)[1]){       #remove the "w__" prefixes off of some of the assignments left over from the step above
+      for (j in 2:dim(taxa.id)[2]){
+        if (!is.null(taxa.id[i,j]) & grepl(pattern="\\w\\_+", x=taxa.id[i,j], perl=TRUE)){
+          taxa.id[i,j] <- gsub(pattern="\\w\\_+(.*)", replacement="\\1", x=taxa.id[i,j], perl=TRUE)
+        }
+      }
+    }
+    #Convert '' to NA:
+    for (i in 1:dim(taxa.id)[1]){
+      for (j in 2:dim(taxa.id)[2]){
+        if (taxa.id[i,j] == ""){
+          taxa.id[i,j] <- NA
+        }
+      }
+    }
+    #Convert character vectors to factors:
+    for (j in 2:dim(taxa.id)[2]){
+      taxa.id[,j] <- factor(taxa.id[,j])
+    }
+    taxa.id
+
+  #Merge taxa data and reorder data frame by taxon, tube (rep & treatment), and fraction:
+    data.melted <- merge(data.melted, taxa.id)
+    data.melted <- data.melted[order(data.melted$taxon, data.melted$tube, data.melted$fraction),]
+    rownames(data.melted) <- 1:dim(data.melted)[1]
+    
+  #Remove observations (fractions) where 16S copies were not measured:
+    #First collect those fractions where 16S copies were not measured to assess the proportion of total DNA represented in those fractions
+    data.melted.no.16S <- data.melted[is.na(data.melted$copies),]
+    data.melted <- data.melted[!is.na(data.melted$copies),]
+    #Proportion of DNA (for each tube and taxon) that was in fractions lacking 16S copy data:
+    #(so long as these proportions are low, there shouldn't be a problem estimating total 16S copies per tube based on the sum of fractions with 16S copies)
+    prop.DNA.missing <- tapply(data.melted.no.16S$DNA.percent.tube, INDEX=list(data.melted.no.16S$tube, data.melted.no.16S$taxon), sum)
+    prop.DNA.missing <- rbind(prop.DNA.missing[1:13,], rep(0, dim(prop.DNA.missing)[2]), prop.DNA.missing[14,])
+    rownames(prop.DNA.missing)[14:15] <- c("14", "15")
+    #Look at the proportion of DNA (for each tube and taxon) that was in fractions lacking 16S copy data
+    #remember, there is no taxon-level variation (because DNA is quantified in bulk); therefore look at the values per tube across all taxa:
+    apply(prop.DNA.missing, 1, max)
+    #For all tubes except 9 & 15 (18O-rep3 & 18O-rep5), there is less than 3% of total DNA in fractions that lack 16S data, indicating that for these tubes, the sum of 16S copies across all fractions should adequately represent tube-level 16S abundances
+    #Tube 9 (18O-rep3) has 10% of total DNA in missing 16D fractions
+    #Tube 15 (18O-rep5) has 24% of total DNA in missing 16D fractions
+
+
+#Import Time0 data & save taxon names to check that they are the same as in the full dataset:
+  #NOTE: treatment code names cannot contain spaces
+    data.T0 <- read.table("qSIP_data/TM_qSIP_T0_Data.txt", header=T, sep="\t", stringsAsFactors=T)
+    taxa.names.T0 <- names(data.T0)[6:ncol(data.T0)]
+  #Check that taxa names in T0 dataset are the same as those in the full (raw) dataset:
+    taxa.names.raw == taxa.names.T0
+    sum(taxa.names.raw != taxa.names.T0)
+  #They are the same.
+  #Rename taxa columns as was done for full dataset; columns 6 and up are given a unique identifier code for taxon to match that in the "taxa.id" data frame
+    names(data.T0)[6:ncol(data.T0)] <- seq(1,ncol(data.T0)-5)
+
+  #Add a column for the sum of proportional abundance of all taxa by fraction
+    data.T0$sum.abundance <- apply(data.T0[,6:dim(data.T0)[2]], 1, sum)
+
+  #Do not correct the proportional abundances of all taxa by scaling by their sum because all taxa are included and they already sum to 1
+    data.T0$sum.abundance
+    
+  #Calculate number of copies per uL, based on relative abundance and total number of copies per uL
+    ncopies.T0 <- data.T0$qPCR.16S.copies.ul*data.T0[,6:(ncol(data.T0)-1)]
+    ncopies.T0 <- cbind(data.T0[,1:5], ncopies.T0)  # add first 5 columns of data to ncopies
+
+  #Create tube IDs
+    tube.T0 <- numeric(dim(ncopies.T0)[1])
+    for (j in 1:dim(ncopies.T0)[1]){
+      tube.T0[j] <- unique(ncopies$tube[ncopies$rep == ncopies.T0$rep[j] & as.character(ncopies$tmt) == as.character(ncopies.T0$tmt[j])])
+    }
+    ncopies.T0 <- cbind(tube=tube.T0, ncopies.T0)
+
+
+#Create a tube-level 16S dataset by adding analagous tube-level data to Time0 data set (assume tube = sum of fractions; see the check on this assumption above):
+  #Create an empty data frame:
+    ncopies.tube <- data.frame(matrix(NA, nrow=length(levels(factor(ncopies$rep))) * length(levels(ncopies$tmt)), ncol=dim(ncopies.T0)[2]))
+    names(ncopies.tube) <- names(ncopies.T0)
+    ncopies.tube[,] <- NA
+
+  #Calculate number of copies per uL:
+    for (k in unique(ncopies$tube)){
+      if (unique(ncopies$tmt[ncopies$tube == k]) == "Time0"){
+        ncopies.tube[k,] <- ncopies.T0[ncopies.T0$tube == k,]
+        ncopies.tube$tmt[k] <- as.character(ncopies.T0$tmt[ncopies.T0$tube == k])
+      }
+      else {
+        ncopies.tube$tube[k] <- k
+        ncopies.tube$rep[k] <- unique(ncopies$rep[ncopies$tube == k])
+        ncopies.tube$tmt[k] <- as.character(unique(ncopies$tmt[ncopies$tube == k]))
+        ncopies.tube$sample[k] <- unique(ncopies$rep[ncopies$tube == k])
+        ncopies.tube[k,7:dim(ncopies.tube)[2]] <- apply(ncopies[ncopies$tube == k, 14:dim(ncopies)[2]], 2, sum, na.rm=TRUE)
+        ncopies.tube$qPCR.16S.copies.ul[k] <- sum(ncopies.tube[k,7:dim(ncopies.tube)[2]])
+      }
+    }
+    ncopies.tube$tmt <- factor(ncopies.tube$tmt)
+    ncopies.tube[,1:10]
+    
+  #Check that the sum of copies/uL across all taxa is the same as the tube-level estimate of total copies/uL:
+    data.frame(ncopies.tube$qPCR.16S.copies.ul, apply(ncopies.tube[,7:dim(ncopies.tube)[2]], 1, sum))
+
+  #Melt tube-level 16S data into long format by tube, rep, tmt, density, etc.;
+    ncopies.tube.melted <- melt(data=ncopies.tube, id.vars=c("tube", "rep", "tmt", "sample"), measure.vars=as.character(1:364), variable.name="taxon", value.name="copies")
+
+  #Merge with taxa data and reorder data frame by taxon and tube (rep & treatment):
+    ncopies.tube.melted <- merge(ncopies.tube.melted, taxa.id)
+    ncopies.tube.melted <- ncopies.tube.melted[order(ncopies.tube.melted$taxon, ncopies.tube.melted$tube),]
+    rownames(ncopies.tube.melted) <- 1:dim(ncopies.tube.melted)[1]
+
+
+#Isolate soil extraction data & calculate mass of soil in each tube:
+  Sdat <- read.table("qSIP_data/TM_SoilExtractionData.txt", header=TRUE, sep="\t")
+  #Assign tube numbers in same way as was done above for full data set:
+  tube.key <- gsub(pattern="(.*)\\-(\\d+)", replacement="\\2\\.\\1", x=Sdat$sample, perl=TRUE)
+  Sdat$tube <- as.numeric(factor(tube.key))
+  Sdat$g.soil.check <- Sdat$total.ng.DNA / Sdat$ng.DNA.g.soil
+  Sdat$g.soil - Sdat$g.soil.check
+  summary(Sdat)
+  Sdat
+
+
+#Import data frame containing the treatment comparisons to perform:
+  Tcompare <- read.table("qSIP_data/TM_TreatmentComparisons.txt", header=TRUE, sep="\t", colClasses=c("numeric","factor","factor","factor","character","numeric","character"))
+  summary(Tcompare)
+  Tcompare
+
+
+#Import data frame containing the Time 0 treatment comparisons to perform:
+  TcompareTime0 <- read.table("qSIP_data/TM_TreatmentComparisons_Time0.txt", header=TRUE, sep="\t", colClasses=c("factor","character","character","numeric","character"))
+  summary(TcompareTime0)
+  TcompareTime0
+
+
+#Some examples of how to use the functions:
+  #Create a subset of the data containing only data for taxon 104 in tube 2 of treatment '16O'
+    T104T1T2 <- data.melted[data.melted$taxon==104 & data.melted$tmt=="16O" & data.melted$tube==2,]
+  #Calculate the weighted average density for taxon 104 in tube 2:
+    T104T1T2.wad.out <- WAD.func(y=T104T1T2$copies, x=T104T1T2$density.g.ml)
+    T104T1T2.wad.out
+  #Create a subset of the data containing only data for taxon 104 in all tubes of treatment '16O'
+    T104T1 <- data.melted[data.melted$taxon==104 & data.melted$tmt=="16O",]
+  #Calculate the bootstrapped (and observed) weighted average density estimates for taxon 104 in treatment '1_C_16O'
+    T104T1.boot.out <- boot.WAD.func(X=T104T1, vars=c("density.g.ml", "copies", "tube"), CI=0.90, draws=1000)
+    T104T1.boot.out
+  #Create a subset of the data containing only data for taxon 104 in all tubes of treatment '18O'
+    T104T2 <- data.melted[data.melted$taxon==104 & data.melted$tmt=="18O",]
+  #Calculate the difference in weighted average density (with bootstrapped estimates of uncertainty) between the '18O' and '16O' treatments for taxon 104
+    T104T1v2.out <- boot.diff.wad(T104T1, T104T2, vars=c("density.g.ml", "copies", "tube", "tmt"), CI=0.90, draws=1000, tailed.test=1)
+    T104T1v2.out
+  #Create a subset of the data containing only data for taxon 104 in all tubes of the 'reference' treatments (i.e., '16O')
+    T104ref <- data.melted[data.melted$taxon==104 & (data.melted$tmt=="16O"),]
+  #Calculate the molecular weight, GC content, and average number of carbon and oxygen atoms per DNA nucleotide for taxon 104:
+    T104ref.MW.out <- MW.calc(X=T104ref, vars=c("density.g.ml", "copies", "tube"))
+    T104ref.MW.out
+  #Calculate the excess atom fraction of 18O (with bootstrapped estimates of uncertainty) in the '18O' vs. the '16O' treatment for taxon 104
+    T104T1v2.ape.out <- boot.diff.ape(X.light=T104T1, X.heavy=T104T2, X.reference=T104ref, iso.compare="18O", vars=c("density.g.ml", "copies", "tube", "tmt"), CI=0.90, draws=1000)
+    T104T1v2.ape.out
+  #Calculate the intrinsic rate of increase (r, with bootstrapped estimates of uncertainty) for taxon 104 as determined by 18O incorporation
+    T104T1v2.r.out <- boot.diff.r(X.light=T104T1, X.heavy=T104T2, X.reference=T104ref, M.soil=Sdat, iso.compare="18O", days=10, vars=c("density.g.ml", "copies", "tube", "tmt", "g.soil"), growth.model="exponential", prop.O.from.water=0.327, v.frac=50, CI=0.90, draws=1000)
+    T104T1v2.r.out
+  #Calculate the bootstrapped (and observed) weighted average density estimates for taxon 104 in treatment '16O' along with the corresponding values for soil mass and total 16S copies from the tubes chosen for each bootstrap sample
+    T104T1.tube.out <- boot.TUBE.func(X=T104T1, M.soil=Sdat, vars=c("density.g.ml", "copies", "tube", "g.soil"), v.frac=50, CI=0.90, draws=1000)
+    T104T1.tube.out
+  #Calculate the flux of carbon into biomass (with bootstrapped estimates of uncertainty) for taxon 104 as determined by 18O incorporation
+    T104T1v2.f.out <- boot.diff.f(X.light=T104T1, X.heavy=T104T2, X.reference=T104ref, M.soil=Sdat, iso.compare="18O", days=10, vars=c("density.g.ml", "copies", "tube", "tmt", "g.soil"), growth.model="exponential", prop.O.from.water=0.327, v.frac=50, copies.cell=6, pgC.cell=0.1, CI=0.90, draws=1000)
+    T104T1v2.f.out
+  #Note that the 'message' in the output of most of the functions warns if a taxon was not detected in a tube(s) (as was the case for taxon 74):
+    T74T1 <- data.melted[data.melted$taxon==74 & data.melted$tmt=="16O",]
+    T74T1.boot.out <- boot.WAD.func(X=T74T1, vars=c("density.g.ml", "copies", "tube"), CI=0.90, draws=1000)
+    T74T1.boot.out
+    T74T2 <- data.melted[data.melted$taxon==74 & data.melted$tmt=="18O",]
+    T74T2.boot.out <- boot.WAD.func(X=T74T2, vars=c("density.g.ml", "copies", "tube"), CI=0.90, draws=1000)
+    T74T2.boot.out
+    T74T1v2.out <- boot.diff.wad(T74T1, T74T2, vars=c("density.g.ml", "copies", "tube", "tmt"), CI=0.90, draws=1000, tailed.test=1)
+    T74T1v2.out
+
+
+#Run all wad.diff, ape, r, & flux calculations for all taxa and all comparisons:
+  #NOTES: using set.seed ensures that subsequent function calls utilize the same random number seed, so results are replicated exactly)
+  #       using system.time calculates how long it took the function to run
+  #       set prop.O.from.water=0.327 according to McHugh et al. unpublished data from E. coli pure cultures incubated with 18O-H2O
+  #       rename the bootstrapped output files so that they are not overwritten if 'all.taxa.calcs' is re-run
+  set.seed(100)
+  system.time(all.comparisons <- all.taxa.calcs(X.all=data.melted, comparisons=Tcompare, M.soil=Sdat, vars=c("taxon", "density.g.ml", "copies", "tube", "tmt", "g.soil"), growth.model="exponential", prop.O.from.water=0.327, v.frac=50, copies.cell=6, pgC.cell=0.1, CI=0.90, draws=1000, tailed.test=1))
+  bootstrapped.filenames <- paste("qSIP_output/", c("bootstrapped_wad1.txt", "bootstrapped_wad2.txt", "bootstrapped_wad_diff.txt", "bootstrapped_ape.txt", "bootstrapped_r.txt", "bootstrapped_C_fluxes.txt"), sep="")
+  new.bootstrapped.filenames <- paste("qSIP_output/", "TM_", c("bootstrapped_wad1.txt", "bootstrapped_wad2.txt", "bootstrapped_wad_diff.txt", "bootstrapped_ape.txt", "bootstrapped_r.txt", "bootstrapped_C_fluxes.txt"), sep="")
+  file.rename(from=bootstrapped.filenames, to=new.bootstrapped.filenames)
+  summary(all.comparisons)
+  dim(all.comparisons)
+
+
+#Write the results (all.comparisons) to a text file:
+  dir.create(path=paste(getwd(), "/qSIP_output", sep=""), showWarnings=FALSE)
+  write.table(all.comparisons, "qSIP_output/TM_all_comparisons.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
+
+
+#Write the taxa.id dataframe to a text file:
+  write.table(taxa.id, "qSIP_output/TM_taxa_ID.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
+
+
+
+
+#Some examples of how to use the population-level functions:
+  #Create a subset of the data containing only data for taxon 74 in all tubes of treatment 'Time0'
+    T74T0.tube <- ncopies.tube.melted[ncopies.tube.melted$taxon==74 & ncopies.tube.melted$tmt=="Time0",]
+  #Calculate the bootstrapped (and observed) copies/uL for taxon 74 in treatment 'Time0'
+    T74T0.tube.copies.out <- boot.pop(X=T74T0.tube, vars=c("copies", "tube"), CI=0.90, draws=1000)
+    T74T0.tube.copies.out
+  #Create a subset of the data containing only data for taxon 74 in all tubes of treatment '16O'
+    T74T1.tube <- ncopies.tube.melted[ncopies.tube.melted$taxon==74 & ncopies.tube.melted$tmt=="16O",]
+  #Calculate the bootstrapped (and observed) copies/uL for taxon 74 in treatment '16O'
+    T74T1.tube.copies.out <- boot.pop(X=T74T1.tube, vars=c("copies", "tube"), CI=0.90, draws=1000)
+    T74T1.tube.copies.out
+  #Create a subset of the data containing only data for taxon 74 in all tubes of treatment '18O'
+    T74T2.tube <- ncopies.tube.melted[ncopies.tube.melted$taxon==74 & ncopies.tube.melted$tmt=="18O",]
+  #Calculate the bootstrapped (and observed) copies/uL for taxon 74 in treatment '18O'
+    T74T2.tube.copies.out <- boot.pop(X=T74T2.tube, vars=c("copies", "tube"), CI=0.90, draws=1000)
+    T74T2.tube.copies.out
+  #Calculate the bootstrapped (and observed) copies/uL for taxon 74 in treatments '16O' and '18O' (both treatments at day 10 combined)
+    T74T12.tube.copies.out <- boot.pop(X=rbind(T74T1.tube, T74T2.tube), vars=c("copies", "tube"), CI=0.90, draws=1000)
+    T74T12.tube.copies.out
+  #Calculate the bootstrapped (and observed) copies/uL for taxon 74 in treatment 'Time0' along with the corresponding values for soil mass and total 16S copies from the tubes chosen for each bootstrap sample
+    T74T0.tube.copies.out <- boot.TUBE.pop(X=T74T0.tube, M.soil=Sdat, vars=c("copies", "tube", "g.soil"), v.frac=50, CI=0.90, draws=1000)
+    T74T0.tube.copies.out
+  #Calculate the bootstrapped (and observed) copies/uL for taxon 74 in treatment '16O' along with the corresponding values for soil mass and total 16S copies from the tubes chosen for each bootstrap sample
+    T74T1.tube.copies.out <- boot.TUBE.pop(X=T74T1.tube, M.soil=Sdat, vars=c("copies", "tube", "g.soil"), v.frac=50, CI=0.90, draws=1000)
+    T74T1.tube.copies.out
+  #Calculate the bootstrapped (and observed) copies/uL for taxon 74 in treatment '18O' along with the corresponding values for soil mass and total 16S copies from the tubes chosen for each bootstrap sample
+    T74T2.tube.copies.out <- boot.TUBE.pop(X=T74T2.tube, M.soil=Sdat, vars=c("copies", "tube", "g.soil"), v.frac=50, CI=0.90, draws=1000)
+    T74T2.tube.copies.out
+  #Calculate the bootstrapped (and observed) copies/uL for taxon 74 in treatments '16O' & '18O' (both treatments at day 10 combined) along with the corresponding values for soil mass and total 16S copies from the tubes chosen for each bootstrap sample
+    T74T12.tube.copies.out <- boot.TUBE.pop(X=rbind(T74T1.tube, T74T2.tube), M.soil=Sdat, vars=c("copies", "tube", "g.soil"), v.frac=50, CI=0.90, draws=1000)
+    T74T12.tube.copies.out
+  #Calculate the rate of population increase (r, with bootstrapped estimates of uncertainty) for taxon 74 as determined by the change in the number of 16S copies over time (using a linear growth model for 'Time0' and '16O' treatments only)
+    T74T0v1.r.out.lin <- boot.r.pop(T0=T74T0.tube, Tt=T74T1.tube, M.soil=Sdat, days=10, vars=c("copies", "tube", "tmt", "g.soil"), growth.model="linear", v.frac=50, CI=0.90, draws=1000)
+    T74T0v1.r.out.lin
+  #Calculate the rate of population increase (r, with bootstrapped estimates of uncertainty) for taxon 74 as determined by the change in the number of 16S copies over time (using an exponential growth model for 'Time0' and '16O' treatments only)
+    T74T0v1.r.out <- boot.r.pop(T0=T74T0.tube, Tt=T74T1.tube, M.soil=Sdat, days=10, vars=c("copies", "tube", "tmt", "g.soil"), growth.model="exponential", v.frac=50, CI=0.90, draws=1000)
+    T74T0v1.r.out
+  #Calculate the rate of population increase (r, with bootstrapped estimates of uncertainty) for taxon 74 as determined by the change in the number of 16S copies over time (using an exponential growth model for 'Time0' and '18O' treatments only)
+    T74T0v2.r.out <- boot.r.pop(T0=T74T0.tube, Tt=T74T2.tube, M.soil=Sdat, days=10, vars=c("copies", "tube", "tmt", "g.soil"), growth.model="exponential", v.frac=50, CI=0.90, draws=1000)
+    T74T0v2.r.out
+  #Calculate the rate of population increase (r, with bootstrapped estimates of uncertainty) for taxon 74 as determined by the change in the number of 16S copies over time (using an exponential growth model for 'Time0' to '16O' & '18O' treatments combined at day 10)
+    T74T0v12.r.out <- boot.r.pop(T0=T74T0.tube, Tt=rbind(T74T1.tube, T74T2.tube), M.soil=Sdat, days=10, vars=c("copies", "tube", "tmt", "g.soil"), growth.model="exponential", v.frac=50, CI=0.90, draws=1000)
+    T74T0v12.r.out
+  #Calculate the flux of carbon into biomass (f, with bootstrapped estimates of uncertainty) for taxon 74 as determined by the change in the number of 16S copies over time (using an exponential growth model for 'Time0' and '16O' treatments only)
+    T74T0v1.f.out <- boot.f.pop(T0=T74T0.tube, Tt=T74T1.tube, M.soil=Sdat, days=10, vars=c("copies", "tube", "tmt", "g.soil"), growth.model="exponential", v.frac=50, copies.cell=6, pgC.cell=0.1, CI=0.90, draws=1000)
+    T74T0v1.f.out
+  #Calculate the flux of carbon into biomass (f, with bootstrapped estimates of uncertainty) for taxon 74 as determined by the change in the number of 16S copies over time (using an exponential growth model for 'Time0' and '18O' treatments only)
+    T74T0v2.f.out <- boot.f.pop(T0=T74T0.tube, Tt=T74T2.tube, M.soil=Sdat, days=10, vars=c("copies", "tube", "tmt", "g.soil"), growth.model="exponential", v.frac=50, copies.cell=6, pgC.cell=0.1, CI=0.90, draws=1000)
+    T74T0v2.f.out
+  #Calculate the flux of carbon into biomass (f, with bootstrapped estimates of uncertainty) for taxon 74 as determined by the change in the number of 16S copies over time (using an exponential growth model for 'Time0' to '16O' & '18O' treatments combined at day 10)
+    T74T0v12.f.out <- boot.f.pop(T0=T74T0.tube, Tt=rbind(T74T1.tube, T74T2.tube), M.soil=Sdat, days=10, vars=c("copies", "tube", "tmt", "g.soil"), growth.model="exponential", v.frac=50, copies.cell=6, pgC.cell=0.1, CI=0.90, draws=1000)
+    T74T0v12.f.out
+
+
+#Run all population-based r & flux calculations for all taxa:
+  #NOTES: the treatments for time t (day 10) abundances are both the 16O and 18O treatments ('Time0' is the only treatment used for time 0)
+  #       using set.seed ensures that subsequent function calls utilize the same random number seed, so results are replicated exactly)
+  #       using system.time calculates how long it took the function to run
+  #       rename the bootstrapped output files so that they are not overwritten if 'all.taxa.calcs' is re-run
+  set.seed(100)
+  system.time(all.comparisons.pop <- all.taxa.calcs.pop(X.all=ncopies.tube.melted, comparisons=TcompareTime0, M.soil=Sdat, vars=c("taxon", "copies", "tube", "tmt", "g.soil"), growth.model="exponential", v.frac=50, copies.cell=6, pgC.cell=0.1, CI=0.90, draws=1000))
+  bootstrapped.filenames <- paste("qSIP_output/", c("bootstrapped_r_pop.txt", "bootstrapped_C_fluxes_pop.txt"), sep="")
+  new.bootstrapped.filenames <- paste("qSIP_output/", "TM_", c("bootstrapped_r_pop.txt", "bootstrapped_C_fluxes_pop.txt"), sep="")
+  file.rename(from=bootstrapped.filenames, to=new.bootstrapped.filenames)
+  summary(all.comparisons.pop)
+  dim(all.comparisons.pop)
+
+
+#Write the results (all.comparisons.pop) to a text file:
+  dir.create(path=paste(getwd(), "/qSIP_output", sep=""), showWarnings=FALSE)
+  write.table(all.comparisons.pop, "qSIP_output/TM_all_comparisons_pop.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
+
+
+
+
+#Look at the rows of the output that contain at least one 'Inf' or '-Inf' value:
+  all.comparisons.pop[apply((all.comparisons.pop[,5:14] == Inf | all.comparisons.pop[,5:14] == -Inf), 1, sum) > 0,] 
+#Look at the rows of the output that contain at least one 'NA' value:
+  all.comparisons.pop[apply(is.na(all.comparisons.pop[,5:14]), 1, sum) > 0,] 
+
+
+
+
+
+
+
+
