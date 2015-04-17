@@ -1967,10 +1967,6 @@
       #  2 - 3 - 1   #Week 1
       #  6 - 7 - 5   #Week 6
       
-      #Create data frames to store results:
-      SOM.growth.incr.wk1 <- data.frame(taxonID=factor(r.boots$taxonID[inds2]), r.boot.median=numeric(length(r.boots$taxonID[inds2])), r.boot.CI.L=numeric(length(r.boots$taxonID[inds2])), r.boot.CI.U=numeric(length(r.boots$taxonID[inds2])), f.boot.median=numeric(length(r.boots$taxonID[inds2])), f.boot.CI.L=numeric(length(r.boots$taxonID[inds2])), f.boot.CI.U=numeric(length(r.boots$taxonID[inds2])))
-      SOM.growth.incr.wk6 <- data.frame(taxonID=factor(r.boots$taxonID[inds6]), r.boot.median=numeric(length(r.boots$taxonID[inds2])), r.boot.CI.L=numeric(length(r.boots$taxonID[inds2])), r.boot.CI.U=numeric(length(r.boots$taxonID[inds2])), f.boot.median=numeric(length(r.boots$taxonID[inds2])), f.boot.CI.L=numeric(length(r.boots$taxonID[inds2])), f.boot.CI.U=numeric(length(r.boots$taxonID[inds2])))
-
       #First calculate the desired quantity for r (growth rate):
         #Get indices for these comparisons
         inds1 <- r.boots$comparisonID == 1            #growth in control treatment (week 1)
@@ -1979,6 +1975,10 @@
         inds5 <- r.boots$comparisonID == 5            #growth in control treatment (week 6)
         inds6 <- r.boots$comparisonID == 6            #growth with priming (week 6)
         inds7 <- r.boots$comparisonID == 7            #growth on glucose with priming (week 6)
+
+        #Create data frames to store results:
+        SOM.growth.incr.wk1 <- data.frame(taxonID=factor(r.boots$taxonID[inds2]), r.boot.median=numeric(length(r.boots$taxonID[inds2])), r.boot.CI.L=numeric(length(r.boots$taxonID[inds2])), r.boot.CI.U=numeric(length(r.boots$taxonID[inds2])), f.boot.median=numeric(length(r.boots$taxonID[inds2])), f.boot.CI.L=numeric(length(r.boots$taxonID[inds2])), f.boot.CI.U=numeric(length(r.boots$taxonID[inds2])))
+        SOM.growth.incr.wk6 <- data.frame(taxonID=factor(r.boots$taxonID[inds6]), r.boot.median=numeric(length(r.boots$taxonID[inds2])), r.boot.CI.L=numeric(length(r.boots$taxonID[inds2])), r.boot.CI.U=numeric(length(r.boots$taxonID[inds2])), f.boot.median=numeric(length(r.boots$taxonID[inds2])), f.boot.CI.L=numeric(length(r.boots$taxonID[inds2])), f.boot.CI.U=numeric(length(r.boots$taxonID[inds2])))
 
         #Ensure that taxa are in the same order for the three comparison IDs:
         sum(r.boots$taxonID[inds2] != r.boots$taxonID[inds3])
