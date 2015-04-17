@@ -368,6 +368,20 @@
 
 
 
+#Read in the bootstrapped growth and C fluxe estomates from the all.taxa.calcs & all.taxa.calcs.pop output:
+  r.gross.boots <- read.table("qSIP_output/TM_bootstrapped_r.txt", header=TRUE, sep="")
+  f.gross.boots <- read.table("qSIP_output/TM_bootstrapped_C_fluxes.txt", header=TRUE, sep="")
+  r.net.boots <- read.table("qSIP_output/TM_bootstrapped_r_pop.txt", header=TRUE, sep="")
+  f.net.boots <- read.table("qSIP_output/TM_bootstrapped_C_fluxes_pop.txt", header=TRUE, sep="")
+  dim(r.gross.boots)
+  dim(f.gross.boots)
+  dim(r.net.boots)
+  dim(f.net.boots)
+
+
+
+
+
 
 #Look at the rows of the output that contain at least one 'Inf' or '-Inf' value:
   all.comparisons.pop[apply((all.comparisons.pop[,5:14] == Inf | all.comparisons.pop[,5:14] == -Inf), 1, sum) > 0,] 
