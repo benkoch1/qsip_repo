@@ -1,3 +1,4 @@
+<<<<<<< Local Changes
 # This code imports the TM qSIP data sets and performs the basic calculations on the data
 
 
@@ -368,15 +369,267 @@
 
 
 
-#Read in the bootstrapped growth and C fluxe estomates from the all.taxa.calcs & all.taxa.calcs.pop output:
-  r.gross.boots <- read.table("qSIP_output/TM_bootstrapped_r.txt", header=TRUE, sep="")
-  f.gross.boots <- read.table("qSIP_output/TM_bootstrapped_C_fluxes.txt", header=TRUE, sep="")
-  r.net.boots <- read.table("qSIP_output/TM_bootstrapped_r_pop.txt", header=TRUE, sep="")
-  f.net.boots <- read.table("qSIP_output/TM_bootstrapped_C_fluxes_pop.txt", header=TRUE, sep="")
-  dim(r.gross.boots)
-  dim(f.gross.boots)
-  dim(r.net.boots)
-  dim(f.net.boots)
+
+#Calculate birth, death, and net growth  and flux rates:
+  #Read in the bootstrapped growth and C fluxe estimates from the all.taxa.calcs & all.taxa.calcs.pop output:
+    r.gross.boots <- read.table("qSIP_output/TM_bootstrapped_r.txt", header=TRUE, sep="")
+    f.gross.boots <- read.table("qSIP_output/TM_bootstrapped_C_fluxes.txt", header=TRUE, sep="")
+    r.net.boots <- read.table("qSIP_output/TM_bootstrapped_r_pop.txt", header=TRUE, sep="")
+    f.net.boots <- read.table("qSIP_output/TM_bootstrapped_C_fluxes_pop.txt", header=TRUE, sep="")
+    dim(r.gross.boots)
+    dim(f.gross.boots)
+    dim(r.net.boots)
+    dim(f.net.boots)
+
+  #First calculate the desired quantities for r (growth rate):
+    #Get indices for the comparisons (there is only one for this dataset)
+    inds1 <- r.gross.boots$comparisonID == 1            #growth with added water
+
+  #Create a data frame to store results:
+    all.rates <- data.frame(taxonID=factor(r.gross.boots$taxonID[inds1]))
+
+  #Ensure that taxa are in the same order in the different bootstrapped results:
+    sum(r.gross.boots$taxonID[inds1] != r.net.boots$taxonID[inds1])
+    sum(f.gross.boots$taxonID[inds1] != f.net.boots$taxonID[inds1])
+    sum(r.gross.boots$taxonID[inds1] != f.net.boots$taxonID[inds1])
+
+  #Set desired CI:
+    CI <- 0.90
+
+  #Net growth rate (birth + death):
+    r.net.boots.only <- r.net.boots[inds1, 5:dim(r.net.boots)[2]]
+    all.rates$r.net.boot.median <- as.numeric(apply(r.net.boots.only, 1, median, na.rm=TRUE))
+    all.rates$r.net.boot.CI.L <- as.numeric(apply(r.net.boots.only, 1, quantile, probs=(1-CI)/2, na.rm=TRUE))
+    all.rates$r.net.boot.CI.U <- as.numeric(apply(r.net.boots.only, 1, quantile, probs=1-((1-CI)/2), na.rm=TRUE))
+
+  #Gross growth rate (birth rate):
+    b.boots.only <- r.gross.boots[inds1, 5:dim(r.gross.boots)[2]]
+    all.rates$b.boot.median <- as.numeric(apply(b.boots.only, 1, median, na.rm=TRUE))
+    all.rates$b.boot.CI.L <- as.numeric(apply(b.boots.only, 1, quantile, probs=(1-CI)/2, na.rm=TRUE))
+    all.rates$b.boot.CI.U <- as.numeric(apply(b.boots.only, 1, quantile, probs=1-((1-CI)/2), na.rm=TRUE))
+
+  #Death rate (turnover):
+    d.boots.only <- r.net.boots[inds1, 5:dim(r.net.boots)[2]] - r.gross.boots[inds1, 5:dim(r.gross.boots)[2]]
+    all.rates$d.boot.median <- as.numeric(apply(d.boots.only, 1, median, na.rm=TRUE))
+    all.rates$d.boot.CI.L <- as.numeric(apply(d.boots.only, 1, quantile, probs=(1-CI)/2, na.rm=TRUE))
+    all.rates$d.boot.CI.U <- as.numeric(apply(d.boots.only, 1, quantile, probs=1-((1-CI)/2), na.rm=TRUE))
+
+  #Net C flux into biomass:
+    f.net.boots.only <- f.net.boots[inds1, 5:dim(f.net.boots)[2]]
+    all.rates$f.net.boot.median <- as.numeric(apply(f.net.boots.only, 1, median, na.rm=TRUE))
+    all.rates$f.net.boot.CI.L <- as.numeric(apply(f.net.boots.only, 1, quantile, probs=(1-CI)/2, na.rm=TRUE))
+    all.rates$f.net.boot.CI.U <- as.numeric(apply(f.net.boots.only, 1, quantile, probs=1-((1-CI)/2), na.rm=TRUE))
+
+  #Gross C flux into biomass:
+    f.gross.boots.only <- f.gross.boots[inds1, 5:dim(f.gross.boots)[2]]
+    all.rates$f.gross.boot.median <- as.numeric(apply(f.gross.boots.only, 1, median, na.rm=TRUE))
+    all.rates$f.gross.boot.CI.L <- as.numeric(apply(f.gross.boots.only, 1, quantile, probs=(1-CI)/2, na.rm=TRUE))
+    all.rates$f.gross.boot.CI.U <- as.numeric(apply(f.gross.boots.only, 1, quantile, probs=1-((1-CI)/2), na.rm=TRUE))
+
+  #C flux into dead cells (turnover):
+    f.death.boots.only <- f.net.boots[inds1, 5:dim(f.net.boots)[2]] - f.gross.boots[inds1, 5:dim(f.gross.boots)[2]]
+    all.rates$f.death.boot.median <- as.numeric(apply(f.death.boots.only, 1, median, na.rm=TRUE))
+    all.rates$f.death.boot.CI.L <- as.numeric(apply(f.death.boots.only, 1, quantile, probs=(1-CI)/2, na.rm=TRUE))
+    all.rates$f.death.boot.CI.U <- as.numeric(apply(f.death.boots.only, 1, quantile, probs=1-((1-CI)/2), na.rm=TRUE))
+
+  #Net r addition check:
+    r.net.add.check.boots.only <- b.boots.only + d.boots.only
+    all.rates$r.net.add.check.boot.median <- as.numeric(apply(r.net.add.check.boots.only, 1, median, na.rm=TRUE))
+    all.rates$r.net.add.check.boot.CI.L <- as.numeric(apply(r.net.add.check.boots.only, 1, quantile, probs=(1-CI)/2, na.rm=TRUE))
+    all.rates$r.net.add.check.boot.CI.U <- as.numeric(apply(r.net.add.check.boots.only, 1, quantile, probs=1-((1-CI)/2), na.rm=TRUE))
+
+  #Net f addition check:
+    f.net.add.check.boots.only <- f.gross.boots.only + f.death.boots.only
+    all.rates$f.net.add.check.boot.median <- as.numeric(apply(f.net.add.check.boots.only, 1, median, na.rm=TRUE))
+    all.rates$f.net.add.check.boot.CI.L <- as.numeric(apply(f.net.add.check.boots.only, 1, quantile, probs=(1-CI)/2, na.rm=TRUE))
+    all.rates$f.net.add.check.boot.CI.U <- as.numeric(apply(f.net.add.check.boots.only, 1, quantile, probs=1-((1-CI)/2), na.rm=TRUE))
+
+  #Alternative calculation of death rate:
+    days <- unique(Tcompare$days)
+    #Create matrices for storing bootstrapped estimates of total copies / g soil for each taxon:
+    taxa.tot.copies.g.soil.boots <- Q.LIGHT.0 <- matrix(NA, nrow=length(all.rates$taxonID), ncol=length(5:dim(r.gross.boots)[2]))
+    #Fill the matrix with the bootstrapped estimates (random generation may differ from what was done in all.taxa.calcs.pop):
+    set.seed(100)
+    for (i in 1:length(all.rates$taxonID)){
+      TiT12.tube <- ncopies.tube.melted[ncopies.tube.melted$taxon==all.rates$taxonID[i] & (ncopies.tube.melted$tmt=="16O" | ncopies.tube.melted$tmt=="18O"),]
+      TiT12.tube.copies.out <- boot.TUBE.pop(X=TiT12.tube, M.soil=Sdat, vars=c("copies", "tube", "g.soil"), v.frac=50, CI=0.90, draws=1000)
+      TiT12.tube.copies.out.tot.copies.g.soil <- TiT12.tube.copies.out$boot.tot.copies / TiT12.tube.copies.out$boot.g.soil
+      taxa.tot.copies.g.soil.boots[i,] <- apply(TiT12.tube.copies.out.tot.copies.g.soil, 1, mean, na.rm=TRUE)
+
+      TiT0.tube <- ncopies.tube.melted[ncopies.tube.melted$taxon==all.rates$taxonID[i] & ncopies.tube.melted$tmt=="Time0",]
+      TiT0.tube.copies.out <- boot.TUBE.pop(X=TiT0.tube, M.soil=Sdat, vars=c("copies", "tube", "g.soil"), v.frac=50, CI=0.90, draws=1000)
+      TiT0.tube.copies.out.tot.copies.g.soil <- TiT0.tube.copies.out$boot.tot.copies / TiT0.tube.copies.out$boot.g.soil
+      Q.LIGHT.0[i,] <- apply(TiT0.tube.copies.out.tot.copies.g.soil, 1, mean, na.rm=TRUE)
+    }
+    Q.LIGHT.10 <- (1 / exp(r.gross.boots[inds1, 5:dim(r.gross.boots)[2]] * days)) * taxa.tot.copies.g.soil.boots
+    d.alt.boots.only <- log(Q.LIGHT.10/Q.LIGHT.0) * (1/days)
+    all.rates$d.alt.boot.median <- as.numeric(apply(d.alt.boots.only, 1, median, na.rm=TRUE))
+    all.rates$d.alt.boot.CI.L <- as.numeric(apply(d.alt.boots.only, 1, quantile, probs=(1-CI)/2, na.rm=TRUE))
+    all.rates$d.alt.boot.CI.U <- as.numeric(apply(d.alt.boots.only, 1, quantile, probs=1-((1-CI)/2), na.rm=TRUE))
+
+  #Checking calculations:
+    percent.diff <- 100 * ((all.rates$r.net.boot.median - all.rates$r.net.add.check.boot.median) / all.rates$r.net.boot.median)
+    hist(percent.diff, xlim=c(-100,100))
+    
+    percent.diff <- 100 * ((all.rates$r.net.boot.CI.L - all.rates$r.net.add.check.boot.CI.L) / all.rates$r.net.boot.CI.L)
+    hist(percent.diff, xlim=c(-100,100))
+    
+    percent.diff <- 100 * ((all.rates$r.net.boot.CI.U - all.rates$r.net.add.check.boot.CI.U) / all.rates$r.net.boot.CI.U)
+    hist(percent.diff, xlim=c(-100,100))
+    
+    percent.diff <- 100 * ((all.rates$f.net.boot.median - all.rates$f.net.add.check.boot.median) / all.rates$f.net.boot.median)
+    hist(percent.diff, xlim=c(-100,100))
+    
+    percent.diff <- 100 * ((all.rates$f.net.boot.CI.L - all.rates$f.net.add.check.boot.CI.L) / all.rates$f.net.boot.CI.L)
+    hist(percent.diff, xlim=c(-1000,1000))
+    
+    percent.diff <- 100 * ((all.rates$f.net.boot.CI.U - all.rates$f.net.add.check.boot.CI.U) / all.rates$f.net.boot.CI.U)
+    hist(percent.diff, xlim=c(-100,100))
+    
+    percent.diff <- 100 * ((all.rates$d.boot.median - all.rates$d.alt.boot.median) / all.rates$d.boot.median)
+    hist(percent.diff, xlim=c(-100,100))
+    
+    percent.diff <- 100 * ((all.rates$d.boot.CI.L - all.rates$d.alt.boot.CI.L) / all.rates$d.boot.CI.L)
+    hist(percent.diff, xlim=c(-2000,2000))
+    
+    percent.diff <- 100 * ((all.rates$d.boot.CI.U - all.rates$d.alt.boot.CI.U) / all.rates$d.boot.CI.U)
+    hist(percent.diff, xlim=c(-100,100))
+    
+    r.values <- c(all.rates$r.net.boot.median, all.rates$r.net.add.check.boot.median)
+    r.values.real <- r.values[r.values != Inf & r.values != -Inf & !is.na(r.values)]
+    plot(all.rates$r.net.add.check.boot.median~all.rates$r.net.boot.median, xlim=c(min(r.values.real), max(r.values.real)), ylim=c(min(r.values.real), max(r.values.real)))
+    abline(a=0, b=1)
+
+    f.values <- c(all.rates$f.net.boot.median, all.rates$f.net.add.check.boot.median)
+    f.values.real <- f.values[f.values != Inf & f.values != -Inf & !is.na(f.values)]
+    plot(all.rates$f.net.add.check.boot.median~all.rates$f.net.boot.median, xlim=c(min(f.values.real), max(f.values.real)), ylim=c(min(f.values.real), max(f.values.real)))
+    abline(a=0, b=1)
+
+    d.values <- c(all.rates$d.alt.boot.median, all.rates$d.boot.median)
+    d.values.real <- d.values[d.values != Inf & d.values != -Inf & !is.na(d.values)]
+    plot(all.rates$d.alt.boot.median~all.rates$d.boot.median, xlim=c(min(d.values.real), max(d.values.real)), ylim=c(min(d.values.real), max(d.values.real)))
+    abline(a=0, b=1)
+
+  #Write the results (all.rates) to a text file:
+    write.table(all.rates, "qSIP_output/TM_all_rates.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
+
+
+#Import colors for phyla for use below:
+  cols.for.phyla <- read.table("qSIP_data/TM_PhylaColors.txt", header=T, sep="\t", comment.char="")
+
+
+#Graph the birth, death, and net growth  and flux rates:
+  #{
+    #Growth & C flux rates - in units of r and C flux:
+      dev.off()
+      dev.new(width=7.5, height=7.5)
+      # pdf(file="qSIP_output/Figures/TM_Taxa_same_order_PhylumGroups_growth&flux.pdf", width=7.5, height=7.5)
+      par(mfcol=c(1,2))
+      par(mai=c(0.44,0.42,0.2,0.05), cex=1, mex=0.75)				#set the margins (bottom, left, top, right) in inches
+      phyla <- levels(data.melted$phylum)
+      phyla.cols <- cols.for.phyla$col
+      ranks <- order(all.rates$r.net.boot.median)
+      tax.order <- data.frame(axis.loc=seq(1, 364), ranks)
+      x.mins.r <- c(all.rates$r.net.boot.median, all.rates$r.net.boot.CI.L, all.rates$b.boot.CI.L, all.rates$d.boot.CI.L)
+      x.maxs.r <- c(all.rates$r.net.boot.median, all.rates$r.net.boot.CI.U, all.rates$b.boot.CI.U, all.rates$d.boot.CI.U)
+      x.mins.f <- c(all.rates$f.net.boot.median, all.rates$f.net.boot.CI.L, all.rates$f.gross.boot.CI.L, all.rates$f.death.boot.CI.L)
+      x.maxs.f <- c(all.rates$f.net.boot.median, all.rates$f.net.boot.CI.U, all.rates$f.gross.boot.CI.U, all.rates$f.death.boot.CI.U)
+      x.min.r <- min(x.mins.r[x.mins.r != -Inf], na.rm=TRUE)
+      x.max.r <- max(x.maxs.r[x.maxs.r != Inf], na.rm=TRUE)
+      x.min.f <- min(x.mins.f[x.mins.f != -Inf], na.rm=TRUE)/1000
+      x.max.f <- max(x.maxs.f[x.maxs.f != Inf], na.rm=TRUE)/1000
+  
+      r.add.panel <- function(DATA){
+        plot(y=1:364, x=DATA$r.net.boot.median[tax.order$ranks], type="n", bty="l", xlab="", ylab="", xaxt="n", yaxt="n", xlim=c(x.min.r, x.max.r), main="")
+        counter <- 1
+        for (p in 1:length(phyla)){
+          curr.comp.ranked <- DATA[tax.order$ranks,]
+          mids.net <- curr.comp.ranked$r.net.boot.median[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
+          lowers.net <- curr.comp.ranked$r.net.boot.CI.L[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
+          uppers.net <- curr.comp.ranked$r.net.boot.CI.U[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
+          tax.nums <- counter:(counter+length(mids.net)-1)
+          counter <- counter+length(mids.net)
+          points(x=mids.net, y=tax.nums, pch=21, cex=0.6, col=as.character(phyla.cols[p]), bg=as.character(phyla.cols[p]))
+          arrows(x0=lowers.net, y0=tax.nums, x1=uppers.net, y1=tax.nums, length=0, angle=90, code=3, col=as.character(phyla.cols[p]))
+          par(xpd=NA)
+          if(!is.element(p, c(5,6,9,10,16,17,20,21))){
+            text(x=x.max.r, y=mean(tax.nums), labels=phyla[p], adj=c(0,0.5), pos=4, offset=-1.5, cex=0.6, col=as.character(phyla.cols)[p])
+          }
+          else if (is.element(p, c(5,10))){
+            text(x=x.max.r, y=mean(tax.nums), labels=phyla[p], adj=c(0,0.5), pos=4, offset=0, cex=0.6, col=as.character(phyla.cols)[p])
+          }
+          else if (is.element(p, c(16,20))){
+            text(x=x.max.r, y=mean(tax.nums), labels=phyla[p], adj=c(0,0.5), pos=4, offset=1.5, cex=0.6, col=as.character(phyla.cols)[p])
+          }
+          else if (is.element(p, c(6,9,17,21))){
+            text(x=x.max.r, y=mean(tax.nums), labels=phyla[p], adj=c(0,0.5), pos=4, offset=3, cex=0.6, col=as.character(phyla.cols)[p])
+          }
+          par(xpd=FALSE)
+          mids.b <- curr.comp.ranked$b.boot.median[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
+          lowers.b <- curr.comp.ranked$b.boot.CI.L[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
+          uppers.b <- curr.comp.ranked$b.boot.CI.U[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
+          arrows(x0=lowers.b, y0=tax.nums, x1=uppers.b, y1=tax.nums, length=0, angle=90, code=3, col=as.character(phyla.cols[p]), lwd=0.5)
+          points(x=mids.b, y=tax.nums, pch=21, cex=0.6, col=as.character(phyla.cols[p]), bg="white")
+          mids.d <- curr.comp.ranked$d.boot.median[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
+          lowers.d <- curr.comp.ranked$d.boot.CI.L[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
+          uppers.d <- curr.comp.ranked$d.boot.CI.U[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
+          arrows(x0=lowers.d, y0=tax.nums, x1=uppers.d, y1=tax.nums, length=0, angle=90, code=3, col=as.character(phyla.cols[p]), lwd=0.5)
+          points(x=mids.d, y=tax.nums, pch=21, cex=0.6, col="gray30", bg=as.character(phyla.cols[p]))
+        }
+        abline(v=0, col="black")
+        par(mgp=c(3,0,0))				  #set spacing for the x-axis labels (the second value)
+        axis(side=1, tck=-0.015, las=1, cex.axis=0.6)
+        mtext(expression(paste("r (day"^-1, ")", sep="")), side=1, line=1.4, cex=0.75)
+        par(mgp=c(3,0.45,0))			#set spacing for the y-axis labels (the second value)
+        axis(side=2, at=1:364, labels=rep(NA, 103), tck=-0.015, las=1, cex.axis=0.6)
+        mtext("Taxon", side=2, line=1.35, cex=0.75)
+      }
+  
+      f.add.panel <- function(DATA){
+        plot(y=1:364, x=DATA$f.net.boot.median[tax.order$ranks]/1000, type="n", bty="n", xlab="", ylab="", xaxt="n", yaxt="n", xlim=c(x.min.f, x.max.f), main="")
+        counter <- 1
+        for (p in 1:length(phyla)){
+          curr.comp.ranked <- DATA[tax.order$ranks,]
+          mids <- curr.comp.ranked$f.net.boot.median[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
+          lowers <- curr.comp.ranked$f.net.boot.CI.L[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
+          uppers <- curr.comp.ranked$f.net.boot.CI.U[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
+          tax.nums <- counter:(counter+length(mids)-1)
+          counter <- counter+length(mids)
+          points(x=mids/1000, y=tax.nums, pch=21, cex=0.6, col=as.character(phyla.cols[p]), bg=as.character(phyla.cols[p]))
+          arrows(x0=lowers/1000, y0=tax.nums, x1=uppers/1000, y1=tax.nums, length=0, angle=90, code=3, col=as.character(phyla.cols[p]))
+          mids.gross <- curr.comp.ranked$f.gross.boot.median[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
+          lowers.gross <- curr.comp.ranked$f.gross.boot.CI.L[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
+          uppers.gross <- curr.comp.ranked$f.gross.boot.CI.U[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
+          arrows(x0=lowers.gross/1000, y0=tax.nums, x1=uppers.gross/1000, y1=tax.nums, length=0, angle=90, code=3, col=as.character(phyla.cols[p]), lwd=0.5)
+          points(x=mids.gross/1000, y=tax.nums, pch=21, cex=0.6, col=as.character(phyla.cols[p]), bg="white")
+          mids.death <- curr.comp.ranked$f.death.boot.median[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
+          lowers.death <- curr.comp.ranked$f.death.boot.CI.L[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
+          uppers.death <- curr.comp.ranked$f.death.boot.CI.U[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
+          arrows(x0=lowers.death/1000, y0=tax.nums, x1=uppers.death/1000, y1=tax.nums, length=0, angle=90, code=3, col=as.character(phyla.cols[p]), lwd=0.5)
+          points(x=mids.death/1000, y=tax.nums, pch=21, cex=0.6, col="gray30", bg=as.character(phyla.cols[p]))
+        }
+        abline(v=0, col="black")
+        par(mgp=c(3,0,0))				  #set spacing for the x-axis labels (the second value)
+        axis(side=1, at=c(x.min.f-((x.max.f-x.min.f)*0.04), x.max.f+((x.max.f-x.min.f)*0.04)), labels=FALSE, tck=0, las=1, cex.axis=0.6)
+        axis(side=1, tck=-0.015, las=1, cex.axis=0.6)
+        mtext(expression(paste("C flux into biomass (ng C g soil"^-1, " day"^-1, ")", sep="")), side=1, line=1.4, cex=0.75)
+        par(mgp=c(3,0.45,0))			#set spacing for the y-axis labels (the second value)
+        # axis(side=2, at=1:364, labels=rep(NA, 103), tck=-0.015, las=1, cex.axis=0.6)
+        # mtext("Taxon", side=2, line=1.35, cex=0.75)
+      }
+
+      r.add.panel(DATA=all.rates)
+      # legend(x=0.5*x.max.r, y=0.6*364, legend=phyla, bty="n", text.col=as.character(phyla.cols), cex=0.6)
+      f.add.panel(DATA=all.rates)
+      rm(r.add.panel)
+      rm(f.add.panel)
+      par(mfrow=c(1,1))
+
+      dev.off()
+  #}
+
+
+
 
 
 
@@ -387,6 +640,9 @@
   all.comparisons.pop[apply((all.comparisons.pop[,5:14] == Inf | all.comparisons.pop[,5:14] == -Inf), 1, sum) > 0,] 
 #Look at the rows of the output that contain at least one 'NA' value:
   all.comparisons.pop[apply(is.na(all.comparisons.pop[,5:14]), 1, sum) > 0,] 
+
+
+
 
 
 
