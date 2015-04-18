@@ -585,42 +585,78 @@
         mtext("Taxon", side=2, line=1.35, cex=0.75)
       }
   
-      f.add.panel <- function(DATA){
-        plot(y=1:364, x=DATA$f.net.boot.median[tax.order$ranks]/1000, type="n", bty="n", xlab="", ylab="", xaxt="n", yaxt="n", xlim=c(x.min.f, x.max.f), main="")
-        counter <- 1
-        for (p in 1:length(phyla)){
-          curr.comp.ranked <- DATA[tax.order$ranks,]
-          mids <- curr.comp.ranked$f.net.boot.median[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
-          lowers <- curr.comp.ranked$f.net.boot.CI.L[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
-          uppers <- curr.comp.ranked$f.net.boot.CI.U[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
-          tax.nums <- counter:(counter+length(mids)-1)
-          counter <- counter+length(mids)
-          points(x=mids/1000, y=tax.nums, pch=21, cex=0.6, col=as.character(phyla.cols[p]), bg=as.character(phyla.cols[p]))
-          arrows(x0=lowers/1000, y0=tax.nums, x1=uppers/1000, y1=tax.nums, length=0, angle=90, code=3, col=as.character(phyla.cols[p]))
-          mids.gross <- curr.comp.ranked$f.gross.boot.median[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
-          lowers.gross <- curr.comp.ranked$f.gross.boot.CI.L[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
-          uppers.gross <- curr.comp.ranked$f.gross.boot.CI.U[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
-          arrows(x0=lowers.gross/1000, y0=tax.nums, x1=uppers.gross/1000, y1=tax.nums, length=0, angle=90, code=3, col=as.character(phyla.cols[p]), lwd=0.5)
-          points(x=mids.gross/1000, y=tax.nums, pch=21, cex=0.6, col=as.character(phyla.cols[p]), bg="white")
-          mids.death <- curr.comp.ranked$f.death.boot.median[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
-          lowers.death <- curr.comp.ranked$f.death.boot.CI.L[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
-          uppers.death <- curr.comp.ranked$f.death.boot.CI.U[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
-          arrows(x0=lowers.death/1000, y0=tax.nums, x1=uppers.death/1000, y1=tax.nums, length=0, angle=90, code=3, col=as.character(phyla.cols[p]), lwd=0.5)
-          points(x=mids.death/1000, y=tax.nums, pch=21, cex=0.6, col="gray30", bg=as.character(phyla.cols[p]))
+      f.add.panel <- function(DATA, log=FALSE){
+        if (log == FALSE){
+          plot(y=1:364, x=DATA$f.net.boot.median[tax.order$ranks]/1000, type="n", bty="n", xlab="", ylab="", xaxt="n", yaxt="n", xlim=c(x.min.f, x.max.f), main="")
+          counter <- 1
+          for (p in 1:length(phyla)){
+            curr.comp.ranked <- DATA[tax.order$ranks,]
+            mids <- curr.comp.ranked$f.net.boot.median[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
+            lowers <- curr.comp.ranked$f.net.boot.CI.L[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
+            uppers <- curr.comp.ranked$f.net.boot.CI.U[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
+            tax.nums <- counter:(counter+length(mids)-1)
+            counter <- counter+length(mids)
+            points(x=mids/1000, y=tax.nums, pch=21, cex=0.6, col=as.character(phyla.cols[p]), bg=as.character(phyla.cols[p]))
+            arrows(x0=lowers/1000, y0=tax.nums, x1=uppers/1000, y1=tax.nums, length=0, angle=90, code=3, col=as.character(phyla.cols[p]))
+            mids.gross <- curr.comp.ranked$f.gross.boot.median[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
+            lowers.gross <- curr.comp.ranked$f.gross.boot.CI.L[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
+            uppers.gross <- curr.comp.ranked$f.gross.boot.CI.U[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
+            arrows(x0=lowers.gross/1000, y0=tax.nums, x1=uppers.gross/1000, y1=tax.nums, length=0, angle=90, code=3, col=as.character(phyla.cols[p]), lwd=0.5)
+            points(x=mids.gross/1000, y=tax.nums, pch=21, cex=0.6, col=as.character(phyla.cols[p]), bg="white")
+            mids.death <- curr.comp.ranked$f.death.boot.median[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
+            lowers.death <- curr.comp.ranked$f.death.boot.CI.L[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
+            uppers.death <- curr.comp.ranked$f.death.boot.CI.U[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
+            arrows(x0=lowers.death/1000, y0=tax.nums, x1=uppers.death/1000, y1=tax.nums, length=0, angle=90, code=3, col=as.character(phyla.cols[p]), lwd=0.5)
+            points(x=mids.death/1000, y=tax.nums, pch=21, cex=0.6, col="gray30", bg=as.character(phyla.cols[p]))
+          }
+          abline(v=0, col="black")
+          par(mgp=c(3,0,0))				  #set spacing for the x-axis labels (the second value)
+          axis(side=1, at=c(x.min.f-((x.max.f-x.min.f)*0.04), x.max.f+((x.max.f-x.min.f)*0.04)), labels=FALSE, tck=0, las=1, cex.axis=0.6)
+          axis(side=1, tck=-0.015, las=1, cex.axis=0.6)
+          mtext(expression(paste("C flux into biomass (ng C g soil"^-1, " day"^-1, ")", sep="")), side=1, line=1.4, cex=0.75)
+          par(mgp=c(3,0.45,0))			#set spacing for the y-axis labels (the second value)
+          # axis(side=2, at=1:364, labels=rep(NA, 103), tck=-0.015, las=1, cex.axis=0.6)
+          # mtext("Taxon", side=2, line=1.35, cex=0.75)
         }
-        abline(v=0, col="black")
-        par(mgp=c(3,0,0))				  #set spacing for the x-axis labels (the second value)
-        axis(side=1, at=c(x.min.f-((x.max.f-x.min.f)*0.04), x.max.f+((x.max.f-x.min.f)*0.04)), labels=FALSE, tck=0, las=1, cex.axis=0.6)
-        axis(side=1, tck=-0.015, las=1, cex.axis=0.6)
-        mtext(expression(paste("C flux into biomass (ng C g soil"^-1, " day"^-1, ")", sep="")), side=1, line=1.4, cex=0.75)
-        par(mgp=c(3,0.45,0))			#set spacing for the y-axis labels (the second value)
-        # axis(side=2, at=1:364, labels=rep(NA, 103), tck=-0.015, las=1, cex.axis=0.6)
-        # mtext("Taxon", side=2, line=1.35, cex=0.75)
+        if (log == TRUE){
+          x.min.f <- min(x.mins.f[x.mins.f != -Inf & x.mins.f > x.min.f*1000], na.rm=TRUE)/1000   #reset the minimum to the second-smallest number          
+          plot(y=1:364, x=log10((DATA$f.net.boot.median[tax.order$ranks]/1000)+100), type="n", bty="n", xlab="", ylab="", xaxt="n", yaxt="n", xlim=log10(c(x.min.f+100, x.max.f+100)), main="")
+          counter <- 1
+          for (p in 1:length(phyla)){
+            curr.comp.ranked <- DATA[tax.order$ranks,]
+            mids <- curr.comp.ranked$f.net.boot.median[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
+            lowers <- curr.comp.ranked$f.net.boot.CI.L[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
+            uppers <- curr.comp.ranked$f.net.boot.CI.U[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
+            tax.nums <- counter:(counter+length(mids)-1)
+            counter <- counter+length(mids)
+            points(x=log10((mids/1000)+100), y=tax.nums, pch=21, cex=0.6, col=as.character(phyla.cols[p]), bg=as.character(phyla.cols[p]))
+            arrows(x0=log10((lowers/1000)+100), y0=tax.nums, x1=log10((uppers/1000)+100), y1=tax.nums, length=0, angle=90, code=3, col=as.character(phyla.cols[p]))
+            mids.gross <- curr.comp.ranked$f.gross.boot.median[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
+            lowers.gross <- curr.comp.ranked$f.gross.boot.CI.L[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
+            uppers.gross <- curr.comp.ranked$f.gross.boot.CI.U[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
+            arrows(x0=log10((lowers.gross/1000)+100), y0=tax.nums, x1=log10((uppers.gross/1000)+100), y1=tax.nums, length=0, angle=90, code=3, col=as.character(phyla.cols[p]), lwd=0.5)
+            points(x=log10((mids.gross/1000)+100), y=tax.nums, pch=21, cex=0.6, col=as.character(phyla.cols[p]), bg="white")
+            mids.death <- curr.comp.ranked$f.death.boot.median[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
+            lowers.death <- curr.comp.ranked$f.death.boot.CI.L[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
+            uppers.death <- curr.comp.ranked$f.death.boot.CI.U[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
+            arrows(x0=log10((lowers.death/1000)+100), y0=tax.nums, x1=log10((uppers.death/1000)+100), y1=tax.nums, length=0, angle=90, code=3, col=as.character(phyla.cols[p]), lwd=0.5)
+            points(x=log10((mids.death/1000)+100), y=tax.nums, pch=21, cex=0.6, col="gray30", bg=as.character(phyla.cols[p]))
+          }
+          # abline(v=0, col="black")
+          par(mgp=c(3,0,0))				  #set spacing for the x-axis labels (the second value)
+          axis(side=1, at=c(log10(x.min.f+100)-((log10(x.max.f+100)-log10(x.min.f+100))*0.04), log10(x.max.f+100)+((log10(x.max.f+100)-log10(x.min.f+100))*0.04)), labels=FALSE, tck=0, las=1, cex.axis=0.6)
+          AT <- c(10,20,30,40,50,60,70,80,90,100,200,300,400,500,600,700,800,900,1000)
+          axis(side=1, at=log10(AT), labels=AT, tck=-0.015, las=1, cex.axis=0.6)
+          mtext(expression(paste("C flux into biomass (ng C g soil"^-1, " day"^-1, ")  [log"[10], " + 100]", sep="")), side=1, line=1.4, cex=0.75)
+          par(mgp=c(3,0.45,0))			#set spacing for the y-axis labels (the second value)
+          # axis(side=2, at=1:364, labels=rep(NA, 103), tck=-0.015, las=1, cex.axis=0.6)
+          # mtext("Taxon", side=2, line=1.35, cex=0.75)
+        }
       }
 
       r.add.panel(DATA=all.rates)
       # legend(x=0.5*x.max.r, y=0.6*364, legend=phyla, bty="n", text.col=as.character(phyla.cols), cex=0.6)
-      f.add.panel(DATA=all.rates)
+      f.add.panel(DATA=all.rates, log=FALSE)
       rm(r.add.panel)
       rm(f.add.panel)
       par(mfrow=c(1,1))
