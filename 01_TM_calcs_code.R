@@ -1,4 +1,3 @@
-<<<<<<< Local Changes
 # This code imports the TM qSIP data sets and performs the basic calculations on the data
 
 
@@ -234,7 +233,7 @@
     T104T1T2.wad.out
   #Create a subset of the data containing only data for taxon 104 in all tubes of treatment '16O'
     T104T1 <- data.melted[data.melted$taxon==104 & data.melted$tmt=="16O",]
-  #Calculate the bootstrapped (and observed) weighted average density estimates for taxon 104 in treatment '1_C_16O'
+  #Calculate the bootstrapped (and observed) weighted average density estimates for taxon 104 in treatment '16O'
     T104T1.boot.out <- boot.WAD.func(X=T104T1, vars=c("density.g.ml", "copies", "tube"), CI=0.90, draws=1000)
     T104T1.boot.out
   #Create a subset of the data containing only data for taxon 104 in all tubes of treatment '18O'
@@ -355,7 +354,7 @@
   #       using system.time calculates how long it took the function to run
   #       rename the bootstrapped output files so that they are not overwritten if 'all.taxa.calcs' is re-run
   set.seed(100)
-  system.time(all.comparisons.pop <- all.taxa.calcs.pop(X.all=ncopies.tube.melted, comparisons=TcompareTime0, M.soil=Sdat, vars=c("taxon", "copies", "tube", "tmt", "g.soil"), growth.model="exponential", vol=c(400, 50), copies.cell=6, pgC.cell=0.1, CI=0.90, draws=1000))
+  system.time(all.comparisons.pop <- all.taxa.calcs.pop(X.all=ncopies.tube.melted, comparisons=TcompareTime0, M.soil=Sdat, vars=c("taxon", "copies", "tube", "tmt", "g.soil"), growth.model="exponential", vol=c(50, 50), copies.cell=6, pgC.cell=0.1, CI=0.90, draws=1000))
   bootstrapped.filenames <- paste("qSIP_output/", c("bootstrapped_r_pop.txt", "bootstrapped_C_fluxes_pop.txt"), sep="")
   new.bootstrapped.filenames <- paste("qSIP_output/", "TM_", c("bootstrapped_r_pop.txt", "bootstrapped_C_fluxes_pop.txt"), sep="")
   file.rename(from=bootstrapped.filenames, to=new.bootstrapped.filenames)
@@ -457,7 +456,7 @@
       taxa.tot.copies.g.soil.boots[i,] <- apply(TiT12.tube.copies.out.tot.copies.g.soil, 1, mean, na.rm=TRUE)
 
       TiT0.tube <- ncopies.tube.melted[ncopies.tube.melted$taxon==all.rates$taxonID[i] & ncopies.tube.melted$tmt=="Time0",]
-      TiT0.tube.copies.out <- boot.TUBE.pop(X=TiT0.tube, M.soil=Sdat, vars=c("copies", "tube", "g.soil"), vol=400, CI=0.90, draws=1000)
+      TiT0.tube.copies.out <- boot.TUBE.pop(X=TiT0.tube, M.soil=Sdat, vars=c("copies", "tube", "g.soil"), vol=50, CI=0.90, draws=1000)
       TiT0.tube.copies.out.tot.copies.g.soil <- TiT0.tube.copies.out$boot.tot.copies / TiT0.tube.copies.out$boot.g.soil
       Q.LIGHT.0[i,] <- apply(TiT0.tube.copies.out.tot.copies.g.soil, 1, mean, na.rm=TRUE)
     }
@@ -468,30 +467,23 @@
     all.rates$d.alt.boot.CI.U <- as.numeric(apply(d.alt.boots.only, 1, quantile, probs=1-((1-CI)/2), na.rm=TRUE))
 
   #Checking calculations:
+    dev.off()
     percent.diff <- 100 * ((all.rates$r.net.boot.median - all.rates$r.net.add.check.boot.median) / all.rates$r.net.boot.median)
     hist(percent.diff, xlim=c(-100,100))
-    
     percent.diff <- 100 * ((all.rates$r.net.boot.CI.L - all.rates$r.net.add.check.boot.CI.L) / all.rates$r.net.boot.CI.L)
     hist(percent.diff, xlim=c(-100,100))
-    
     percent.diff <- 100 * ((all.rates$r.net.boot.CI.U - all.rates$r.net.add.check.boot.CI.U) / all.rates$r.net.boot.CI.U)
     hist(percent.diff, xlim=c(-100,100))
-    
     percent.diff <- 100 * ((all.rates$f.net.boot.median - all.rates$f.net.add.check.boot.median) / all.rates$f.net.boot.median)
     hist(percent.diff, xlim=c(-100,100))
-    
     percent.diff <- 100 * ((all.rates$f.net.boot.CI.L - all.rates$f.net.add.check.boot.CI.L) / all.rates$f.net.boot.CI.L)
     hist(percent.diff, xlim=c(-1000,1000))
-    
     percent.diff <- 100 * ((all.rates$f.net.boot.CI.U - all.rates$f.net.add.check.boot.CI.U) / all.rates$f.net.boot.CI.U)
     hist(percent.diff, xlim=c(-100,100))
-    
     percent.diff <- 100 * ((all.rates$d.boot.median - all.rates$d.alt.boot.median) / all.rates$d.boot.median)
     hist(percent.diff, xlim=c(-100,100))
-    
     percent.diff <- 100 * ((all.rates$d.boot.CI.L - all.rates$d.alt.boot.CI.L) / all.rates$d.boot.CI.L)
     hist(percent.diff, xlim=c(-2000,2000))
-    
     percent.diff <- 100 * ((all.rates$d.boot.CI.U - all.rates$d.alt.boot.CI.U) / all.rates$d.boot.CI.U)
     hist(percent.diff, xlim=c(-100,100))
     
@@ -500,14 +492,44 @@
     plot(all.rates$r.net.add.check.boot.median~all.rates$r.net.boot.median, xlim=c(min(r.values.real), max(r.values.real)), ylim=c(min(r.values.real), max(r.values.real)))
     abline(a=0, b=1)
 
+    r.CI.Ls <- c(all.rates$r.net.boot.CI.L, all.rates$r.net.add.check.boot.CI.L)
+    r.CI.Ls.real <- r.CI.Ls[r.CI.Ls != Inf & r.CI.Ls != -Inf & !is.na(r.CI.Ls)]
+    plot(all.rates$r.net.add.check.boot.CI.L~all.rates$r.net.boot.CI.L, xlim=c(min(r.CI.Ls.real), max(r.CI.Ls.real)), ylim=c(min(r.CI.Ls.real), max(r.CI.Ls.real)))
+    abline(a=0, b=1)
+
+    r.CI.Us <- c(all.rates$r.net.boot.CI.U, all.rates$r.net.add.check.boot.CI.U)
+    r.CI.Us.real <- r.CI.Us[r.CI.Us != Inf & r.CI.Us != -Inf & !is.na(r.CI.Us)]
+    plot(all.rates$r.net.add.check.boot.CI.U~all.rates$r.net.boot.CI.U, xlim=c(min(r.CI.Us.real), max(r.CI.Us.real)), ylim=c(min(r.CI.Us.real), max(r.CI.Us.real)))
+    abline(a=0, b=1)
+
     f.values <- c(all.rates$f.net.boot.median, all.rates$f.net.add.check.boot.median)
     f.values.real <- f.values[f.values != Inf & f.values != -Inf & !is.na(f.values)]
     plot(all.rates$f.net.add.check.boot.median~all.rates$f.net.boot.median, xlim=c(min(f.values.real), max(f.values.real)), ylim=c(min(f.values.real), max(f.values.real)))
+    abline(a=0, b=1)
+    
+    f.CI.Ls <- c(all.rates$f.net.boot.CI.L, all.rates$f.net.add.check.boot.CI.L)
+    f.CI.Ls.real <- f.CI.Ls[f.CI.Ls != Inf & f.CI.Ls != -Inf & !is.na(f.CI.Ls)]
+    plot(all.rates$f.net.add.check.boot.CI.L~all.rates$f.net.boot.CI.L, xlim=c(min(f.CI.Ls.real), max(f.CI.Ls.real)), ylim=c(min(f.CI.Ls.real), max(f.CI.Ls.real)))
+    abline(a=0, b=1)
+
+    f.CI.Us <- c(all.rates$f.net.boot.CI.U, all.rates$f.net.add.check.boot.CI.U)
+    f.CI.Us.real <- f.CI.Us[f.CI.Us != Inf & f.CI.Us != -Inf & !is.na(f.CI.Us)]
+    plot(all.rates$f.net.add.check.boot.CI.U~all.rates$f.net.boot.CI.U, xlim=c(min(f.CI.Us.real), max(f.CI.Us.real)), ylim=c(min(f.CI.Us.real), max(f.CI.Us.real)))
     abline(a=0, b=1)
 
     d.values <- c(all.rates$d.alt.boot.median, all.rates$d.boot.median)
     d.values.real <- d.values[d.values != Inf & d.values != -Inf & !is.na(d.values)]
     plot(all.rates$d.alt.boot.median~all.rates$d.boot.median, xlim=c(min(d.values.real), max(d.values.real)), ylim=c(min(d.values.real), max(d.values.real)))
+    abline(a=0, b=1)
+
+    d.CI.Ls <- c(all.rates$d.alt.boot.CI.L, all.rates$d.boot.CI.L)
+    d.CI.Ls.real <- d.CI.Ls[d.CI.Ls != Inf & d.CI.Ls != -Inf & !is.na(d.CI.Ls)]
+    plot(all.rates$d.alt.boot.CI.L~all.rates$d.boot.CI.L, xlim=c(min(d.CI.Ls.real), max(d.CI.Ls.real)), ylim=c(min(d.CI.Ls.real), max(d.CI.Ls.real)))
+    abline(a=0, b=1)
+
+    d.CI.Us <- c(all.rates$d.alt.boot.CI.U, all.rates$d.boot.CI.U)
+    d.CI.Us.real <- d.CI.Us[d.CI.Us != Inf & d.CI.Us != -Inf & !is.na(d.CI.Us)]
+    plot(all.rates$d.alt.boot.CI.U~all.rates$d.boot.CI.U, xlim=c(min(d.CI.Us.real), max(d.CI.Us.real)), ylim=c(min(d.CI.Us.real), max(d.CI.Us.real)))
     abline(a=0, b=1)
 
   #Write the results (all.rates) to a text file:
@@ -522,8 +544,8 @@
   #{
     #Growth & C flux rates - in units of r and C flux:
       dev.off()
-      dev.new(width=7.5, height=7.5)
-      # pdf(file="qSIP_output/Figures/TM_Taxa_same_order_PhylumGroups_growth&flux.pdf", width=7.5, height=7.5)
+      # dev.new(width=7.5, height=7.5)
+      pdf(file="qSIP_output/Figures/TM_Taxa_same_order_PhylumGroups_growth&flux.pdf", width=7.5, height=7.5)
       par(mfcol=c(1,2))
       par(mai=c(0.44,0.42,0.2,0.05), cex=1, mex=0.75)				#set the margins (bottom, left, top, right) in inches
       phyla <- levels(data.melted$phylum)
@@ -609,6 +631,7 @@
             arrows(x0=lowers.death/1000, y0=tax.nums, x1=uppers.death/1000, y1=tax.nums, length=0, angle=90, code=3, col=as.character(phyla.cols[p]), lwd=0.5)
             points(x=mids.death/1000, y=tax.nums, pch=21, cex=0.6, col="gray30", bg=as.character(phyla.cols[p]))
           }
+          legend(x=x.max.f, y=364, legend=c("net", "gross", "death"), pch=21, col=c(as.character(phyla.cols[12]), as.character(phyla.cols[12]), "gray30"), pt.bg=c(as.character(phyla.cols[12]), "white", as.character(phyla.cols[12])), bty="o", cex=0.6, xjust=1, yjust=1)
           abline(v=0, col="black")
           par(mgp=c(3,0,0))				  #set spacing for the x-axis labels (the second value)
           axis(side=1, at=c(x.min.f-((x.max.f-x.min.f)*0.04), x.max.f+((x.max.f-x.min.f)*0.04)), labels=FALSE, tck=0, las=1, cex.axis=0.6)
@@ -642,6 +665,7 @@
             arrows(x0=log10((lowers.death/1000)+100), y0=tax.nums, x1=log10((uppers.death/1000)+100), y1=tax.nums, length=0, angle=90, code=3, col=as.character(phyla.cols[p]), lwd=0.5)
             points(x=log10((mids.death/1000)+100), y=tax.nums, pch=21, cex=0.6, col="gray30", bg=as.character(phyla.cols[p]))
           }
+          legend(x=log10(x.max.f+100), y=364, legend=c("net", "gross", "death"), pch=21, col=c(as.character(phyla.cols[12]), as.character(phyla.cols[12]), "gray30"), pt.bg=c(as.character(phyla.cols[12]), "white", as.character(phyla.cols[12])), bty="o", cex=0.6, xjust=1, yjust=1)
           # abline(v=0, col="black")
           par(mgp=c(3,0,0))				  #set spacing for the x-axis labels (the second value)
           axis(side=1, at=c(log10(x.min.f+100)-((log10(x.max.f+100)-log10(x.min.f+100))*0.04), log10(x.max.f+100)+((log10(x.max.f+100)-log10(x.min.f+100))*0.04)), labels=FALSE, tck=0, las=1, cex.axis=0.6)
@@ -664,6 +688,56 @@
       dev.off()
   #}
 
+
+
+
+
+
+
+
+#Troubleshooting:
+  #Create a subset of the data containing only data for taxon 190:
+    T190T1 <- data.melted[data.melted$taxon==190 & data.melted$tmt=="16O",]
+    T190T2 <- data.melted[data.melted$taxon==190 & data.melted$tmt=="18O",]
+    T190T1
+    T190T2
+
+  #Calculate the bootstrapped (and observed) weighted average density estimates for taxon 190 along with the corresponding values for soil mass and total 16S copies from the tubes chosen for each bootstrap sample
+    T190T1.tube.out <- boot.TUBE.func(X=T190T1, M.soil=Sdat, vars=c("density.g.ml", "copies", "tube", "g.soil"), v.frac=50, CI=0.90, draws=1000)
+    T190T2.tube.out <- boot.TUBE.func(X=T190T2, M.soil=Sdat, vars=c("density.g.ml", "copies", "tube", "g.soil"), v.frac=50, CI=0.90, draws=1000)
+    T190T1.tube.out[4:9]
+    T190T2.tube.out[4:9]
+
+  #Create a subset of the data containing only data for taxon 190 in all tubes of the 'reference' treatments (i.e., '16O')
+    T190ref <- data.melted[data.melted$taxon==190 & (data.melted$tmt=="16O"),]
+    T190ref
+
+  #Calculate the molecular weight, GC content, and average number of carbon and oxygen atoms per DNA nucleotide for taxon 190:
+    T190ref.MW.out <- MW.calc(X=T190ref, vars=c("density.g.ml", "copies", "tube"))
+    T190ref.MW.out
+
+  #Calculate the intrinsic rate of increase (r, with bootstrapped estimates of uncertainty) for taxon 190 as determined by 18O incorporation
+    T190T1v2.r.out <- boot.diff.r(X.light=T190T1, X.heavy=T190T2, X.reference=T190ref, M.soil=Sdat, iso.compare="18O", days=10, vars=c("density.g.ml", "copies", "tube", "tmt", "g.soil"), growth.model="exponential", prop.O.from.water=0.327, v.frac=50, CI=0.90, draws=1000)
+    T190T1v2.r.out[2:6]
+
+  #Create a subset of the data containing only data for taxon 190:
+    T190T0.tube <- ncopies.tube.melted[ncopies.tube.melted$taxon==190 & ncopies.tube.melted$tmt=="Time0",]
+    T190T1.tube <- ncopies.tube.melted[ncopies.tube.melted$taxon==190 & ncopies.tube.melted$tmt=="16O",]
+    T190T2.tube <- ncopies.tube.melted[ncopies.tube.melted$taxon==190 & ncopies.tube.melted$tmt=="18O",]
+    T190T0.tube
+    T190T1.tube
+    T190T2.tube
+
+  #Calculate the bootstrapped (and observed) copies/uL for taxon 190 along with the corresponding values for soil mass and total 16S copies from the tubes chosen for each bootstrap sample
+    T190T0.tube.copies.out <- boot.TUBE.pop(X=T190T0.tube, M.soil=Sdat, vars=c("copies", "tube", "g.soil"), vol=50, CI=0.90, draws=1000)
+    T190T12.tube.copies.out <- boot.TUBE.pop(X=rbind(T190T1.tube, T190T2.tube), M.soil=Sdat, vars=c("copies", "tube", "g.soil"), vol=50, CI=0.90, draws=1000)
+    T190T0.tube.copies.out[4:9]
+    T190T12.tube.copies.out[4:9]
+
+    N.0 <- mean(T190T0.tube.copies.out$obs.N$tot.copies/T190T0.tube.copies.out$obs.N$g.soil)
+    N.10 <- mean(T190T12.tube.copies.out$obs.N$tot.copies/T190T12.tube.copies.out$obs.N$g.soil)
+
+    log(N.10 / N.0) * (1/10)
 
 
 
