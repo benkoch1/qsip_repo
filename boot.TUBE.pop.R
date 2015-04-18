@@ -1,5 +1,5 @@
 
-boot.TUBE.pop <- function(X, M.soil, vars=c("copies", "tube", "g.soil"), v.frac, CI=0.90, draws=1000){
+boot.TUBE.pop <- function(X, M.soil, vars=c("copies", "tube", "g.soil"), vol=50, CI=0.90, draws=1000){
 
   # Create dataframe of only abundance and rep: 
   test.data <- data.frame(N=X[,vars[1]], rep=factor(X[,vars[2]]))
@@ -10,7 +10,7 @@ boot.TUBE.pop <- function(X, M.soil, vars=c("copies", "tube", "g.soil"), v.frac,
   for (r in 1:length(levels(test.data$rep))){
     obs.N$rep[r] <- levels(test.data$rep)[r]
     obs.N$copies[r] <- test.data$N[test.data$rep == levels(test.data$rep)[r]]
-    obs.N$tot.copies[r] <- test.data$N[test.data$rep == levels(test.data$rep)[r]]*v.frac
+    obs.N$tot.copies[r] <- test.data$N[test.data$rep == levels(test.data$rep)[r]]*vol
     obs.N$g.soil[r] <- M.soil[M.soil[,vars[2]] == levels(test.data$rep)[r], vars[3]]
   }
   obs.N$rep <- factor(obs.N$rep)
