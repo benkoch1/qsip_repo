@@ -1,5 +1,5 @@
 
-all.taxa.calcs.pop <- function(X.all, comparisons, M.soil, vars=c("taxon", "copies", "tube", "trt.code", "g.soil"), growth.model="exponential", vol=c(50, 50), copies.cell=6, pgC.cell=0.1, CI=0.90, draws=1000){
+all.taxa.calcs.pop <- function(X.all, comparisons, M.soil, vars=c("taxon", "copies", "tube", "trt.code", "g.soil"), growth.model="exponential", vol=c(100, 50), copies.cell=6, pgC.cell=0.1, CI=0.90, draws=1000){
   #Create an empty data frame for the output:
   info <- data.frame(matrix(nrow=0, ncol=15))
 
