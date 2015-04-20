@@ -713,8 +713,137 @@
 
 
 
+#Examine the sensitivity of the results to the parameter U (taxon 190):
+  #Sensitivity to U (obs):
+    T190T1 <- data.melted[data.melted$taxon==190 & data.melted$tmt=="16O",]
+    T190T2 <- data.melted[data.melted$taxon==190 & data.melted$tmt=="18O",]
+    T190ref <- data.melted[data.melted$taxon==190 & (data.melted$tmt=="16O"),]
+    T190T0.tube <- ncopies.tube.melted[ncopies.tube.melted$taxon==190 & ncopies.tube.melted$tmt=="Time0",]
+    T190T1.tube <- ncopies.tube.melted[ncopies.tube.melted$taxon==190 & ncopies.tube.melted$tmt=="16O",]
+    T190T2.tube <- ncopies.tube.melted[ncopies.tube.melted$taxon==190 & ncopies.tube.melted$tmt=="18O",]
+    T190T0v12.r.out <- boot.r.pop(T0=T190T0.tube, Tt=rbind(T190T1.tube, T190T2.tube), M.soil=Sdat, days=10, vars=c("copies", "tube", "tmt", "g.soil"), growth.model="exponential", vol=c(100, 50), CI=0.90, draws=1000)
+    T190T0.tube.copies.out <- boot.TUBE.pop(X=T190T0.tube, M.soil=Sdat, vars=c("copies", "tube", "g.soil"), vol=100, CI=0.90, draws=1000)
+    T190T12.tube.copies.out <- boot.TUBE.pop(X=rbind(T190T1.tube, T190T2.tube), M.soil=Sdat, vars=c("copies", "tube", "g.soil"), vol=50, CI=0.90, draws=1000)
+    U.r.sens.T190.obs <- data.frame(U=seq(0.01, 1, 0.001))
+    U.r.sens.T190.obs$tot.copies.g.soil.t0 <- mean(T190T0.tube.copies.out$obs.N$tot.copies / T190T0.tube.copies.out$obs.N$g.soil)
+    U.r.sens.T190.obs$tot.copies.g.soil.t10 <- mean(T190T12.tube.copies.out$obs.N$tot.copies / T190T12.tube.copies.out$obs.N$g.soil)
+    U.r.sens.T190.obs$light.copies.g.soil.t10 <- rep(NA, length(U.r.sens.T190.obs$U))
+    U.r.sens.T190.obs$r.net <- T190T0v12.r.out$obs.r
+    for (i in 1:length(U.r.sens.T190.obs$U)){
+      T190T1v2.r.out <- boot.diff.r(X.light=T190T1, X.heavy=T190T2, X.reference=T190ref, M.soil=Sdat, iso.compare="18O", days=10, vars=c("density.g.ml", "copies", "tube", "tmt", "g.soil"), growth.model="exponential", prop.O.from.water=U.r.sens.T190.obs$U[i], v.frac=50, CI=0.90, draws=1000)
+      U.r.sens.T190.obs$light.copies.g.soil.t10[i] <- U.r.sens.T190.obs$tot.copies.g.soil.t10[i] * (1 / exp(T190T1v2.r.out$obs.r * 10))
+      U.r.sens.T190.obs$r.gross[i] <- T190T1v2.r.out$obs.r
+      U.r.sens.T190.obs$d[i] <- T190T0v12.r.out$obs.r - T190T1v2.r.out$obs.r
+    }
 
-#Troubleshooting:
+  #Graph sensitivity of abundances to U (observed):
+    dev.off()    
+    # dev.new(width=7.5, height=7.5)
+    pdf(file="qSIP_output/Figures/TM_abundance_sensitivity_to_U_taxon190_obs.pdf", width=7.5, height=7.5)
+    par(mai=c(0.44,0.63,0.2,0.05), cex=1, mex=0.75)				#set the margins (bottom, left, top, right) in inches
+    y.values <- c(U.r.sens.T190.obs$tot.copies.g.soil.t0, U.r.sens.T190.obs$tot.copies.g.soil.t10, U.r.sens.T190.obs$light.copies.g.soil.t10)
+    y.values <- y.values[y.values != -Inf & y.values != Inf & !is.na(y.values)]
+    y.min <- min(y.values)
+    y.max <- max(y.values)*1.1
+
+    plot(y=U.r.sens.T190.obs$tot.copies.g.soil.t10, x=U.r.sens.T190.obs$U, type="n", bty="l", xlab="", ylab="", xaxt="n", yaxt="n", xlim=c(0, 1), ylim=c(y.min, y.max), main="Taxon 190")
+      points(y=U.r.sens.T190.obs$tot.copies.g.soil.t10, x=U.r.sens.T190.obs$U, pch=21, cex=0.6, col=as.character(phyla.cols[12]), bg=as.character(phyla.cols[12]))
+      points(y=U.r.sens.T190.obs$tot.copies.g.soil.t0, x=U.r.sens.T190.obs$U, pch=21, cex=0.6, col="green", bg="green")
+      points(y=U.r.sens.T190.obs$light.copies.g.soil.t10, x=U.r.sens.T190.obs$U, pch=21, cex=0.6, col="gray30", bg="gray30")
+      abline(h=0, col="black")
+      par(mgp=c(3,0,0))				  #set spacing for the x-axis labels (the second value)
+      axis(side=1, tck=-0.008, las=1, cex.axis=0.6)
+      mtext("U", side=1, line=1.35, cex=0.75)
+      par(mgp=c(3,0.45,0))			#set spacing for the y-axis labels (the second value)
+      axis(side=2, tck=-0.008, las=1, cex.axis=0.6)
+      mtext(expression(paste("Abundance (16S copies g soil"^-1, ")", sep="")), side=2, line=2.4, cex=0.75)
+      legend(x=1, y=y.max, legend=c("total, time 10", "total (unlabeled), time 0", "unlabeled, time 10"), pch=21, col=c(as.character(phyla.cols[12]), "green", "gray30"), pt.bg=c(as.character(phyla.cols[12]), "green", "gray30"), bty="o", cex=0.6, xjust=1, yjust=1)
+
+    dev.off()
+  
+  #Graph sensitivity of growth rates to U (observed):
+    dev.off()    
+    # dev.new(width=7.5, height=7.5)
+    pdf(file="qSIP_output/Figures/TM_growth_sensitivity_to_U_taxon190_obs.pdf", width=7.5, height=7.5)
+    par(mai=c(0.44,0.63,0.2,0.05), cex=1, mex=0.75)				#set the margins (bottom, left, top, right) in inches
+    y.values <- c(U.r.sens.T190.obs$r.net, U.r.sens.T190.obs$r.gross, U.r.sens.T190.obs$d)
+    y.values <- y.values[y.values != -Inf & y.values != Inf & !is.na(y.values)]
+    # y.min <- min(y.values)
+    # y.max <- max(y.values)
+    y.min <- -1
+    y.max <- 1
+
+    plot(y=U.r.sens.T190.obs$r.net, x=U.r.sens.T190.obs$U, type="n", bty="l", xlab="", ylab="", xaxt="n", yaxt="n", xlim=c(0, 1), ylim=c(y.min, y.max), main="Taxon 190")
+      points(y=U.r.sens.T190.obs$r.net, x=U.r.sens.T190.obs$U, pch=21, cex=0.6, col=as.character(phyla.cols[12]), bg=as.character(phyla.cols[12]))
+      points(y=U.r.sens.T190.obs$r.gross, x=U.r.sens.T190.obs$U, pch=21, cex=0.6, col=as.character(phyla.cols[12]), bg="white")
+      points(y=U.r.sens.T190.obs$d, x=U.r.sens.T190.obs$U, pch=21, cex=0.6, col="gray30", bg=as.character(phyla.cols[12]))
+      abline(h=0, col="black")
+      par(mgp=c(3,0,0))				  #set spacing for the x-axis labels (the second value)
+      axis(side=1, tck=-0.008, las=1, cex.axis=0.6)
+      mtext("U", side=1, line=1.35, cex=0.75)
+      par(mgp=c(3,0.45,0))			#set spacing for the y-axis labels (the second value)
+      axis(side=2, tck=-0.008, las=1, cex.axis=0.6)
+      mtext(expression(paste("day"^-1, sep="")), side=2, line=2.4, cex=0.75)
+      legend(x=1, y=y.max, legend=c("net", "gross", "death"), pch=21, col=c(as.character(phyla.cols[12]), as.character(phyla.cols[12]), "gray30"), pt.bg=c(as.character(phyla.cols[12]), "white", as.character(phyla.cols[12])), bty="o", cex=0.6, xjust=1, yjust=1)
+
+    dev.off()
+  
+  
+  
+  #Sensitivity to U (bootstrapping):
+  T190T1 <- data.melted[data.melted$taxon==190 & data.melted$tmt=="16O",]
+  T190T2 <- data.melted[data.melted$taxon==190 & data.melted$tmt=="18O",]
+  T190ref <- data.melted[data.melted$taxon==190 & (data.melted$tmt=="16O"),]
+  T190T0.tube <- ncopies.tube.melted[ncopies.tube.melted$taxon==190 & ncopies.tube.melted$tmt=="Time0",]
+  T190T1.tube <- ncopies.tube.melted[ncopies.tube.melted$taxon==190 & ncopies.tube.melted$tmt=="16O",]
+  T190T2.tube <- ncopies.tube.melted[ncopies.tube.melted$taxon==190 & ncopies.tube.melted$tmt=="18O",]
+  T190T0v12.r.out <- boot.r.pop(T0=T190T0.tube, Tt=rbind(T190T1.tube, T190T2.tube), M.soil=Sdat, days=10, vars=c("copies", "tube", "tmt", "g.soil"), growth.model="exponential", vol=c(100, 50), CI=0.90, draws=1000)
+  U.r.sens.T190.boot <- data.frame(U=seq(0.01, 1, 0.001))
+  U.r.sens.T190.boot$r.net <- T190T0v12.r.out$boot.r.median
+  for (i in 1:length(U.r.sens.T190.boot$U)){
+    T190T1v2.r.out <- boot.diff.r(X.light=T190T1, X.heavy=T190T2, X.reference=T190ref, M.soil=Sdat, iso.compare="18O", days=10, vars=c("density.g.ml", "copies", "tube", "tmt", "g.soil"), growth.model="exponential", prop.O.from.water=U.r.sens.T190.boot$U[i], v.frac=50, CI=0.90, draws=1000)
+    U.r.sens.T190.boot$r.gross[i] <- T190T1v2.r.out$boot.r.median
+    U.r.sens.T190.boot$d[i] <- median(T190T0v12.r.out$boot.r - T190T1v2.r.out$boot.r, na.rm=TRUE)
+    U.r.sens.T190.boot$d.CI.L[i] <- quantile(T190T0v12.r.out$boot.r - T190T1v2.r.out$boot.r, probs=0.05, na.rm=TRUE)
+    U.r.sens.T190.boot$d.CI.U[i] <- quantile(T190T0v12.r.out$boot.r - T190T1v2.r.out$boot.r, probs=0.95, na.rm=TRUE)
+  }
+
+  #Graph sensitivity of growth rates to U (bootstrapping):
+    dev.off()    
+    # dev.new(width=7.5, height=7.5)
+    pdf(file="qSIP_output/Figures/TM_growth_sensitivity_to_U_taxon190_boots.pdf", width=7.5, height=7.5)
+    par(mai=c(0.44,0.63,0.2,0.05), cex=1, mex=0.75)				#set the margins (bottom, left, top, right) in inches
+    y.values <- c(U.r.sens.T190.boot$r.net, U.r.sens.T190.boot$r.gross, U.r.sens.T190.boot$d)
+    y.values <- y.values[y.values != -Inf & y.values != Inf & !is.na(y.values)]
+    # y.min <- min(y.values)
+    # y.max <- max(y.values)
+    y.min <- -1
+    y.max <- 1
+
+    plot(y=U.r.sens.T190.boot$r.net, x=U.r.sens.T190.boot$U, type="n", bty="l", xlab="", ylab="", xaxt="n", yaxt="n", xlim=c(0, 1), ylim=c(y.min, y.max), main="Taxon 190")
+      arrows(x0=U.r.sens.T190.boot$U, y0=U.r.sens.T190.boot$d.CI.L, x1=U.r.sens.T190.boot$U, y1=U.r.sens.T190.boot$d.CI.U, length=0, angle=90, code=3, col="gray30", lwd=0.5)
+      points(y=U.r.sens.T190.boot$d, x=U.r.sens.T190.boot$U, pch=21, cex=0.6, col="gray30", bg=as.character(phyla.cols[12]))
+      points(y=U.r.sens.T190.boot$r.net, x=U.r.sens.T190.boot$U, pch=21, cex=0.6, col=as.character(phyla.cols[12]), bg=as.character(phyla.cols[12]))
+      points(y=U.r.sens.T190.boot$r.gross, x=U.r.sens.T190.boot$U, pch=21, cex=0.6, col=as.character(phyla.cols[12]), bg="white")
+      abline(h=0, col="black")
+      par(mgp=c(3,0,0))				  #set spacing for the x-axis labels (the second value)
+      axis(side=1, tck=-0.008, las=1, cex.axis=0.6)
+      mtext("U", side=1, line=1.35, cex=0.75)
+      par(mgp=c(3,0.45,0))			#set spacing for the y-axis labels (the second value)
+      axis(side=2, tck=-0.008, las=1, cex.axis=0.6)
+      mtext(expression(paste("day"^-1, sep="")), side=2, line=2.4, cex=0.75)
+      legend(x=1, y=y.max, legend=c("net", "gross", "death"), pch=21, col=c(as.character(phyla.cols[12]), as.character(phyla.cols[12]), "gray30"), pt.bg=c(as.character(phyla.cols[12]), "white", as.character(phyla.cols[12])), bty="o", cex=0.6, xjust=1, yjust=1)
+
+    dev.off()
+  
+  
+  
+  
+  
+  
+
+
+#Misc Troubleshooting:
   #Create a subset of the data containing only data for taxon 190:
     T190T1 <- data.melted[data.melted$taxon==190 & data.melted$tmt=="16O",]
     T190T2 <- data.melted[data.melted$taxon==190 & data.melted$tmt=="18O",]
@@ -758,77 +887,11 @@
 
     log(N.10 / N.0) * (1/10)
 
+  
+  
 
-  #Sensitivity to U (boot.median):
-  T190T1 <- data.melted[data.melted$taxon==190 & data.melted$tmt=="16O",]
-  T190T2 <- data.melted[data.melted$taxon==190 & data.melted$tmt=="18O",]
-  T190ref <- data.melted[data.melted$taxon==190 & (data.melted$tmt=="16O"),]
-  T190T0.tube <- ncopies.tube.melted[ncopies.tube.melted$taxon==190 & ncopies.tube.melted$tmt=="Time0",]
-  T190T1.tube <- ncopies.tube.melted[ncopies.tube.melted$taxon==190 & ncopies.tube.melted$tmt=="16O",]
-  T190T2.tube <- ncopies.tube.melted[ncopies.tube.melted$taxon==190 & ncopies.tube.melted$tmt=="18O",]
-  T190T0v12.r.out <- boot.r.pop(T0=T190T0.tube, Tt=rbind(T190T1.tube, T190T2.tube), M.soil=Sdat, days=10, vars=c("copies", "tube", "tmt", "g.soil"), growth.model="exponential", vol=c(100, 50), CI=0.90, draws=1000)
-  U.r.sens.T190 <- data.frame(U=seq(0.01, 1, 0.001))
-  U.r.sens.T190$r.net <- T190T0v12.r.out$boot.r.median
-  for (i in 1:length(U.r.sens.T190$U)){
-    T190T1v2.r.out <- boot.diff.r(X.light=T190T1, X.heavy=T190T2, X.reference=T190ref, M.soil=Sdat, iso.compare="18O", days=10, vars=c("density.g.ml", "copies", "tube", "tmt", "g.soil"), growth.model="exponential", prop.O.from.water=U.r.sens.T190$U[i], v.frac=50, CI=0.90, draws=1000)
-    U.r.sens.T190$r.gross[i] <- T190T1v2.r.out$boot.r.median
-    U.r.sens.T190$d[i] <- median(T190T0v12.r.out$boot.r - T190T1v2.r.out$boot.r, na.rm=TRUE)
-    U.r.sens.T190$d.CI.L[i] <- quantile(T190T0v12.r.out$boot.r - T190T1v2.r.out$boot.r, probs=0.05, na.rm=TRUE)
-    U.r.sens.T190$d.CI.U[i] <- quantile(T190T0v12.r.out$boot.r - T190T1v2.r.out$boot.r, probs=0.95, na.rm=TRUE)
-  }
 
-  #Sensitivity to U (obs):
-  T190T1 <- data.melted[data.melted$taxon==190 & data.melted$tmt=="16O",]
-  T190T2 <- data.melted[data.melted$taxon==190 & data.melted$tmt=="18O",]
-  T190ref <- data.melted[data.melted$taxon==190 & (data.melted$tmt=="16O"),]
-  T190T0.tube <- ncopies.tube.melted[ncopies.tube.melted$taxon==190 & ncopies.tube.melted$tmt=="Time0",]
-  T190T1.tube <- ncopies.tube.melted[ncopies.tube.melted$taxon==190 & ncopies.tube.melted$tmt=="16O",]
-  T190T2.tube <- ncopies.tube.melted[ncopies.tube.melted$taxon==190 & ncopies.tube.melted$tmt=="18O",]
-  T190T0v12.r.out <- boot.r.pop(T0=T190T0.tube, Tt=rbind(T190T1.tube, T190T2.tube), M.soil=Sdat, days=10, vars=c("copies", "tube", "tmt", "g.soil"), growth.model="exponential", vol=c(100, 50), CI=0.90, draws=1000)
-  U.r.sens.T190 <- data.frame(U=seq(0.01, 1, 0.001))
-  U.r.sens.T190$r.net <- T190T0v12.r.out$obs.r
-  for (i in 1:length(U.r.sens.T190$U)){
-    T190T1v2.r.out <- boot.diff.r(X.light=T190T1, X.heavy=T190T2, X.reference=T190ref, M.soil=Sdat, iso.compare="18O", days=10, vars=c("density.g.ml", "copies", "tube", "tmt", "g.soil"), growth.model="exponential", prop.O.from.water=U.r.sens.T190$U[i], v.frac=50, CI=0.90, draws=1000)
-    U.r.sens.T190$r.gross[i] <- T190T1v2.r.out$obs.r
-    U.r.sens.T190$d[i] <- T190T0v12.r.out$obs.r - T190T1v2.r.out$obs.r
-  }
 
-  #Graph sensitivity of growth rates to U:
-    dev.off()    
-    dev.new(width=7.5, height=7.5)
-    # pdf(file="qSIP_output/Figures/TM_growth_sensitivity_to_U_taxon190.pdf", width=7.5, height=7.5)
-    par(mai=c(0.44,0.63,0.2,0.05), cex=1, mex=0.75)				#set the margins (bottom, left, top, right) in inches
-    y.values <- c(U.r.sens.T190$r.net, U.r.sens.T190$r.gross, U.r.sens.T190$d)
-    y.values <- y.values[y.values != -Inf & y.values != Inf & !is.na(y.values)]
-    # y.min <- min(y.values)
-    # y.max <- max(y.values)
-    y.min <- -1
-    y.max <- 1
-
-    plot(y=U.r.sens.T190$r.net, x=U.r.sens.T190$U, type="n", bty="l", xlab="", ylab="", xaxt="n", yaxt="n", xlim=c(0, 1), ylim=c(y.min, y.max), main="Taxon 190")
-      points(y=U.r.sens.T190$r.net, x=U.r.sens.T190$U, pch=21, cex=0.6, col=as.character(phyla.cols[12]), bg=as.character(phyla.cols[12]))
-      points(y=U.r.sens.T190$r.gross, x=U.r.sens.T190$U, pch=21, cex=0.6, col=as.character(phyla.cols[12]), bg="white")
-      arrows(x0=U.r.sens.T190$U, y0=U.r.sens.T190$d.CI.L, x1=U.r.sens.T190$U, y1=U.r.sens.T190$d.CI.U, length=0, angle=90, code=3, col=as.character(phyla.cols[12]), lwd=0.5)
-      points(y=U.r.sens.T190$d, x=U.r.sens.T190$U, pch=21, cex=0.6, col="gray30", bg=as.character(phyla.cols[12]))
-      abline(h=0, col="black")
-      par(mgp=c(3,0,0))				  #set spacing for the x-axis labels (the second value)
-      axis(side=1, tck=-0.008, las=1, cex.axis=0.6)
-      mtext("U", side=1, line=1.35, cex=0.75)
-      par(mgp=c(3,0.45,0))			#set spacing for the y-axis labels (the second value)
-      axis(side=2, tck=-0.008, las=1, cex.axis=0.6)
-      mtext(expression(paste("day"^-1, sep="")), side=2, line=2.4, cex=0.75)
-      legend(x=1, y=y.max, legend=c("net", "gross", "death"), pch=21, col=c(as.character(phyla.cols[12]), as.character(phyla.cols[12]), "gray30"), pt.bg=c(as.character(phyla.cols[12]), "white", as.character(phyla.cols[12])), bty="o", cex=0.6, xjust=1, yjust=1)
-
-  
-    dev.off()
-  
-  
-  
-  
-  
-  
-  
-  
 
 
 
