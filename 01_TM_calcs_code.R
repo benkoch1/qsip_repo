@@ -294,7 +294,8 @@
   #       set prop.O.from.water=0.327 according to McHugh et al. unpublished data from E. coli pure cultures incubated with 18O-H2O
   #       rename the bootstrapped output files so that they are not overwritten if 'all.taxa.calcs' is re-run
   set.seed(100)
-  system.time(all.comparisons <- all.taxa.calcs(X.all=data.melted, comparisons=Tcompare, M.soil=Sdat, vars=c("taxon", "density.g.ml", "copies", "tube", "tmt", "g.soil"), growth.model="exponential", prop.O.from.water=0.327, v.frac=50, copies.cell=6, pgC.cell=0.1, CI=0.90, draws=1000, tailed.test=1))
+#with U=29.6=32.7*90.5:
+  system.time(all.comparisons <- all.taxa.calcs(X.all=data.melted, comparisons=Tcompare, M.soil=Sdat, vars=c("taxon", "density.g.ml", "copies", "tube", "tmt", "g.soil"), growth.model="exponential", prop.O.from.water=(0.327*0.905), v.frac=50, copies.cell=6, pgC.cell=0.1, CI=0.90, draws=1000, tailed.test=1))
   bootstrapped.filenames <- paste("qSIP_output/", c("bootstrapped_wad1.txt", "bootstrapped_wad2.txt", "bootstrapped_wad_diff.txt", "bootstrapped_ape.txt", "bootstrapped_r.txt", "bootstrapped_C_fluxes.txt"), sep="")
   new.bootstrapped.filenames <- paste("qSIP_output/", "TM_", c("bootstrapped_wad1.txt", "bootstrapped_wad2.txt", "bootstrapped_wad_diff.txt", "bootstrapped_ape.txt", "bootstrapped_r.txt", "bootstrapped_C_fluxes.txt"), sep="")
   file.rename(from=bootstrapped.filenames, to=new.bootstrapped.filenames)
@@ -943,8 +944,8 @@
       axis(side=2, tck=-0.015, las=1, cex.axis=0.6)
       mtext(expression(paste("day"^-1, sep="")), side=2, line=2.4, cex=0.75)
       par(xpd=NA)
-      legend(x=1, y=y.max+(0.09*(y.max-y.min)), legend=c("net r (obs)", "net r (boot)", "gross r (obs)", "gross r (boot)", "death (obs)", "death (boot)"), col="black", pt.bg=c("yellow","tomato","limegreen","limegreen","dodgerblue","dodgerblue"), pch=c(NA,21,NA,21,NA,21), pt.cex=0, lwd=c(2.5,0,2.5,0,2.5,0), bty="o", cex=0.6, xjust=1, yjust=1)
-      legend(x=1, y=y.max+(0.09*(y.max-y.min)), legend=c("net r (obs)", "net r (boot)", "gross r (obs)", "gross r (boot)", "death (obs)", "death (boot)"), col=c("yellow","tomato","limegreen","limegreen","dodgerblue","dodgerblue"), pt.bg=c("yellow","tomato","limegreen","limegreen","dodgerblue","dodgerblue"), pch=c(NA,21,NA,21,NA,21), pt.cex=0, lwd=c(2,0,2,0,2,0), bty="o", cex=0.6, xjust=1, yjust=1)
+      legend(x=1, y=y.max+(0.09*(y.max-y.min)), legend=c("net r (obs)", "net r (boot)", "gross r (obs)", "gross r (boot)", "death (obs)", "death (boot)"), col=c("black","white","black","white","black","white"), pt.bg=c("yellow","white","limegreen","white","dodgerblue","white"), pch=c(NA,21,NA,21,NA,21), pt.cex=0, lwd=c(2.5,0,2.5,0,2.5,0), bty="o", cex=0.6, xjust=1, yjust=1)
+      legend(x=1, y=y.max+(0.09*(y.max-y.min)), legend=c("net r (obs)", "net r (boot)", "gross r (obs)", "gross r (boot)", "death (obs)", "death (boot)"), col=c("yellow","white","limegreen","white","dodgerblue","white"), pt.bg=c("yellow","white","limegreen","white","dodgerblue","white"), pch=c(NA,21,NA,21,NA,21), pt.cex=0, lwd=c(2,0,2,0,2,0), bty="o", cex=0.6, xjust=1, yjust=1)
       legend(x=1, y=y.max+(0.09*(y.max-y.min)), legend=c("net r (obs)", "net r (boot)", "gross r (obs)", "gross r (boot)", "death (obs)", "death (boot)"), col="black", pt.bg=c("yellow","tomato","limegreen","limegreen","dodgerblue","dodgerblue"), pch=c(NA,21,NA,21,NA,21), pt.cex=0.6,  bty="n", cex=0.6, xjust=1, yjust=1)
       par(xpd=FALSE)
       mtext("Taxon 190", side=3, line=0, cex=1)
@@ -980,8 +981,11 @@
       axis(side=2, tck=-0.015, las=1, cex.axis=0.6)
       par(xpd=NA)
       mtext(expression(paste("Abundance (16S copies g soil"^-1, ")", sep="")), side=2, line=2.9, cex=0.75)
-      legend(x=1, y=y.max+(0.09*(y.max-y.min)), legend=c("total, time 10 (obs)", "total, time 10 (boot)", "total (unlabeled), time 0 (obs)", "total (unlabeled), time 0 (boot)", "unlabeled, time 10 (obs)", "unlabeled, time 10 (boot)"), col="black", pt.bg=c("yellow","tomato","limegreen","limegreen","dodgerblue","dodgerblue"), pch=c(NA,21,NA,21,NA,21), pt.cex=0, lwd=c(2.5,0,2.5,0,2.5,0), bty="o", cex=0.6, xjust=1, yjust=1)
-      legend(x=1, y=y.max+(0.09*(y.max-y.min)), legend=c("total, time 10 (obs)", "total, time 10 (boot)", "total (unlabeled), time 0 (obs)", "total (unlabeled), time 0 (boot)", "unlabeled, time 10 (obs)", "unlabeled, time 10 (boot)"), col=c("yellow","tomato","limegreen","limegreen","dodgerblue","dodgerblue"), pt.bg=c("yellow","tomato","limegreen","limegreen","dodgerblue","dodgerblue"), pch=c(NA,21,NA,21,NA,21), pt.cex=0, lwd=c(2,0,2,0,2,0), bty="o", cex=0.6, xjust=1, yjust=1)
+      # legend(x=1, y=y.max+(0.09*(y.max-y.min)), legend=c("total, time 10 (obs)", "total, time 10 (boot)", "total (unlabeled), time 0 (obs)", "total (unlabeled), time 0 (boot)", "unlabeled, time 10 (obs)", "unlabeled, time 10 (boot)"), col="black", pt.bg=c("yellow","tomato","limegreen","limegreen","dodgerblue","dodgerblue"), pch=c(NA,21,NA,21,NA,21), pt.cex=0, lwd=c(2.5,0,2.5,0,2.5,0), bty="o", cex=0.6, xjust=1, yjust=1)
+      # legend(x=1, y=y.max+(0.09*(y.max-y.min)), legend=c("total, time 10 (obs)", "total, time 10 (boot)", "total (unlabeled), time 0 (obs)", "total (unlabeled), time 0 (boot)", "unlabeled, time 10 (obs)", "unlabeled, time 10 (boot)"), col=c("yellow","tomato","limegreen","limegreen","dodgerblue","dodgerblue"), pt.bg=c("yellow","tomato","limegreen","limegreen","dodgerblue","dodgerblue"), pch=c(NA,21,NA,21,NA,21), pt.cex=0, lwd=c(2,0,2,0,2,0), bty="o", cex=0.6, xjust=1, yjust=1)
+      # legend(x=1, y=y.max+(0.09*(y.max-y.min)), legend=c("total, time 10 (obs)", "total, time 10 (boot)", "total (unlabeled), time 0 (obs)", "total (unlabeled), time 0 (boot)", "unlabeled, time 10 (obs)", "unlabeled, time 10 (boot)"), col="black", pt.bg=c("yellow","tomato","limegreen","limegreen","dodgerblue","dodgerblue"), pch=c(NA,21,NA,21,NA,21), pt.cex=0.6,  bty="n", cex=0.6, xjust=1, yjust=1)
+      legend(x=1, y=y.max+(0.09*(y.max-y.min)), legend=c("total, time 10 (obs)", "total, time 10 (boot)", "total (unlabeled), time 0 (obs)", "total (unlabeled), time 0 (boot)", "unlabeled, time 10 (obs)", "unlabeled, time 10 (boot)"), col=c("black","white","black","white","black","white"), pt.bg=c("yellow","white","limegreen","white","dodgerblue","white"), pch=c(NA,21,NA,21,NA,21), pt.cex=0, lwd=c(2.5,0,2.5,0,2.5,0), bty="o", cex=0.6, xjust=1, yjust=1)
+      legend(x=1, y=y.max+(0.09*(y.max-y.min)), legend=c("total, time 10 (obs)", "total, time 10 (boot)", "total (unlabeled), time 0 (obs)", "total (unlabeled), time 0 (boot)", "unlabeled, time 10 (obs)", "unlabeled, time 10 (boot)"), col=c("yellow","white","limegreen","white","dodgerblue","white"), pt.bg=c("yellow","white","limegreen","white","dodgerblue","white"), pch=c(NA,21,NA,21,NA,21), pt.cex=0, lwd=c(2,0,2,0,2,0), bty="o", cex=0.6, xjust=1, yjust=1)
       legend(x=1, y=y.max+(0.09*(y.max-y.min)), legend=c("total, time 10 (obs)", "total, time 10 (boot)", "total (unlabeled), time 0 (obs)", "total (unlabeled), time 0 (boot)", "unlabeled, time 10 (obs)", "unlabeled, time 10 (boot)"), col="black", pt.bg=c("yellow","tomato","limegreen","limegreen","dodgerblue","dodgerblue"), pch=c(NA,21,NA,21,NA,21), pt.cex=0.6,  bty="n", cex=0.6, xjust=1, yjust=1)
       par(xpd=FALSE)
 
@@ -1049,6 +1053,15 @@
 
 
 
+
+
+
+    #Create a data frame with these 5 columns for the sensitivity analysis for all taxa:
+    # taxon
+    # Q.light.10.obs <= Q.light.0.obs @ 32.7?
+    # Q.light.10.boot.median <= Q.light.0.boot.median @ 32.7?
+    # range in U for which Q.light.10.obs <= Q.light.0.obs
+    # range in U for which Q.light.10.boot.median <= Q.light.0.boot.median
 
 
 
