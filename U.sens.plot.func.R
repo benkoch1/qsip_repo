@@ -134,8 +134,14 @@ U.sens.plot.func <- function(LIST, taxonID, U, selected.Us=seq(0.1,1,length.out=
   #Plot 14: bias in abundance of unlabeled copies at time 10 versus U
   par(mai=c(0.44,0.63,0.2,0.05), cex=1, mex=0.75)				#set the margins (bottom, left, top, right) in inches
   Q.L.10.bias <- U.sens$light.copies.g.soil.tT.boot.median - U.sens$light.copies.g.soil.tT.obs
-  y.min <- min(Q.L.10.bias, na.rm=TRUE)
-  y.max <- max(Q.L.10.bias, na.rm=TRUE)
+  if(length(Q.L.10.bias[!is.na(Q.L.10.bias)]) > 0){
+    y.min <- min(Q.L.10.bias, na.rm=TRUE)
+    y.max <- max(Q.L.10.bias, na.rm=TRUE)
+  }
+  else {
+    y.min <- -5000000
+    y.max <- 5000000   
+  }
   plot(y=Q.L.10.bias, x=U.sens$U, type="n", bty="l", xlab="", ylab="", xaxt="n", yaxt="n", xlim=c(0, 1), ylim=c(y.min, y.max))
     abline(v=U, lty=2, col="black")
     abline(h=0, col="black")

@@ -1021,60 +1021,153 @@
 
       dev.off()
 
-
-    #Create a data frame with these 5 columns for the sensitivity analysis for all taxa:
-    # taxon
-    # Q.light.0.obs
-    # Q.light.0.boot.median
-    # Q.light.10.obs
-    # Q.light.10.boot.median
-    # Q.light.10.obs <= Q.light.0.obs @ 32.7?
-    # Q.light.10.boot.median <= Q.light.0.boot.median @ 32.7?
-    # range in U for which Q.light.10.obs <= Q.light.0.obs
-    # range in U for which Q.light.10.boot.median <= Q.light.0.boot.median
-
-    #Create a directory (if it doesn't exist already) for writing the taxon-specific data frames with sensitivity results:
-      dir.create(path=paste(getwd(), "/qSIP_output/Sensitivity", sep=""), showWarnings=FALSE)
-    #Set desired target U for analysis:
-      U.target <- 0.327
-    #Create a dataframe containing summary info from sensitivity analysis for all taxa:
-      U.sens.all.taxa <- data.frame(taxon=levels(factor(data.melted$taxon)))
-      U.sens.all.taxa$tot.copies.g.soil.t0.boot.CI.U <- U.sens.all.taxa$tot.copies.g.soil.t0.boot.CI.L <- U.sens.all.taxa$tot.copies.g.soil.t0.boot.median <- U.sens.all.taxa$tot.copies.g.soil.t0.obs <- rep(NA, length(U.sens.all.taxa$taxon))
-      U.sens.all.taxa$light.copies.g.soil.tT.boot.CI.U.at.U.target <- U.sens.all.taxa$light.copies.g.soil.tT.boot.CI.L.at.U.target <- U.sens.all.taxa$light.copies.g.soil.tT.boot.median.at.U.target <- U.sens.all.taxa$light.copies.g.soil.tT.obs.at.U.target <- rep(NA, length(U.sens.all.taxa$taxon))
-      U.sens.all.taxa$Tabun.less.equal.0abun.at.U.target.boot.median <- U.sens.all.taxa$Tabun.less.equal.0abun.at.U.target.obs <- rep(FALSE, length(U.sens.all.taxa$taxon))
-      U.sens.all.taxa$U.max.Tabun.less.equal.0abun.at.U.target.obs <- U.sens.all.taxa$U.min.Tabun.less.equal.0abun.at.U.target.obs <- rep(NA, length(U.sens.all.taxa$taxon))
-      U.sens.all.taxa$U.max.Tabun.less.equal.0abun.at.U.target.boot.median <- U.sens.all.taxa$U.min.Tabun.less.equal.0abun.at.U.target.boot.median <- rep(NA, length(U.sens.all.taxa$taxon))
-    #Cycle through all taxa to create summary info from sensitivity analysis:
-      set.seed(100)
-      for(i in 1:length(U.sens.all.taxa$taxon)){
-        curr.taxon <- as.character(U.sens.all.taxa$taxon[i])
-        curr.U.sens.list <- U.sens.func(DATA=data.melted, DATA.POP=ncopies.tube.melted, taxonID=as.numeric(curr.taxon), time0="Time0", tmt1="16O", tmt2="18O", M.soil=Sdat, iso.compare, days=10, vars=c("taxon", "density.g.ml", "copies", "tube", "tmt", "g.soil"), growth.model="exponential", vol=c(100, 50), CI=0.90, draws=1000, sens.seq=seq(0.1, 1, 0.1))
-        U.target.index <- which(abs(curr.U.sens.list$U.sens$U-U.target) == min(abs(curr.U.sens.list$U.sens$U-U.target)))
-        U.sens.all.taxa$tot.copies.g.soil.t0.obs[i] <- unique(curr.U.sens.list$U.sens$tot.copies.g.soil.t0.obs)
-        U.sens.all.taxa$tot.copies.g.soil.t0.boot.median[i] <- unique(curr.U.sens.list$U.sens$tot.copies.g.soil.t0.boot.median)
-        U.sens.all.taxa$tot.copies.g.soil.t0.boot.CI.L[i] <- unique(curr.U.sens.list$U.sens$tot.copies.g.soil.t0.boot.CI.L)
-        U.sens.all.taxa$tot.copies.g.soil.t0.boot.CI.U[i] <- unique(curr.U.sens.list$U.sens$tot.copies.g.soil.t0.boot.CI.U)
-        U.sens.all.taxa$light.copies.g.soil.tT.obs.at.U.target[i] <- curr.U.sens.list$U.sens$light.copies.g.soil.tT.obs[U.target.index]
-        U.sens.all.taxa$light.copies.g.soil.tT.boot.median.at.U.target[i] <- curr.U.sens.list$U.sens$light.copies.g.soil.tT.boot.median[U.target.index]
-        U.sens.all.taxa$light.copies.g.soil.tT.boot.CI.L.at.U.target[i] <- curr.U.sens.list$U.sens$light.copies.g.soil.tT.boot.CI.L[U.target.index]
-        U.sens.all.taxa$light.copies.g.soil.tT.boot.CI.U.at.U.target[i] <- curr.U.sens.list$U.sens$light.copies.g.soil.tT.boot.CI.U[U.target.index]
-        U.sens.all.taxa$Tabun.less.equal.0abun.at.U.target.obs[i] <- U.sens.all.taxa$light.copies.g.soil.tT.obs.at.U.target[i] <= U.sens.all.taxa$tot.copies.g.soil.t0.obs[i]
-        U.sens.all.taxa$Tabun.less.equal.0abun.at.U.target.boot.median[i] <- U.sens.all.taxa$light.copies.g.soil.tT.boot.median.at.U.target[i] <= U.sens.all.taxa$tot.copies.g.soil.t0.boot.median[i]
-        U.range.obs.indices <- which(curr.U.sens.list$U.sens$light.copies.g.soil.tT.obs <= curr.U.sens.list$U.sens$tot.copies.g.soil.t0.obs)
-        if(length(U.range.obs.indices) > 0){
-          U.sens.all.taxa$U.min.Tabun.less.equal.0abun.at.U.target.obs[i] <- min(curr.U.sens.list$U.sens$U[U.range.obs.indices])
-          U.sens.all.taxa$U.max.Tabun.less.equal.0abun.at.U.target.obs[i] <- max(curr.U.sens.list$U.sens$U[U.range.obs.indices])
+    #Conduct sensitivity analysis for all taxa; write output dataframes to files (two for each taxon); create a summary table of sensitivity results for all taxa:
+      #Create a directory (if it doesn't exist already) for writing the taxon-specific data frames with sensitivity results:
+        dir.create(path=paste(getwd(), "/qSIP_output/Sensitivity", sep=""), showWarnings=FALSE)
+      #Set desired target U for analysis:
+        U.target <- 0.327
+      #Create a dataframe containing summary info from sensitivity analysis for all taxa:
+        U.sens.all.taxa <- data.frame(taxon=levels(factor(taxa.id$taxon)))
+        U.sens.all.taxa$tot.copies.g.soil.t0.boot.CI.U <- U.sens.all.taxa$tot.copies.g.soil.t0.boot.CI.L <- U.sens.all.taxa$tot.copies.g.soil.t0.boot.median <- U.sens.all.taxa$tot.copies.g.soil.t0.obs <- rep(NA, length(U.sens.all.taxa$taxon))
+        U.sens.all.taxa$light.copies.g.soil.tT.boot.CI.U.at.U.target <- U.sens.all.taxa$light.copies.g.soil.tT.boot.CI.L.at.U.target <- U.sens.all.taxa$light.copies.g.soil.tT.boot.median.at.U.target <- U.sens.all.taxa$light.copies.g.soil.tT.obs.at.U.target <- rep(NA, length(U.sens.all.taxa$taxon))
+        U.sens.all.taxa$Tabun.less.equal.0abun.at.U.target.boot.median <- U.sens.all.taxa$Tabun.less.equal.0abun.at.U.target.obs <- rep(FALSE, length(U.sens.all.taxa$taxon))
+        U.sens.all.taxa$U.max.Tabun.less.equal.0abun.at.U.target.obs <- U.sens.all.taxa$U.min.Tabun.less.equal.0abun.at.U.target.obs <- rep(NA, length(U.sens.all.taxa$taxon))
+        U.sens.all.taxa$U.max.Tabun.less.equal.0abun.at.U.target.boot.median <- U.sens.all.taxa$U.min.Tabun.less.equal.0abun.at.U.target.boot.median <- rep(NA, length(U.sens.all.taxa$taxon))
+      #Cycle through all taxa to create summary info from sensitivity analysis:
+        set.seed(100)
+        for(i in 1:length(U.sens.all.taxa$taxon)){
+          curr.taxon <- as.character(U.sens.all.taxa$taxon[i])
+          curr.U.sens.list <- U.sens.func(DATA=data.melted, DATA.POP=ncopies.tube.melted, taxonID=as.numeric(curr.taxon), time0="Time0", tmt1="16O", tmt2="18O", M.soil=Sdat, iso.compare, days=10, vars=c("taxon", "density.g.ml", "copies", "tube", "tmt", "g.soil"), growth.model="exponential", vol=c(100, 50), CI=0.90, draws=1000, sens.seq=seq(0.01, 1, 0.01))
+          U.target.index <- which(abs(curr.U.sens.list$U.sens$U-U.target) == min(abs(curr.U.sens.list$U.sens$U-U.target)))
+          U.sens.all.taxa$tot.copies.g.soil.t0.obs[i] <- unique(curr.U.sens.list$U.sens$tot.copies.g.soil.t0.obs)
+          U.sens.all.taxa$tot.copies.g.soil.t0.boot.median[i] <- unique(curr.U.sens.list$U.sens$tot.copies.g.soil.t0.boot.median)
+          U.sens.all.taxa$tot.copies.g.soil.t0.boot.CI.L[i] <- unique(curr.U.sens.list$U.sens$tot.copies.g.soil.t0.boot.CI.L)
+          U.sens.all.taxa$tot.copies.g.soil.t0.boot.CI.U[i] <- unique(curr.U.sens.list$U.sens$tot.copies.g.soil.t0.boot.CI.U)
+          U.sens.all.taxa$light.copies.g.soil.tT.obs.at.U.target[i] <- curr.U.sens.list$U.sens$light.copies.g.soil.tT.obs[U.target.index]
+          U.sens.all.taxa$light.copies.g.soil.tT.boot.median.at.U.target[i] <- curr.U.sens.list$U.sens$light.copies.g.soil.tT.boot.median[U.target.index]
+          U.sens.all.taxa$light.copies.g.soil.tT.boot.CI.L.at.U.target[i] <- curr.U.sens.list$U.sens$light.copies.g.soil.tT.boot.CI.L[U.target.index]
+          U.sens.all.taxa$light.copies.g.soil.tT.boot.CI.U.at.U.target[i] <- curr.U.sens.list$U.sens$light.copies.g.soil.tT.boot.CI.U[U.target.index]
+          U.sens.all.taxa$Tabun.less.equal.0abun.at.U.target.obs[i] <- U.sens.all.taxa$light.copies.g.soil.tT.obs.at.U.target[i] <= U.sens.all.taxa$tot.copies.g.soil.t0.obs[i]
+          U.sens.all.taxa$Tabun.less.equal.0abun.at.U.target.boot.median[i] <- U.sens.all.taxa$light.copies.g.soil.tT.boot.median.at.U.target[i] <= U.sens.all.taxa$tot.copies.g.soil.t0.boot.median[i]
+          U.range.obs.indices <- which(curr.U.sens.list$U.sens$light.copies.g.soil.tT.obs <= curr.U.sens.list$U.sens$tot.copies.g.soil.t0.obs)
+          if(length(U.range.obs.indices) > 0){
+            U.sens.all.taxa$U.min.Tabun.less.equal.0abun.at.U.target.obs[i] <- min(curr.U.sens.list$U.sens$U[U.range.obs.indices])
+            U.sens.all.taxa$U.max.Tabun.less.equal.0abun.at.U.target.obs[i] <- max(curr.U.sens.list$U.sens$U[U.range.obs.indices])
+          }
+          U.range.boot.indices <- which(curr.U.sens.list$U.sens$light.copies.g.soil.tT.boot.median <= curr.U.sens.list$U.sens$tot.copies.g.soil.t0.boot.median)
+          if(length(U.range.boot.indices) > 0){
+            U.sens.all.taxa$U.min.Tabun.less.equal.0abun.at.U.target.boot.median[i] <- min(curr.U.sens.list$U.sens$U[U.range.boot.indices])
+            U.sens.all.taxa$U.max.Tabun.less.equal.0abun.at.U.target.boot.median[i] <- max(curr.U.sens.list$U.sens$U[U.range.boot.indices])
+          }
+          #Write the results (curr.U.sens.list$U.sens & curr.U.sens.list$U.sens.MW) to a text file:
+          write.table(curr.U.sens.list$U.sens, paste("qSIP_output/Sensitivity/TM_U_sens_taxon_", sprintf("%03d", as.numeric(curr.taxon)), ".txt", sep=""), append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
+          write.table(curr.U.sens.list$U.sens.MW, paste("qSIP_output/Sensitivity/TM_U_sens_MW_taxon_", sprintf("%03d", as.numeric(curr.taxon)), ".txt", sep=""), append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
         }
-        U.range.boot.indices <- which(curr.U.sens.list$U.sens$light.copies.g.soil.tT.boot.median <= curr.U.sens.list$U.sens$tot.copies.g.soil.t0.boot.median)
-        if(length(U.range.boot.indices) > 0){
-          U.sens.all.taxa$U.min.Tabun.less.equal.0abun.at.U.target.boot.median[i] <- min(curr.U.sens.list$U.sens$U[U.range.boot.indices])
-          U.sens.all.taxa$U.max.Tabun.less.equal.0abun.at.U.target.boot.median[i] <- max(curr.U.sens.list$U.sens$U[U.range.boot.indices])
+      #Description of the variables in the summary table (U.sens.all.taxa):
+        # taxon                                                 ...  taxon
+        # tot.copies.g.soil.t0.obs                              ...  Q.light.0.obs
+        # tot.copies.g.soil.t0.boot.median                      ...  Q.light.0.boot.median
+        # tot.copies.g.soil.t0.boot.CI.L                        ...  Q.light.0.boot.CI.L
+        # tot.copies.g.soil.t0.boot.CI.U                        ...  Q.light.0.boot.CI.U
+        # light.copies.g.soil.tT.obs.at.U.target                ...  Q.light.10.obs (calculated at the target value of U)
+        # light.copies.g.soil.tT.boot.median.at.U.target        ...  Q.light.10.boot.median (calculated at the target value of U)
+        # light.copies.g.soil.tT.boot.CI.L.at.U.target          ...  Q.light.10.boot.CI.L (calculated at the target value of U)
+        # light.copies.g.soil.tT.boot.CI.U.at.U.target          ...  Q.light.10.boot.CI.U (calculated at the target value of U)
+        # Tabun.less.equal.0abun.at.U.target.obs                ...  Q.light.10.obs <= Q.light.0.obs (at the target value of U)?
+        # Tabun.less.equal.0abun.at.U.target.boot.median        ...  Q.light.10.boot.median <= Q.light.0.boot.median (at the target value of U)?
+        # U.min.Tabun.less.equal.0abun.at.U.target.obs          ...  min of range in U for which Q.light.10.obs <= Q.light.0.obs
+        # U.max.Tabun.less.equal.0abun.at.U.target.obs          ...  max of range in U for which Q.light.10.obs <= Q.light.0.obs
+        # U.min.Tabun.less.equal.0abun.at.U.target.boot.median  ...  min of range in U for which Q.light.10.boot.median <= Q.light.0.boot.median
+        # U.max.Tabun.less.equal.0abun.at.U.target.boot.median  ...  max of range in U for which Q.light.10.boot.median <= Q.light.0.boot.median
+
+    #Create graphs of relevant variables across a range of values for U (for all taxa):
+      graphics.off()
+      #Create a vector of the taxon-specific sensitivity file names to use in plotting:
+      all.sens.files <-list.files("qSIP_output/Sensitivity")
+      MW.sens.files <- sort(all.sens.files[1:length(taxa.id$taxon)])
+      sens.files <- sort(all.sens.files[(length(taxa.id$taxon)+1):length(all.sens.files)])
+      # dev.new(width=8.5, height=11)
+      pdf(file="qSIP_output/Figures/TM_U_sensitivity_all_taxa.pdf", width=8.5, height=11)
+      for (i in 1:length(taxa.id$taxon)){
+        curr.U.sens <- read.table(paste("qSIP_output/Sensitivity/", sens.files[i], sep=""), header=TRUE, sep="\t", colClasses="numeric")
+        curr.U.sens.MW <- read.table(paste("qSIP_output/Sensitivity/", MW.sens.files[i], sep=""), header=TRUE, sep="\t", colClasses="numeric")
+        curr.taxon <- gsub(pattern=".+\\_(\\d+)\\.txt", replacement="\\1", x=sens.files[i], perl=TRUE)   #get the ID (name) of the current taxon
+        curr.U.sens.list <- list(U.sens=curr.U.sens, U.sens.MW=curr.U.sens.MW)
+        U.sens.plot.func(LIST=curr.U.sens.list, U=0.327, taxonID=as.numeric(curr.taxon), selected.Us=seq(0.1,1,length.out=10))
+      }
+      dev.off()
+
+    #Create a summary graph of the sensitivity to U of all taxa:
+      head(U.sens.all.taxa)
+      plot of ranked taxa vs Q light (t0, tT, obs, boot) (at U=0.327)
+      plot of ranked taxa vs range in U (obs, boot) for which Q.light.10 <= Q.light.0
+      
+      graphics.off()
+      dev.new(width=7.5, height=7.5)
+      # pdf(file="qSIP_output/Figures/TM_Taxa_same_order_PhylumGroups_growth&flux.pdf", width=7.5, height=7.5)
+      par(mfcol=c(1,2))
+      par(mai=c(0.44,0.42,0.2,0.05), cex=1, mex=0.75)				#set the margins (bottom, left, top, right) in inches
+      phyla <- levels(data.melted$phylum)
+      phyla.cols <- cols.for.phyla$col
+      ranks <- order(U.sens.all.taxa$tot.copies.g.soil.t0.boot.median)
+      tax.order <- data.frame(axis.loc=seq(1, 364), ranks)
+      x.mins <- c(U.sens.all.taxa$tot.copies.g.soil.t0.obs, U.sens.all.taxa$tot.copies.g.soil.t0.boot.median, U.sens.all.taxa$tot.copies.g.soil.t0.boot.CI.L, U.sens.all.taxa$light.copies.g.soil.tT.obs.at.U.target, U.sens.all.taxa$light.copies.g.soil.tT.boot.median.at.U.target, U.sens.all.taxa$light.copies.g.soil.tT.boot.CI.L.at.U.target)
+      x.maxs <- c(U.sens.all.taxa$tot.copies.g.soil.t0.obs, U.sens.all.taxa$tot.copies.g.soil.t0.boot.median, U.sens.all.taxa$tot.copies.g.soil.t0.boot.CI.U, U.sens.all.taxa$light.copies.g.soil.tT.obs.at.U.target, U.sens.all.taxa$light.copies.g.soil.tT.boot.median.at.U.target, U.sens.all.taxa$light.copies.g.soil.tT.boot.CI.U.at.U.target)
+      x.min <- min(x.mins[x.mins != -Inf], na.rm=TRUE)
+      x.max <- max(x.maxs[x.maxs != Inf], na.rm=TRUE)
+  
+      N.add.panel <- function(DATA){
+        plot(y=1:364, x=DATA$tot.copies.g.soil.t0.boot.median[tax.order$ranks], type="n", bty="l", xlab="", ylab="", xaxt="n", yaxt="n", xlim=c(x.min, x.max), main="")
+        counter <- 1
+        for (p in 1:length(phyla)){
+          curr.comp.ranked <- DATA[tax.order$ranks,]
+          mids.net <- curr.comp.ranked$tot.copies.g.soil.t0.boot.median[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
+          lowers.net <- curr.comp.ranked$tot.copies.g.soil.t0.boot.CI.L[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
+          uppers.net <- curr.comp.ranked$tot.copies.g.soil.t0.boot.CI.U[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
+          tax.nums <- counter:(counter+length(mids.net)-1)
+          counter <- counter+length(mids.net)
+          points(x=mids.net, y=tax.nums, pch=21, cex=0.6, col=as.character(phyla.cols[p]), bg=as.character(phyla.cols[p]))
+          arrows(x0=lowers.net, y0=tax.nums, x1=uppers.net, y1=tax.nums, length=0, angle=90, code=3, col=as.character(phyla.cols[p]))
+          par(xpd=NA)
+          if(!is.element(p, c(5,6,9,10,16,17,20,21))){
+            text(x=x.max, y=mean(tax.nums), labels=phyla[p], adj=c(0,0.5), pos=4, offset=-1.5, cex=0.6, col=as.character(phyla.cols)[p])
+          }
+          else if (is.element(p, c(5,10))){
+            text(x=x.max, y=mean(tax.nums), labels=phyla[p], adj=c(0,0.5), pos=4, offset=0, cex=0.6, col=as.character(phyla.cols)[p])
+          }
+          else if (is.element(p, c(16,20))){
+            text(x=x.max, y=mean(tax.nums), labels=phyla[p], adj=c(0,0.5), pos=4, offset=1.5, cex=0.6, col=as.character(phyla.cols)[p])
+          }
+          else if (is.element(p, c(6,9,17,21))){
+            text(x=x.max, y=mean(tax.nums), labels=phyla[p], adj=c(0,0.5), pos=4, offset=3, cex=0.6, col=as.character(phyla.cols)[p])
+          }
+          par(xpd=FALSE)
+          mids.T <- curr.comp.ranked$light.copies.g.soil.tT.boot.median.at.U.target[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
+          lowers.T <- curr.comp.ranked$light.copies.g.soil.tT.boot.CI.L.at.U.target[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
+          uppers.T <- curr.comp.ranked$light.copies.g.soil.tT.boot.CI.U.at.U.target[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
+          arrows(x0=lowers.T, y0=tax.nums, x1=uppers.T, y1=tax.nums, length=0, angle=90, code=3, col=as.character(phyla.cols[p]), lwd=0.5)
+          points(x=mids.T, y=tax.nums, pch=21, cex=0.6, col=as.character(phyla.cols[p]), bg="white")
+          # mids.d <- curr.comp.ranked$d.boot.median[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
+          # lowers.d <- curr.comp.ranked$d.boot.CI.L[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
+          # uppers.d <- curr.comp.ranked$d.boot.CI.U[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
+          # arrows(x0=lowers.d, y0=tax.nums, x1=uppers.d, y1=tax.nums, length=0, angle=90, code=3, col=as.character(phyla.cols[p]), lwd=0.5)
+          # points(x=mids.d, y=tax.nums, pch=21, cex=0.6, col="gray30", bg=as.character(phyla.cols[p]))
         }
-        #Write the results (curr.U.sens.list$U.sens & curr.U.sens.list$U.sens.MW) to a text file:
-        write.table(curr.U.sens.list$U.sens, paste("qSIP_output/Sensitivity/TM_U_sens_taxon_", curr.taxon, ".txt", sep=""), append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
-        write.table(curr.U.sens.list$U.sens.MW, paste("qSIP_output/Sensitivity/TM_U_sens_MW_taxon_", curr.taxon, ".txt", sep=""), append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
+        abline(v=0, col="black")
+        par(mgp=c(3,0,0))				  #set spacing for the x-axis labels (the second value)
+        axis(side=1, tck=-0.015, las=1, cex.axis=0.6)
+        mtext(expression(paste("r (day"^-1, ")", sep="")), side=1, line=1.4, cex=0.75)
+        par(mgp=c(3,0.45,0))			#set spacing for the y-axis labels (the second value)
+        axis(side=2, at=1:364, labels=rep(NA, 103), tck=-0.015, las=1, cex.axis=0.6)
+        mtext("Taxon", side=2, line=1.35, cex=0.75)
       }
 
+      N.add.panel(DATA=U.sens.all.taxa)
+      # legend(x=0.5*x.max.r, y=0.6*364, legend=phyla, bty="n", text.col=as.character(phyla.cols), cex=0.6)
+      rm(N.add.panel)
+      par(mfcol=c(1,1))
+
+      dev.off()  
 
   #}
 
