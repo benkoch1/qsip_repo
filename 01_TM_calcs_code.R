@@ -1097,77 +1097,90 @@
       }
       dev.off()
 
-    #Create a summary graph of the sensitivity to U of all taxa:
-      head(U.sens.all.taxa)
-      plot of ranked taxa vs Q light (t0, tT, obs, boot) (at U=0.327)
-      plot of ranked taxa vs range in U (obs, boot) for which Q.light.10 <= Q.light.0
-      
+    #Create a summary graph of the abundance of unlabeled 'light' copies (t=0, t=10) at U=0.327 (all taxa):
       graphics.off()
-      dev.new(width=7.5, height=7.5)
-      # pdf(file="qSIP_output/Figures/TM_Taxa_same_order_PhylumGroups_growth&flux.pdf", width=7.5, height=7.5)
+      # dev.new(width=9.7, height=7.5)
+      pdf(file="qSIP_output/Figures/TM_Taxa_same_order_PhylumGroups_unlabeled_abundance.pdf", width=9.7, height=7.5)
       par(mfcol=c(1,2))
       par(mai=c(0.44,0.42,0.2,0.05), cex=1, mex=0.75)				#set the margins (bottom, left, top, right) in inches
       phyla <- levels(data.melted$phylum)
       phyla.cols <- cols.for.phyla$col
       ranks <- order(U.sens.all.taxa$tot.copies.g.soil.t0.boot.median)
       tax.order <- data.frame(axis.loc=seq(1, 364), ranks)
-      x.mins <- c(U.sens.all.taxa$tot.copies.g.soil.t0.obs, U.sens.all.taxa$tot.copies.g.soil.t0.boot.median, U.sens.all.taxa$tot.copies.g.soil.t0.boot.CI.L, U.sens.all.taxa$light.copies.g.soil.tT.obs.at.U.target, U.sens.all.taxa$light.copies.g.soil.tT.boot.median.at.U.target, U.sens.all.taxa$light.copies.g.soil.tT.boot.CI.L.at.U.target)
-      x.maxs <- c(U.sens.all.taxa$tot.copies.g.soil.t0.obs, U.sens.all.taxa$tot.copies.g.soil.t0.boot.median, U.sens.all.taxa$tot.copies.g.soil.t0.boot.CI.U, U.sens.all.taxa$light.copies.g.soil.tT.obs.at.U.target, U.sens.all.taxa$light.copies.g.soil.tT.boot.median.at.U.target, U.sens.all.taxa$light.copies.g.soil.tT.boot.CI.U.at.U.target)
-      x.min <- min(x.mins[x.mins != -Inf], na.rm=TRUE)
-      x.max <- max(x.maxs[x.maxs != Inf], na.rm=TRUE)
-  
-      N.add.panel <- function(DATA){
-        plot(y=1:364, x=DATA$tot.copies.g.soil.t0.boot.median[tax.order$ranks], type="n", bty="l", xlab="", ylab="", xaxt="n", yaxt="n", xlim=c(x.min, x.max), main="")
+      x.mins.N <- c(U.sens.all.taxa$tot.copies.g.soil.t0.obs, U.sens.all.taxa$tot.copies.g.soil.t0.boot.median, U.sens.all.taxa$tot.copies.g.soil.t0.boot.CI.L, U.sens.all.taxa$light.copies.g.soil.tT.obs.at.U.target, U.sens.all.taxa$light.copies.g.soil.tT.boot.median.at.U.target, U.sens.all.taxa$light.copies.g.soil.tT.boot.CI.L.at.U.target)
+      x.maxs.N <- c(U.sens.all.taxa$tot.copies.g.soil.t0.obs, U.sens.all.taxa$tot.copies.g.soil.t0.boot.median, U.sens.all.taxa$tot.copies.g.soil.t0.boot.CI.U, U.sens.all.taxa$light.copies.g.soil.tT.obs.at.U.target, U.sens.all.taxa$light.copies.g.soil.tT.boot.median.at.U.target, U.sens.all.taxa$light.copies.g.soil.tT.boot.CI.U.at.U.target)
+      x.min.N <- min(x.mins.N[x.mins.N != -Inf], na.rm=TRUE)
+      x.max.N <- max(x.maxs.N[x.maxs.N != Inf], na.rm=TRUE)
+
+      N.add.panel <- function(DATA, first){
+        plot(y=1:364, x=DATA$tot.copies.g.soil.t0.boot.median[tax.order$ranks], type="n", bty="n", xlab="", ylab="", xaxt="n", yaxt="n", xlim=c(x.min.N, x.max.N), main="")
         counter <- 1
         for (p in 1:length(phyla)){
           curr.comp.ranked <- DATA[tax.order$ranks,]
-          mids.net <- curr.comp.ranked$tot.copies.g.soil.t0.boot.median[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
-          lowers.net <- curr.comp.ranked$tot.copies.g.soil.t0.boot.CI.L[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
-          uppers.net <- curr.comp.ranked$tot.copies.g.soil.t0.boot.CI.U[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
-          tax.nums <- counter:(counter+length(mids.net)-1)
-          counter <- counter+length(mids.net)
-          points(x=mids.net, y=tax.nums, pch=21, cex=0.6, col=as.character(phyla.cols[p]), bg=as.character(phyla.cols[p]))
-          arrows(x0=lowers.net, y0=tax.nums, x1=uppers.net, y1=tax.nums, length=0, angle=90, code=3, col=as.character(phyla.cols[p]))
-          par(xpd=NA)
-          if(!is.element(p, c(5,6,9,10,16,17,20,21))){
-            text(x=x.max, y=mean(tax.nums), labels=phyla[p], adj=c(0,0.5), pos=4, offset=-1.5, cex=0.6, col=as.character(phyla.cols)[p])
+          mids.0 <- curr.comp.ranked$tot.copies.g.soil.t0.boot.median[as.character(curr.comp.ranked$taxon) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
+          lowers.0 <- curr.comp.ranked$tot.copies.g.soil.t0.boot.CI.L[as.character(curr.comp.ranked$taxon) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
+          uppers.0 <- curr.comp.ranked$tot.copies.g.soil.t0.boot.CI.U[as.character(curr.comp.ranked$taxon) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
+          tax.nums <- counter:(counter+length(mids.0)-1)
+          counter <- counter+length(mids.0)
+          points(x=mids.0, y=tax.nums, pch=21, cex=0.6, col=as.character(phyla.cols[p]), bg=as.character(phyla.cols[p]))
+          arrows(x0=lowers.0, y0=tax.nums, x1=uppers.0, y1=tax.nums, length=0, angle=90, code=3, col=as.character(phyla.cols[p]))
+          if (first){
+            par(xpd=NA)
+            if(!is.element(p, c(5,6,9,10,16,17,20,21))){
+              text(x=x.max.N*0.8, y=mean(tax.nums), labels=phyla[p], adj=c(0,0.5), pos=4, offset=-1.5, cex=0.6, col=as.character(phyla.cols)[p])
+            }
+            else if (is.element(p, c(5,10))){
+              text(x=x.max.N*0.8, y=mean(tax.nums), labels=phyla[p], adj=c(0,0.5), pos=4, offset=0, cex=0.6, col=as.character(phyla.cols)[p])
+            }
+            else if (is.element(p, c(16,20))){
+              text(x=x.max.N*0.8, y=mean(tax.nums), labels=phyla[p], adj=c(0,0.5), pos=4, offset=1.5, cex=0.6, col=as.character(phyla.cols)[p])
+            }
+            else if (is.element(p, c(6,9,17,21))){
+              text(x=x.max.N*0.8, y=mean(tax.nums), labels=phyla[p], adj=c(0,0.5), pos=4, offset=3, cex=0.6, col=as.character(phyla.cols)[p])
+            }
+            par(xpd=FALSE)
           }
-          else if (is.element(p, c(5,10))){
-            text(x=x.max, y=mean(tax.nums), labels=phyla[p], adj=c(0,0.5), pos=4, offset=0, cex=0.6, col=as.character(phyla.cols)[p])
-          }
-          else if (is.element(p, c(16,20))){
-            text(x=x.max, y=mean(tax.nums), labels=phyla[p], adj=c(0,0.5), pos=4, offset=1.5, cex=0.6, col=as.character(phyla.cols)[p])
-          }
-          else if (is.element(p, c(6,9,17,21))){
-            text(x=x.max, y=mean(tax.nums), labels=phyla[p], adj=c(0,0.5), pos=4, offset=3, cex=0.6, col=as.character(phyla.cols)[p])
-          }
-          par(xpd=FALSE)
-          mids.T <- curr.comp.ranked$light.copies.g.soil.tT.boot.median.at.U.target[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
-          lowers.T <- curr.comp.ranked$light.copies.g.soil.tT.boot.CI.L.at.U.target[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
-          uppers.T <- curr.comp.ranked$light.copies.g.soil.tT.boot.CI.U.at.U.target[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
+          mids.T <- curr.comp.ranked$light.copies.g.soil.tT.boot.median.at.U.target[as.character(curr.comp.ranked$taxon) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
+          lowers.T <- curr.comp.ranked$light.copies.g.soil.tT.boot.CI.L.at.U.target[as.character(curr.comp.ranked$taxon) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
+          uppers.T <- curr.comp.ranked$light.copies.g.soil.tT.boot.CI.U.at.U.target[as.character(curr.comp.ranked$taxon) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
           arrows(x0=lowers.T, y0=tax.nums, x1=uppers.T, y1=tax.nums, length=0, angle=90, code=3, col=as.character(phyla.cols[p]), lwd=0.5)
           points(x=mids.T, y=tax.nums, pch=21, cex=0.6, col=as.character(phyla.cols[p]), bg="white")
-          # mids.d <- curr.comp.ranked$d.boot.median[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
-          # lowers.d <- curr.comp.ranked$d.boot.CI.L[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
-          # uppers.d <- curr.comp.ranked$d.boot.CI.U[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
-          # arrows(x0=lowers.d, y0=tax.nums, x1=uppers.d, y1=tax.nums, length=0, angle=90, code=3, col=as.character(phyla.cols[p]), lwd=0.5)
-          # points(x=mids.d, y=tax.nums, pch=21, cex=0.6, col="gray30", bg=as.character(phyla.cols[p]))
+          mids.0.obs <- curr.comp.ranked$tot.copies.g.soil.t0.obs[as.character(curr.comp.ranked$taxon) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
+          points(x=mids.0.obs, y=tax.nums, pch=24, cex=0.3, col="gray30", bg=as.character(phyla.cols[p]))
+          mids.T.obs <- curr.comp.ranked$light.copies.g.soil.tT.obs.at.U.target[as.character(curr.comp.ranked$taxon) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
+          points(x=mids.T.obs, y=tax.nums, pch=24, cex=0.3, col=as.character(phyla.cols[p]), bg="white")
         }
         abline(v=0, col="black")
         par(mgp=c(3,0,0))				  #set spacing for the x-axis labels (the second value)
         axis(side=1, tck=-0.015, las=1, cex.axis=0.6)
-        mtext(expression(paste("r (day"^-1, ")", sep="")), side=1, line=1.4, cex=0.75)
-        par(mgp=c(3,0.45,0))			#set spacing for the y-axis labels (the second value)
-        axis(side=2, at=1:364, labels=rep(NA, 103), tck=-0.015, las=1, cex.axis=0.6)
-        mtext("Taxon", side=2, line=1.35, cex=0.75)
+        mtext(expression(paste("Abundance (16S copies g soil"^-1, ")", sep="")), side=1, line=1.4, cex=0.75)
+        if (first){
+          axis(side=1, at=c(x.min.N-((x.max.N-x.min.N)*0.04), x.max.N+((x.max.N-x.min.N)*0.04)), labels=FALSE, tck=0, las=1, cex.axis=0.6)
+          par(mgp=c(3,0.45,0))			#set spacing for the y-axis labels (the second value)
+          axis(side=2, at=c(1-((364-1)*0.04), 364+((364-1)*0.04)), labels=FALSE, tck=0, las=1, cex.axis=0.6)
+          axis(side=2, at=1:364, labels=rep(NA, 103), tck=-0.015, las=1, cex.axis=0.6)
+          mtext("Taxon", side=2, line=1.35, cex=0.75)
+        }
+        else {
+          axis(side=1, at=c(x.min.N-((x.max.N-x.min.N)*0.04), x.max.N+((x.max.N-x.min.N)*0.04)), labels=FALSE, tck=0, las=1, cex.axis=0.6)
+        }
       }
 
-      N.add.panel(DATA=U.sens.all.taxa)
-      # legend(x=0.5*x.max.r, y=0.6*364, legend=phyla, bty="n", text.col=as.character(phyla.cols), cex=0.6)
+      N.add.panel(DATA=U.sens.all.taxa, first=TRUE)
+      mtext("(full scale)", side=3, line=0, cex=0.85)
+      par(xpd=NA)
+      legend(x=x.max.N, y=364-20, legend=c("time 0, boot", "time 10, boot", "time 0, obs", "time 10, obs"), pch=c(21,21,24,24), pt.cex=c(0.6, 0.6, 0.3, 0.3), col=c(as.character(phyla.cols[12]), as.character(phyla.cols[12]), "gray30", as.character(phyla.cols[12])), pt.bg=c(as.character(phyla.cols[12]), "white", as.character(phyla.cols[12]), "white"), bty="o", cex=0.6, xjust=0.5, yjust=1)
+      par(xpd=FALSE)
+      x.max.N <- 100000
+      N.add.panel(DATA=U.sens.all.taxa, first=FALSE)
+      mtext("(zoomed in)", side=3, line=0, cex=0.85)
+      # legend(x=0.5*x.max.N, y=0.6*364, legend=phyla, bty="n", text.col=as.character(phyla.cols), cex=0.6)
       rm(N.add.panel)
       par(mfcol=c(1,1))
 
       dev.off()  
+
+    #Plot of ranked taxa vs range in U (obs, boot) for which Q.light.10 <= Q.light.0
 
   #}
 
