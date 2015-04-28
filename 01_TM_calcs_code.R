@@ -1181,6 +1181,69 @@
       dev.off()  
 
     #Plot of ranked taxa vs range in U (obs, boot) for which Q.light.10 <= Q.light.0
+      graphics.off()
+      # dev.new(width=3.75+1.5, height=7.5)
+      pdf(file="qSIP_output/Figures/TM_Taxa_same_order_PhylumGroups_U_ranges.pdf", width=3.75+1.5, height=7.5)
+      par(mfcol=c(1,1))
+      par(mai=c(0.44,0.42,0.2,1.55), cex=1, mex=0.75)				#set the margins (bottom, left, top, right) in inches
+      phyla <- levels(data.melted$phylum)
+      phyla.cols <- cols.for.phyla$col
+      ranks <- order(U.sens.all.taxa$U.max.Tabun.less.equal.0abun.at.U.target.obs)
+      tax.order <- data.frame(axis.loc=seq(1, 364), ranks)
+      x.mins.U <- c(U.sens.all.taxa$U.min.Tabun.less.equal.0abun.at.U.target.obs, U.sens.all.taxa$U.min.Tabun.less.equal.0abun.at.U.target.boot.median)
+      x.maxs.U <- c(U.sens.all.taxa$U.max.Tabun.less.equal.0abun.at.U.target.obs, U.sens.all.taxa$U.max.Tabun.less.equal.0abun.at.U.target.boot.median)
+      x.min.U <- min(x.mins.U[x.mins.U != -Inf], na.rm=TRUE)
+      x.max.U <- max(x.maxs.U[x.maxs.U != Inf], na.rm=TRUE)
+
+      U.add.panel <- function(DATA){
+        plot(y=1:364, x=DATA$U.max.Tabun.less.equal.0abun.at.U.target.obs[tax.order$ranks], type="n", bty="l", xlab="", ylab="", xaxt="n", yaxt="n", xlim=c(x.min.U, x.max.U), main="")
+        abline(v=0.327, col="black", lwd=0.5)
+        counter <- 1
+        for (p in 1:length(phyla)){
+          curr.comp.ranked <- DATA[tax.order$ranks,]
+          lowers.o <- curr.comp.ranked$U.min.Tabun.less.equal.0abun.at.U.target.obs[as.character(curr.comp.ranked$taxon) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
+          uppers.o <- curr.comp.ranked$U.max.Tabun.less.equal.0abun.at.U.target.obs[as.character(curr.comp.ranked$taxon) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
+          tax.nums <- counter:(counter+length(lowers.o)-1)
+          counter <- counter+length(lowers.o)
+          arrows(x0=lowers.o, y0=tax.nums, x1=uppers.o, y1=tax.nums, length=0, angle=90, code=3, col=as.character(phyla.cols[p]), lwd=2.5)
+          par(xpd=NA)
+          if(!is.element(p, c(5,6,9,10,16,17,20,21))){
+            text(x=x.max.U, y=mean(tax.nums), labels=phyla[p], adj=c(0,0.5), pos=4, offset=0.2, cex=0.6, col=as.character(phyla.cols)[p])
+          }
+          else if (is.element(p, c(5,10))){
+            text(x=x.max.U, y=mean(tax.nums), labels=phyla[p], adj=c(0,0.5), pos=4, offset=1.7, cex=0.6, col=as.character(phyla.cols)[p])
+          }
+          else if (is.element(p, c(16,20))){
+            text(x=x.max.U, y=mean(tax.nums), labels=phyla[p], adj=c(0,0.5), pos=4, offset=3.2, cex=0.6, col=as.character(phyla.cols)[p])
+          }
+          else if (is.element(p, c(6,9,17,21))){
+            text(x=x.max.U, y=mean(tax.nums), labels=phyla[p], adj=c(0,0.5), pos=4, offset=4.7, cex=0.6, col=as.character(phyla.cols)[p])
+          }
+          par(xpd=FALSE)
+          lowers.b <- curr.comp.ranked$U.min.Tabun.less.equal.0abun.at.U.target.boot.median[as.character(curr.comp.ranked$taxon) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
+          uppers.b <- curr.comp.ranked$U.max.Tabun.less.equal.0abun.at.U.target.boot.median[as.character(curr.comp.ranked$taxon) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
+          arrows(x0=lowers.b, y0=tax.nums, x1=uppers.b, y1=tax.nums, length=0, angle=90, code=3, col="gray30", lwd=1.0)
+          arrows(x0=lowers.b, y0=tax.nums, x1=uppers.b, y1=tax.nums, length=0, angle=90, code=3, col=as.character(phyla.cols[p]), lwd=0.5)
+        }
+        par(mgp=c(3,0,0))				  #set spacing for the x-axis labels (the second value)
+        axis(side=1, tck=-0.015, las=1, cex.axis=0.6)
+        mtext("U", side=1, line=1.4, cex=0.75)
+        par(mgp=c(3,0.45,0))			#set spacing for the y-axis labels (the second value)
+        axis(side=2, at=1:364, labels=rep(NA, 103), tck=-0.015, las=1, cex.axis=0.6)
+        mtext("Taxon", side=2, line=1.35, cex=0.75)
+      }
+
+      U.add.panel(DATA=U.sens.all.taxa)
+      mtext("Range in U for which Q.light.10 <= Q.light.0", side=3, line=0, cex=0.85)
+      par(xpd=NA)
+      legend(x=1.537, y=364+((364-1)*0.07), legend=c("for obs Q.light", "for boot Q.light"), lwd=c(2.5, 1.0), col=c(as.character(phyla.cols[12]), "gray30"), bty="o", cex=0.6, xjust=1, yjust=1)
+      legend(x=1.537, y=364+((364-1)*0.07), legend=c("for obs Q.light", "for boot Q.light"), lwd=c(2.5, 0.5), col=c(as.character(phyla.cols[12]), as.character(phyla.cols[12])), bty="o", cex=0.6, xjust=1, yjust=1)
+      par(xpd=FALSE)
+      # legend(x=0.5*x.max.U, y=0.6*364, legend=phyla, bty="n", text.col=as.character(phyla.cols), cex=0.6)
+      rm(U.add.panel)
+      par(mfcol=c(1,1))
+
+      dev.off()  
 
   #}
 
