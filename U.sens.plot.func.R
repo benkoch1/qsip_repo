@@ -54,7 +54,7 @@ U.sens.plot.func <- function(LIST, taxonID, U, selected.Us=seq(0.1,1,length.out=
   y.values <- y.values[y.values != -Inf & y.values != Inf & !is.na(y.values)]
   y.min <- min(y.values)
   # y.max <- max(y.values)
-  y.max <- 2*unique(U.sens$tot.copies.g.soil.tT.obs)
+  y.max <- max(2*unique(U.sens$tot.copies.g.soil.tT.obs), U.sens$tot.copies.g.soil.t0.boot.CI.U)
   plot(y=U.sens$tot.copies.g.soil.tT.obs, x=U.sens$U, type="n", bty="l", xlab="", ylab="", xaxt="n", yaxt="n", xlim=c(0, 1), ylim=c(y.min, y.max))
     abline(v=U, lty=2, col="black")
     abline(h=0, col="black")

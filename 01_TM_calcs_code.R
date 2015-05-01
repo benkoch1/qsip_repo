@@ -161,7 +161,7 @@
 
 #Import Time0 data & save taxon names to check that they are the same as in the full dataset:
   #NOTE: treatment code names cannot contain spaces
-    data.T0 <- read.table("qSIP_data/TM_qSIP_T0_Data.txt", header=T, sep="\t", stringsAsFactors=T)
+    data.T0 <- read.table("qSIP_data/TM_qSIP_T0_Data_redo.txt", header=T, sep="\t", stringsAsFactors=T, colClasses=c("numeric","factor",rep("numeric",367)))
     taxa.names.T0 <- names(data.T0)[6:ncol(data.T0)]
   #Check that taxa names in T0 dataset are the same as those in the full (raw) dataset:
     taxa.names.raw == taxa.names.T0
@@ -296,8 +296,7 @@
   #       set prop.O.from.water=0.327 according to McHugh et al. unpublished data from E. coli pure cultures incubated with 18O-H2O
   #       rename the bootstrapped output files so that they are not overwritten if 'all.taxa.calcs' is re-run
   set.seed(100)
-#####For now, run with U=29.6=32.7*90.5:
-  system.time(all.comparisons <- all.taxa.calcs(X.all=data.melted, comparisons=Tcompare, M.soil=Sdat, vars=c("taxon", "density.g.ml", "copies", "tube", "tmt", "g.soil"), growth.model="exponential", prop.O.from.water=(0.327*0.905), v.frac=50, copies.cell=6, pgC.cell=0.1, CI=0.90, draws=1000, tailed.test=1))
+  system.time(all.comparisons <- all.taxa.calcs(X.all=data.melted, comparisons=Tcompare, M.soil=Sdat, vars=c("taxon", "density.g.ml", "copies", "tube", "tmt", "g.soil"), growth.model="exponential", prop.O.from.water=0.327, v.frac=50, copies.cell=6, pgC.cell=0.1, CI=0.90, draws=1000, tailed.test=1))
   bootstrapped.filenames <- paste("qSIP_output/", c("bootstrapped_wad1.txt", "bootstrapped_wad2.txt", "bootstrapped_wad_diff.txt", "bootstrapped_ape.txt", "bootstrapped_r.txt", "bootstrapped_C_fluxes.txt"), sep="")
   new.bootstrapped.filenames <- paste("qSIP_output/", "TM_", c("bootstrapped_wad1.txt", "bootstrapped_wad2.txt", "bootstrapped_wad_diff.txt", "bootstrapped_ape.txt", "bootstrapped_r.txt", "bootstrapped_C_fluxes.txt"), sep="")
   file.rename(from=bootstrapped.filenames, to=new.bootstrapped.filenames)
@@ -1010,7 +1009,7 @@
     #Create dataframes (two per taxon) of relevant variables across a range of values for U:
       #Example for taxon 190:
       set.seed(100)
-      system.time(U.sens.T190 <- U.sens.func(DATA=data.melted, DATA.POP=ncopies.tube.melted, taxonID=190, time0="Time0", tmt1="16O", tmt2="18O", M.soil=Sdat, iso.compare, days=10, vars=c("taxon", "density.g.ml", "copies", "tube", "tmt", "g.soil"), growth.model="exponential", vol=c(100, 50), CI=0.90, draws=1000, sens.seq=seq(0.01, 1, 0.01)))
+      system.time(U.sens.T190 <- U.sens.func(DATA=data.melted, DATA.POP=ncopies.tube.melted, taxonID=190, time0="Time0", tmt1="16O", tmt2="18O", M.soil=Sdat, iso.compare="18O", days=10, vars=c("taxon", "density.g.ml", "copies", "tube", "tmt", "g.soil"), growth.model="exponential", vol=c(100, 50), CI=0.90, draws=1000, sens.seq=seq(0.01, 1, 0.01)))
 
     #Create graphs of relevant variables across a range of values for U (for a specific taxon):
       #Example for taxon 190:
@@ -1037,7 +1036,7 @@
         set.seed(100)
         for(i in 1:length(U.sens.all.taxa$taxon)){
           curr.taxon <- as.character(U.sens.all.taxa$taxon[i])
-          curr.U.sens.list <- U.sens.func(DATA=data.melted, DATA.POP=ncopies.tube.melted, taxonID=as.numeric(curr.taxon), time0="Time0", tmt1="16O", tmt2="18O", M.soil=Sdat, iso.compare, days=10, vars=c("taxon", "density.g.ml", "copies", "tube", "tmt", "g.soil"), growth.model="exponential", vol=c(100, 50), CI=0.90, draws=1000, sens.seq=seq(0.01, 1, 0.01))
+          curr.U.sens.list <- U.sens.func(DATA=data.melted, DATA.POP=ncopies.tube.melted, taxonID=as.numeric(curr.taxon), time0="Time0", tmt1="16O", tmt2="18O", M.soil=Sdat, iso.compare="18O", days=10, vars=c("taxon", "density.g.ml", "copies", "tube", "tmt", "g.soil"), growth.model="exponential", vol=c(100, 50), CI=0.90, draws=1000, sens.seq=seq(0.01, 1, 0.01))
           U.target.index <- which(abs(curr.U.sens.list$U.sens$U-U.target) == min(abs(curr.U.sens.list$U.sens$U-U.target)))
           U.sens.all.taxa$tot.copies.g.soil.t0.obs[i] <- unique(curr.U.sens.list$U.sens$tot.copies.g.soil.t0.obs)
           U.sens.all.taxa$tot.copies.g.soil.t0.boot.median[i] <- unique(curr.U.sens.list$U.sens$tot.copies.g.soil.t0.boot.median)
