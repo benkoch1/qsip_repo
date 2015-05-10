@@ -52,9 +52,11 @@
   #Calculate number of copies per uL, based on relative abundance and total number of copies per uL
     ncopies <- data.rel$copy.number*data.rel[,7:(ncol(data.rel)-1)]
     ncopies <- cbind(data.rel[,1:6], ncopies)  # add first 6 columns of data to ncopies
+    #Remove data to save memory:
+    rm(data)
 
   #Add tube ID to ncopies:
-    #First, pull out the correct SampleID numbers:
+    #First, pull out the correct SampleID numbers from the obscure codings:
       SampleID1 <- ncopies$SampleID
       SampleID2 <- SampleID3 <- character(length(SampleID1))
       for (i in 1:length(SampleID1)){
@@ -88,32 +90,39 @@
       }
       SampleID.new <- data.frame(SampleID1=SampleID1, SampleID2=SampleID2, SampleID3=as.numeric(as.character(SampleID3)), ID3=as.numeric(as.character(SampleID3)))
       SampleID.new
-    
-  
-  
-  
-  
-    ncopies$SampleID <- as.character(ncopies$SampleID)
-    for (i in 1:dim(ncopies)[1]){
-      if (length(gregexpr(pattern="\\.", text=ncopies$SampleID[i], perl=TRUE)[[1]]) > 1){  #if there is more than one dot, rewrite the cell with only what is after the first dot
-        ncopies$SampleID[i] <- gsub(pattern="\\d+\\.(\\d*\\.*)", replacement="\\1", x=ncopies$SampleID[i], perl=TRUE)
-      }
-    }
-    dotpos <- regexpr("\\.[^\\.]*$", ncopies$SampleID)	# find ".", (number prior to "." is tube number)
-    tube <- substr(ncopies$SampleID, 1, dotpos-1)
-    ncopies <- cbind(tube, ncopies)
+    #Add the tube ID to ncopies:
+      dotpos <- regexpr("\\.[^\\.]*$", SampleID.new$ID3)	# find ".", (number prior to "." is tube number)
+      tube <- substr(SampleID.new$ID3, 1, dotpos-1)
+      ncopies <- cbind(tube, ncopies)
+      ncopies$SampleID <- factor(ncopies$SampleID)
+
+  #Remove a duplicate sample to avoid introducing bias in calculating WAD:
+    #according to Becky on Jan 29, 2015: "Looks like 5.20 (119.5.20) was just sequenced twice, but is the same sample, so either can be used"
+    frac.5.20 <- t(ncopies[ncopies$SampleID %in% c("5.2", "119.5.20"),8:dim(ncopies)[2]])
+    plot(log10(frac.5.20[,1]) ~ log10(frac.5.20[,2]))
+    abline(a=0, b=1)
+    #Arbitrarily decided to keep the second case of sample 5.20 (119.5.20):
+    dev.off()
+    dim(ncopies)
+    ncopies <- ncopies[ncopies$SampleID != "5.2",]
     ncopies$SampleID <- factor(ncopies$SampleID)
+    row.names(ncopies) <- 1:dim(ncopies)[1]
+    dim(ncopies)
 
   #Pull out soil extraction data to get the mass of soil for each tube:
+    Sdat <- data.frame(tube=numeric(length(levels(ncopies$tube))), g.soil=numeric(length(levels(ncopies$tube))))
     tapply(ncopies$g.soil.extracted, ncopies$tube, unique)
-    Sdat$tube
-    Sdat$g.soil
+    Sdat$tube <- as.numeric(names(tapply(ncopies$g.soil.extracted, ncopies$tube, unique)))
+    Sdat$g.soil <- as.numeric(tapply(ncopies$g.soil.extracted, ncopies$tube, unique))
+    Sdat <- Sdat[order(Sdat$tube),]
 
   #Melt data into long format by tube, trt.code, DNA conc, density and copy number;
   #Do this for ncopies and for relative abundance. Merge these to into 1 masterfile: data.melted
     ncopies.melted <- melt(ncopies, variable.name="taxon", id=c("tube","SampleID", "trt.code", "DNA.ng.ul", "density.g.ml", "copy.number"), value.name="copies")
-    rel.abundance.melted <- melt(data, variable.name="taxon", id=c("SampleID", "trt.code", "DNA.ng.ul", "density.g.ml", "copy.number"), value.name="rel.abundance")
+    rel.abundance.melted <- melt(data.rel, variable.name="taxon", id=c("SampleID", "trt.code", "DNA.ng.ul", "density.g.ml", "copy.number"), value.name="rel.abundance")
     data.melted <- merge(ncopies.melted, rel.abundance.melted)
+    #Remove data.rel & ncopies.melted & rel.abundance.melted to save memory:
+    rm(data.rel, ncopies.melted, rel.abundance.melted)
 
   #Merge taxa data and reorder data frame by taxon and SampleID
     data.melted <- merge(data.melted, taxa.id)
@@ -121,10 +130,7 @@
 
 
 #Import soil extraction data & calculate mass of soil in each tube:
-  Sdat <- read.table("qSIP_data/BH_SoilExtractionData.txt", header=TRUE, sep="\t")
-  Sdat$tube <- factor(Sdat$tube)
-  Sdat$g.soil <- Sdat$ug.DNA.added.to.tube / Sdat$ug.DNA.g.soil
-  summary(Sdat)
+  #Soil data taxen from 'g.soil.extracted' above
 
 
 #Import data frame containing the treatment comparisons to perform:
