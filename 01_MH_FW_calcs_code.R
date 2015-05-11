@@ -52,7 +52,7 @@
     mass.ul <- data$DNA.ng.ul*data[,8:(ncol(data)-1)]
     mass.ul <- cbind(data[,1:7], mass.ul)  # add first 7 columns of data to mass.ul
 
-  #Melt data into long format by tube, trt.code, DNA conc, density and copy number;
+  #Melt data into long format by tube, sample, tmt, rep, fraction, DNA conc, and density;
   #Do this for mass.ul and for relative abundance. Merge these to into 1 masterfile: data.melted
     mass.ul.melted <- melt(mass.ul, id=c("tube", "sample", "tmt", "rep", "fraction", "density.g.ml", "DNA.ng.ul"), measure.vars=as.character(1:236), variable.name="taxon", value.name="mass.ul")
     rel.abundance.melted <- melt(data, id=c("tube", "sample", "tmt", "rep", "fraction", "density.g.ml", "DNA.ng.ul"), measure.vars=as.character(1:236), variable.name="taxon", value.name="rel.abundance")
