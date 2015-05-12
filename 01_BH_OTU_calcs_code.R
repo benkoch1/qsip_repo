@@ -188,8 +188,8 @@
   sum(as.numeric(OTU.tot.reads)) == sum(data[,7:(dim(data)[2]-1)])
   tot.reads <- sum(as.numeric(OTU.tot.reads))
   OTU.prop.tot.reads <- OTU.tot.reads / tot.reads
-  OTU.tot.reads[OTU.prop.tot.reads <= 0.00005]
-  length(OTU.tot.reads[OTU.prop.tot.reads <= 0.00005])
+  OTU.tot.reads[OTU.prop.tot.reads < 0.00005]
+  length(OTU.tot.reads[OTU.prop.tot.reads < 0.00005])
   
   
   data.melted$copies[data.melted$trt.code == "1_C_16O"]
@@ -197,10 +197,14 @@
   TEST <- data.frame(taxon=names(tapply(data.melted$copies[data.melted$trt.code == "1_C_16O"], data.melted$taxon[data.melted$trt.code == "1_C_16O"], sum)), tot.copies.ul=as.numeric(tapply(data.melted$copies[data.melted$trt.code == "1_C_16O"], data.melted$taxon[data.melted$trt.code == "1_C_16O"], sum)))
   TEST <- TEST[order(TEST$tot.copies.ul, decreasing=TRUE),]
   TEST[1:1000,]
-  plot(x=1:dim(TEST)[1], y=TEST$tot.copies.ul, type="p", ylim=c(0,0.5))
+  plot(x=1:dim(TEST)[1], y=TEST$tot.copies.ul, type="p")
   abline(h=0, col="red")
   
-  kick out all OTUs that don;t show up in all treatments?
+  1. dot he 0.005% level
+  2. kick out all OTUs that don;t show up in all tubes (acrosss all treatments within each week)?
+  3. see what percent of toatl counts removed by doing htis.
+  
+  
   
   
   
