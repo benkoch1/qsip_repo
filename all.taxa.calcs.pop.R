@@ -1,5 +1,5 @@
 
-all.taxa.calcs.pop <- function(X.all, comparisons, M.soil, vars=c("taxon", "copies", "tube", "trt.code", "g.soil"), growth.model="exponential", v.frac=50, copies.cell=6, pgC.cell=0.1, CI=0.90, draws=1000){
+all.taxa.calcs.pop <- function(X.all, comparisons, M.soil, vars=c("taxon", "copies", "tube", "trt.code", "g.soil"), growth.model="exponential", vol=c(100, 50), copies.cell=6, pgC.cell=0.1, CI=0.90, draws=1000){
   #Create an empty data frame for the output:
   info <- data.frame(matrix(nrow=0, ncol=15))
 
@@ -88,7 +88,7 @@ all.taxa.calcs.pop <- function(X.all, comparisons, M.soil, vars=c("taxon", "copi
         for (g in 1:length(levels(factor(T0[,vars[3]])))){
           obs.N$rep[g] <- levels(factor(T0[,vars[3]]))[g]
           obs.N$copies[g] <- T0[T0[,vars[3]]==levels(factor(T0[,vars[3]]))[g], vars[2]]
-          obs.N$tot.copies[g] <- T0[T0[,vars[3]]==levels(factor(T0[,vars[3]]))[g], vars[2]]*v.frac
+          obs.N$tot.copies[g] <- T0[T0[,vars[3]]==levels(factor(T0[,vars[3]]))[g], vars[2]]*vol[1]
           obs.N$g.soil[g] <- M.soil[M.soil[,vars[3]] == levels(factor(T0[,vars[3]]))[g], vars[5]]
         }
         obs.N$rep <- factor(obs.N$rep)
@@ -117,7 +117,7 @@ all.taxa.calcs.pop <- function(X.all, comparisons, M.soil, vars=c("taxon", "copi
         for (g in 1:length(levels(factor(Tt[,vars[3]])))){
           obs.N$rep[g] <- levels(factor(Tt[,vars[3]]))[g]
           obs.N$copies[g] <- Tt[Tt[,vars[3]]==levels(factor(Tt[,vars[3]]))[g], vars[2]]
-          obs.N$tot.copies[g] <- Tt[Tt[,vars[3]]==levels(factor(Tt[,vars[3]]))[g], vars[2]]*v.frac
+          obs.N$tot.copies[g] <- Tt[Tt[,vars[3]]==levels(factor(Tt[,vars[3]]))[g], vars[2]]*vol[2]
           obs.N$g.soil[g] <- M.soil[M.soil[,vars[3]] == levels(factor(Tt[,vars[3]]))[g], vars[5]]
         }
         obs.N$rep <- factor(obs.N$rep)

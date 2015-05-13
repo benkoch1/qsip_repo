@@ -5,7 +5,7 @@
 #
 #     X.all: data frame with data for all taxa and treatments
 #     comparisons: data frame specifying which treatments to compare; must contain these columns: "comparisonID", "iso.compare", "trt.code.1", "trt.code.2", "trt.refs", "days"
-#     M.soil: data frame with mass of soil for each replicate; must contain two columns, one for replicate ID and one for mass of soil
+#     M.soil: data frame with mass of soil for each replicate; must contain two columns, one for replicate ID and one for mass of soil; default is NULL meaning that is M.soil is not provided, only WAD and ape results are returned
 #     vars: vector of variable names for the taxon, x, y, replicate ID, treatment ID, and soil mass columns in the data frames; default is c("taxon", "density.g.ml", "copies", "tube", "trt.code", "g.soil")
 #     growth.model: model to use for calculating growth ("linear" or "exponential"); default is "exponential"
 #     prop.O.from.water: proportion of oxygen atoms in DNA that come from environmental water; default is 0.50
@@ -68,6 +68,7 @@
 #     notes:          requires the functions 'WAD.func', 'boot.TUBE.func', 'diff.wad.calc', 'MW.calc', 'ape.calc', 'r.calc', 'f.calc', & 'comparison.message'
 #                     not implemented yet: include an argument to specify which quantities the user wants calculated e.g., ('wad.diff', 'ape', 'f', 'r', 'all')
 #                     (not all inputs would be needed for certain quantities)
+#                     If M.soil is not provided, then only WAD and ape results are returned; if M.soil is provided then all results (WAD, ape, r, f) are returned
 #                     treatment code names cannot contain spaces
 #                     the reference treatments in the comparisons data frame can be separated by semicolons, commas, or spaces (or a combination of semicolons and spaces or commas and spaces)
 #                     if the comparisons data frame is imported as a csv file, using commas to separate reference treatments may be problematic unless quoting is used (recommend using tab-delimited text files for import)
@@ -77,7 +78,15 @@
 #
 #     Written by Ben Koch & Natasja van Gestel
 
-all.taxa.calcs <- function(X.all, comparisons, M.soil, vars=c("taxon", "density.g.ml", "copies", "tube", "trt.code", "g.soil"), growth.model="exponential", prop.O.from.water=0.50, v.frac=50, copies.cell=6, pgC.cell=0.1, CI=0.90, draws=1000, tailed.test=1){
+all.taxa.calcs <- function(X.all, comparisons, M.soil=NULL, vars=c("taxon", "density.g.ml", "copies", "tube", "trt.code", "g.soil"), growth.model="exponential", prop.O.from.water=0.50, v.frac=50, copies.cell=6, pgC.cell=0.1, CI=0.90, draws=1000, tailed.test=1){
+  #If M.soil is unspecified, then create a sham M.soil data.frame for the sake of doing the calculations, but r and f results will not be included in output:
+  sham <- FALSE
+  if (is.null(M.soil)){
+    sham <- TRUE
+    M.soil <- data.frame(X1=sort(as.numeric(levels(X.all[,vars[4]]))), X2=rep(1, length(sort(as.numeric(levels(X.all[,vars[4]]))))))
+    names(M.soil) <- c(paste(vars[4]), paste(vars[6]))
+  }
+
   #Create an empty data frame for the output:
   info <- data.frame(matrix(nrow=0, ncol=36))
   
@@ -310,13 +319,22 @@ all.taxa.calcs <- function(X.all, comparisons, M.soil, vars=c("taxon", "density.
   write.table(wad2.boots, "qSIP_output/bootstrapped_wad2.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
   write.table(wad.diff.boots, "qSIP_output/bootstrapped_wad_diff.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
   write.table(ape.boots, "qSIP_output/bootstrapped_ape.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
-  write.table(r.boots, "qSIP_output/bootstrapped_r.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
-  write.table(C.flux.boots, "qSIP_output/bootstrapped_C_fluxes.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
+  if (!sham){   #If M.soil was not a sham, then provide this output:
+    write.table(r.boots, "qSIP_output/bootstrapped_r.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
+    write.table(C.flux.boots, "qSIP_output/bootstrapped_C_fluxes.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
+  }
   
   #Convert appropriate variables in 'info' to factors:
   info$taxonID <- factor(info$taxonID)
   info$comparisonID <- factor(info$comparisonID)
   info$trt.code.1 <- factor(info$trt.code.1)
   info$trt.code.2 <- factor(info$trt.code.2)
-  return(info) 
+  if (!sham){   #If M.soil was not a sham, then provide the complete output:
+    return(info)
+  }
+  else {        #If M.soil was a sham, then do not provide the r and f output:
+    cols.to.keep <- names(info)[!(names(info) %in% c("r.obs", "r.boot.mean", "r.boot.median", "r.boot.CI.L", "r.boot.CI.U", "f.obs", "f.boot.mean", "f.boot.median", "f.boot.CI.L", "f.boot.CI.U"))]
+    info <- info[,cols.to.keep]
+    return(info)
+  }
 }
