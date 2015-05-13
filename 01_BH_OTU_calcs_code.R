@@ -140,78 +140,6 @@
   Tcompare
 
 
-#Some examples of how to use the functions:
-  #Create a subset of the data containing only data for taxon 4479946 in tube 2 of treatment '1_C_16O'
-    T4479946T1T2 <- data.melted[data.melted$taxon==4479946 & data.melted$trt.code=="1_C_16O" & data.melted$tube=="2",]
-  #Calculate the weighted average density for taxon 4479946 in tube 2:
-    T4479946T1T2.wad.out <- WAD.func(y=T4479946T1T2$copies, x=T4479946T1T2$density.g.ml)
-    T4479946T1T2.wad.out
-  #Create a subset of the data containing only data for taxon 4479946 in all tubes of treatment '1_C_16O'
-    T4479946T1 <- data.melted[data.melted$taxon==4479946 & data.melted$trt.code=="1_C_16O",]
-  #Calculate the bootstrapped (and observed) weighted average density estimates for taxon 4479946 in treatment '1_C_16O'
-    T4479946T1.boot.out <- boot.WAD.func(X=T4479946T1, vars=c("density.g.ml", "copies", "tube"), CI=0.90, draws=1000)
-    T4479946T1.boot.out
-  #Create a subset of the data containing only data for taxon 4479946 in all tubes of treatment '1_C_18O'
-    T4479946T2 <- data.melted[data.melted$taxon==4479946 & data.melted$trt.code=="1_C_18O",]
-  #Calculate the difference in weighted average density (with bootstrapped estimates of uncertainty) between the '1_C_18O' and '1_C_16O' treatments for taxon 4479946
-    T4479946T1v2.out <- boot.diff.wad(T4479946T1, T4479946T2, vars=c("density.g.ml", "copies", "tube", "trt.code"), CI=0.90, draws=1000, tailed.test=1)
-    T4479946T1v2.out
-  #Create a subset of the data containing only data for taxon 4479946 in all tubes of the 'reference' treatments (i.e., '1_C_16O' & '1_P_12Cplus16O')
-    T4479946ref <- data.melted[data.melted$taxon==4479946 & (data.melted$trt.code=="1_C_16O" | data.melted$trt.code=="1_P_12Cplus16O"),]
-  #Calculate the molecular weight, GC content, and average number of carbon and oxygen atoms per DNA nucleotide for taxon 4479946:
-    T4479946ref.MW.out <- MW.calc(X=T4479946ref, vars=c("density.g.ml", "copies", "tube"))
-    T4479946ref.MW.out
-  #Calculate the excess atom fraction of 18O (with bootstrapped estimates of uncertainty) in the '1_C_18O' vs. the '1_C_16O' treatment for taxon 4479946
-    T4479946T1v2.ape.out <- boot.diff.ape(X.light=T4479946T1, X.heavy=T4479946T2, X.reference=T4479946ref, iso.compare="18O", vars=c("density.g.ml", "copies", "tube", "trt.code"), CI=0.90, draws=1000)
-    T4479946T1v2.ape.out
-  #Calculate the intrinsic rate of increase (r, with bootstrapped estimates of uncertainty) for taxon 4479946 as determined by 18O incorporation
-    T4479946T1v2.r.out <- boot.diff.r(X.light=T4479946T1, X.heavy=T4479946T2, X.reference=T4479946ref, M.soil=Sdat, iso.compare="18O", days=7, vars=c("density.g.ml", "copies", "tube", "trt.code", "g.soil"), growth.model="exponential", prop.O.from.water=0.327, v.frac=50, CI=0.90, draws=1000)
-    T4479946T1v2.r.out
-  #Calculate the bootstrapped (and observed) weighted average density estimates for taxon 4479946 in treatment '1_C_16O' along with the corresponding values for soil mass and total 16S copies from the tubes chosen for each bootstrap sample
-    T4479946T1.tube.out <- boot.TUBE.func(X=T4479946T1, M.soil=Sdat, vars=c("density.g.ml", "copies", "tube", "g.soil"), v.frac=50, CI=0.90, draws=1000)
-    T4479946T1.tube.out
-  #Calculate the flux of carbon into biomass (with bootstrapped estimates of uncertainty) for taxon 4479946 as determined by 18O incorporation
-    T4479946T1v2.f.out <- boot.diff.f(X.light=T4479946T1, X.heavy=T4479946T2, X.reference=T4479946ref, M.soil=Sdat, iso.compare="18O", days=7, vars=c("density.g.ml", "copies", "tube", "trt.code", "g.soil"), growth.model="exponential", prop.O.from.water=0.327, v.frac=50, copies.cell=6, pgC.cell=0.1, CI=0.90, draws=1000)
-    T4479946T1v2.f.out
-  #Note that the 'message' in the output of most of the functions warns if a taxon was not detected in a tube(s) (as was the case for taxon 244331):
-    T244331T1 <- data.melted[data.melted$taxon==244331 & data.melted$trt.code=="1_C_16O",]
-    T244331T1.boot.out <- boot.WAD.func(X=T244331T1, vars=c("density.g.ml", "copies", "tube"), CI=0.90, draws=1000)
-    T244331T1.boot.out
-    T244331T2 <- data.melted[data.melted$taxon==244331 & data.melted$trt.code=="1_C_18O",]
-    T244331T1v2.out <- boot.diff.wad(T244331T1, T244331T2, vars=c("density.g.ml", "copies", "tube", "trt.code"), CI=0.90, draws=1000, tailed.test=1)
-    T244331T1v2.out
-
-
-
-  #For treatment "1_C_16O", look at the sum of copies per ul by taxon over all fractions and tubes (gives an idea of realtive abundance of each OTU in this treatment):
-  # data.melted$copies[data.melted$trt.code == "1_C_16O"]
-  # data.melted$taxon[data.melted$trt.code == "1_C_16O"]
-  TEST <- data.frame(taxon=names(tapply(data.melted$copies[data.melted$trt.code == "1_C_16O"], data.melted$taxon[data.melted$trt.code == "1_C_16O"], sum)), tot.copies.ul=as.numeric(tapply(data.melted$copies[data.melted$trt.code == "1_C_16O"], data.melted$taxon[data.melted$trt.code == "1_C_16O"], sum)))
-  TEST <- TEST[order(TEST$tot.copies.ul, decreasing=TRUE),]
-  plot(x=1:dim(TEST)[1], y=TEST$tot.copies.ul, type="p")
-  abline(h=0, col="red")
-
-  1. do the 0.005% level
-  2. kick out all OTUs that don;t show up in all tubes (acrosss all treatments within each week)?
-  3. see what percent of toatl counts removed by doing htis.
-
-          levels(factor(data.melted$trt.code[data.melted$taxon == "4479946" & data.melted$copies > 0]))
-
-          sort(as.numeric(levels(data.melted$tube)))
-          length(levels(data.melted$tube))
-          levels(factor(data.melted$tube[data.melted$taxon == "4479946" & data.melted$copies > 0]))
-          length(levels(factor(data.melted$tube[data.melted$taxon == "4479946" & data.melted$copies > 0])))
-
-          TEST2 <- data.frame(taxon=character(length(levels(data.melted$taxon))), at.least.35.tubes=logical(length(levels(data.melted$taxon))))
-          for (i in 1:length(levels(data.melted$taxon))){
-            TEST2$taxon[i] <- levels(data.melted$taxon)[i]
-            TEST2$at.least.35.tubes[i] <- length(levels(factor(data.melted$tube[data.melted$taxon == levels(data.melted$taxon)[i] & data.melted$copies > 0]))) >= 35
-            # unique(data.melted$taxon[length(levels(factor(data.melted$tube[data.melted$taxon == levels(data.melted$taxon)[i] & data.melted$copies > 0]))) >= 35])
-          }
-          head(TEST2)
-
-
-
 #Filter the data so that only OTUs with an appropriate level of occurrence and replication among the tubes and treatments of the experiment are retained for further analysis:
   #First back up the complete data frame:
     data.melted.all <- data.melted
@@ -279,6 +207,7 @@
   
     #Subset the data.melted dataframe so that it only contains taxon-fractions for OTUs occurring in at least 34 of the 36 tubes:
       data.melted <- data.melted[data.melted$taxon %in% names(tubes.per.OTU[as.numeric(tubes.per.OTU) >= 34]),]
+      row.names(data.melted) <- 1:dim(data.melted)[1]
         #Re-convert the factor columns to factor:
           data.melted$taxon <- factor(data.melted$taxon)
           data.melted$SampleID <- factor(data.melted$SampleID)
@@ -308,9 +237,64 @@
         sum(data.reads.filtered) / tot.reads
         #~93% of reads are kept using this filtering approach
   
-  
-  
-  
+
+#Some examples of how to use the functions:
+  #Create a subset of the data containing only data for taxon 170339 in tube 2 of treatment '1_C_16O'
+    T170339T1T2 <- data.melted[data.melted$taxon==170339 & data.melted$trt.code=="1_C_16O" & data.melted$tube=="2",]
+  #Calculate the weighted average density for taxon 170339 in tube 2:
+    T170339T1T2.wad.out <- WAD.func(y=T170339T1T2$copies, x=T170339T1T2$density.g.ml)
+    T170339T1T2.wad.out
+  #Create a subset of the data containing only data for taxon 170339 in all tubes of treatment '1_C_16O'
+    T170339T1 <- data.melted[data.melted$taxon==170339 & data.melted$trt.code=="1_C_16O",]
+  #Calculate the bootstrapped (and observed) weighted average density estimates for taxon 170339 in treatment '1_C_16O'
+    T170339T1.boot.out <- boot.WAD.func(X=T170339T1, vars=c("density.g.ml", "copies", "tube"), CI=0.90, draws=1000)
+    T170339T1.boot.out
+  #Create a subset of the data containing only data for taxon 170339 in all tubes of treatment '1_C_18O'
+    T170339T2 <- data.melted[data.melted$taxon==170339 & data.melted$trt.code=="1_C_18O",]
+  #Calculate the difference in weighted average density (with bootstrapped estimates of uncertainty) between the '1_C_18O' and '1_C_16O' treatments for taxon 170339
+    T170339T1v2.out <- boot.diff.wad(T170339T1, T170339T2, vars=c("density.g.ml", "copies", "tube", "trt.code"), CI=0.90, draws=1000, tailed.test=1)
+    T170339T1v2.out
+  #Create a subset of the data containing only data for taxon 170339 in all tubes of the 'reference' treatments (i.e., '1_C_16O' & '1_P_12Cplus16O')
+    T170339ref <- data.melted[data.melted$taxon==170339 & (data.melted$trt.code=="1_C_16O" | data.melted$trt.code=="1_P_12Cplus16O"),]
+  #Calculate the molecular weight, GC content, and average number of carbon and oxygen atoms per DNA nucleotide for taxon 170339:
+    T170339ref.MW.out <- MW.calc(X=T170339ref, vars=c("density.g.ml", "copies", "tube"))
+    T170339ref.MW.out
+  #Calculate the excess atom fraction of 18O (with bootstrapped estimates of uncertainty) in the '1_C_18O' vs. the '1_C_16O' treatment for taxon 170339
+    T170339T1v2.ape.out <- boot.diff.ape(X.light=T170339T1, X.heavy=T170339T2, X.reference=T170339ref, iso.compare="18O", vars=c("density.g.ml", "copies", "tube", "trt.code"), CI=0.90, draws=1000)
+    T170339T1v2.ape.out
+  #Calculate the intrinsic rate of increase (r, with bootstrapped estimates of uncertainty) for taxon 170339 as determined by 18O incorporation
+    T170339T1v2.r.out <- boot.diff.r(X.light=T170339T1, X.heavy=T170339T2, X.reference=T170339ref, M.soil=Sdat, iso.compare="18O", days=7, vars=c("density.g.ml", "copies", "tube", "trt.code", "g.soil"), growth.model="exponential", prop.O.from.water=0.327, v.frac=50, CI=0.90, draws=1000)
+    T170339T1v2.r.out
+  #Calculate the bootstrapped (and observed) weighted average density estimates for taxon 170339 in treatment '1_C_16O' along with the corresponding values for soil mass and total 16S copies from the tubes chosen for each bootstrap sample
+    T170339T1.tube.out <- boot.TUBE.func(X=T170339T1, M.soil=Sdat, vars=c("density.g.ml", "copies", "tube", "g.soil"), v.frac=50, CI=0.90, draws=1000)
+    T170339T1.tube.out
+  #Calculate the flux of carbon into biomass (with bootstrapped estimates of uncertainty) for taxon 170339 as determined by 18O incorporation
+    T170339T1v2.f.out <- boot.diff.f(X.light=T170339T1, X.heavy=T170339T2, X.reference=T170339ref, M.soil=Sdat, iso.compare="18O", days=7, vars=c("density.g.ml", "copies", "tube", "trt.code", "g.soil"), growth.model="exponential", prop.O.from.water=0.327, v.frac=50, copies.cell=6, pgC.cell=0.1, CI=0.90, draws=1000)
+    T170339T1v2.f.out
+  #Note that the 'message' in the output of most of the functions warns if a taxon was not detected in a tube(s) (as was the case for taxon 4335437):
+    T4335437T1 <- data.melted[data.melted$taxon==4335437 & data.melted$trt.code=="1_C_16O",]
+    T4335437T1.boot.out <- boot.WAD.func(X=T4335437T1, vars=c("density.g.ml", "copies", "tube"), CI=0.90, draws=1000)
+    T4335437T1.boot.out
+    T4335437T2 <- data.melted[data.melted$taxon==4335437 & data.melted$trt.code=="1_C_18O",]
+    T4335437T1v2.out <- boot.diff.wad(T4335437T1, T4335437T2, vars=c("density.g.ml", "copies", "tube", "trt.code"), CI=0.90, draws=1000, tailed.test=1)
+    T4335437T1v2.out
+
+
+#First create a small test data set for the all.taxa.calcs function that only has the first 20 OTUs:
+  data.melted.1.20 <- data.melted[data.melted$taxon %in% levels(data.melted$taxon)[1:20],]
+    #Re-convert the factor columns to factor:
+      data.melted.1.20$taxon <- factor(data.melted.1.20$taxon)
+      data.melted.1.20$SampleID <- factor(data.melted.1.20$SampleID)
+      data.melted.1.20$trt.code <- factor(data.melted.1.20$trt.code)
+      data.melted.1.20$tube <- factor(data.melted.1.20$tube)
+      data.melted.1.20$kingdom <- factor(data.melted.1.20$kingdom)
+      data.melted.1.20$phylum <- factor(data.melted.1.20$phylum)
+      data.melted.1.20$class <- factor(data.melted.1.20$class)
+      data.melted.1.20$order <- factor(data.melted.1.20$order)
+      data.melted.1.20$family <- factor(data.melted.1.20$family)
+      data.melted.1.20$genus <- factor(data.melted.1.20$genus)
+      data.melted.1.20$species <- factor(data.melted.1.20$species)
+
 
 #Run all wad.diff, ape, r, & flux calculations for all taxa and all comparisons:
   #NOTES: the reference treatments for the comparisons are restricted to those in the same week of the experiment
@@ -319,9 +303,9 @@
   #       set prop.O.from.water=0.327 according to McHugh et al. unpublished data from E. coli pure cultures incubated with 18O-H2O
   #       rename the bootstrapped output files so that they are not overwritten if 'all.taxa.calcs' is re-run
   set.seed(100)
-  system.time(all.comparisons <- all.taxa.calcs(X.all=data.melted, comparisons=Tcompare, M.soil=Sdat, vars=c("taxon", "density.g.ml", "copies", "tube", "trt.code", "g.soil"), growth.model="exponential", prop.O.from.water=0.327, v.frac=50, copies.cell=6, pgC.cell=0.1, CI=0.90, draws=1000, tailed.test=1))
+  system.time(all.comparisons <- all.taxa.calcs(X.all=data.melted.1.20, comparisons=Tcompare, M.soil=Sdat, vars=c("taxon", "density.g.ml", "copies", "tube", "trt.code", "g.soil"), growth.model="exponential", prop.O.from.water=0.327, v.frac=50, copies.cell=6, pgC.cell=0.1, CI=0.90, draws=1000, tailed.test=1))
   bootstrapped.filenames <- paste("qSIP_output/", c("bootstrapped_wad1.txt", "bootstrapped_wad2.txt", "bootstrapped_wad_diff.txt", "bootstrapped_ape.txt", "bootstrapped_r.txt", "bootstrapped_C_fluxes.txt"), sep="")
-  new.bootstrapped.filenames <- paste("qSIP_output/", "BH_", c("bootstrapped_wad1.txt", "bootstrapped_wad2.txt", "bootstrapped_wad_diff.txt", "bootstrapped_ape.txt", "bootstrapped_r.txt", "bootstrapped_C_fluxes.txt"), sep="")
+  new.bootstrapped.filenames <- paste("qSIP_output/", "BH_OTU_", c("bootstrapped_wad1.txt", "bootstrapped_wad2.txt", "bootstrapped_wad_diff.txt", "bootstrapped_ape.txt", "bootstrapped_r.txt", "bootstrapped_C_fluxes.txt"), sep="")
   file.rename(from=bootstrapped.filenames, to=new.bootstrapped.filenames)
   summary(all.comparisons)
   dim(all.comparisons)
@@ -329,8 +313,8 @@
 
 #Write the results (all.comparisons) to a text file:
   dir.create(path=paste(getwd(), "/qSIP_output", sep=""), showWarnings=FALSE)
-  write.table(all.comparisons, "qSIP_output/BH_all_comparisons.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
+  write.table(all.comparisons, "qSIP_output/BH_OTU_all_comparisons.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
 
 
 #Write the taxa.id dataframe to a text file:
-  write.table(taxa.id, "qSIP_output/BH_taxa_ID.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
+  write.table(taxa.id, "qSIP_output/BH_OTU_taxa_ID.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
