@@ -183,29 +183,130 @@
 
 
 
-  levels(factor(data.melted$trt.code[data.melted$taxon == "4479946" & data.melted$copies > 0]))
-  OTU.tot.reads <- apply(data[,7:(dim(data)[2]-1)], 2, sum)
-  sum(as.numeric(OTU.tot.reads)) == sum(data[,7:(dim(data)[2]-1)])
-  tot.reads <- sum(as.numeric(OTU.tot.reads))
-  OTU.prop.tot.reads <- OTU.tot.reads / tot.reads
-  OTU.tot.reads[OTU.prop.tot.reads < 0.00005]
-  length(OTU.tot.reads[OTU.prop.tot.reads < 0.00005])
-  
-  
-  data.melted$copies[data.melted$trt.code == "1_C_16O"]
-  data.melted$taxon[data.melted$trt.code == "1_C_16O"]
+  #For treatment "1_C_16O", look at the sum of copies per ul by taxon over all fractions and tubes (gives an idea of realtive abundance of each OTU in this treatment):
+  # data.melted$copies[data.melted$trt.code == "1_C_16O"]
+  # data.melted$taxon[data.melted$trt.code == "1_C_16O"]
   TEST <- data.frame(taxon=names(tapply(data.melted$copies[data.melted$trt.code == "1_C_16O"], data.melted$taxon[data.melted$trt.code == "1_C_16O"], sum)), tot.copies.ul=as.numeric(tapply(data.melted$copies[data.melted$trt.code == "1_C_16O"], data.melted$taxon[data.melted$trt.code == "1_C_16O"], sum)))
   TEST <- TEST[order(TEST$tot.copies.ul, decreasing=TRUE),]
-  TEST[1:1000,]
   plot(x=1:dim(TEST)[1], y=TEST$tot.copies.ul, type="p")
   abline(h=0, col="red")
-  
-  1. dot he 0.005% level
+
+  1. do the 0.005% level
   2. kick out all OTUs that don;t show up in all tubes (acrosss all treatments within each week)?
   3. see what percent of toatl counts removed by doing htis.
+
+          levels(factor(data.melted$trt.code[data.melted$taxon == "4479946" & data.melted$copies > 0]))
+
+          sort(as.numeric(levels(data.melted$tube)))
+          length(levels(data.melted$tube))
+          levels(factor(data.melted$tube[data.melted$taxon == "4479946" & data.melted$copies > 0]))
+          length(levels(factor(data.melted$tube[data.melted$taxon == "4479946" & data.melted$copies > 0])))
+
+          TEST2 <- data.frame(taxon=character(length(levels(data.melted$taxon))), at.least.35.tubes=logical(length(levels(data.melted$taxon))))
+          for (i in 1:length(levels(data.melted$taxon))){
+            TEST2$taxon[i] <- levels(data.melted$taxon)[i]
+            TEST2$at.least.35.tubes[i] <- length(levels(factor(data.melted$tube[data.melted$taxon == levels(data.melted$taxon)[i] & data.melted$copies > 0]))) >= 35
+            # unique(data.melted$taxon[length(levels(factor(data.melted$tube[data.melted$taxon == levels(data.melted$taxon)[i] & data.melted$copies > 0]))) >= 35])
+          }
+          head(TEST2)
+
+
+
+#Filter the data so that only OTUs with an appropriate level of occurrence and replication among the tubes and treatments of the experiment are retained for further analysis:
+  #First back up the complete data frame:
+    data.melted.all <- data.melted
+
+  #Examining the 0.005% filtering criterion:
+    #Calculate the number of OTUs that meet the threshold of making up at least 0.005% of total sequence reads (after the singletons and doubletons were removed):
+      OTU.tot.reads <- apply(data[,7:(dim(data)[2]-1)], 2, sum)
+      sum(as.numeric(OTU.tot.reads)) == sum(data[,7:(dim(data)[2]-1)])
+      tot.reads <- sum(as.numeric(OTU.tot.reads))
+      OTU.prop.tot.reads <- OTU.tot.reads / tot.reads
+      # OTU.tot.reads[OTU.prop.tot.reads < 0.00005]
+      length(OTU.tot.reads[OTU.prop.tot.reads < 0.00005])
+      length(OTU.tot.reads[OTU.prop.tot.reads >= 0.00005])    
+    
+    #For comparison, the total number of OTUs (after the singletons and doubletons were removed) was:
+      length(levels(data.melted.all$taxon))
+    
+    #Calculate the number (and proportion) of sequence reads excluded (after the exclusion of singletons & doubletons) when 
+      #the threshold for inclusion of an OTU is set at at least 0.005% of total reads across all reps and treatments: 
+      sum(OTU.tot.reads[OTU.prop.tot.reads < 0.00005])
+      sum(OTU.tot.reads[OTU.prop.tot.reads < 0.00005]) / tot.reads
+      #it is only ~6% of reads excluded using the 0.00005 threshold level
   
   
+  #An alternative, and perhaps preferred filtering method is to keep only those OTUs that occurred in all (or nearly all) tubes of the experiment:
+    #Subset the melted data to grab only those taxon-fractions with copies present:
+      data.melted.occurrences <- data.melted[data.melted$copies > 0,]
+        #Convert the factor columns to factor:
+          data.melted.occurrences$taxon <- factor(data.melted.occurrences$taxon)
+          data.melted.occurrences$SampleID <- factor(data.melted.occurrences$SampleID)
+          data.melted.occurrences$trt.code <- factor(data.melted.occurrences$trt.code)
+          data.melted.occurrences$tube <- factor(data.melted.occurrences$tube)
+          data.melted.occurrences$kingdom <- factor(data.melted.occurrences$kingdom)
+          data.melted.occurrences$phylum <- factor(data.melted.occurrences$phylum)
+          data.melted.occurrences$class <- factor(data.melted.occurrences$class)
+          data.melted.occurrences$order <- factor(data.melted.occurrences$order)
+          data.melted.occurrences$family <- factor(data.melted.occurrences$family)
+          data.melted.occurrences$genus <- factor(data.melted.occurrences$genus)
+          data.melted.occurrences$species <- factor(data.melted.occurrences$species)
+      dim(data.melted)
+      dim(data.melted.occurrences)
   
+    #Create a function to pass to tapply for calculating the number of unique tubes having copies for each taxon (OTU):
+      length.unique <- function(X){
+        length(unique(X))
+      }
+  
+    #Calculate the number of unique tubes with copies present for each taxon (OTU):
+      tubes.per.OTU <- tapply(data.melted.occurrences$tube, data.melted.occurrences$taxon, length.unique)
+      tubes.per.OTU <- sort(tubes.per.OTU)
+  
+    #Keep only those OTUs that occur in at least 34 of the 36 tubes of the experiment:
+      dev.off()
+      dev.new(width=3.5, height=7)
+      par(mfrow=c(2,1))
+      hist(tubes.per.OTU, main="")
+      abline(v=33.5, col="red")
+      plot(x=1:length(tubes.per.OTU), y=as.numeric(tubes.per.OTU), type="l")
+      abline(h=33.5, col="red")
+      par(mfrow=c(1,1))
+      # tubes.per.OTU[as.numeric(tubes.per.OTU) >= 34]
+      length(tubes.per.OTU[as.numeric(tubes.per.OTU) >= 34])
+  
+      dev.off()
+  
+    #Subset the data.melted dataframe so that it only contains taxon-fractions for OTUs occurring in at least 34 of the 36 tubes:
+      data.melted <- data.melted[data.melted$taxon %in% names(tubes.per.OTU[as.numeric(tubes.per.OTU) >= 34]),]
+        #Re-convert the factor columns to factor:
+          data.melted$taxon <- factor(data.melted$taxon)
+          data.melted$SampleID <- factor(data.melted$SampleID)
+          data.melted$trt.code <- factor(data.melted$trt.code)
+          data.melted$tube <- factor(data.melted$tube)
+          data.melted$kingdom <- factor(data.melted$kingdom)
+          data.melted$phylum <- factor(data.melted$phylum)
+          data.melted$class <- factor(data.melted$class)
+          data.melted$order <- factor(data.melted$order)
+          data.melted$family <- factor(data.melted$family)
+          data.melted$genus <- factor(data.melted$genus)
+          data.melted$species <- factor(data.melted$species)
+      dim(data.melted.all)
+      dim(data.melted)
+      
+    #Calculate the number (and proportion) of sequence reads excluded (after the exclusion of singletons & doubletons) when 
+      #the threshold for inclusion of an OTU is set such that it must occur in at least 34 of the 36 tubes of the experiment: 
+      data.reads.filtered <- data[, names(data)[names(data) %in% levels(data.melted$taxon)]]
+      sum(data.reads.filtered)
+      tot.reads
+      #Excluded reads:
+        tot.reads - sum(data.reads.filtered)
+        (tot.reads - sum(data.reads.filtered)) / tot.reads
+        #it is only ~6% of reads excluded using this filtering approach
+      #Included reads:
+        sum(data.reads.filtered)
+        sum(data.reads.filtered) / tot.reads
+        #~93% of reads are kept using this filtering approach
   
   
   
