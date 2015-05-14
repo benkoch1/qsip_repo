@@ -118,13 +118,6 @@
     row.names(data.rel) <- 1:dim(data.rel)[1]
     dim(data.rel)
 
-  #Pull out soil extraction data to get the mass of soil for each tube:
-    Sdat <- data.frame(tube=numeric(length(levels(ncopies$tube))), g.soil=numeric(length(levels(ncopies$tube))))
-    tapply(ncopies$g.soil.extracted, ncopies$tube, unique)
-    Sdat$tube <- as.numeric(names(tapply(ncopies$g.soil.extracted, ncopies$tube, unique)))
-    Sdat$g.soil <- as.numeric(tapply(ncopies$g.soil.extracted, ncopies$tube, unique))
-    Sdat <- Sdat[order(Sdat$tube),]
-
   #Melt data into long format by tube, trt.code, DNA conc, density and copy number;
   #Do this for ncopies and for relative abundance. Merge these to into 1 masterfile: data.melted
     ncopies.melted <- melt(ncopies, id=c("tube","SampleID", "trt.code", "DNA.ng.ul", "density.g.ml", "copy.number"), measure.vars=names(ncopies)[8:dim(ncopies)[2]], variable.name="taxon", value.name="copies")
@@ -136,8 +129,12 @@
     data.melted <- data.melted[order(data.melted$taxon, data.melted$SampleID),]
 
 
-#Import soil extraction data & calculate mass of soil in each tube:
-  #Soil data taxen from 'g.soil.extracted' above
+#Import soil extraction data & calculate mass of soil representative of each tube:
+  #(Use this calculation instead of using the mass of soil extracted ('g.soil.extracted') in the qSIP data)
+  Sdat <- read.table(paste(data.path, "/BH_SoilExtractionData.txt", sep=""), header=TRUE, sep="\t")
+  Sdat$tube <- factor(Sdat$tube)
+  Sdat$g.soil <- Sdat$ug.DNA.added.to.tube / Sdat$ug.DNA.g.soil
+  summary(Sdat)
 
 
 #Import data frame containing the treatment comparisons to perform:
