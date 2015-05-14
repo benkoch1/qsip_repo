@@ -19,23 +19,23 @@ If you have questions, get mysterious error messages, don't believe your results
 
 Instructions for analyzing data unsing this qSIP package:
 
-1) These instructions describe how to run the script '01_BH_OTU_calcs_code.R', which performs basic qSIP calculations on Becky & Bruce's dual-isotope soil incubation data.  That data is in the "Mac/qSIP_EAF_release/qSIP_data" directory.
+1) These instructions describe how to run the script '01_BH_OTU_calcs_code.R', which performs basic qSIP calculations on Becky & Bruce's dual-isotope soil incubation data.  That data is in the "qSIP_EAF_release/qSIP_data" directory.
 
 2) Create and name a working directory somewhere on the computer.  This folder will contain your analysis script and all output.
 
-3) Find the directory containing the qSIP package; this should be: "Mac/qSIP_EAF_release"
+3) Find the directory containing the qSIP package; this should be: "qSIP_EAF_release" in the root directory "Mac"
 
 4) Copy the file '01_BH_OTU_calcs_code.R' from this directory into your own working directory created above (you can rename the file if you like).
 
 5) Open your copy of the script and set the correct working directory and the correct paths to the qSIP package and input data.
 		i.e., change 'setwd("/Users/bk/Research/Projects/SIP_Modeling/qSIP")' to 'setwd(path/to/my/local/working/directory/created/above)'
-					and change 'func.path <- "/Users/bk/Research/Projects/SIP_Modeling/qSIP/qSIP_repo"' to 'func.path <- "Mac/qSIP_EAF_release"'
-					and change 'data.path <- "/Users/bk/Research/Projects/SIP_Modeling/qSIP/qSIP_data"' to 'func.path <- "Mac/qSIP_EAF_release/qSIP_data"' (or wherever your input data is located)
+					and change 'func.path <- "/Users/bk/Research/Projects/SIP_Modeling/qSIP/qSIP_repo"' to 'func.path <- "qSIP_EAF_release"'
+					and change 'data.path <- "/Users/bk/Research/Projects/SIP_Modeling/qSIP/qSIP_data"' to 'func.path <- "qSIP_EAF_release/qSIP_data"' (or wherever your input data is located)
 
 6) Open R.  If you haven't yet installed the "reshape2" package, do so now (once you do this you won't have to do it again).
 		To install the package, type the following into R and follow the on-screen instructions: "install.packages("reshape2", dependencies=T)"
 
-7) Run the entire script in R (i.e., Select all, copy, and paste into an open R console. Or use your favorite IDE/GUI/editor, like RStudio).
+7) Run the entire script in R (i.e., Select all, copy, paste into an open R console, and press enter. Or use your favorite IDE/GUI/editor, like RStudio).
 
 8) Note: the OTU-level data may take several hours to run on the lab machine.  To run a shorter, 'example' dataset that only takes a few minutes, follow the instructions near the end of the script to run the calculations on the 'data.melted.1.20' data frame.
 
