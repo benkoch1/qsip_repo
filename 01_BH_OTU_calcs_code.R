@@ -2,35 +2,40 @@
 
 
 #Set working directory and load libraries & scripts:
-  setwd("/Users/bk/Research/Projects/SIP_Modeling/qSIP")
+  #Set working directory:
+    setwd("/Users/bk/Research/Projects/SIP_Modeling/qSIP")
+  #Set path for the qSIP functions:
+    func.path <- "/Users/bk/Research/Projects/SIP_Modeling/qSIP/qSIP_repo"
+  #Set path for the qSIP input data:
+    data.path <- "/Users/bk/Research/Projects/SIP_Modeling/qSIP/qSIP_data"
   library(reshape2)
-  source("qSIP_repo/WAD.func.R")   #WAD.func
-  source("qSIP_repo/fit.norm.func.R")   #fit.norm.func
-  source("qSIP_repo/boot.WAD.func.R")    #boot.WAD.func
-  source("qSIP_repo/diff.wad.calc.R")    #diff.wad.calc
-  source("qSIP_repo/boot.diff.wad.R")   #boot.diff.wad
-  source("qSIP_repo/MW.calc.R")   #MW.calc
-  source("qSIP_repo/MW.calc.Schildkraut.R")   #MW.calc.Schildkraut
-  source("qSIP_repo/comparison.message.R")    #comparison.message
-  source("qSIP_repo/ape.calc.R")    #ape.calc
-  source("qSIP_repo/boot.diff.ape.R")    #boot.diff.ape
-  source("qSIP_repo/r.calc.R")   #r.calc
-  source("qSIP_repo/boot.diff.r.R")   #boot.diff.r
-  source("qSIP_repo/boot.TUBE.func.R")    #boot.TUBE.func
-  source("qSIP_repo/f.calc.R")   #f.calc
-  source("qSIP_repo/boot.diff.f.R")   #boot.diff.f
-  source("qSIP_repo/all.taxa.calcs.R")   #all.taxa.calcs
+  source(paste(func.path, "/WAD.func.R", sep=""))   #WAD.func
+  source(paste(func.path, "/fit.norm.func.R", sep=""))   #fit.norm.func
+  source(paste(func.path, "/boot.WAD.func.R", sep=""))    #boot.WAD.func
+  source(paste(func.path, "/diff.wad.calc.R", sep=""))    #diff.wad.calc
+  source(paste(func.path, "/boot.diff.wad.R", sep=""))   #boot.diff.wad
+  source(paste(func.path, "/MW.calc.R", sep=""))   #MW.calc
+  source(paste(func.path, "/MW.calc.Schildkraut.R", sep=""))   #MW.calc.Schildkraut
+  source(paste(func.path, "/comparison.message.R", sep=""))    #comparison.message
+  source(paste(func.path, "/ape.calc.R", sep=""))    #ape.calc
+  source(paste(func.path, "/boot.diff.ape.R", sep=""))    #boot.diff.ape
+  source(paste(func.path, "/r.calc.R", sep=""))   #r.calc
+  source(paste(func.path, "/boot.diff.r.R", sep=""))   #boot.diff.r
+  source(paste(func.path, "/boot.TUBE.func.R", sep=""))    #boot.TUBE.func
+  source(paste(func.path, "/f.calc.R", sep=""))   #f.calc
+  source(paste(func.path, "/boot.diff.f.R", sep=""))   #boot.diff.f
+  source(paste(func.path, "/all.taxa.calcs.R", sep=""))   #all.taxa.calcs
 
 
 #Import raw data & taxomic information and format raw data for analysis:
   #Read in taxonomic information (currently represented as long column names in the raw data file)
-    taxa.id <- read.table("qSIP_data/BH_OTU_taxa_id.txt", header=T, sep="\t", stringsAsFactors=T, na.strings="")
+    taxa.id <- read.table(paste(data.path, "/BH_OTU_taxa_id.txt", sep=""), header=T, sep="\t", stringsAsFactors=T, na.strings="")
   #The OTU number serves as a unique identifier code for each taxon to the "taxa.id" data frame:
     
   #Read in raw data (skip header)
   #NOTE: this data is still in units of copies, not relative abundance
   #NOTE: treatment code names cannot contain spaces
-    data <- read.table("qSIP_data/BH_OTU_qSIP_data.txt", header=F, sep="\t", stringsAsFactors=T)
+    data <- read.table(paste(data.path, "/BH_OTU_qSIP_data.txt", sep=""), header=F, sep="\t", stringsAsFactors=T)
   #Name columns; columns 7 and up are given the unique OTU identifier code for taxon to match that in the "taxa.id" data frame
   # (OTUs in the original data frame are in the same order as those in the imported taxa.id data frame)
     names(data)[1:6] <- c("SampleID", "trt.code", "DNA.ng.ul", "density.g.ml", "copy.number", "g.soil.extracted")
@@ -47,6 +52,7 @@
     data.rel$sum.abundance <- rowSums(data.rel[,7:ncol(data.rel)])
 
   #Do not correct the proportional abundances of all taxa by scaling by their sum because all OTUs are included and they already sum to 1
+  #NOTE: becasue singletons & doubletons were filtered out prior to calculating relative abundance, the relative abundances for the remaining OTUs may be overestimated
     data.rel$sum.abundance[data.rel$sum.abundance != 1]
 
   #Calculate number of copies per uL, based on relative abundance and total number of copies per uL
@@ -135,7 +141,7 @@
 
 
 #Import data frame containing the treatment comparisons to perform:
-  Tcompare <- read.table("qSIP_data/BH_TreatmentComparisons1.txt", header=TRUE, sep="\t", colClasses=c("numeric","factor","factor","factor","character","numeric","character"))
+  Tcompare <- read.table(paste(data.path, "/BH_TreatmentComparisons1.txt", sep=""), header=TRUE, sep="\t", colClasses=c("numeric","factor","factor","factor","character","numeric","character"))
   summary(Tcompare)
   Tcompare
 
@@ -262,15 +268,9 @@
   #Calculate the excess atom fraction of 18O (with bootstrapped estimates of uncertainty) in the '1_C_18O' vs. the '1_C_16O' treatment for taxon 170339
     T170339T1v2.ape.out <- boot.diff.ape(X.light=T170339T1, X.heavy=T170339T2, X.reference=T170339ref, iso.compare="18O", vars=c("density.g.ml", "copies", "tube", "trt.code"), CI=0.90, draws=1000)
     T170339T1v2.ape.out
-  #Calculate the intrinsic rate of increase (r, with bootstrapped estimates of uncertainty) for taxon 170339 as determined by 18O incorporation
-    T170339T1v2.r.out <- boot.diff.r(X.light=T170339T1, X.heavy=T170339T2, X.reference=T170339ref, M.soil=Sdat, iso.compare="18O", days=7, vars=c("density.g.ml", "copies", "tube", "trt.code", "g.soil"), growth.model="exponential", prop.O.from.water=0.327, v.frac=50, CI=0.90, draws=1000)
-    T170339T1v2.r.out
   #Calculate the bootstrapped (and observed) weighted average density estimates for taxon 170339 in treatment '1_C_16O' along with the corresponding values for soil mass and total 16S copies from the tubes chosen for each bootstrap sample
     T170339T1.tube.out <- boot.TUBE.func(X=T170339T1, M.soil=Sdat, vars=c("density.g.ml", "copies", "tube", "g.soil"), v.frac=50, CI=0.90, draws=1000)
     T170339T1.tube.out
-  #Calculate the flux of carbon into biomass (with bootstrapped estimates of uncertainty) for taxon 170339 as determined by 18O incorporation
-    T170339T1v2.f.out <- boot.diff.f(X.light=T170339T1, X.heavy=T170339T2, X.reference=T170339ref, M.soil=Sdat, iso.compare="18O", days=7, vars=c("density.g.ml", "copies", "tube", "trt.code", "g.soil"), growth.model="exponential", prop.O.from.water=0.327, v.frac=50, copies.cell=6, pgC.cell=0.1, CI=0.90, draws=1000)
-    T170339T1v2.f.out
   #Note that the 'message' in the output of most of the functions warns if a taxon was not detected in a tube(s) (as was the case for taxon 4335437):
     T4335437T1 <- data.melted[data.melted$taxon==4335437 & data.melted$trt.code=="1_C_16O",]
     T4335437T1.boot.out <- boot.WAD.func(X=T4335437T1, vars=c("density.g.ml", "copies", "tube"), CI=0.90, draws=1000)
@@ -296,6 +296,9 @@
       data.melted.1.20$species <- factor(data.melted.1.20$species)
 
 
+#To run the all.taxa.calcs function on the small test data set created above, replace 'data.melted' with 'data.melted.1.20' below:
+
+
 #Run all wad.diff, ape, r, & flux calculations for all taxa and all comparisons:
   #NOTES: r and f quantities are not returned when M.soil is unspecified
   #       the reference treatments for the comparisons are restricted to those in the same week of the experiment
@@ -304,7 +307,7 @@
   #       set prop.O.from.water=0.327 according to McHugh et al. unpublished data from E. coli pure cultures incubated with 18O-H2O
   #       rename the bootstrapped output files so that they are not overwritten if 'all.taxa.calcs' is re-run
   set.seed(100)
-  system.time(all.comparisons <- all.taxa.calcs(X.all=data.melted.1.20, comparisons=Tcompare, vars=c("taxon", "density.g.ml", "copies", "tube", "trt.code", "g.soil"), growth.model="exponential", prop.O.from.water=0.327, v.frac=50, copies.cell=6, pgC.cell=0.1, CI=0.90, draws=1000, tailed.test=1))
+  system.time(all.comparisons <- all.taxa.calcs(X.all=data.melted, comparisons=Tcompare, vars=c("taxon", "density.g.ml", "copies", "tube", "trt.code", "g.soil"), growth.model="exponential", v.frac=50, CI=0.90, draws=1000, tailed.test=1))
   bootstrapped.filenames <- paste("qSIP_output/", c("bootstrapped_wad1.txt", "bootstrapped_wad2.txt", "bootstrapped_wad_diff.txt", "bootstrapped_ape.txt", "bootstrapped_r.txt", "bootstrapped_C_fluxes.txt"), sep="")
   new.bootstrapped.filenames <- paste("qSIP_output/", "BH_OTU_", c("bootstrapped_wad1.txt", "bootstrapped_wad2.txt", "bootstrapped_wad_diff.txt", "bootstrapped_ape.txt", "bootstrapped_r.txt", "bootstrapped_C_fluxes.txt"), sep="")
   file.rename(from=bootstrapped.filenames, to=new.bootstrapped.filenames)
