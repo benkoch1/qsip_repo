@@ -148,13 +148,13 @@
 
 
 
-#Isolate soil extraction data & calculate mass of soil in each tube:
+#Isolate soil extraction data & calculate mass of soil represented by the DNA in each tube:
   Sdat <- read.table("qSIP_data/TM_SoilExtractionData.txt", header=TRUE, sep="\t")
   #Assign tube numbers in same way as was done above for full data set:
   tube.key <- gsub(pattern="(.*)\\-(\\d+)", replacement="\\2\\.\\1", x=Sdat$sample, perl=TRUE)
   Sdat$tube <- as.numeric(factor(tube.key))
-  Sdat$g.soil.check <- Sdat$total.ng.DNA / Sdat$ng.DNA.g.soil
-  Sdat$g.soil - Sdat$g.soil.check
+  Sdat$g.soil <- (Sdat$mean.qubit.ng.ul * Sdat$ul.used.to.make.800.ng) * (1/Sdat$total.ng.DNA) * (Sdat$g.soil.extracted)
+  Sdat$g.soil - Sdat$g.soil.tube
   summary(Sdat)
   Sdat
 
