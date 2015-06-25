@@ -38,7 +38,37 @@
     taxa.names <- taxa.names.raw <- names(data)[12:ncol(data)]
   #Rename taxa columns; columns 12 and up are given a unique identifier code for taxon to match that in the to-be-created "taxa.id" data frame
     names(data)[12:ncol(data)] <- seq(1,ncol(data)-11)
-    
+
+  #Identify & exclude outlier density fractions that should be excluded because water mixed in with the CsCl at the light (top) end:
+    par(mfrow=c(3,2))
+    for (i in 1:length(levels(factor(as.character(data$rep))))){
+      plot(x=data$density.g.ml[data$tmt == "16O" & data$rep == i], y=data$DNA.ng.ul[data$tmt == "16O" & data$rep == i], pch=21, bg="blue", col="black", xlab="density (g/ml)", ylab="[DNA] (ng/ul)", main=paste("rep ", i, sep=""))
+      points(x=data$density.g.ml[data$tmt == "18O" & data$rep == i], y=data$DNA.ng.ul[data$tmt == "18O" & data$rep == i], pch=21, bg="red", col="black", cex=0.6)
+      abline(v=1.65) 
+    }
+    par(mfrow=c(1,1))
+    #View on a shorter axis as DNA concentration:
+      par(mfrow=c(3,2))
+      for (i in 1:length(levels(factor(as.character(data$rep))))){
+        plot(x=data$density.g.ml[data$tmt == "16O" & data$rep == i], y=data$DNA.ng.ul[data$tmt == "16O" & data$rep == i], pch=21, bg="blue", col="black", xlim=c(1.575, max(data$density.g.ml, na.rm=TRUE)), xlab="density (g/ml)", ylab="[DNA] (ng/ul)", main=paste("rep ", i, sep=""))
+        points(x=data$density.g.ml[data$tmt == "18O" & data$rep == i], y=data$DNA.ng.ul[data$tmt == "18O" & data$rep == i], pch=21, bg="red", col="black", cex=0.6)
+        abline(v=1.65) 
+      }
+      par(mfrow=c(1,1))
+    #View on a shorter axis as number of 16S copies:
+      par(mfrow=c(3,2))
+      for (i in 1:length(levels(factor(as.character(data$rep))))){
+        plot(x=data$density.g.ml[data$tmt == "16O" & data$rep == i], y=data$qPCR.16S.copies.ul[data$tmt == "16O" & data$rep == i], pch=21, bg="blue", col="black", xlim=c(1.575, max(data$density.g.ml, na.rm=TRUE)), xlab="density (g/ml)", ylab="copies/ul", main=paste("rep ", i, sep=""))
+        points(x=data$density.g.ml[data$tmt == "18O" & data$rep == i], y=data$qPCR.16S.copies.ul[data$tmt == "18O" & data$rep == i], pch=21, bg="red", col="black", cex=0.6)
+        abline(v=1.65) 
+      }
+      par(mfrow=c(1,1))
+
+      graphics.off()
+
+    #Exclude fractions that are less than 1.65 g/ml:
+      data <- data[data$density.g.ml >= 1.65,]
+
   #Add a column for the sum of proportional abundance of all taxa by fraction
     data$sum.abundance <- rowSums(data[,12:ncol(data)])
 
@@ -137,6 +167,7 @@
     #For all tubes except 9 & 15 (18O-rep3 & 18O-rep5), there is less than 3% of total DNA in fractions that lack 16S data, indicating that for these tubes, the sum of 16S copies across all fractions should adequately represent tube-level 16S abundances
     #Tube 9 (18O-rep3) has 10% of total DNA in missing 16D fractions
     #Tube 15 (18O-rep5) has 24% of total DNA in missing 16D fractions
+    #(Note that tubes 1,4,7,10,13 are the Time0 treatments and lack 16S copy data only because individual fractions were not sequenced)
 
 
 
@@ -243,7 +274,7 @@
 
   #Keep only those taxa that occurred in all (or nearly all) tubes of the experiment:
     #Because two tubes of the 18O treatment were already removed from analysis, do the filtering like this (2 STEPS):
-    #To reamin in the analysis, a taxon must occur in all three remainign 18O tubes.
+    #To reamin in the analysis, a taxon must occur in all three remaining 18O tubes.
     #That taxon must also occur in at least 8 of the 10 remaining tubes from the 16O and Time zero treatment.
   
     #First, we'll determine which taxa meet those criteria, using the 'ncopies.tube.melted' data frame, 
@@ -410,7 +441,7 @@
       levels(data.melted.all$taxon)[!is.element(levels(data.melted.all$taxon), levels(data.melted$taxon))]
     
 
-    #Calculate the proportion of sequence reads excluded (after any filtering that was done in qiime) when the threshold 
+    #Calculate the proportion of sequence reads excluded (after any filtering that was done in qiime & after exclusion of outlier density fractions) when the threshold 
       # for inclusion of a taxon is set such that it must occur according to the criteria above:
       #First, calculate the sum of all relative abundances of all taxa prior to filtering:
         #Do this for the 16O and 18O data (but remember to exclude tubes 9 & 15 (18O-rep3 & 18O-rep5)):
@@ -437,7 +468,7 @@
         (ALL.tot.rel.abundance - (sum(data.rel.abundance.filtered, na.rm=TRUE) + sum(data.T0.rel.abundance.filtered, na.rm=TRUE))) / ALL.tot.rel.abundance
       #Included reads are Y proportion of total reads:
         (sum(data.rel.abundance.filtered, na.rm=TRUE) + sum(data.T0.rel.abundance.filtered, na.rm=TRUE)) / ALL.tot.rel.abundance
-        #~99% of reads are kept using this filtering approach (after any filtering that was done in qiime)
+        #~99% of reads are kept using this filtering approach (after any filtering that was done in qiime & after exclusion of outlier density fractions)
   #}
 
 
@@ -487,15 +518,15 @@
   #Calculate the flux of carbon into biomass (with bootstrapped estimates of uncertainty) for taxon 104 as determined by 18O incorporation
     T104T1v2.f.out <- boot.diff.f(X.light=T104T1, X.heavy=T104T2, X.reference=T104ref, M.soil=Sdat, iso.compare="18O", days=10, vars=c("density.g.ml", "copies", "tube", "tmt", "g.soil"), growth.model="exponential", prop.O.from.water=0.327, v.frac=50, copies.cell=6, pgC.cell=0.1, CI=0.90, draws=1000)
     T104T1v2.f.out
-  #Note that the 'message' in the output of most of the functions warns if a taxon was not detected in a tube(s) (as was the case for taxon 351):
-    T351T1 <- data.melted[data.melted$taxon==351 & data.melted$tmt=="16O",]
-    T351T1.boot.out <- boot.WAD.func(X=T351T1, vars=c("density.g.ml", "copies", "tube"), CI=0.90, draws=1000)
-    T351T1.boot.out
-    T351T2 <- data.melted[data.melted$taxon==351 & data.melted$tmt=="18O",]
-    T351T2.boot.out <- boot.WAD.func(X=T351T2, vars=c("density.g.ml", "copies", "tube"), CI=0.90, draws=1000)
-    T351T2.boot.out
-    T351T1v2.out <- boot.diff.wad(T351T1, T351T2, vars=c("density.g.ml", "copies", "tube", "tmt"), CI=0.90, draws=1000, tailed.test=1)
-    T351T1v2.out
+  #Note that the 'message' in the output of most of the functions warns if a taxon was not detected in a tube(s) (as was the case for taxon 341):
+    T341T1 <- data.melted[data.melted$taxon==341 & data.melted$tmt=="16O",]
+    T341T1.boot.out <- boot.WAD.func(X=T341T1, vars=c("density.g.ml", "copies", "tube"), CI=0.90, draws=1000)
+    T341T1.boot.out
+    T341T2 <- data.melted[data.melted$taxon==341 & data.melted$tmt=="18O",]
+    T341T2.boot.out <- boot.WAD.func(X=T341T2, vars=c("density.g.ml", "copies", "tube"), CI=0.90, draws=1000)
+    T341T2.boot.out
+    T341T1v2.out <- boot.diff.wad(T341T1, T341T2, vars=c("density.g.ml", "copies", "tube", "tmt"), CI=0.90, draws=1000, tailed.test=1)
+    T341T1v2.out
 
 
 #Run all wad.diff, ape, r, & flux calculations for all taxa and all comparisons:
