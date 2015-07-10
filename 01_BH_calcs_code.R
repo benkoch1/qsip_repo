@@ -22,17 +22,108 @@
   source("qSIP_repo/all.taxa.calcs.R")   #all.taxa.calcs
 
 
-#Import raw data & taxomic information and format raw data for analysis:
-  #Read in taxonomic information (currently represented as long column names in the raw data file)
-    taxa.id <- read.table("qSIP_data/BH_taxa_id.txt", header=T, sep="\t", stringsAsFactors=T, na.strings="")
-  #Add a unique identifier code for each taxon to the "taxa.id" data frame:
-    taxa.id <- data.frame(taxon=seq(1, nrow(taxa.id)), taxa.id)
+#Import raw data & format raw data for analysis:
+  #Read in taxonomic information:
+    taxa.id <- read.table("qSIP_data/BH_taxa_id_full.txt", header=T, sep="\t", stringsAsFactors=T, na.strings="")
+
+  #Read in raw uclust sequencing and taxonomy output from Greg Caporaso & format it properly (separate taxonomy/names and data steps):
+    Gdata1 <- read.table("qSIP_data/BH_table_mc4049_sorted_L6_sorted_and_filled.txt", header=T, sep="\t", stringsAsFactors=F)
+    dim(Gdata1)
+    Gdata1 <- t(Gdata1)
+    dim(Gdata1)
+    SampleID <- gsub(pattern="X(.+)", replacement="\\1", x=row.names(Gdata1)[2:dim(Gdata1)[1]], perl=TRUE)
+    column.names <- Gdata1[1,]
+    Gdata2 <- read.table("qSIP_data/BH_table_mc4049_sorted_L6_sorted_and_filled.txt", skip=1, header=F, sep="\t", stringsAsFactors=F)
+    dim(Gdata2)
+    Gdata2 <- t(Gdata2[,2:dim(Gdata2)[2]])
+    dim(Gdata2)
+    Gdata <- Gdata2
+    Gdata <- data.frame(SampleID, Gdata)
+    names(Gdata)[2:dim(Gdata)[2]] <- column.names
+    dim(Gdata)
     
-  #Read in raw data (skip first few lines, including header)
+  #Read in raw data to get the qPCR and tube-level data; taxonomic relative abundances are incorrect in this file (skip first few lines, including header)
   #NOTE: treatment code names cannot contain spaces
     data <- read.table("qSIP_data/BH_Dual_SIP_IRMS_Data.txt", skip=1, header=F, sep="\t", stringsAsFactors=T)
-  #Name columns; columns 6 and up are given a unique identifier code for taxon to match that in the "taxa.id" data frame
+  #Name columns; columns 6 and up are droppped:
+    data <- data[,1:5]
     names(data)[1:5] <- c("SampleID", "trt.code", "DNA.ng.ul", "density.g.ml", "copy.number")
+  
+  #Remove a duplicate sample in Gdata to avoid introducing bias in calculating WAD:
+    #according to Becky on Jan 29, 2015: "Looks like 5.20 (119.5.20) was just sequenced twice, but is the same sample, so either can be used"
+    #figure out which one is represented in 'data':
+    Gdata[Gdata$SampleID %in% "5.20",]
+    Gdata[Gdata$SampleID %in% "119.5.20",]
+    data[data$SampleID == "5.2",]
+    #Actually, 119.5.20 is the one that is represented in 'data', so keep that one:
+    dim(Gdata)
+    Gdata <- Gdata[Gdata$SampleID != "5.20",]
+    Gdata$SampleID <- factor(Gdata$SampleID)
+    row.names(Gdata) <- 1:dim(Gdata)[1]
+    dim(Gdata)
+  
+  #Fix SampleID in 'Gdata' to match that in 'data':
+    #Pull out the correct SampleID numbers from the obscure codings:
+      SampleID1 <- Gdata$SampleID
+      SampleID2 <- SampleID3 <- character(length(SampleID1))
+      for (i in 1:length(SampleID1)){
+        if (grepl(pattern="\\d+\\.\\d+\\..+", x=SampleID1[i], perl=TRUE)){
+          temp <- as.numeric(gsub(pattern="(\\d+)\\.\\d+\\..+", replacement="\\1", x=SampleID1[i], perl=TRUE))
+          if (temp > 36){
+            SampleID2[i] <- gsub(pattern="\\d+\\.(\\d+\\..+)", replacement="\\1", x=SampleID1[i], perl=TRUE)
+          }
+          if (temp <= 36){
+            SampleID2[i] <- gsub(pattern="(\\d+\\.)\\d+\\.(.+)", replacement="\\1\\2", x=SampleID1[i], perl=TRUE)
+          }
+        }
+        else {
+          SampleID2[i] <- as.character(SampleID1)[i]
+        }
+      }
+      for (i in 1:length(SampleID2)){
+        if (grepl(pattern="\\d+\\.2\\..+", x=SampleID2[i], perl=TRUE)){
+          SampleID3[i] <- gsub(pattern="(\\d+\\.)2\\.(.+)", replacement="\\1\\2", x=SampleID2[i], perl=TRUE)
+        }
+        else {
+          SampleID3[i] <- as.character(SampleID2)[i]
+        }
+      }
+      for (i in 1:length(SampleID3)){
+        temp1 <- gsub(pattern="(\\d+\\.)\\d+", replacement="\\1", x=SampleID3[i], perl=TRUE)
+        temp2 <- as.numeric(gsub(pattern="\\d+\\.(\\d+)", replacement="\\1", x=SampleID3[i], perl=TRUE))
+        if (!is.na(temp2) & temp2 >= 7 & temp2 < 10){
+          SampleID3[i] <- paste(temp1, "0", temp2, sep="")
+        }
+      }
+      SampleID.new <- data.frame(SampleID1=SampleID1, SampleID2=SampleID2, SampleID3=as.numeric(as.character(SampleID3)), ID3=as.numeric(as.character(SampleID3)))
+      SampleID.new
+
+    Gdata$SampleID <- as.numeric(Gdata$SampleID)
+    Gdata$SampleID <- SampleID.new$ID3
+  
+  #Identify the remaining samples in Gdata that were not represented in data:
+    Gdata$SampleID[!is.element(Gdata$SampleID, data$SampleID)]
+
+  #And limit Gdata to just those samples that were shared with data:
+    Gdata <- Gdata[Gdata$SampleID %in% Gdata$SampleID[is.element(Gdata$SampleID, data$SampleID)],]
+    Gdata$SampleID <- factor(Gdata$SampleID)
+    row.names(Gdata) <- 1:dim(Gdata)[1]
+    dim(Gdata)
+    dim(data)
+  
+  #Combine Gdata and data:
+    Gdata <- Gdata[order(Gdata$SampleID),]
+    data <- data[order(data$SampleID),]
+    Gdata$SampleID == data$SampleID
+    sum(Gdata$SampleID == data$SampleID)
+    data <- data.frame(data, Gdata[,2:dim(Gdata)[2]])
+    names(data)[6:dim(data)[2]] <- names(Gdata)[2:dim(Gdata)[2]]
+  
+  #Save taxon names to math with the dataframe of taxonomic codes and data:
+    taxa.names <- taxa.names.raw <- names(data)[6:ncol(data)]
+    taxa.names == taxa.id$code
+    sum(taxa.names == taxa.id$code)
+    #Rename taxa columns; columns 6 and up are given a unique identifier code for taxon to match that in the to-be-created "taxa.id" data frame
     names(data)[6:ncol(data)] <- seq(1,ncol(data)-5)
     
   #Add a column for the sum of proportional abundance of all taxa by fraction
@@ -78,6 +169,67 @@
   Tcompare
 
 
+#Filtering: keep only those genera that occurred in all tubes of the experiment:
+  #First back up the complete data frame:
+    data.melted.all <- data.melted
+    
+  #Subset the melted data to grab only those taxon-fractions with copies present:
+    data.melted.occurrences <- data.melted[data.melted$copies > 0,]
+      #Convert the factor columns to factor:
+        data.melted.occurrences$taxon <- factor(data.melted.occurrences$taxon)
+        data.melted.occurrences$SampleID <- factor(data.melted.occurrences$SampleID)
+        data.melted.occurrences$trt.code <- factor(data.melted.occurrences$trt.code)
+        data.melted.occurrences$tube <- factor(data.melted.occurrences$tube)
+        data.melted.occurrences$kingdom <- factor(data.melted.occurrences$kingdom)
+        data.melted.occurrences$phylum <- factor(data.melted.occurrences$phylum)
+        data.melted.occurrences$class <- factor(data.melted.occurrences$class)
+        data.melted.occurrences$order <- factor(data.melted.occurrences$order)
+        data.melted.occurrences$family <- factor(data.melted.occurrences$family)
+        data.melted.occurrences$genus <- factor(data.melted.occurrences$genus)
+    dim(data.melted)
+    dim(data.melted.occurrences)
+
+  #Create a function to pass to tapply for calculating the number of unique tubes having copies for each taxon (genus):
+    length.unique <- function(X){
+      length(unique(X))
+    }
+
+  #Calculate the number of unique tubes with copies present for each taxon (genus):
+    tubes.per.genus <- tapply(data.melted.occurrences$tube, data.melted.occurrences$taxon, length.unique)
+    tubes.per.genus <- sort(tubes.per.genus)
+
+  #Keep only those OTUs that occur in all 36 tubes of the experiment:
+    dev.off()
+    dev.new(width=3.5, height=7)
+    par(mfrow=c(2,1))
+    hist(tubes.per.genus, main="")
+    abline(v=35.5, col="red")
+    plot(x=1:length(tubes.per.genus), y=as.numeric(tubes.per.genus), type="l")
+    abline(h=35.5, col="red")
+    par(mfrow=c(1,1))
+    # tubes.per.genus[as.numeric(tubes.per.genus) == 36]
+    length(tubes.per.genus[as.numeric(tubes.per.genus) >= 36])
+
+    dev.off()
+
+  #Subset the data.melted dataframe so that it only contains taxon-fractions for genera occurring in all 36 tubes:
+    data.melted <- data.melted[data.melted$taxon %in% names(tubes.per.genus[as.numeric(tubes.per.genus) == 36]),]
+    row.names(data.melted) <- 1:dim(data.melted)[1]
+      #Re-convert the factor columns to factor:
+        data.melted$taxon <- factor(data.melted$taxon)
+        data.melted$SampleID <- factor(data.melted$SampleID)
+        data.melted$trt.code <- factor(data.melted$trt.code)
+        data.melted$tube <- factor(data.melted$tube)
+        data.melted$kingdom <- factor(data.melted$kingdom)
+        data.melted$phylum <- factor(data.melted$phylum)
+        data.melted$class <- factor(data.melted$class)
+        data.melted$order <- factor(data.melted$order)
+        data.melted$family <- factor(data.melted$family)
+        data.melted$genus <- factor(data.melted$genus)
+    dim(data.melted.all)
+    dim(data.melted)
+    
+
 #Some examples of how to use the functions:
   #Create a subset of the data containing only data for taxon 104 in tube 2 of treatment '1_C_16O'
     T104T1T2 <- data.melted[data.melted$taxon==104 & data.melted$trt.code=="1_C_16O" & data.melted$tube=="2",]
@@ -111,13 +263,7 @@
   #Calculate the flux of carbon into biomass (with bootstrapped estimates of uncertainty) for taxon 104 as determined by 18O incorporation
     T104T1v2.f.out <- boot.diff.f(X.light=T104T1, X.heavy=T104T2, X.reference=T104ref, M.soil=Sdat, iso.compare="18O", days=7, vars=c("density.g.ml", "copies", "tube", "trt.code", "g.soil"), growth.model="exponential", prop.O.from.water=0.327, v.frac=50, copies.cell=6, pgC.cell=0.1, CI=0.90, draws=1000)
     T104T1v2.f.out
-  #Note that the 'message' in the output of most of the functions warns if a taxon was not detected in a tube(s) (as was the case for taxon 74):
-    T74T1 <- data.melted[data.melted$taxon==74 & data.melted$trt.code=="1_C_16O",]
-    T74T1.boot.out <- boot.WAD.func(X=T74T1, vars=c("density.g.ml", "copies", "tube"), CI=0.90, draws=1000)
-    T74T1.boot.out
-    T74T2 <- data.melted[data.melted$taxon==74 & data.melted$trt.code=="1_C_18O",]
-    T74T1v2.out <- boot.diff.wad(T74T1, T74T2, vars=c("density.g.ml", "copies", "tube", "trt.code"), CI=0.90, draws=1000, tailed.test=1)
-    T74T1v2.out
+  #Note that the 'message' in the output of most of the functions warns if a taxon was not detected in a tube(s), however after the filtering step applied above, this is never ther case:
 
 
 #Run all wad.diff, ape, r, & flux calculations for all taxa and all comparisons:
