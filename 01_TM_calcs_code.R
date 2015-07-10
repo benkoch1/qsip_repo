@@ -38,7 +38,37 @@
     taxa.names <- taxa.names.raw <- names(data)[12:ncol(data)]
   #Rename taxa columns; columns 12 and up are given a unique identifier code for taxon to match that in the to-be-created "taxa.id" data frame
     names(data)[12:ncol(data)] <- seq(1,ncol(data)-11)
-    
+
+  #Identify & exclude outlier density fractions that should be excluded because water mixed in with the CsCl at the light (top) end:
+    par(mfrow=c(3,2))
+    for (i in 1:length(levels(factor(as.character(data$rep))))){
+      plot(x=data$density.g.ml[data$tmt == "16O" & data$rep == i], y=data$DNA.ng.ul[data$tmt == "16O" & data$rep == i], pch=21, bg="blue", col="black", xlab="density (g/ml)", ylab="[DNA] (ng/ul)", main=paste("rep ", i, sep=""))
+      points(x=data$density.g.ml[data$tmt == "18O" & data$rep == i], y=data$DNA.ng.ul[data$tmt == "18O" & data$rep == i], pch=21, bg="red", col="black", cex=0.6)
+      abline(v=1.65) 
+    }
+    par(mfrow=c(1,1))
+    #View on a shorter axis as DNA concentration:
+      par(mfrow=c(3,2))
+      for (i in 1:length(levels(factor(as.character(data$rep))))){
+        plot(x=data$density.g.ml[data$tmt == "16O" & data$rep == i], y=data$DNA.ng.ul[data$tmt == "16O" & data$rep == i], pch=21, bg="blue", col="black", xlim=c(1.575, max(data$density.g.ml, na.rm=TRUE)), xlab="density (g/ml)", ylab="[DNA] (ng/ul)", main=paste("rep ", i, sep=""))
+        points(x=data$density.g.ml[data$tmt == "18O" & data$rep == i], y=data$DNA.ng.ul[data$tmt == "18O" & data$rep == i], pch=21, bg="red", col="black", cex=0.6)
+        abline(v=1.65) 
+      }
+      par(mfrow=c(1,1))
+    #View on a shorter axis as number of 16S copies:
+      par(mfrow=c(3,2))
+      for (i in 1:length(levels(factor(as.character(data$rep))))){
+        plot(x=data$density.g.ml[data$tmt == "16O" & data$rep == i], y=data$qPCR.16S.copies.ul[data$tmt == "16O" & data$rep == i], pch=21, bg="blue", col="black", xlim=c(1.575, max(data$density.g.ml, na.rm=TRUE)), xlab="density (g/ml)", ylab="copies/ul", main=paste("rep ", i, sep=""))
+        points(x=data$density.g.ml[data$tmt == "18O" & data$rep == i], y=data$qPCR.16S.copies.ul[data$tmt == "18O" & data$rep == i], pch=21, bg="red", col="black", cex=0.6)
+        abline(v=1.65) 
+      }
+      par(mfrow=c(1,1))
+
+      graphics.off()
+
+    #Exclude fractions that are less than 1.65 g/ml:
+      data <- data[data$density.g.ml >= 1.65,]
+
   #Add a column for the sum of proportional abundance of all taxa by fraction
     data$sum.abundance <- rowSums(data[,12:ncol(data)])
 
@@ -137,6 +167,7 @@
     #For all tubes except 9 & 15 (18O-rep3 & 18O-rep5), there is less than 3% of total DNA in fractions that lack 16S data, indicating that for these tubes, the sum of 16S copies across all fractions should adequately represent tube-level 16S abundances
     #Tube 9 (18O-rep3) has 10% of total DNA in missing 16D fractions
     #Tube 15 (18O-rep5) has 24% of total DNA in missing 16D fractions
+    #(Note that tubes 1,4,7,10,13 are the Time0 treatments and lack 16S copy data only because individual fractions were not sequenced)
 
 
 
@@ -148,13 +179,13 @@
 
 
 
-#Isolate soil extraction data & calculate mass of soil in each tube:
+#Isolate soil extraction data & calculate mass of soil represented by the DNA in each tube:
   Sdat <- read.table("qSIP_data/TM_SoilExtractionData.txt", header=TRUE, sep="\t")
   #Assign tube numbers in same way as was done above for full data set:
   tube.key <- gsub(pattern="(.*)\\-(\\d+)", replacement="\\2\\.\\1", x=Sdat$sample, perl=TRUE)
   Sdat$tube <- as.numeric(factor(tube.key))
-  Sdat$g.soil.check <- Sdat$total.ng.DNA / Sdat$ng.DNA.g.soil
-  Sdat$g.soil - Sdat$g.soil.check
+  Sdat$g.soil <- (Sdat$mean.qubit.ng.ul * Sdat$ul.used.to.make.800.ng) * (1/Sdat$total.ng.DNA) * (Sdat$g.soil.extracted)
+  Sdat$g.soil - Sdat$g.soil.tube
   summary(Sdat)
   Sdat
 
@@ -234,6 +265,214 @@
 
 
 
+#Filter the data so that only taxa with an appropriate level of occurrence and replication among the tubes and treatments of the experiment are retained for further analysis:
+  #{
+  #First back up the complete data frames:
+    data.melted.all <- data.melted
+    ncopies.tube.melted.all <- ncopies.tube.melted
+
+
+  #Keep only those taxa that occurred in all (or nearly all) tubes of the experiment:
+    #Because two tubes of the 18O treatment were already removed from analysis, do the filtering like this (2 STEPS):
+    #To reamin in the analysis, a taxon must occur in all three remaining 18O tubes.
+    #That taxon must also occur in at least 8 of the 10 remaining tubes from the 16O and Time zero treatment.
+  
+    #First, we'll determine which taxa meet those criteria, using the 'ncopies.tube.melted' data frame, 
+    #because it contains tube-level taxon abundances across all treatments (Time 0 included)
+    #then, we'll also keep only those same taxa in the 'data.melted' data frame, which only has data for the two isotope treatments (16O and 18O)
+
+    #EXPLORATORY:
+      #Subset the melted tube-level abundance data into only those taxon-tubes with copies present:
+      ncopies.tube.melted.occurrences <- ncopies.tube.melted[ncopies.tube.melted$copies > 0,]
+          #Convert the factor columns to factor:
+            ncopies.tube.melted.occurrences$taxon <- factor(ncopies.tube.melted.occurrences$taxon)
+            ncopies.tube.melted.occurrences$kingdom <- factor(ncopies.tube.melted.occurrences$kingdom)
+            ncopies.tube.melted.occurrences$phylum <- factor(ncopies.tube.melted.occurrences$phylum)
+            ncopies.tube.melted.occurrences$class <- factor(ncopies.tube.melted.occurrences$class)
+            ncopies.tube.melted.occurrences$order <- factor(ncopies.tube.melted.occurrences$order)
+            ncopies.tube.melted.occurrences$family <- factor(ncopies.tube.melted.occurrences$family)
+            ncopies.tube.melted.occurrences$genus <- factor(ncopies.tube.melted.occurrences$genus)
+        dim(ncopies.tube.melted)
+        dim(ncopies.tube.melted.occurrences)
+
+      #Create a function to pass to tapply for calculating the number of unique tubes having copies for each taxon:
+        length.unique <- function(X){
+          length(unique(X))
+        }
+
+      #Calculate the number of unique tubes with copies present for each taxon:
+        tubes.per.taxon <- tapply(ncopies.tube.melted.occurrences$tube, ncopies.tube.melted.occurrences$taxon, length.unique)
+        tubes.per.taxon <- sort(tubes.per.taxon)
+
+      #Consider keeping only those taxa that occur in at least 11 of the 13 remaining tubes of the experiment:
+        dev.off()
+        dev.new(width=3.5, height=7)
+        par(mfrow=c(2,1))
+        hist(tubes.per.taxon, main="")
+        abline(v=10.5, col="red")
+        plot(x=1:length(tubes.per.taxon), y=as.numeric(tubes.per.taxon), type="l")
+        abline(h=10.5, col="red")
+        par(mfrow=c(1,1))
+        # tubes.per.taxon[as.numeric(tubes.per.taxon) >= 11]
+        length(tubes.per.taxon[as.numeric(tubes.per.taxon) >= 11])
+
+        dev.off()
+
+
+    #That's all groovy above, but since we already excluded two tubes [TUBES 9 AND 15 (18O-REP3 & 18O-REP5) -- SEE ABOVE] from the analysis, we need a modified filtering strategy:
+
+    #STEP 1:
+      #Therefore, subset the data into only those taxon-tubes with copies present in the 18O treatment (which is the treatment lacking all 5 reps):
+      ncopies.tube.melted.occurrences.18O <- ncopies.tube.melted[ncopies.tube.melted$copies > 0 & ncopies.tube.melted$tmt == "18O",]
+          #Convert the factor columns to factor:
+            ncopies.tube.melted.occurrences.18O$taxon <- factor(ncopies.tube.melted.occurrences.18O$taxon)
+            ncopies.tube.melted.occurrences.18O$kingdom <- factor(ncopies.tube.melted.occurrences.18O$kingdom)
+            ncopies.tube.melted.occurrences.18O$phylum <- factor(ncopies.tube.melted.occurrences.18O$phylum)
+            ncopies.tube.melted.occurrences.18O$class <- factor(ncopies.tube.melted.occurrences.18O$class)
+            ncopies.tube.melted.occurrences.18O$order <- factor(ncopies.tube.melted.occurrences.18O$order)
+            ncopies.tube.melted.occurrences.18O$family <- factor(ncopies.tube.melted.occurrences.18O$family)
+            ncopies.tube.melted.occurrences.18O$genus <- factor(ncopies.tube.melted.occurrences.18O$genus)
+        dim(ncopies.tube.melted)
+        dim(ncopies.tube.melted.occurrences.18O)
+
+      #Calculate the number of unique tubes in the 18O treatment with copies present for each taxon:
+        tubes.per.taxon.18O <- tapply(ncopies.tube.melted.occurrences.18O$tube, ncopies.tube.melted.occurrences.18O$taxon, length.unique)
+        tubes.per.taxon.18O <- sort(tubes.per.taxon.18O)
+  
+      #Keep only those taxa that occur in all three of the 3 remaining tubes of the 18O treatment:
+        dev.off()
+        dev.new(width=3.5, height=7)
+        par(mfrow=c(2,1))
+        hist(tubes.per.taxon.18O, main="")
+        abline(v=2.75, col="red")
+        plot(x=1:length(tubes.per.taxon.18O), y=as.numeric(tubes.per.taxon.18O), type="l")
+        abline(h=2.75, col="red")
+        par(mfrow=c(1,1))
+        # tubes.per.taxon.18O[as.numeric(tubes.per.taxon.18O) >= 3]
+        length(tubes.per.taxon.18O[as.numeric(tubes.per.taxon.18O) >= 3])
+
+        dev.off()
+
+      #Now, subset the ncopies.tube.melted dataframe FOR REAL so that it only contains taxon-tubes for taxa occurring in all 3 of the remaining 18O reps:
+        ncopies.tube.melted <- ncopies.tube.melted[ncopies.tube.melted$taxon %in% names(tubes.per.taxon.18O[as.numeric(tubes.per.taxon.18O) >= 3]),]
+        row.names(ncopies.tube.melted) <- 1:dim(ncopies.tube.melted)[1]
+          #Re-convert the factor columns to factor:
+            ncopies.tube.melted$taxon <- factor(ncopies.tube.melted$taxon)
+            ncopies.tube.melted$kingdom <- factor(ncopies.tube.melted$kingdom)
+            ncopies.tube.melted$phylum <- factor(ncopies.tube.melted$phylum)
+            ncopies.tube.melted$class <- factor(ncopies.tube.melted$class)
+            ncopies.tube.melted$order <- factor(ncopies.tube.melted$order)
+            ncopies.tube.melted$family <- factor(ncopies.tube.melted$family)
+            ncopies.tube.melted$genus <- factor(ncopies.tube.melted$genus)
+        dim(ncopies.tube.melted.all)
+        dim(ncopies.tube.melted)
+
+    #STEP 2:
+      #Next, subset the step-1 filtered data above into only those taxon-tubes with copies present in the other two treatments (Time 0 and 18O):
+      ncopies.tube.melted.occurrences.not18O <- ncopies.tube.melted[ncopies.tube.melted$copies > 0 & ncopies.tube.melted$tmt != "18O",]
+          #Convert the factor columns to factor:
+            ncopies.tube.melted.occurrences.not18O$taxon <- factor(ncopies.tube.melted.occurrences.not18O$taxon)
+            ncopies.tube.melted.occurrences.not18O$kingdom <- factor(ncopies.tube.melted.occurrences.not18O$kingdom)
+            ncopies.tube.melted.occurrences.not18O$phylum <- factor(ncopies.tube.melted.occurrences.not18O$phylum)
+            ncopies.tube.melted.occurrences.not18O$class <- factor(ncopies.tube.melted.occurrences.not18O$class)
+            ncopies.tube.melted.occurrences.not18O$order <- factor(ncopies.tube.melted.occurrences.not18O$order)
+            ncopies.tube.melted.occurrences.not18O$family <- factor(ncopies.tube.melted.occurrences.not18O$family)
+            ncopies.tube.melted.occurrences.not18O$genus <- factor(ncopies.tube.melted.occurrences.not18O$genus)
+        dim(ncopies.tube.melted.all)
+        dim(ncopies.tube.melted)
+        dim(ncopies.tube.melted.occurrences.not18O)
+
+      #Calculate the number of unique tubes in the non-18O treatments (i.e., Time 0 and 16O) with copies present for each taxon:
+        tubes.per.taxon.not18O <- tapply(ncopies.tube.melted.occurrences.not18O$tube, ncopies.tube.melted.occurrences.not18O$taxon, length.unique)
+        tubes.per.taxon.not18O <- sort(tubes.per.taxon.not18O)
+
+      #Keep only those taxa that occur in at least 8 of the 10 non-18O tubes of the experiment:
+        dev.off()
+        dev.new(width=3.5, height=7)
+        par(mfrow=c(2,1))
+        hist(tubes.per.taxon.not18O, main="")
+        abline(v=7.5, col="red")
+        plot(x=1:length(tubes.per.taxon.not18O), y=as.numeric(tubes.per.taxon.not18O), type="l")
+        abline(h=7.5, col="red")
+        par(mfrow=c(1,1))
+        # tubes.per.taxon.not18O[as.numeric(tubes.per.taxon.not18O) >= 8]
+        length(tubes.per.taxon.not18O[as.numeric(tubes.per.taxon.not18O) >= 8])
+
+        dev.off()
+
+      #Now, subset the ncopies.tube.melted dataframe FOR REAL AGAIN so that it only contains taxon-tubes for taxa occurring in at least 8 of the 10 non-18O tubes of the experiment:
+      #(This is in addition to the STEP 1 filtering step above, which kept only taxa that occurred in all 3 of the remaining 18O reps)
+        ncopies.tube.melted <- ncopies.tube.melted[ncopies.tube.melted$taxon %in% names(tubes.per.taxon.not18O[as.numeric(tubes.per.taxon.not18O) >= 8]),]
+        row.names(ncopies.tube.melted) <- 1:dim(ncopies.tube.melted)[1]
+          #Re-convert the factor columns to factor:
+            ncopies.tube.melted$taxon <- factor(ncopies.tube.melted$taxon)
+            ncopies.tube.melted$kingdom <- factor(ncopies.tube.melted$kingdom)
+            ncopies.tube.melted$phylum <- factor(ncopies.tube.melted$phylum)
+            ncopies.tube.melted$class <- factor(ncopies.tube.melted$class)
+            ncopies.tube.melted$order <- factor(ncopies.tube.melted$order)
+            ncopies.tube.melted$family <- factor(ncopies.tube.melted$family)
+            ncopies.tube.melted$genus <- factor(ncopies.tube.melted$genus)
+        dim(ncopies.tube.melted.all)
+        dim(ncopies.tube.melted)
+        length(levels(ncopies.tube.melted.all$taxon))
+        length(levels(ncopies.tube.melted$taxon))
+        #Taxa excluded according to the filtering steps above:
+        length(levels(ncopies.tube.melted.all$taxon)[!is.element(levels(ncopies.tube.melted.all$taxon), levels(ncopies.tube.melted$taxon))])        
+        levels(ncopies.tube.melted.all$taxon)[!is.element(levels(ncopies.tube.melted.all$taxon), levels(ncopies.tube.melted$taxon))]
+
+
+    #Filter the 'data.melted' qSIP data frame in the same way as was done above for the 'ncopies.tube.melted' dataframe so that they both contain the same set of taxa:
+      data.melted  <- data.melted[data.melted$taxon %in% levels(ncopies.tube.melted$taxon),]
+      row.names(data.melted) <- 1:dim(data.melted)[1]
+        #Re-convert the factor columns to factor:
+          data.melted$taxon <- factor(data.melted$taxon)
+          data.melted$kingdom <- factor(data.melted$kingdom)
+          data.melted$phylum <- factor(data.melted$phylum)
+          data.melted$class <- factor(data.melted$class)
+          data.melted$order <- factor(data.melted$order)
+          data.melted$family <- factor(data.melted$family)
+          data.melted$genus <- factor(data.melted$genus)
+      dim(data.melted.all)
+      dim(data.melted)
+      length(levels(data.melted.all$taxon))
+      length(levels(data.melted$taxon))
+      #Taxa excluded according to the filtering steps above:
+      length(levels(data.melted.all$taxon)[!is.element(levels(data.melted.all$taxon), levels(data.melted$taxon))])        
+      levels(data.melted.all$taxon)[!is.element(levels(data.melted.all$taxon), levels(data.melted$taxon))]
+    
+
+    #Calculate the proportion of sequence reads excluded (after any filtering that was done in qiime & after exclusion of outlier density fractions) when the threshold 
+      # for inclusion of a taxon is set such that it must occur according to the criteria above:
+      #First, calculate the sum of all relative abundances of all taxa prior to filtering:
+        #Do this for the 16O and 18O data (but remember to exclude tubes 9 & 15 (18O-rep3 & 18O-rep5)):
+          taxa.rel.abundance <- apply(data[!(data$tmt == "18O" & is.element(data$rep, c(3,5))), 12:(dim(data)[2]-1)], 2, sum, na.rm=TRUE)
+          sum(as.numeric(taxa.rel.abundance)) == sum(data[!(data$tmt == "18O" & is.element(data$rep, c(3,5))), 12:(dim(data)[2]-1)], na.rm=TRUE)
+          tot.rel.abundance <- sum(as.numeric(taxa.rel.abundance))
+          tot.rel.abundance
+        #Do this for the Time 0 data (excluding tubes 9 & 15 (18O-rep3 & 18O-rep5) is uneccesary since they do not occur in this data frame):
+          T0.taxa.rel.abundance <- apply(data.T0[,6:(dim(data.T0)[2]-1)], 2, sum, na.rm=TRUE)
+          sum(as.numeric(T0.taxa.rel.abundance)) == sum(data.T0[,6:(dim(data.T0)[2]-1)], na.rm=TRUE)
+          T0.tot.rel.abundance <- sum(as.numeric(T0.taxa.rel.abundance))
+          T0.tot.rel.abundance
+        #Sum the two to get total overall relative abundance across all treatments (16O, 18O, Time 0):
+          ALL.tot.rel.abundance <- tot.rel.abundance + T0.tot.rel.abundance
+          ALL.tot.rel.abundance
+      #Next, calculate the sum of all relative abundances of all taxa that remain after filtering:
+        #Do this for the 16O and 18O data (but remember to exclude tubes 9 & 15 (18O-rep3 & 18O-rep5)):
+          data.rel.abundance.filtered <- data[!(data$tmt == "18O" & is.element(data$rep, c(3,5))), names(data)[names(data) %in% levels(ncopies.tube.melted$taxon)]]
+          sum(data.rel.abundance.filtered, na.rm=TRUE)
+        #Do this for the Time 0 data (excluding tubes 9 & 15 (18O-rep3 & 18O-rep5) is uneccesary since they do not occur in this data frame):
+          data.T0.rel.abundance.filtered <- data.T0[, names(data.T0)[names(data.T0) %in% levels(ncopies.tube.melted$taxon)]]
+          sum(data.T0.rel.abundance.filtered, na.rm=TRUE)
+      #Excluded reads are Y proportion of total reads:
+        (ALL.tot.rel.abundance - (sum(data.rel.abundance.filtered, na.rm=TRUE) + sum(data.T0.rel.abundance.filtered, na.rm=TRUE))) / ALL.tot.rel.abundance
+      #Included reads are Y proportion of total reads:
+        (sum(data.rel.abundance.filtered, na.rm=TRUE) + sum(data.T0.rel.abundance.filtered, na.rm=TRUE)) / ALL.tot.rel.abundance
+        #~99% of reads are kept using this filtering approach (after any filtering that was done in qiime & after exclusion of outlier density fractions)
+  #}
+
+
+
 #Import data frame containing the treatment comparisons to perform:
   Tcompare <- read.table("qSIP_data/TM_TreatmentComparisons.txt", header=TRUE, sep="\t", colClasses=c("numeric","factor","factor","factor","character","numeric","character"))
   summary(Tcompare)
@@ -279,15 +518,15 @@
   #Calculate the flux of carbon into biomass (with bootstrapped estimates of uncertainty) for taxon 104 as determined by 18O incorporation
     T104T1v2.f.out <- boot.diff.f(X.light=T104T1, X.heavy=T104T2, X.reference=T104ref, M.soil=Sdat, iso.compare="18O", days=10, vars=c("density.g.ml", "copies", "tube", "tmt", "g.soil"), growth.model="exponential", prop.O.from.water=0.327, v.frac=50, copies.cell=6, pgC.cell=0.1, CI=0.90, draws=1000)
     T104T1v2.f.out
-  #Note that the 'message' in the output of most of the functions warns if a taxon was not detected in a tube(s) (as was the case for taxon 303):
-    T303T1 <- data.melted[data.melted$taxon==303 & data.melted$tmt=="16O",]
-    T303T1.boot.out <- boot.WAD.func(X=T303T1, vars=c("density.g.ml", "copies", "tube"), CI=0.90, draws=1000)
-    T303T1.boot.out
-    T303T2 <- data.melted[data.melted$taxon==303 & data.melted$tmt=="18O",]
-    T303T2.boot.out <- boot.WAD.func(X=T303T2, vars=c("density.g.ml", "copies", "tube"), CI=0.90, draws=1000)
-    T303T2.boot.out
-    T303T1v2.out <- boot.diff.wad(T303T1, T303T2, vars=c("density.g.ml", "copies", "tube", "tmt"), CI=0.90, draws=1000, tailed.test=1)
-    T303T1v2.out
+  #Note that the 'message' in the output of most of the functions warns if a taxon was not detected in a tube(s) (as was the case for taxon 341):
+    T341T1 <- data.melted[data.melted$taxon==341 & data.melted$tmt=="16O",]
+    T341T1.boot.out <- boot.WAD.func(X=T341T1, vars=c("density.g.ml", "copies", "tube"), CI=0.90, draws=1000)
+    T341T1.boot.out
+    T341T2 <- data.melted[data.melted$taxon==341 & data.melted$tmt=="18O",]
+    T341T2.boot.out <- boot.WAD.func(X=T341T2, vars=c("density.g.ml", "copies", "tube"), CI=0.90, draws=1000)
+    T341T2.boot.out
+    T341T1v2.out <- boot.diff.wad(T341T1, T341T2, vars=c("density.g.ml", "copies", "tube", "tmt"), CI=0.90, draws=1000, tailed.test=1)
+    T341T1v2.out
 
 
 #Run all wad.diff, ape, r, & flux calculations for all taxa and all comparisons:
@@ -611,7 +850,7 @@
       phyla <- levels(data.melted$phylum)
       phyla.cols <- cols.for.phyla$col
       ranks <- order(all.rates$r.net.boot.median)
-      tax.order <- data.frame(axis.loc=seq(1, 364), ranks)
+      tax.order <- data.frame(axis.loc=seq(1, dim(all.rates)[1]), ranks)
       x.mins.r <- c(all.rates$r.net.boot.median, all.rates$r.net.boot.CI.L, all.rates$b.boot.CI.L, all.rates$d.boot.CI.L)
       x.maxs.r <- c(all.rates$r.net.boot.median, all.rates$r.net.boot.CI.U, all.rates$b.boot.CI.U, all.rates$d.boot.CI.U)
       x.mins.f <- c(all.rates$f.net.boot.median, all.rates$f.net.boot.CI.L, all.rates$f.gross.boot.CI.L, all.rates$f.death.boot.CI.L)
@@ -622,7 +861,7 @@
       x.max.f <- max(x.maxs.f[x.maxs.f != Inf], na.rm=TRUE)/1000
   
       r.add.panel <- function(DATA){
-        plot(y=1:364, x=DATA$r.net.boot.median[tax.order$ranks], type="n", bty="l", xlab="", ylab="", xaxt="n", yaxt="n", xlim=c(x.min.r, x.max.r), main="")
+        plot(y=1:dim(DATA)[1], x=DATA$r.net.boot.median[tax.order$ranks], type="n", bty="l", xlab="", ylab="", xaxt="n", yaxt="n", xlim=c(x.min.r, x.max.r), main="")
         counter <- 1
         for (p in 1:length(phyla)){
           curr.comp.ranked <- DATA[tax.order$ranks,]
@@ -634,16 +873,16 @@
           points(x=mids.net, y=tax.nums, pch=21, cex=0.6, col=as.character(phyla.cols[p]), bg=as.character(phyla.cols[p]))
           arrows(x0=lowers.net, y0=tax.nums, x1=uppers.net, y1=tax.nums, length=0, angle=90, code=3, col=as.character(phyla.cols[p]))
           par(xpd=NA)
-          if(!is.element(p, c(5,6,9,10,16,17,20,21))){
+          if(!is.element(p, c(5,6,9,10,16,17,20))){
             text(x=x.max.r, y=mean(tax.nums), labels=phyla[p], adj=c(0,0.5), pos=4, offset=-1.5, cex=0.6, col=as.character(phyla.cols)[p])
           }
-          else if (is.element(p, c(5,10))){
+          else if (is.element(p, c(5,10,20))){
             text(x=x.max.r, y=mean(tax.nums), labels=phyla[p], adj=c(0,0.5), pos=4, offset=0, cex=0.6, col=as.character(phyla.cols)[p])
           }
-          else if (is.element(p, c(16,20))){
+          else if (is.element(p, c(16))){
             text(x=x.max.r, y=mean(tax.nums), labels=phyla[p], adj=c(0,0.5), pos=4, offset=1.5, cex=0.6, col=as.character(phyla.cols)[p])
           }
-          else if (is.element(p, c(6,9,17,21))){
+          else if (is.element(p, c(6,9,17))){
             text(x=x.max.r, y=mean(tax.nums), labels=phyla[p], adj=c(0,0.5), pos=4, offset=3, cex=0.6, col=as.character(phyla.cols)[p])
           }
           par(xpd=FALSE)
@@ -663,13 +902,13 @@
         axis(side=1, tck=-0.015, las=1, cex.axis=0.6)
         mtext(expression(paste("r (day"^-1, ")", sep="")), side=1, line=1.4, cex=0.75)
         par(mgp=c(3,0.45,0))			#set spacing for the y-axis labels (the second value)
-        axis(side=2, at=1:364, labels=rep(NA, 103), tck=-0.015, las=1, cex.axis=0.6)
+        axis(side=2, at=1:dim(DATA)[1], labels=rep(NA, 103), tck=-0.015, las=1, cex.axis=0.6)
         mtext("Taxon", side=2, line=1.35, cex=0.75)
       }
   
       f.add.panel <- function(DATA, log=FALSE){
         if (log == FALSE){
-          plot(y=1:364, x=DATA$f.net.boot.median[tax.order$ranks]/1000, type="n", bty="n", xlab="", ylab="", xaxt="n", yaxt="n", xlim=c(x.min.f, x.max.f), main="")
+          plot(y=1:dim(DATA)[1], x=DATA$f.net.boot.median[tax.order$ranks]/1000, type="n", bty="n", xlab="", ylab="", xaxt="n", yaxt="n", xlim=c(x.min.f, x.max.f), main="")
           counter <- 1
           for (p in 1:length(phyla)){
             curr.comp.ranked <- DATA[tax.order$ranks,]
@@ -691,19 +930,19 @@
             arrows(x0=lowers.death/1000, y0=tax.nums, x1=uppers.death/1000, y1=tax.nums, length=0, angle=90, code=3, col=as.character(phyla.cols[p]), lwd=0.5)
             points(x=mids.death/1000, y=tax.nums, pch=21, cex=0.6, col="gray30", bg=as.character(phyla.cols[p]))
           }
-          legend(x=x.max.f, y=364, legend=c("net", "gross", "death"), pch=21, col=c(as.character(phyla.cols[12]), as.character(phyla.cols[12]), "gray30"), pt.bg=c(as.character(phyla.cols[12]), "white", as.character(phyla.cols[12])), bty="o", cex=0.6, xjust=1, yjust=1)
+          legend(x=x.max.f, y=dim(DATA)[1], legend=c("net", "gross", "death"), pch=21, col=c(as.character(phyla.cols[12]), as.character(phyla.cols[12]), "gray30"), pt.bg=c(as.character(phyla.cols[12]), "white", as.character(phyla.cols[12])), bty="o", cex=0.6, xjust=1, yjust=1)
           abline(v=0, col="black")
           par(mgp=c(3,0,0))				  #set spacing for the x-axis labels (the second value)
           axis(side=1, at=c(x.min.f-((x.max.f-x.min.f)*0.04), x.max.f+((x.max.f-x.min.f)*0.04)), labels=FALSE, tck=0, las=1, cex.axis=0.6)
           axis(side=1, tck=-0.015, las=1, cex.axis=0.6)
           mtext(expression(paste("C flux into biomass (ng C g soil"^-1, " day"^-1, ")", sep="")), side=1, line=1.4, cex=0.75)
           par(mgp=c(3,0.45,0))			#set spacing for the y-axis labels (the second value)
-          # axis(side=2, at=1:364, labels=rep(NA, 103), tck=-0.015, las=1, cex.axis=0.6)
+          # axis(side=2, at=1:dim(DATA)[1], labels=rep(NA, 103), tck=-0.015, las=1, cex.axis=0.6)
           # mtext("Taxon", side=2, line=1.35, cex=0.75)
         }
         if (log == TRUE){
           x.min.f <- min(x.mins.f[x.mins.f != -Inf & x.mins.f > x.min.f*1000], na.rm=TRUE)/1000   #reset the minimum to the second-smallest number          
-          plot(y=1:364, x=log10((DATA$f.net.boot.median[tax.order$ranks]/1000)+100), type="n", bty="n", xlab="", ylab="", xaxt="n", yaxt="n", xlim=log10(c(x.min.f+100, x.max.f+100)), main="")
+          plot(y=1:dim(DATA)[1], x=log10((DATA$f.net.boot.median[tax.order$ranks]/1000)+100000), type="n", bty="n", xlab="", ylab="", xaxt="n", yaxt="n", xlim=log10(c(x.min.f+100000, x.max.f+100000)), main="")
           counter <- 1
           for (p in 1:length(phyla)){
             curr.comp.ranked <- DATA[tax.order$ranks,]
@@ -712,34 +951,34 @@
             uppers <- curr.comp.ranked$f.net.boot.CI.U[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
             tax.nums <- counter:(counter+length(mids)-1)
             counter <- counter+length(mids)
-            points(x=log10((mids/1000)+100), y=tax.nums, pch=21, cex=0.6, col=as.character(phyla.cols[p]), bg=as.character(phyla.cols[p]))
-            arrows(x0=log10((lowers/1000)+100), y0=tax.nums, x1=log10((uppers/1000)+100), y1=tax.nums, length=0, angle=90, code=3, col=as.character(phyla.cols[p]))
+            points(x=log10((mids/1000)+100000), y=tax.nums, pch=21, cex=0.6, col=as.character(phyla.cols[p]), bg=as.character(phyla.cols[p]))
+            arrows(x0=log10((lowers/1000)+100000), y0=tax.nums, x1=log10((uppers/1000)+100000), y1=tax.nums, length=0, angle=90, code=3, col=as.character(phyla.cols[p]))
             mids.gross <- curr.comp.ranked$f.gross.boot.median[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
             lowers.gross <- curr.comp.ranked$f.gross.boot.CI.L[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
             uppers.gross <- curr.comp.ranked$f.gross.boot.CI.U[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
-            arrows(x0=log10((lowers.gross/1000)+100), y0=tax.nums, x1=log10((uppers.gross/1000)+100), y1=tax.nums, length=0, angle=90, code=3, col=as.character(phyla.cols[p]), lwd=0.5)
-            points(x=log10((mids.gross/1000)+100), y=tax.nums, pch=21, cex=0.6, col=as.character(phyla.cols[p]), bg="white")
+            arrows(x0=log10((lowers.gross/1000)+100000), y0=tax.nums, x1=log10((uppers.gross/1000)+100000), y1=tax.nums, length=0, angle=90, code=3, col=as.character(phyla.cols[p]), lwd=0.5)
+            points(x=log10((mids.gross/1000)+100000), y=tax.nums, pch=21, cex=0.6, col=as.character(phyla.cols[p]), bg="white")
             mids.death <- curr.comp.ranked$f.death.boot.median[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
             lowers.death <- curr.comp.ranked$f.death.boot.CI.L[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
             uppers.death <- curr.comp.ranked$f.death.boot.CI.U[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
-            arrows(x0=log10((lowers.death/1000)+100), y0=tax.nums, x1=log10((uppers.death/1000)+100), y1=tax.nums, length=0, angle=90, code=3, col=as.character(phyla.cols[p]), lwd=0.5)
-            points(x=log10((mids.death/1000)+100), y=tax.nums, pch=21, cex=0.6, col="gray30", bg=as.character(phyla.cols[p]))
+            arrows(x0=log10((lowers.death/1000)+100000), y0=tax.nums, x1=log10((uppers.death/1000)+100000), y1=tax.nums, length=0, angle=90, code=3, col=as.character(phyla.cols[p]), lwd=0.5)
+            points(x=log10((mids.death/1000)+100000), y=tax.nums, pch=21, cex=0.6, col="gray30", bg=as.character(phyla.cols[p]))
           }
-          legend(x=log10(x.max.f+100), y=364, legend=c("net", "gross", "death"), pch=21, col=c(as.character(phyla.cols[12]), as.character(phyla.cols[12]), "gray30"), pt.bg=c(as.character(phyla.cols[12]), "white", as.character(phyla.cols[12])), bty="o", cex=0.6, xjust=1, yjust=1)
+          legend(x=log10(x.max.f+100000), y=dim(DATA)[1], legend=c("net", "gross", "death"), pch=21, col=c(as.character(phyla.cols[12]), as.character(phyla.cols[12]), "gray30"), pt.bg=c(as.character(phyla.cols[12]), "white", as.character(phyla.cols[12])), bty="o", cex=0.6, xjust=1, yjust=1)
           # abline(v=0, col="black")
           par(mgp=c(3,0,0))				  #set spacing for the x-axis labels (the second value)
-          axis(side=1, at=c(log10(x.min.f+100)-((log10(x.max.f+100)-log10(x.min.f+100))*0.04), log10(x.max.f+100)+((log10(x.max.f+100)-log10(x.min.f+100))*0.04)), labels=FALSE, tck=0, las=1, cex.axis=0.6)
-          AT <- c(10,20,30,40,50,60,70,80,90,100,200,300,400,500,600,700,800,900,1000)
+          axis(side=1, at=c(log10(x.min.f+100000)-((log10(x.max.f+100000)-log10(x.min.f+100000))*0.04), log10(x.max.f+100000)+((log10(x.max.f+100000)-log10(x.min.f+100000))*0.04)), labels=FALSE, tck=0, las=1, cex.axis=0.6)
+          AT <- c(10,20,30,40,50,60,70,80,90,100,200,300,400,500,600,700,800,900,1000,2000,3000,4000,5000,6000,7000,8000,9000,10000,20000,30000,40000,50000,60000,70000,80000,90000,100000,200000,300000,400000,500000,600000,700000,800000,900000,1000000)
           axis(side=1, at=log10(AT), labels=AT, tck=-0.015, las=1, cex.axis=0.6)
-          mtext(expression(paste("C flux into biomass (ng C g soil"^-1, " day"^-1, ")  [log"[10], " + 100]", sep="")), side=1, line=1.4, cex=0.75)
+          mtext(expression(paste("C flux into biomass (ng C g soil"^-1, " day"^-1, ")  [log"[10], " + 100000]", sep="")), side=1, line=1.4, cex=0.75)
           par(mgp=c(3,0.45,0))			#set spacing for the y-axis labels (the second value)
-          # axis(side=2, at=1:364, labels=rep(NA, 103), tck=-0.015, las=1, cex.axis=0.6)
+          # axis(side=2, at=1:dim(DATA)[1], labels=rep(NA, 103), tck=-0.015, las=1, cex.axis=0.6)
           # mtext("Taxon", side=2, line=1.35, cex=0.75)
         }
       }
 
       r.add.panel(DATA=all.rates)
-      # legend(x=0.5*x.max.r, y=0.6*364, legend=phyla, bty="n", text.col=as.character(phyla.cols), cex=0.6)
+      # legend(x=0.5*x.max.r, y=0.6*dim(all.rates)[1], legend=phyla, bty="n", text.col=as.character(phyla.cols), cex=0.6)
       f.add.panel(DATA=all.rates, log=FALSE)
       rm(r.add.panel)
       rm(f.add.panel)
@@ -760,7 +999,7 @@
       phyla <- levels(data.melted$phylum)
       phyla.cols <- cols.for.phyla$col
       ranks <- order(all.rates$r.net.boot.median)
-      tax.order <- data.frame(axis.loc=seq(1, 364), ranks)
+      tax.order <- data.frame(axis.loc=seq(1, dim(all.rates)[1]), ranks)
       x.mins.r <- c(all.rates$r.net.boot.median, all.rates$r.net.boot.CI.L, all.rates$b.obs, all.rates$d.obs)
       x.maxs.r <- c(all.rates$r.net.boot.median, all.rates$r.net.boot.CI.U, all.rates$b.obs, all.rates$d.obs)
       x.mins.f <- c(all.rates$f.net.boot.median, all.rates$f.net.boot.CI.L, all.rates$f.gross.obs, all.rates$f.death.obs)
@@ -771,7 +1010,7 @@
       x.max.f <- max(x.maxs.f[x.maxs.f != Inf], na.rm=TRUE)/1000
 
       r.add.panel <- function(DATA){
-        plot(y=1:364, x=DATA$r.net.boot.median[tax.order$ranks], type="n", bty="l", xlab="", ylab="", xaxt="n", yaxt="n", xlim=c(x.min.r, x.max.r), main="")
+        plot(y=1:dim(DATA)[1], x=DATA$r.net.boot.median[tax.order$ranks], type="n", bty="l", xlab="", ylab="", xaxt="n", yaxt="n", xlim=c(x.min.r, x.max.r), main="")
         counter <- 1
         for (p in 1:length(phyla)){
           curr.comp.ranked <- DATA[tax.order$ranks,]
@@ -783,16 +1022,16 @@
           points(x=mids.net, y=tax.nums, pch=21, cex=0.6, col=as.character(phyla.cols[p]), bg=as.character(phyla.cols[p]))
           arrows(x0=lowers.net, y0=tax.nums, x1=uppers.net, y1=tax.nums, length=0, angle=90, code=3, col=as.character(phyla.cols[p]))
           par(xpd=NA)
-          if(!is.element(p, c(5,6,9,10,16,17,20,21))){
+          if(!is.element(p, c(5,6,9,10,16,17,20))){
             text(x=x.max.r, y=mean(tax.nums), labels=phyla[p], adj=c(0,0.5), pos=4, offset=-1.5, cex=0.6, col=as.character(phyla.cols)[p])
           }
-          else if (is.element(p, c(5,10))){
+          else if (is.element(p, c(5,10,20))){
             text(x=x.max.r, y=mean(tax.nums), labels=phyla[p], adj=c(0,0.5), pos=4, offset=0, cex=0.6, col=as.character(phyla.cols)[p])
           }
-          else if (is.element(p, c(16,20))){
+          else if (is.element(p, c(16))){
             text(x=x.max.r, y=mean(tax.nums), labels=phyla[p], adj=c(0,0.5), pos=4, offset=1.5, cex=0.6, col=as.character(phyla.cols)[p])
           }
-          else if (is.element(p, c(6,9,17,21))){
+          else if (is.element(p, c(6,9,17))){
             text(x=x.max.r, y=mean(tax.nums), labels=phyla[p], adj=c(0,0.5), pos=4, offset=3, cex=0.6, col=as.character(phyla.cols)[p])
           }
           par(xpd=FALSE)
@@ -806,13 +1045,13 @@
         axis(side=1, tck=-0.015, las=1, cex.axis=0.6)
         mtext(expression(paste("r (day"^-1, ")", sep="")), side=1, line=1.4, cex=0.75)
         par(mgp=c(3,0.45,0))			#set spacing for the y-axis labels (the second value)
-        axis(side=2, at=1:364, labels=rep(NA, 103), tck=-0.015, las=1, cex.axis=0.6)
+        axis(side=2, at=1:dim(DATA)[1], labels=rep(NA, 103), tck=-0.015, las=1, cex.axis=0.6)
         mtext("Taxon", side=2, line=1.35, cex=0.75)
       }
 
       f.add.panel <- function(DATA, log=FALSE){
         if (log == FALSE){
-          plot(y=1:364, x=DATA$f.net.boot.median[tax.order$ranks]/1000, type="n", bty="n", xlab="", ylab="", xaxt="n", yaxt="n", xlim=c(x.min.f, x.max.f), main="")
+          plot(y=1:dim(DATA)[1], x=DATA$f.net.boot.median[tax.order$ranks]/1000, type="n", bty="n", xlab="", ylab="", xaxt="n", yaxt="n", xlim=c(x.min.f, x.max.f), main="")
           counter <- 1
           for (p in 1:length(phyla)){
             curr.comp.ranked <- DATA[tax.order$ranks,]
@@ -828,19 +1067,19 @@
             mids.death <- curr.comp.ranked$f.death.obs[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
             points(x=mids.death/1000, y=tax.nums, pch=21, cex=0.6, col="gray30", bg=as.character(phyla.cols[p]))
           }
-          legend(x=x.max.f, y=364, legend=c("net", "gross", "death"), pch=21, col=c(as.character(phyla.cols[12]), as.character(phyla.cols[12]), "gray30"), pt.bg=c(as.character(phyla.cols[12]), "white", as.character(phyla.cols[12])), bty="o", cex=0.6, xjust=1, yjust=1)
+          legend(x=x.max.f, y=dim(DATA)[1], legend=c("net", "gross", "death"), pch=21, col=c(as.character(phyla.cols[12]), as.character(phyla.cols[12]), "gray30"), pt.bg=c(as.character(phyla.cols[12]), "white", as.character(phyla.cols[12])), bty="o", cex=0.6, xjust=1, yjust=1)
           abline(v=0, col="black")
           par(mgp=c(3,0,0))				  #set spacing for the x-axis labels (the second value)
           axis(side=1, at=c(x.min.f-((x.max.f-x.min.f)*0.04), x.max.f+((x.max.f-x.min.f)*0.04)), labels=FALSE, tck=0, las=1, cex.axis=0.6)
           axis(side=1, tck=-0.015, las=1, cex.axis=0.6)
           mtext(expression(paste("C flux into biomass (ng C g soil"^-1, " day"^-1, ")", sep="")), side=1, line=1.4, cex=0.75)
           par(mgp=c(3,0.45,0))			#set spacing for the y-axis labels (the second value)
-          # axis(side=2, at=1:364, labels=rep(NA, 103), tck=-0.015, las=1, cex.axis=0.6)
+          # axis(side=2, at=1:dim(DATA)[1], labels=rep(NA, 103), tck=-0.015, las=1, cex.axis=0.6)
           # mtext("Taxon", side=2, line=1.35, cex=0.75)
         }
         if (log == TRUE){
           x.min.f <- min(x.mins.f[x.mins.f != -Inf & x.mins.f > x.min.f*1000], na.rm=TRUE)/1000   #reset the minimum to the second-smallest number          
-          plot(y=1:364, x=log10((DATA$f.net.boot.median[tax.order$ranks]/1000)+100), type="n", bty="n", xlab="", ylab="", xaxt="n", yaxt="n", xlim=log10(c(x.min.f+100, x.max.f+100)), main="")
+          plot(y=1:dim(DATA)[1], x=log10((DATA$f.net.boot.median[tax.order$ranks]/1000)+100000), type="n", bty="n", xlab="", ylab="", xaxt="n", yaxt="n", xlim=log10(c(x.min.f+100000, x.max.f+100000)), main="")
           counter <- 1
           for (p in 1:length(phyla)){
             curr.comp.ranked <- DATA[tax.order$ranks,]
@@ -849,28 +1088,28 @@
             uppers <- curr.comp.ranked$f.net.boot.CI.U[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
             tax.nums <- counter:(counter+length(mids)-1)
             counter <- counter+length(mids)
-            points(x=log10((mids/1000)+100), y=tax.nums, pch=21, cex=0.6, col=as.character(phyla.cols[p]), bg=as.character(phyla.cols[p]))
-            arrows(x0=log10((lowers/1000)+100), y0=tax.nums, x1=log10((uppers/1000)+100), y1=tax.nums, length=0, angle=90, code=3, col=as.character(phyla.cols[p]))
+            points(x=log10((mids/1000)+100000), y=tax.nums, pch=21, cex=0.6, col=as.character(phyla.cols[p]), bg=as.character(phyla.cols[p]))
+            arrows(x0=log10((lowers/1000)+100000), y0=tax.nums, x1=log10((uppers/1000)+100000), y1=tax.nums, length=0, angle=90, code=3, col=as.character(phyla.cols[p]))
             mids.gross <- curr.comp.ranked$f.gross.obs[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
-            points(x=log10((mids.gross/1000)+100), y=tax.nums, pch=21, cex=0.6, col=as.character(phyla.cols[p]), bg="white")
+            points(x=log10((mids.gross/1000)+100000), y=tax.nums, pch=21, cex=0.6, col=as.character(phyla.cols[p]), bg="white")
             mids.death <- curr.comp.ranked$f.death.obs[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
-            points(x=log10((mids.death/1000)+100), y=tax.nums, pch=21, cex=0.6, col="gray30", bg=as.character(phyla.cols[p]))
+            points(x=log10((mids.death/1000)+100000), y=tax.nums, pch=21, cex=0.6, col="gray30", bg=as.character(phyla.cols[p]))
           }
-          legend(x=log10(x.max.f+100), y=364, legend=c("net", "gross", "death"), pch=21, col=c(as.character(phyla.cols[12]), as.character(phyla.cols[12]), "gray30"), pt.bg=c(as.character(phyla.cols[12]), "white", as.character(phyla.cols[12])), bty="o", cex=0.6, xjust=1, yjust=1)
+          legend(x=log10(x.max.f+100000), y=dim(DATA)[1], legend=c("net", "gross", "death"), pch=21, col=c(as.character(phyla.cols[12]), as.character(phyla.cols[12]), "gray30"), pt.bg=c(as.character(phyla.cols[12]), "white", as.character(phyla.cols[12])), bty="o", cex=0.6, xjust=1, yjust=1)
           # abline(v=0, col="black")
           par(mgp=c(3,0,0))				  #set spacing for the x-axis labels (the second value)
-          axis(side=1, at=c(log10(x.min.f+100)-((log10(x.max.f+100)-log10(x.min.f+100))*0.04), log10(x.max.f+100)+((log10(x.max.f+100)-log10(x.min.f+100))*0.04)), labels=FALSE, tck=0, las=1, cex.axis=0.6)
-          AT <- c(10,20,30,40,50,60,70,80,90,100,200,300,400,500,600,700,800,900,1000)
+          axis(side=1, at=c(log10(x.min.f+100000)-((log10(x.max.f+100000)-log10(x.min.f+100000))*0.04), log10(x.max.f+100000)+((log10(x.max.f+100000)-log10(x.min.f+100000))*0.04)), labels=FALSE, tck=0, las=1, cex.axis=0.6)
+          AT <- c(10,20,30,40,50,60,70,80,90,100,200,300,400,500,600,700,800,900,1000,2000,3000,4000,5000,6000,7000,8000,9000,10000,20000,30000,40000,50000,60000,70000,80000,90000,100000,200000,300000,400000,500000,600000,700000,800000,900000,1000000)
           axis(side=1, at=log10(AT), labels=AT, tck=-0.015, las=1, cex.axis=0.6)
-          mtext(expression(paste("C flux into biomass (ng C g soil"^-1, " day"^-1, ")  [log"[10], " + 100]", sep="")), side=1, line=1.4, cex=0.75)
+          mtext(expression(paste("C flux into biomass (ng C g soil"^-1, " day"^-1, ")  [log"[10], " + 100000]", sep="")), side=1, line=1.4, cex=0.75)
           par(mgp=c(3,0.45,0))			#set spacing for the y-axis labels (the second value)
-          # axis(side=2, at=1:364, labels=rep(NA, 103), tck=-0.015, las=1, cex.axis=0.6)
+          # axis(side=2, at=1:dim(DATA)[1], labels=rep(NA, 103), tck=-0.015, las=1, cex.axis=0.6)
           # mtext("Taxon", side=2, line=1.35, cex=0.75)
         }
       }
 
       r.add.panel(DATA=all.rates)
-      # legend(x=0.5*x.max.r, y=0.6*364, legend=phyla, bty="n", text.col=as.character(phyla.cols), cex=0.6)
+      # legend(x=0.5*x.max.r, y=0.6*dim(all.rates)[1], legend=phyla, bty="n", text.col=as.character(phyla.cols), cex=0.6)
       f.add.panel(DATA=all.rates, log=FALSE)
       rm(r.add.panel)
       rm(f.add.panel)
@@ -1026,7 +1265,7 @@
       #Set desired target U for analysis:
         U.target <- 0.327
       #Create a dataframe containing summary info from sensitivity analysis for all taxa:
-        U.sens.all.taxa <- data.frame(taxon=levels(factor(taxa.id$taxon)))
+        U.sens.all.taxa <- data.frame(taxon=levels(data.melted$taxon))
         U.sens.all.taxa$tot.copies.g.soil.t0.boot.CI.U <- U.sens.all.taxa$tot.copies.g.soil.t0.boot.CI.L <- U.sens.all.taxa$tot.copies.g.soil.t0.boot.median <- U.sens.all.taxa$tot.copies.g.soil.t0.obs <- rep(NA, length(U.sens.all.taxa$taxon))
         U.sens.all.taxa$light.copies.g.soil.tT.boot.CI.U.at.U.target <- U.sens.all.taxa$light.copies.g.soil.tT.boot.CI.L.at.U.target <- U.sens.all.taxa$light.copies.g.soil.tT.boot.median.at.U.target <- U.sens.all.taxa$light.copies.g.soil.tT.obs.at.U.target <- rep(NA, length(U.sens.all.taxa$taxon))
         U.sens.all.taxa$Tabun.less.equal.0abun.at.U.target.boot.median <- U.sens.all.taxa$Tabun.less.equal.0abun.at.U.target.obs <- rep(FALSE, length(U.sens.all.taxa$taxon))
@@ -1083,11 +1322,11 @@
       graphics.off()
       #Create a vector of the taxon-specific sensitivity file names to use in plotting:
       all.sens.files <-list.files("qSIP_output/Sensitivity")
-      MW.sens.files <- sort(all.sens.files[1:length(taxa.id$taxon)])
-      sens.files <- sort(all.sens.files[(length(taxa.id$taxon)+1):length(all.sens.files)])
+      MW.sens.files <- sort(all.sens.files[1:length(levels(data.melted$taxon))])
+      sens.files <- sort(all.sens.files[(length(levels(data.melted$taxon))+1):length(all.sens.files)])
       # dev.new(width=8.5, height=11)
       pdf(file="qSIP_output/Figures/TM_U_sensitivity_all_taxa.pdf", width=8.5, height=11)
-      for (i in 1:length(taxa.id$taxon)){
+      for (i in 1:length(levels(data.melted$taxon))){
         curr.U.sens <- read.table(paste("qSIP_output/Sensitivity/", sens.files[i], sep=""), header=TRUE, sep="\t", colClasses="numeric")
         curr.U.sens.MW <- read.table(paste("qSIP_output/Sensitivity/", MW.sens.files[i], sep=""), header=TRUE, sep="\t", colClasses="numeric")
         curr.taxon <- gsub(pattern=".+\\_(\\d+)\\.txt", replacement="\\1", x=sens.files[i], perl=TRUE)   #get the ID (name) of the current taxon
@@ -1105,14 +1344,14 @@
       phyla <- levels(data.melted$phylum)
       phyla.cols <- cols.for.phyla$col
       ranks <- order(U.sens.all.taxa$tot.copies.g.soil.t0.boot.median)
-      tax.order <- data.frame(axis.loc=seq(1, 364), ranks)
+      tax.order <- data.frame(axis.loc=seq(1, dim(U.sens.all.taxa)[1]), ranks)
       x.mins.N <- c(U.sens.all.taxa$tot.copies.g.soil.t0.obs, U.sens.all.taxa$tot.copies.g.soil.t0.boot.median, U.sens.all.taxa$tot.copies.g.soil.t0.boot.CI.L, U.sens.all.taxa$light.copies.g.soil.tT.obs.at.U.target, U.sens.all.taxa$light.copies.g.soil.tT.boot.median.at.U.target, U.sens.all.taxa$light.copies.g.soil.tT.boot.CI.L.at.U.target)
       x.maxs.N <- c(U.sens.all.taxa$tot.copies.g.soil.t0.obs, U.sens.all.taxa$tot.copies.g.soil.t0.boot.median, U.sens.all.taxa$tot.copies.g.soil.t0.boot.CI.U, U.sens.all.taxa$light.copies.g.soil.tT.obs.at.U.target, U.sens.all.taxa$light.copies.g.soil.tT.boot.median.at.U.target, U.sens.all.taxa$light.copies.g.soil.tT.boot.CI.U.at.U.target)
       x.min.N <- min(x.mins.N[x.mins.N != -Inf], na.rm=TRUE)
       x.max.N <- max(x.maxs.N[x.maxs.N != Inf], na.rm=TRUE)
 
       N.add.panel <- function(DATA, first){
-        plot(y=1:364, x=DATA$tot.copies.g.soil.t0.boot.median[tax.order$ranks], type="n", bty="n", xlab="", ylab="", xaxt="n", yaxt="n", xlim=c(x.min.N, x.max.N), main="")
+        plot(y=1:dim(DATA)[1], x=DATA$tot.copies.g.soil.t0.boot.median[tax.order$ranks], type="n", bty="n", xlab="", ylab="", xaxt="n", yaxt="n", xlim=c(x.min.N, x.max.N), main="")
         counter <- 1
         for (p in 1:length(phyla)){
           curr.comp.ranked <- DATA[tax.order$ranks,]
@@ -1156,8 +1395,8 @@
         if (first){
           axis(side=1, at=c(x.min.N-((x.max.N-x.min.N)*0.04), x.max.N+((x.max.N-x.min.N)*0.04)), labels=FALSE, tck=0, las=1, cex.axis=0.6)
           par(mgp=c(3,0.45,0))			#set spacing for the y-axis labels (the second value)
-          axis(side=2, at=c(1-((364-1)*0.04), 364+((364-1)*0.04)), labels=FALSE, tck=0, las=1, cex.axis=0.6)
-          axis(side=2, at=1:364, labels=rep(NA, 103), tck=-0.015, las=1, cex.axis=0.6)
+          axis(side=2, at=c(1-((dim(DATA)[1]-1)*0.04), dim(DATA)[1]+((dim(DATA)[1]-1)*0.04)), labels=FALSE, tck=0, las=1, cex.axis=0.6)
+          axis(side=2, at=1:dim(DATA)[1], labels=rep(NA, 103), tck=-0.015, las=1, cex.axis=0.6)
           mtext("Taxon", side=2, line=1.35, cex=0.75)
         }
         else {
@@ -1168,12 +1407,12 @@
       N.add.panel(DATA=U.sens.all.taxa, first=TRUE)
       mtext("(full scale)", side=3, line=0, cex=0.85)
       par(xpd=NA)
-      legend(x=x.max.N, y=364-20, legend=c("time 0, boot", "time 10, boot", "time 0, obs", "time 10, obs"), pch=c(21,21,24,24), pt.cex=c(0.6, 0.6, 0.3, 0.3), col=c(as.character(phyla.cols[12]), as.character(phyla.cols[12]), "gray30", as.character(phyla.cols[12])), pt.bg=c(as.character(phyla.cols[12]), "white", as.character(phyla.cols[12]), "white"), bty="o", cex=0.6, xjust=0.5, yjust=1)
+      legend(x=x.max.N, y=dim(U.sens.all.taxa)[1]-20, legend=c("time 0, boot", "time 10, boot", "time 0, obs", "time 10, obs"), pch=c(21,21,24,24), pt.cex=c(0.6, 0.6, 0.3, 0.3), col=c(as.character(phyla.cols[12]), as.character(phyla.cols[12]), "gray30", as.character(phyla.cols[12])), pt.bg=c(as.character(phyla.cols[12]), "white", as.character(phyla.cols[12]), "white"), bty="o", cex=0.6, xjust=0.5, yjust=1)
       par(xpd=FALSE)
-      x.max.N <- 100000
+      x.max.N <- 1000000000
       N.add.panel(DATA=U.sens.all.taxa, first=FALSE)
       mtext("(zoomed in)", side=3, line=0, cex=0.85)
-      # legend(x=0.5*x.max.N, y=0.6*364, legend=phyla, bty="n", text.col=as.character(phyla.cols), cex=0.6)
+      # legend(x=0.5*x.max.N, y=0.6*dim(U.sens.all.taxa)[1], legend=phyla, bty="n", text.col=as.character(phyla.cols), cex=0.6)
       rm(N.add.panel)
       par(mfcol=c(1,1))
 
@@ -1188,14 +1427,14 @@
       phyla <- levels(data.melted$phylum)
       phyla.cols <- cols.for.phyla$col
       ranks <- order(U.sens.all.taxa$U.max.Tabun.less.equal.0abun.at.U.target.obs)
-      tax.order <- data.frame(axis.loc=seq(1, 364), ranks)
+      tax.order <- data.frame(axis.loc=seq(1, dim(U.sens.all.taxa)[1]), ranks)
       x.mins.U <- c(U.sens.all.taxa$U.min.Tabun.less.equal.0abun.at.U.target.obs, U.sens.all.taxa$U.min.Tabun.less.equal.0abun.at.U.target.boot.median)
       x.maxs.U <- c(U.sens.all.taxa$U.max.Tabun.less.equal.0abun.at.U.target.obs, U.sens.all.taxa$U.max.Tabun.less.equal.0abun.at.U.target.boot.median)
       x.min.U <- min(x.mins.U[x.mins.U != -Inf], na.rm=TRUE)
       x.max.U <- max(x.maxs.U[x.maxs.U != Inf], na.rm=TRUE)
 
       U.add.panel <- function(DATA){
-        plot(y=1:364, x=DATA$U.max.Tabun.less.equal.0abun.at.U.target.obs[tax.order$ranks], type="n", bty="l", xlab="", ylab="", xaxt="n", yaxt="n", xlim=c(x.min.U, x.max.U), main="")
+        plot(y=1:dim(DATA)[1], x=DATA$U.max.Tabun.less.equal.0abun.at.U.target.obs[tax.order$ranks], type="n", bty="l", xlab="", ylab="", xaxt="n", yaxt="n", xlim=c(x.min.U, x.max.U), main="")
         abline(v=0.327, col="black", lwd=0.5)
         counter <- 1
         for (p in 1:length(phyla)){
@@ -1206,16 +1445,16 @@
           counter <- counter+length(lowers.o)
           arrows(x0=lowers.o, y0=tax.nums, x1=uppers.o, y1=tax.nums, length=0, angle=90, code=3, col=as.character(phyla.cols[p]), lwd=2.5)
           par(xpd=NA)
-          if(!is.element(p, c(5,6,9,10,16,17,20,21))){
+          if(!is.element(p, c(5,6,9,10,16,17,20))){
             text(x=x.max.U, y=mean(tax.nums), labels=phyla[p], adj=c(0,0.5), pos=4, offset=0.2, cex=0.6, col=as.character(phyla.cols)[p])
           }
-          else if (is.element(p, c(5,10))){
+          else if (is.element(p, c(5,10,20))){
             text(x=x.max.U, y=mean(tax.nums), labels=phyla[p], adj=c(0,0.5), pos=4, offset=1.7, cex=0.6, col=as.character(phyla.cols)[p])
           }
-          else if (is.element(p, c(16,20))){
+          else if (is.element(p, c(16))){
             text(x=x.max.U, y=mean(tax.nums), labels=phyla[p], adj=c(0,0.5), pos=4, offset=3.2, cex=0.6, col=as.character(phyla.cols)[p])
           }
-          else if (is.element(p, c(6,9,17,21))){
+          else if (is.element(p, c(6,9,17))){
             text(x=x.max.U, y=mean(tax.nums), labels=phyla[p], adj=c(0,0.5), pos=4, offset=4.7, cex=0.6, col=as.character(phyla.cols)[p])
           }
           par(xpd=FALSE)
@@ -1228,17 +1467,17 @@
         axis(side=1, tck=-0.015, las=1, cex.axis=0.6)
         mtext("U", side=1, line=1.4, cex=0.75)
         par(mgp=c(3,0.45,0))			#set spacing for the y-axis labels (the second value)
-        axis(side=2, at=1:364, labels=rep(NA, 103), tck=-0.015, las=1, cex.axis=0.6)
+        axis(side=2, at=1:dim(DATA)[1], labels=rep(NA, 103), tck=-0.015, las=1, cex.axis=0.6)
         mtext("Taxon", side=2, line=1.35, cex=0.75)
       }
 
       U.add.panel(DATA=U.sens.all.taxa)
       mtext("Range in U for which Q.light.10 <= Q.light.0", side=3, line=0, cex=0.85)
       par(xpd=NA)
-      legend(x=1.537, y=364+((364-1)*0.07), legend=c("for obs Q.light", "for boot Q.light"), lwd=c(2.5, 1.0), col=c(as.character(phyla.cols[12]), "gray30"), bty="o", cex=0.6, xjust=1, yjust=1)
-      legend(x=1.537, y=364+((364-1)*0.07), legend=c("for obs Q.light", "for boot Q.light"), lwd=c(2.5, 0.5), col=c(as.character(phyla.cols[12]), as.character(phyla.cols[12])), bty="o", cex=0.6, xjust=1, yjust=1)
+      legend(x=1.537, y=dim(U.sens.all.taxa)[1]+((dim(U.sens.all.taxa)[1]-1)*0.07), legend=c("for obs Q.light", "for boot Q.light"), lwd=c(2.5, 1.0), col=c(as.character(phyla.cols[12]), "gray30"), bty="o", cex=0.6, xjust=1, yjust=1)
+      legend(x=1.537, y=dim(U.sens.all.taxa)[1]+((dim(U.sens.all.taxa)[1]-1)*0.07), legend=c("for obs Q.light", "for boot Q.light"), lwd=c(2.5, 0.5), col=c(as.character(phyla.cols[12]), as.character(phyla.cols[12])), bty="o", cex=0.6, xjust=1, yjust=1)
       par(xpd=FALSE)
-      # legend(x=0.5*x.max.U, y=0.6*364, legend=phyla, bty="n", text.col=as.character(phyla.cols), cex=0.6)
+      # legend(x=0.5*x.max.U, y=0.6*dim(U.sens.all.taxa)[1], legend=phyla, bty="n", text.col=as.character(phyla.cols), cex=0.6)
       rm(U.add.panel)
       par(mfcol=c(1,1))
 
