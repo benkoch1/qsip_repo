@@ -50,18 +50,18 @@
 
     wad.diff.add.panel <- function(comparisonID){
       inds <- all.comparisons$comparisonID == comparisonID
-      plot(1:130~all.comparisons$wad.diff.boot.median[inds][ranks], type="n", bty="l", xlab="", ylab="", xaxt="n", yaxt="n", xlim=c(x.min, x.max), main="")
+      plot(1:N.taxa~all.comparisons$wad.diff.boot.median[inds][ranks], type="n", bty="l", xlab="", ylab="", xaxt="n", yaxt="n", xlim=c(x.min, x.max), main="")
       mtext(paste(all.comparisons$trt.code.1[inds][1], "v", all.comparisons$trt.code.2[inds][1], sep=" "), side=3, line=-0.1, cex=0.75)
-      points(x=all.comparisons$wad.diff.boot.median[inds][ranks], y=1:130, pch=21, cex=0.6, bg="black")
-      arrows(x0=all.comparisons$wad.diff.boot.CI.L[inds][ranks], y0=1:130, x1=all.comparisons$wad.diff.boot.CI.U[inds][ranks], y1=1:130, length=0, angle=90, code=3)
-      pts.with.message <- c(1:130)[all.comparisons$message[inds][ranks] != "none"]
+      points(x=all.comparisons$wad.diff.boot.median[inds][ranks], y=1:N.taxa, pch=21, cex=0.6, bg="black")
+      arrows(x0=all.comparisons$wad.diff.boot.CI.L[inds][ranks], y0=1:N.taxa, x1=all.comparisons$wad.diff.boot.CI.U[inds][ranks], y1=1:N.taxa, length=0, angle=90, code=3)
+      pts.with.message <- c(1:N.taxa)[all.comparisons$message[inds][ranks] != "none"]
       arrows(x0=all.comparisons$wad.diff.boot.CI.U[inds][ranks][pts.with.message]+((x.max-x.min)*0.01), y0=pts.with.message, x1=all.comparisons$wad.diff.boot.CI.U[inds][ranks][pts.with.message]+((x.max-x.min)*0.1), y1=pts.with.message, length=0.06, angle=30, code=1, col="red")
       abline(v=0, col="red")
       par(mgp=c(3,0,0))				  #set spacing for the x-axis labels (the second value)
       axis(side=1, tck=-0.015, las=1, cex.axis=0.6)
       mtext(expression(paste("Difference in weighted average density (g mL"^-1, ")", sep="")), side=1, line=1.4, cex=0.75)
       par(mgp=c(3,0.45,0))			#set spacing for the y-axis labels (the second value)
-      axis(side=2, at=1:130, labels=rep(NA, 103), tck=-0.015, las=1, cex.axis=0.6)
+      axis(side=2, at=1:N.taxa, labels=rep(NA, 103), tck=-0.015, las=1, cex.axis=0.6)
       mtext("Taxon", side=2, line=1.35, cex=0.75)
     }
 
@@ -90,18 +90,18 @@
 
     ape.add.panel <- function(comparisonID){
       inds <- all.comparisons$comparisonID == comparisonID
-      plot(1:130~all.comparisons$ape.boot.median[inds][ranks], type="n", bty="l", xlab="", ylab="", xaxt="n", yaxt="n", xlim=c(x.min, x.max), main="")
+      plot(1:N.taxa~all.comparisons$ape.boot.median[inds][ranks], type="n", bty="l", xlab="", ylab="", xaxt="n", yaxt="n", xlim=c(x.min, x.max), main="")
       mtext(paste(all.comparisons$trt.code.1[inds][1], "v", all.comparisons$trt.code.2[inds][1], sep=" "), side=3, line=-0.1, cex=0.75)
-      points(x=all.comparisons$ape.boot.median[inds][ranks], y=1:130, pch=21, cex=0.6, bg="black")
-      arrows(x0=all.comparisons$ape.boot.CI.L[inds][ranks], y0=1:130, x1=all.comparisons$ape.boot.CI.U[inds][ranks], y1=1:130, length=0, angle=90, code=3)
-      pts.with.message <- c(1:130)[all.comparisons$message[inds][ranks] != "none"]
+      points(x=all.comparisons$ape.boot.median[inds][ranks], y=1:N.taxa, pch=21, cex=0.6, bg="black")
+      arrows(x0=all.comparisons$ape.boot.CI.L[inds][ranks], y0=1:N.taxa, x1=all.comparisons$ape.boot.CI.U[inds][ranks], y1=1:N.taxa, length=0, angle=90, code=3)
+      pts.with.message <- c(1:N.taxa)[all.comparisons$message[inds][ranks] != "none"]
       arrows(x0=all.comparisons$ape.boot.CI.U[inds][ranks][pts.with.message]+((x.max-x.min)*0.01), y0=pts.with.message, x1=all.comparisons$ape.boot.CI.U[inds][ranks][pts.with.message]+((x.max-x.min)*0.1), y1=pts.with.message, length=0.06, angle=30, code=1, col="red")
       abline(v=0, col="red")
       par(mgp=c(3,0,0))				  #set spacing for the x-axis labels (the second value)
       axis(side=1, tck=-0.015, las=1, cex.axis=0.6)
       mtext("Excess atom fraction", side=1, line=1.4, cex=0.75)
       par(mgp=c(3,0.45,0))			#set spacing for the y-axis labels (the second value)
-      axis(side=2, at=1:130, labels=rep(NA, 103), tck=-0.015, las=1, cex.axis=0.6)
+      axis(side=2, at=1:N.taxa, labels=rep(NA, 103), tck=-0.015, las=1, cex.axis=0.6)
       mtext("Taxon", side=2, line=1.35, cex=0.75)
     }
 
@@ -130,18 +130,18 @@
 
     r.add.panel <- function(comparisonID){
       inds <- all.comparisons$comparisonID == comparisonID
-      plot(1:130~all.comparisons$r.boot.median[inds][ranks], type="n", bty="l", xlab="", ylab="", xaxt="n", yaxt="n", xlim=c(x.min, x.max), main="")
+      plot(1:N.taxa~all.comparisons$r.boot.median[inds][ranks], type="n", bty="l", xlab="", ylab="", xaxt="n", yaxt="n", xlim=c(x.min, x.max), main="")
       mtext(paste(all.comparisons$trt.code.1[inds][1], "v", all.comparisons$trt.code.2[inds][1], sep=" "), side=3, line=-0.1, cex=0.75)
-      points(x=all.comparisons$r.boot.median[inds][ranks], y=1:130, pch=21, cex=0.6, bg="black")
-      arrows(x0=all.comparisons$r.boot.CI.L[inds][ranks], y0=1:130, x1=all.comparisons$r.boot.CI.U[inds][ranks], y1=1:130, length=0, angle=90, code=3)
-      pts.with.message <- c(1:130)[all.comparisons$message[inds][ranks] != "none"]
+      points(x=all.comparisons$r.boot.median[inds][ranks], y=1:N.taxa, pch=21, cex=0.6, bg="black")
+      arrows(x0=all.comparisons$r.boot.CI.L[inds][ranks], y0=1:N.taxa, x1=all.comparisons$r.boot.CI.U[inds][ranks], y1=1:N.taxa, length=0, angle=90, code=3)
+      pts.with.message <- c(1:N.taxa)[all.comparisons$message[inds][ranks] != "none"]
       arrows(x0=all.comparisons$r.boot.CI.U[inds][ranks][pts.with.message]+((x.max-x.min)*0.01), y0=pts.with.message, x1=all.comparisons$r.boot.CI.U[inds][ranks][pts.with.message]+((x.max-x.min)*0.1), y1=pts.with.message, length=0.06, angle=30, code=1, col="red")
       abline(v=0, col="red")
       par(mgp=c(3,0,0))				  #set spacing for the x-axis labels (the second value)
       axis(side=1, tck=-0.015, las=1, cex.axis=0.6)
       mtext(expression(paste("r (day"^-1, ")", sep="")), side=1, line=1.4, cex=0.75)
       par(mgp=c(3,0.45,0))			#set spacing for the y-axis labels (the second value)
-      axis(side=2, at=1:130, labels=rep(NA, 103), tck=-0.015, las=1, cex.axis=0.6)
+      axis(side=2, at=1:N.taxa, labels=rep(NA, 103), tck=-0.015, las=1, cex.axis=0.6)
       mtext("Taxon", side=2, line=1.35, cex=0.75)
     }
 
@@ -170,18 +170,18 @@
 
     f.add.panel <- function(comparisonID){
       inds <- all.comparisons$comparisonID == comparisonID
-      plot(y=1:130, x=all.comparisons$f.boot.median[inds][ranks]/1000, type="n", bty="l", xlab="", ylab="", xaxt="n", yaxt="n", xlim=c(x.min, x.max), main="")
+      plot(y=1:N.taxa, x=all.comparisons$f.boot.median[inds][ranks]/1000, type="n", bty="l", xlab="", ylab="", xaxt="n", yaxt="n", xlim=c(x.min, x.max), main="")
       mtext(paste(all.comparisons$trt.code.1[inds][1], "v", all.comparisons$trt.code.2[inds][1], sep=" "), side=3, line=-0.1, cex=0.75)
-      points(x=all.comparisons$f.boot.median[inds][ranks]/1000, y=1:130, pch=21, cex=0.6, bg="black")
-      arrows(x0=all.comparisons$f.boot.CI.L[inds][ranks]/1000, y0=1:130, x1=all.comparisons$f.boot.CI.U[inds][ranks]/1000, y1=1:130, length=0, angle=90, code=3)
-      pts.with.message <- c(1:130)[all.comparisons$message[inds][ranks] != "none"]
+      points(x=all.comparisons$f.boot.median[inds][ranks]/1000, y=1:N.taxa, pch=21, cex=0.6, bg="black")
+      arrows(x0=all.comparisons$f.boot.CI.L[inds][ranks]/1000, y0=1:N.taxa, x1=all.comparisons$f.boot.CI.U[inds][ranks]/1000, y1=1:N.taxa, length=0, angle=90, code=3)
+      pts.with.message <- c(1:N.taxa)[all.comparisons$message[inds][ranks] != "none"]
       arrows(x0=(all.comparisons$f.boot.CI.U[inds][ranks][pts.with.message]/1000)+((x.max-x.min)*0.01), y0=pts.with.message, x1=(all.comparisons$f.boot.CI.U[inds][ranks][pts.with.message]/1000)+((x.max-x.min)*0.1), y1=pts.with.message, length=0.06, angle=30, code=1, col="red")
       abline(v=0, col="red")
       par(mgp=c(3,0,0))				  #set spacing for the x-axis labels (the second value)
       axis(side=1, tck=-0.015, las=1, cex.axis=0.6)
       mtext(expression(paste("C flux into biomass (ng C g soil"^-1, " day"^-1, ")", sep="")), side=1, line=1.4, cex=0.75)
       par(mgp=c(3,0.45,0))			#set spacing for the y-axis labels (the second value)
-      axis(side=2, at=1:130, labels=rep(NA, 103), tck=-0.015, las=1, cex.axis=0.6)
+      axis(side=2, at=1:N.taxa, labels=rep(NA, 103), tck=-0.015, las=1, cex.axis=0.6)
       mtext("Taxon", side=2, line=1.35, cex=0.75)
     }
 
@@ -212,13 +212,13 @@
     phyla.cols <- rainbow(length(phyla))
     inds1 <- all.comparisons$comparisonID == 1
     ranks <- order(all.comparisons$wad.diff.boot.median[inds1])
-    tax.order <- data.frame(axis.loc=seq(1, 130), ranks)
+    tax.order <- data.frame(axis.loc=seq(1, N.taxa), ranks)
     x.min <- min(all.comparisons$wad.diff.boot.CI.L, na.rm=TRUE)
     x.max <- max(all.comparisons$wad.diff.boot.CI.U, na.rm=TRUE)
 
     wad.diff.add.panel <- function(comparisonID){
       inds <- all.comparisons$comparisonID == comparisonID
-      plot(1:130~all.comparisons$wad.diff.boot.median[inds][tax.order$ranks], type="n", bty="l", xlab="", ylab="", xaxt="n", yaxt="n", xlim=c(x.min, x.max), main="")
+      plot(1:N.taxa~all.comparisons$wad.diff.boot.median[inds][tax.order$ranks], type="n", bty="l", xlab="", ylab="", xaxt="n", yaxt="n", xlim=c(x.min, x.max), main="")
       mtext(paste(all.comparisons$trt.code.1[inds][1], "v", all.comparisons$trt.code.2[inds][1], sep=" "), side=3, line=-0.1, cex=0.75)
       for (p in 1:length(phyla)){
         current.comparison <- all.comparisons[inds,]
@@ -235,12 +235,12 @@
       axis(side=1, tck=-0.015, las=1, cex.axis=0.6)
       mtext(expression(paste("Difference in weighted average density (g mL"^-1, ")", sep="")), side=1, line=1.4, cex=0.75)
       par(mgp=c(3,0.45,0))			#set spacing for the y-axis labels (the second value)
-      axis(side=2, at=1:130, labels=rep(NA, 103), tck=-0.015, las=1, cex.axis=0.6)
+      axis(side=2, at=1:N.taxa, labels=rep(NA, 103), tck=-0.015, las=1, cex.axis=0.6)
       mtext("Taxon", side=2, line=1.35, cex=0.75)
     }
 
     wad.diff.add.panel(comparisonID=1)
-    legend(x=1.2*x.min, y=1.05*130, legend=phyla, bty="n", text.col=phyla.cols, cex=0.6)
+    legend(x=1.2*x.min, y=1.05*N.taxa, legend=phyla, bty="n", text.col=phyla.cols, cex=0.4)
     wad.diff.add.panel(comparisonID=2)
     wad.diff.add.panel(comparisonID=3)
     wad.diff.add.panel(comparisonID=5)
@@ -262,13 +262,13 @@
     phyla.cols <- rainbow(length(phyla))
     inds1 <- all.comparisons$comparisonID == 1
     ranks <- order(all.comparisons$ape.boot.median[inds1])
-    tax.order <- data.frame(axis.loc=seq(1, 130), ranks)
+    tax.order <- data.frame(axis.loc=seq(1, N.taxa), ranks)
     x.min <- min(all.comparisons$ape.boot.CI.L, na.rm=TRUE)
     x.max <- max(all.comparisons$ape.boot.CI.U, na.rm=TRUE)
 
     ape.add.panel <- function(comparisonID){
       inds <- all.comparisons$comparisonID == comparisonID
-      plot(1:130~all.comparisons$ape.boot.median[inds][tax.order$ranks], type="n", bty="l", xlab="", ylab="", xaxt="n", yaxt="n", xlim=c(x.min, x.max), main="")
+      plot(1:N.taxa~all.comparisons$ape.boot.median[inds][tax.order$ranks], type="n", bty="l", xlab="", ylab="", xaxt="n", yaxt="n", xlim=c(x.min, x.max), main="")
       mtext(paste(all.comparisons$trt.code.1[inds][1], "v", all.comparisons$trt.code.2[inds][1], sep=" "), side=3, line=-0.1, cex=0.75)
       for (p in 1:length(phyla)){
         current.comparison <- all.comparisons[inds,]
@@ -285,12 +285,12 @@
       axis(side=1, tck=-0.015, las=1, cex.axis=0.6)
       mtext("Excess atom fraction", side=1, line=1.4, cex=0.75)
       par(mgp=c(3,0.45,0))			#set spacing for the y-axis labels (the second value)
-      axis(side=2, at=1:130, labels=rep(NA, 103), tck=-0.015, las=1, cex.axis=0.6)
+      axis(side=2, at=1:N.taxa, labels=rep(NA, 103), tck=-0.015, las=1, cex.axis=0.6)
       mtext("Taxon", side=2, line=1.35, cex=0.75)
     }
 
     ape.add.panel(comparisonID=1)
-    legend(x=1.2*x.min, y=1.05*130, legend=phyla, bty="n", text.col=phyla.cols, cex=0.6)
+    legend(x=1.2*x.min, y=1.05*N.taxa, legend=phyla, bty="n", text.col=phyla.cols, cex=0.4)
     ape.add.panel(comparisonID=2)
     ape.add.panel(comparisonID=3)
     ape.add.panel(comparisonID=5)
@@ -312,13 +312,13 @@
     phyla.cols <- rainbow(length(phyla))
     inds1 <- all.comparisons$comparisonID == 1
     ranks <- order(all.comparisons$r.boot.median[inds1])
-    tax.order <- data.frame(axis.loc=seq(1, 130), ranks)
+    tax.order <- data.frame(axis.loc=seq(1, N.taxa), ranks)
     x.min <- min(all.comparisons$r.boot.CI.L, na.rm=TRUE)
     x.max <- max(all.comparisons$r.boot.CI.U, na.rm=TRUE)
 
     r.add.panel <- function(comparisonID){
       inds <- all.comparisons$comparisonID == comparisonID
-      plot(1:130~all.comparisons$r.boot.median[inds][tax.order$ranks], type="n", bty="l", xlab="", ylab="", xaxt="n", yaxt="n", xlim=c(x.min, x.max), main="")
+      plot(1:N.taxa~all.comparisons$r.boot.median[inds][tax.order$ranks], type="n", bty="l", xlab="", ylab="", xaxt="n", yaxt="n", xlim=c(x.min, x.max), main="")
       mtext(paste(all.comparisons$trt.code.1[inds][1], "v", all.comparisons$trt.code.2[inds][1], sep=" "), side=3, line=-0.1, cex=0.75)
       for (p in 1:length(phyla)){
         current.comparison <- all.comparisons[inds,]
@@ -335,12 +335,12 @@
       axis(side=1, tck=-0.015, las=1, cex.axis=0.6)
       mtext(expression(paste("r (day"^-1, ")", sep="")), side=1, line=1.4, cex=0.75)
       par(mgp=c(3,0.45,0))			#set spacing for the y-axis labels (the second value)
-      axis(side=2, at=1:130, labels=rep(NA, 103), tck=-0.015, las=1, cex.axis=0.6)
+      axis(side=2, at=1:N.taxa, labels=rep(NA, 103), tck=-0.015, las=1, cex.axis=0.6)
       mtext("Taxon", side=2, line=1.35, cex=0.75)
     }
 
     r.add.panel(comparisonID=1)
-    legend(x=0.5*x.max, y=0.6*130, legend=phyla, bty="n", text.col=phyla.cols, cex=0.6)
+    legend(x=0.5*x.max, y=0.8*N.taxa, legend=phyla, bty="n", text.col=phyla.cols, cex=0.4)
     r.add.panel(comparisonID=2)
     r.add.panel(comparisonID=3)
     r.add.panel(comparisonID=5)
@@ -362,13 +362,13 @@
     phyla.cols <- rainbow(length(phyla))
     inds1 <- all.comparisons$comparisonID == 1
     ranks <- order(all.comparisons$f.boot.median[inds1]/1000)
-    tax.order <- data.frame(axis.loc=seq(1, 130), ranks)
+    tax.order <- data.frame(axis.loc=seq(1, N.taxa), ranks)
     x.min <- min(all.comparisons$f.boot.CI.L/1000, na.rm=TRUE)
     x.max <- max(all.comparisons$f.boot.CI.U/1000, na.rm=TRUE)
 
     f.add.panel <- function(comparisonID){
       inds <- all.comparisons$comparisonID == comparisonID
-      plot(y=1:130, x=all.comparisons$f.boot.median[inds][tax.order$ranks]/1000, type="n", bty="l", xlab="", ylab="", xaxt="n", yaxt="n", xlim=c(x.min, x.max), main="")
+      plot(y=1:N.taxa, x=all.comparisons$f.boot.median[inds][tax.order$ranks]/1000, type="n", bty="l", xlab="", ylab="", xaxt="n", yaxt="n", xlim=c(x.min, x.max), main="")
       mtext(paste(all.comparisons$trt.code.1[inds][1], "v", all.comparisons$trt.code.2[inds][1], sep=" "), side=3, line=-0.1, cex=0.75)
       for (p in 1:length(phyla)){
         current.comparison <- all.comparisons[inds,]
@@ -385,12 +385,12 @@
       axis(side=1, tck=-0.015, las=1, cex.axis=0.6)
       mtext(expression(paste("C flux into biomass (ng C g soil"^-1, " day"^-1, ")", sep="")), side=1, line=1.4, cex=0.75)
       par(mgp=c(3,0.45,0))			#set spacing for the y-axis labels (the second value)
-      axis(side=2, at=1:130, labels=rep(NA, 103), tck=-0.015, las=1, cex.axis=0.6)
+      axis(side=2, at=1:N.taxa, labels=rep(NA, 103), tck=-0.015, las=1, cex.axis=0.6)
       mtext("Taxon", side=2, line=1.35, cex=0.75)
     }
 
     f.add.panel(comparisonID=1)
-    legend(x=0.5*x.max, y=0.6*130, legend=phyla, bty="n", text.col=phyla.cols, cex=0.6)
+    legend(x=0.5*x.max, y=0.8*N.taxa, legend=phyla, bty="n", text.col=phyla.cols, cex=0.4)
     f.add.panel(comparisonID=2)
     f.add.panel(comparisonID=3)
     f.add.panel(comparisonID=5)
@@ -421,8 +421,8 @@
     wad.diff.add.panel <- function(comparisonID){
       inds <- all.comparisons$comparisonID == comparisonID
       ranks <- order(all.comparisons$wad.diff.boot.median[inds])
-      tax.order <- data.frame(axis.loc=seq(1, 130), ranks)
-      plot(1:130~all.comparisons$wad.diff.boot.median[inds][tax.order$ranks], type="n", bty="l", xlab="", ylab="", xaxt="n", yaxt="n", xlim=c(x.min, x.max), main="")
+      tax.order <- data.frame(axis.loc=seq(1, N.taxa), ranks)
+      plot(1:N.taxa~all.comparisons$wad.diff.boot.median[inds][tax.order$ranks], type="n", bty="l", xlab="", ylab="", xaxt="n", yaxt="n", xlim=c(x.min, x.max), main="")
       mtext(paste(all.comparisons$trt.code.1[inds][1], "v", all.comparisons$trt.code.2[inds][1], sep=" "), side=3, line=-0.1, cex=0.75)
       for (p in 1:length(phyla)){
         current.comparison <- all.comparisons[inds,]
@@ -439,12 +439,12 @@
       axis(side=1, tck=-0.015, las=1, cex.axis=0.6)
       mtext(expression(paste("Difference in weighted average density (g mL"^-1, ")", sep="")), side=1, line=1.4, cex=0.75)
       par(mgp=c(3,0.45,0))			#set spacing for the y-axis labels (the second value)
-      axis(side=2, at=1:130, labels=rep(NA, 103), tck=-0.015, las=1, cex.axis=0.6)
+      axis(side=2, at=1:N.taxa, labels=rep(NA, 103), tck=-0.015, las=1, cex.axis=0.6)
       mtext("Taxon", side=2, line=1.35, cex=0.75)
     }
 
     wad.diff.add.panel(comparisonID=1)
-    legend(x=1.2*x.min, y=1.05*130, legend=phyla, bty="n", text.col=phyla.cols, cex=0.6)
+    legend(x=1.2*x.min, y=1.05*N.taxa, legend=phyla, bty="n", text.col=phyla.cols, cex=0.4)
     wad.diff.add.panel(comparisonID=2)
     wad.diff.add.panel(comparisonID=3)
     wad.diff.add.panel(comparisonID=5)
@@ -470,8 +470,8 @@
     ape.add.panel <- function(comparisonID){
       inds <- all.comparisons$comparisonID == comparisonID
       ranks <- order(all.comparisons$ape.boot.median[inds])
-      tax.order <- data.frame(axis.loc=seq(1, 130), ranks)
-      plot(1:130~all.comparisons$ape.boot.median[inds][tax.order$ranks], type="n", bty="l", xlab="", ylab="", xaxt="n", yaxt="n", xlim=c(x.min, x.max), main="")
+      tax.order <- data.frame(axis.loc=seq(1, N.taxa), ranks)
+      plot(1:N.taxa~all.comparisons$ape.boot.median[inds][tax.order$ranks], type="n", bty="l", xlab="", ylab="", xaxt="n", yaxt="n", xlim=c(x.min, x.max), main="")
       mtext(paste(all.comparisons$trt.code.1[inds][1], "v", all.comparisons$trt.code.2[inds][1], sep=" "), side=3, line=-0.1, cex=0.75)
       for (p in 1:length(phyla)){
         current.comparison <- all.comparisons[inds,]
@@ -488,12 +488,12 @@
       axis(side=1, tck=-0.015, las=1, cex.axis=0.6)
       mtext("Excess atom fraction", side=1, line=1.4, cex=0.75)
       par(mgp=c(3,0.45,0))			#set spacing for the y-axis labels (the second value)
-      axis(side=2, at=1:130, labels=rep(NA, 103), tck=-0.015, las=1, cex.axis=0.6)
+      axis(side=2, at=1:N.taxa, labels=rep(NA, 103), tck=-0.015, las=1, cex.axis=0.6)
       mtext("Taxon", side=2, line=1.35, cex=0.75)
     }
 
     ape.add.panel(comparisonID=1)
-    legend(x=1.2*x.min, y=1.05*130, legend=phyla, bty="n", text.col=phyla.cols, cex=0.6)
+    legend(x=1.2*x.min, y=1.05*N.taxa, legend=phyla, bty="n", text.col=phyla.cols, cex=0.4)
     ape.add.panel(comparisonID=2)
     ape.add.panel(comparisonID=3)
     ape.add.panel(comparisonID=5)
@@ -519,8 +519,8 @@
     r.add.panel <- function(comparisonID){
       inds <- all.comparisons$comparisonID == comparisonID
       ranks <- order(all.comparisons$r.boot.median[inds])
-      tax.order <- data.frame(axis.loc=seq(1, 130), ranks)
-      plot(1:130~all.comparisons$r.boot.median[inds][tax.order$ranks], type="n", bty="l", xlab="", ylab="", xaxt="n", yaxt="n", xlim=c(x.min, x.max), main="")
+      tax.order <- data.frame(axis.loc=seq(1, N.taxa), ranks)
+      plot(1:N.taxa~all.comparisons$r.boot.median[inds][tax.order$ranks], type="n", bty="l", xlab="", ylab="", xaxt="n", yaxt="n", xlim=c(x.min, x.max), main="")
       mtext(paste(all.comparisons$trt.code.1[inds][1], "v", all.comparisons$trt.code.2[inds][1], sep=" "), side=3, line=-0.1, cex=0.75)
       for (p in 1:length(phyla)){
         current.comparison <- all.comparisons[inds,]
@@ -537,12 +537,12 @@
       axis(side=1, tck=-0.015, las=1, cex.axis=0.6)
       mtext(expression(paste("r (day"^-1, ")", sep="")), side=1, line=1.4, cex=0.75)
       par(mgp=c(3,0.45,0))			#set spacing for the y-axis labels (the second value)
-      axis(side=2, at=1:130, labels=rep(NA, 103), tck=-0.015, las=1, cex.axis=0.6)
+      axis(side=2, at=1:N.taxa, labels=rep(NA, 103), tck=-0.015, las=1, cex.axis=0.6)
       mtext("Taxon", side=2, line=1.35, cex=0.75)
     }
 
     r.add.panel(comparisonID=1)
-    legend(x=0.5*x.max, y=0.6*130, legend=phyla, bty="n", text.col=phyla.cols, cex=0.6)
+    legend(x=0.5*x.max, y=0.8*N.taxa, legend=phyla, bty="n", text.col=phyla.cols, cex=0.4)
     r.add.panel(comparisonID=2)
     r.add.panel(comparisonID=3)
     r.add.panel(comparisonID=5)
@@ -568,8 +568,8 @@
     f.add.panel <- function(comparisonID){
       inds <- all.comparisons$comparisonID == comparisonID
       ranks <- order(all.comparisons$f.boot.median[inds]/1000)
-      tax.order <- data.frame(axis.loc=seq(1, 130), ranks)
-      plot(y=1:130, x=all.comparisons$f.boot.median[inds][tax.order$ranks]/1000, type="n", bty="l", xlab="", ylab="", xaxt="n", yaxt="n", xlim=c(x.min, x.max), main="")
+      tax.order <- data.frame(axis.loc=seq(1, N.taxa), ranks)
+      plot(y=1:N.taxa, x=all.comparisons$f.boot.median[inds][tax.order$ranks]/1000, type="n", bty="l", xlab="", ylab="", xaxt="n", yaxt="n", xlim=c(x.min, x.max), main="")
       mtext(paste(all.comparisons$trt.code.1[inds][1], "v", all.comparisons$trt.code.2[inds][1], sep=" "), side=3, line=-0.1, cex=0.75)
       for (p in 1:length(phyla)){
         current.comparison <- all.comparisons[inds,]
@@ -586,12 +586,12 @@
       axis(side=1, tck=-0.015, las=1, cex.axis=0.6)
       mtext(expression(paste("C flux into biomass (ng C g soil"^-1, " day"^-1, ")", sep="")), side=1, line=1.4, cex=0.75)
       par(mgp=c(3,0.45,0))			#set spacing for the y-axis labels (the second value)
-      axis(side=2, at=1:130, labels=rep(NA, 103), tck=-0.015, las=1, cex.axis=0.6)
+      axis(side=2, at=1:N.taxa, labels=rep(NA, 103), tck=-0.015, las=1, cex.axis=0.6)
       mtext("Taxon", side=2, line=1.35, cex=0.75)
     }
 
     f.add.panel(comparisonID=1)
-    legend(x=0.5*x.max, y=0.6*130, legend=phyla, bty="n", text.col=phyla.cols, cex=0.6)
+    legend(x=0.5*x.max, y=0.8*N.taxa, legend=phyla, bty="n", text.col=phyla.cols, cex=0.4)
     f.add.panel(comparisonID=2)
     f.add.panel(comparisonID=3)
     f.add.panel(comparisonID=5)
@@ -618,13 +618,13 @@
     phyla.cols <- rainbow(length(phyla))
     inds1 <- all.comparisons$comparisonID == 1
     ranks <- order(all.comparisons$wad.diff.boot.median[inds1])
-    tax.order <- data.frame(axis.loc=seq(1, 130), ranks)
+    tax.order <- data.frame(axis.loc=seq(1, N.taxa), ranks)
     x.min <- min(all.comparisons$wad.diff.boot.CI.L, na.rm=TRUE)
     x.max <- max(all.comparisons$wad.diff.boot.CI.U, na.rm=TRUE)
 
     wad.diff.add.panel <- function(comparisonID){
       inds <- all.comparisons$comparisonID == comparisonID
-      plot(1:130~all.comparisons$wad.diff.boot.median[inds][tax.order$ranks], type="n", bty="l", xlab="", ylab="", xaxt="n", yaxt="n", xlim=c(x.min, x.max), main="")
+      plot(1:N.taxa~all.comparisons$wad.diff.boot.median[inds][tax.order$ranks], type="n", bty="l", xlab="", ylab="", xaxt="n", yaxt="n", xlim=c(x.min, x.max), main="")
       mtext(paste(all.comparisons$trt.code.1[inds][1], "v", all.comparisons$trt.code.2[inds][1], sep=" "), side=3, line=-0.1, cex=0.75)
       counter <- 1
       for (p in 1:length(phyla)){
@@ -643,12 +643,12 @@
       axis(side=1, tck=-0.015, las=1, cex.axis=0.6)
       mtext(expression(paste("Difference in weighted average density (g mL"^-1, ")", sep="")), side=1, line=1.4, cex=0.75)
       par(mgp=c(3,0.45,0))			#set spacing for the y-axis labels (the second value)
-      axis(side=2, at=1:130, labels=rep(NA, 103), tck=-0.015, las=1, cex.axis=0.6)
+      axis(side=2, at=1:N.taxa, labels=rep(NA, 103), tck=-0.015, las=1, cex.axis=0.6)
       mtext("Taxon", side=2, line=1.35, cex=0.75)
     }
 
     wad.diff.add.panel(comparisonID=1)
-    legend(x=1.2*x.min, y=1.05*130, legend=phyla, bty="n", text.col=phyla.cols, cex=0.6)
+    legend(x=1.2*x.min, y=1.05*N.taxa, legend=phyla, bty="n", text.col=phyla.cols, cex=0.4)
     wad.diff.add.panel(comparisonID=2)
     wad.diff.add.panel(comparisonID=3)
     wad.diff.add.panel(comparisonID=5)
@@ -670,13 +670,13 @@
     phyla.cols <- rainbow(length(phyla))
     inds1 <- all.comparisons$comparisonID == 1
     ranks <- order(all.comparisons$ape.boot.median[inds1])
-    tax.order <- data.frame(axis.loc=seq(1, 130), ranks)
+    tax.order <- data.frame(axis.loc=seq(1, N.taxa), ranks)
     x.min <- min(all.comparisons$ape.boot.CI.L, na.rm=TRUE)
     x.max <- max(all.comparisons$ape.boot.CI.U, na.rm=TRUE)
 
     ape.add.panel <- function(comparisonID){
       inds <- all.comparisons$comparisonID == comparisonID
-      plot(1:130~all.comparisons$ape.boot.median[inds][tax.order$ranks], type="n", bty="l", xlab="", ylab="", xaxt="n", yaxt="n", xlim=c(x.min, x.max), main="")
+      plot(1:N.taxa~all.comparisons$ape.boot.median[inds][tax.order$ranks], type="n", bty="l", xlab="", ylab="", xaxt="n", yaxt="n", xlim=c(x.min, x.max), main="")
       mtext(paste(all.comparisons$trt.code.1[inds][1], "v", all.comparisons$trt.code.2[inds][1], sep=" "), side=3, line=-0.1, cex=0.75)
       counter <- 1
       for (p in 1:length(phyla)){
@@ -695,12 +695,12 @@
       axis(side=1, tck=-0.015, las=1, cex.axis=0.6)
       mtext("Excess atom fraction", side=1, line=1.4, cex=0.75)
       par(mgp=c(3,0.45,0))			#set spacing for the y-axis labels (the second value)
-      axis(side=2, at=1:130, labels=rep(NA, 103), tck=-0.015, las=1, cex.axis=0.6)
+      axis(side=2, at=1:N.taxa, labels=rep(NA, 103), tck=-0.015, las=1, cex.axis=0.6)
       mtext("Taxon", side=2, line=1.35, cex=0.75)
     }
 
     ape.add.panel(comparisonID=1)
-    legend(x=1.2*x.min, y=1.05*130, legend=phyla, bty="n", text.col=phyla.cols, cex=0.6)
+    legend(x=1.2*x.min, y=1.05*N.taxa, legend=phyla, bty="n", text.col=phyla.cols, cex=0.4)
     ape.add.panel(comparisonID=2)
     ape.add.panel(comparisonID=3)
     ape.add.panel(comparisonID=5)
@@ -722,13 +722,13 @@
     phyla.cols <- rainbow(length(phyla))
     inds1 <- all.comparisons$comparisonID == 1
     ranks <- order(all.comparisons$r.boot.median[inds1])
-    tax.order <- data.frame(axis.loc=seq(1, 130), ranks)
+    tax.order <- data.frame(axis.loc=seq(1, N.taxa), ranks)
     x.min <- min(all.comparisons$r.boot.CI.L, na.rm=TRUE)
     x.max <- max(all.comparisons$r.boot.CI.U, na.rm=TRUE)
 
     r.add.panel <- function(comparisonID){
       inds <- all.comparisons$comparisonID == comparisonID
-      plot(1:130~all.comparisons$r.boot.median[inds][tax.order$ranks], type="n", bty="l", xlab="", ylab="", xaxt="n", yaxt="n", xlim=c(x.min, x.max), main="")
+      plot(1:N.taxa~all.comparisons$r.boot.median[inds][tax.order$ranks], type="n", bty="l", xlab="", ylab="", xaxt="n", yaxt="n", xlim=c(x.min, x.max), main="")
       mtext(paste(all.comparisons$trt.code.1[inds][1], "v", all.comparisons$trt.code.2[inds][1], sep=" "), side=3, line=-0.1, cex=0.75)
       counter <- 1
       for (p in 1:length(phyla)){
@@ -747,12 +747,12 @@
       axis(side=1, tck=-0.015, las=1, cex.axis=0.6)
       mtext(expression(paste("r (day"^-1, ")", sep="")), side=1, line=1.4, cex=0.75)
       par(mgp=c(3,0.45,0))			#set spacing for the y-axis labels (the second value)
-      axis(side=2, at=1:130, labels=rep(NA, 103), tck=-0.015, las=1, cex.axis=0.6)
+      axis(side=2, at=1:N.taxa, labels=rep(NA, 103), tck=-0.015, las=1, cex.axis=0.6)
       mtext("Taxon", side=2, line=1.35, cex=0.75)
     }
 
     r.add.panel(comparisonID=1)
-    legend(x=0.5*x.max, y=0.6*130, legend=phyla, bty="n", text.col=phyla.cols, cex=0.6)
+    legend(x=0.5*x.max, y=0.8*N.taxa, legend=phyla, bty="n", text.col=phyla.cols, cex=0.4)
     r.add.panel(comparisonID=2)
     r.add.panel(comparisonID=3)
     r.add.panel(comparisonID=5)
@@ -774,13 +774,13 @@
     phyla.cols <- rainbow(length(phyla))
     inds1 <- all.comparisons$comparisonID == 1
     ranks <- order(all.comparisons$f.boot.median[inds1]/1000)
-    tax.order <- data.frame(axis.loc=seq(1, 130), ranks)
+    tax.order <- data.frame(axis.loc=seq(1, N.taxa), ranks)
     x.min <- min(all.comparisons$f.boot.CI.L/1000, na.rm=TRUE)
     x.max <- max(all.comparisons$f.boot.CI.U/1000, na.rm=TRUE)
 
     f.add.panel <- function(comparisonID){
       inds <- all.comparisons$comparisonID == comparisonID
-      plot(y=1:130, x=all.comparisons$f.boot.median[inds][tax.order$ranks]/1000, type="n", bty="l", xlab="", ylab="", xaxt="n", yaxt="n", xlim=c(x.min, x.max), main="")
+      plot(y=1:N.taxa, x=all.comparisons$f.boot.median[inds][tax.order$ranks]/1000, type="n", bty="l", xlab="", ylab="", xaxt="n", yaxt="n", xlim=c(x.min, x.max), main="")
       mtext(paste(all.comparisons$trt.code.1[inds][1], "v", all.comparisons$trt.code.2[inds][1], sep=" "), side=3, line=-0.1, cex=0.75)
       counter <- 1
       for (p in 1:length(phyla)){
@@ -799,12 +799,12 @@
       axis(side=1, tck=-0.015, las=1, cex.axis=0.6)
       mtext(expression(paste("C flux into biomass (ng C g soil"^-1, " day"^-1, ")", sep="")), side=1, line=1.4, cex=0.75)
       par(mgp=c(3,0.45,0))			#set spacing for the y-axis labels (the second value)
-      axis(side=2, at=1:130, labels=rep(NA, 103), tck=-0.015, las=1, cex.axis=0.6)
+      axis(side=2, at=1:N.taxa, labels=rep(NA, 103), tck=-0.015, las=1, cex.axis=0.6)
       mtext("Taxon", side=2, line=1.35, cex=0.75)
     }
 
     f.add.panel(comparisonID=1)
-    legend(x=0.5*x.max, y=0.6*130, legend=phyla, bty="n", text.col=phyla.cols, cex=0.6)
+    legend(x=0.5*x.max, y=0.8*N.taxa, legend=phyla, bty="n", text.col=phyla.cols, cex=0.4)
     f.add.panel(comparisonID=2)
     f.add.panel(comparisonID=3)
     f.add.panel(comparisonID=5)
@@ -881,7 +881,7 @@
     phyla.cols <- rainbow(length(phyla))
     inds2 <- all.comparisons$comparisonID == 2            #growth with priming
     ranks <- order(all.comparisons$r.boot.median[inds1])
-    tax.order <- data.frame(axis.loc=seq(1, 130), ranks)
+    tax.order <- data.frame(axis.loc=seq(1, N.taxa), ranks)
     inds3 <- all.comparisons$comparisonID == 3            #growth on glucose with priming
     x.min <- min(c(all.comparisons$r.boot.CI.L[inds2], all.comparisons$r.boot.CI.L[inds3]), na.rm=TRUE)
     x.max <- max(c(all.comparisons$r.boot.CI.U[inds2], all.comparisons$r.boot.CI.U[inds3]), na.rm=TRUE)
@@ -919,7 +919,7 @@
     phyla.cols <- rainbow(length(phyla))
     inds6 <- all.comparisons$comparisonID == 6            #growth with priming
     ranks <- order(all.comparisons$r.boot.median[inds1])
-    tax.order <- data.frame(axis.loc=seq(1, 130), ranks)
+    tax.order <- data.frame(axis.loc=seq(1, N.taxa), ranks)
     inds7 <- all.comparisons$comparisonID == 7            #growth on glucose with priming
     x.min <- min(c(all.comparisons$r.boot.CI.L[inds6], all.comparisons$r.boot.CI.L[inds7]), na.rm=TRUE)
     x.max <- max(c(all.comparisons$r.boot.CI.U[inds6], all.comparisons$r.boot.CI.U[inds7]), na.rm=TRUE)
@@ -928,7 +928,7 @@
     abline(h=0, col="red")
     abline(v=0, col="red")
     abline(a=0, b=1, lty=2, col="blue")
-    legend(x=0, y=1.05*x.max, legend=phyla, bty="n", text.col=phyla.cols, cex=0.6)
+    legend(x=0.18, y=1.05*x.max, legend=phyla, bty="n", text.col=phyla.cols, cex=0.6)
     for (p in 1:length(phyla)){
       comparison.x <- all.comparisons[inds6,]
       comp.ranked.x <- comparison.x[tax.order$ranks,]
@@ -958,14 +958,14 @@
       pdf(file="qSIP_output/Figures/BH_FractionGrowthFromGlucose_Week1.pdf", width=6, height=6)
       inds2 <- all.comparisons$comparisonID == 2  #with priming
       inds3 <- all.comparisons$comparisonID == 3  #on glucose with priming
-      plot(y=(all.comparisons$r.boot.median[inds3] / all.comparisons$r.boot.median[inds2]), x=1:130, bty="l", type="p", pch=21, bg="black", xlab="Taxon", ylab="r on glucose with priming / r with priming", main="Week 1")
+      plot(y=(all.comparisons$r.boot.median[inds3] / all.comparisons$r.boot.median[inds2]), x=1:N.taxa, bty="l", type="p", pch=21, bg="black", xlab="Taxon", ylab="r on glucose with priming / r with priming", main="Week 1")
       dev.off()
     #Week 6:
       dev.off()
       pdf(file="qSIP_output/Figures/BH_FractionGrowthFromGlucose_Week6.pdf", width=6, height=6)
       inds6 <- all.comparisons$comparisonID == 6  #with priming
       inds7 <- all.comparisons$comparisonID == 7  #on glucose with priming
-      plot(y=(all.comparisons$r.boot.median[inds7] / all.comparisons$r.boot.median[inds6]), x=1:130, bty="l", type="p", pch=21, bg="black", xlab="Taxon", ylab="r on glucose with priming / r with priming", main="Week 6")
+      plot(y=(all.comparisons$r.boot.median[inds7] / all.comparisons$r.boot.median[inds6]), x=1:N.taxa, bty="l", type="p", pch=21, bg="black", xlab="Taxon", ylab="r on glucose with priming / r with priming", main="Week 6")
       dev.off()
 
     #Weeks 1 & 6 plotted on same scale:
@@ -979,8 +979,8 @@
       inds7 <- all.comparisons$comparisonID == 7  #on glucose with priming; Week 6
       y.min <- min(c((all.comparisons$r.boot.median[inds3] / all.comparisons$r.boot.median[inds2]), (all.comparisons$r.boot.median[inds7] / all.comparisons$r.boot.median[inds6])), na.rm=TRUE)
       y.max <- max(c((all.comparisons$r.boot.median[inds3] / all.comparisons$r.boot.median[inds2]), (all.comparisons$r.boot.median[inds7] / all.comparisons$r.boot.median[inds6])), na.rm=TRUE)
-      plot(y=(all.comparisons$r.boot.median[inds3] / all.comparisons$r.boot.median[inds2]), x=1:130, bty="l", type="p", pch=21, bg="black", ylim=c(y.min, y.max), xlab="Taxon", ylab="r on glucose with priming / r with priming", main="Week 1")
-      plot(y=(all.comparisons$r.boot.median[inds7] / all.comparisons$r.boot.median[inds6]), x=1:130, bty="l", type="p", pch=21, bg="black", ylim=c(y.min, y.max), xlab="Taxon", ylab="r on glucose with priming / r with priming", main="Week 6")
+      plot(y=(all.comparisons$r.boot.median[inds3] / all.comparisons$r.boot.median[inds2]), x=1:N.taxa, bty="l", type="p", pch=21, bg="black", ylim=c(y.min, y.max), xlab="Taxon", ylab="r on glucose with priming / r with priming", main="Week 1")
+      plot(y=(all.comparisons$r.boot.median[inds7] / all.comparisons$r.boot.median[inds6]), x=1:N.taxa, bty="l", type="p", pch=21, bg="black", ylim=c(y.min, y.max), xlab="Taxon", ylab="r on glucose with priming / r with priming", main="Week 6")
 
       dev.off()
   #}
@@ -1013,18 +1013,21 @@
     layout(mat=matrix(c(1,2,3,4,5,6), 2, 3, byrow=TRUE), widths=c(1/3,1/3,1/3), heights=c(1/2,1/2))
     phyla <- levels(data.melted$phylum)
     phyla.cols <- rainbow(length(phyla))
-    x.min <- min(all.comparisons$wad.diff.boot.CI.L, na.rm=TRUE)
-    x.max <- max(all.comparisons$wad.diff.boot.CI.U, na.rm=TRUE)
-    AT.ape.18O <- format(seq(-0.4, 0.6, 0.2), digits=1)
+    # x.min <- min(all.comparisons$wad.diff.boot.CI.L, na.rm=TRUE)
+    # x.max <- max(all.comparisons$wad.diff.boot.CI.U, na.rm=TRUE)
+    x.min <- -0.02
+    x.max <- 0.0425
+    AT.wad.diff <- seq(-0.02, 0.04, 0.02)
+    AT.ape.18O <- format(seq(-0.4, 0.8, 0.2), digits=1)
     AT.18O <- (as.numeric(AT.ape.18O)*coef(lm(wad.diff.obs.18O~ape.obs.18O))[2])+coef(lm(wad.diff.obs.18O~ape.obs.18O))[1]
-    AT.ape.13C <- format(seq(-0.4, 0.6, 0.2), digits=1)
+    AT.ape.13C <- format(seq(-0.4, 0.8, 0.2), digits=1)
     AT.13C <- (as.numeric(AT.ape.13C)*coef(lm(wad.diff.obs.13C~ape.obs.13C))[2])+coef(lm(wad.diff.obs.13C~ape.obs.13C))[1]
 
     wad.diff.add.panel <- function(comparisonID, AT.iso, y.axis){
       inds <- all.comparisons$comparisonID == comparisonID
       ranks <- order(all.comparisons$wad.diff.boot.median[inds])
-      tax.order <- data.frame(axis.loc=seq(1, 130), ranks)
-      plot(1:130~all.comparisons$wad.diff.boot.median[inds][tax.order$ranks], type="n", bty="n", xlab="", ylab="", xaxt="n", yaxt="n", xlim=c(x.min, x.max), main="")
+      tax.order <- data.frame(axis.loc=seq(1, N.taxa), ranks)
+      plot(1:N.taxa~all.comparisons$wad.diff.boot.median[inds][tax.order$ranks], type="n", bty="n", xlab="", ylab="", xaxt="n", yaxt="n", xlim=c(x.min, x.max), main="")
       for (p in 1:length(phyla)){
         current.comparison <- all.comparisons[inds,]
         curr.comp.ranked <- current.comparison[tax.order$ranks,]
@@ -1032,14 +1035,14 @@
         mids <- curr.comp.ranked$wad.diff.boot.median[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
         lowers <- curr.comp.ranked$wad.diff.boot.CI.L[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
         uppers <- curr.comp.ranked$wad.diff.boot.CI.U[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
-        points(x=mids, y=tax.nums, pch=21, cex=0.4, col=phyla.cols[p], bg=phyla.cols[p])
-        arrows(x0=lowers, y0=tax.nums, x1=uppers, y1=tax.nums, length=0, angle=90, code=3, col=phyla.cols[p])
+        points(x=mids, y=tax.nums, pch=21, cex=0.2, col=phyla.cols[p], bg=phyla.cols[p])
+        arrows(x0=lowers, y0=tax.nums, x1=uppers, y1=tax.nums, length=0, angle=90, code=3, col=phyla.cols[p], lwd=0.5)
       }
       axis(side=1, at=c(x.min, x.max)*1000, labels=FALSE, tck=0)
       axis(side=3, at=c(x.min, x.max)*1000, labels=FALSE, tck=0)
       abline(v=0, col="black", lty=2)
       par(mgp=c(3,0,0))				  #set spacing for the x-axis labels (the second value)
-      axis(side=1, labels=FALSE, tck=-0.015, las=1, cex.axis=0.6)
+      axis(side=1, at=AT.wad.diff, labels=FALSE, tck=-0.015, las=1, cex.axis=0.6)
       par(mgp=c(3,0,0))				  #set spacing for the x-axis labels (the second value)
       axis(side=3, at=AT.iso, labels=FALSE, tck=-0.015, las=1, cex.axis=0.6)
       if (y.axis == TRUE){
@@ -1053,54 +1056,54 @@
     par(mgp=c(3,0.25,0))				  #set spacing for the x-axis labels (the second value)
     axis(side=3, at=AT.18O, labels=AT.ape.18O, tck=-0.015, las=1, cex.axis=0.6)
     par(mgp=c(3,0.45,0))			#set spacing for the y-axis labels (the second value)
-    axis(side=2, at=1:130, labels=rep(NA, 130), tck=-0.015, las=1, cex.axis=0.6)
+    axis(side=2, at=1:N.taxa, labels=rep(NA, N.taxa), tck=-0.015, las=1, cex.axis=0.6)
     mtext("Ranked taxon", side=2, line=0.45, cex=0.75)
-    text(x=x.min*1.03, y=130*1.01, labels="Week 1", adj=c(0,1), cex=0.6)
-    text(x=x.min*1.03, y=130*0.95, labels="control", adj=c(0,1), cex=0.6)
-    text(x=x.min*1.03, y=130*0.89, labels=expression(paste(""^18, "O", sep="")), adj=c(0,1), cex=0.6)
+    text(x=x.min*1.03, y=N.taxa*1.01, labels="Week 1", adj=c(0,1), cex=0.6)
+    text(x=x.min*1.03, y=N.taxa*0.95, labels="control", adj=c(0,1), cex=0.6)
+    text(x=x.min*1.03, y=N.taxa*0.89, labels=expression(paste(""^18, "O", sep="")), adj=c(0,1), cex=0.6)
     par(xpd=NA)
-    legend(x=0.033, y=0.88*130, xjust=0.5, yjust=1, legend=phyla, bty="n", text.col=phyla.cols, cex=0.6)
+    legend(x=0.038, y=0.90*N.taxa, xjust=0.5, yjust=1, legend=phyla, bty="n", text.col=phyla.cols, cex=0.6)
     par(xpd=FALSE)
     par(mai=c(0.1,0.25,0.44,0.05), cex=1, mex=0.75)
     wad.diff.add.panel(comparisonID=2, AT.iso=AT.18O, y.axis=FALSE)
     par(mgp=c(3,0.25,0))				  #set spacing for the x-axis labels (the second value)
     axis(side=3, at=AT.18O, labels=AT.ape.18O, tck=-0.015, las=1, cex.axis=0.6)
-    text(x=x.min*1.03, y=130*1.01, labels="Week 1", adj=c(0,1), cex=0.6)
-    text(x=x.min*1.03, y=130*0.95, labels="added carbon", adj=c(0,1), cex=0.6)
-    text(x=x.min*1.03, y=130*0.89, labels=expression(paste(""^18, "O", sep="")), adj=c(0,1), cex=0.6)
+    text(x=x.min*1.03, y=N.taxa*1.01, labels="Week 1", adj=c(0,1), cex=0.6)
+    text(x=x.min*1.03, y=N.taxa*0.95, labels="added carbon", adj=c(0,1), cex=0.6)
+    text(x=x.min*1.03, y=N.taxa*0.89, labels=expression(paste(""^18, "O", sep="")), adj=c(0,1), cex=0.6)
     par(mai=c(0.1,0.25,0.44,0.05), cex=1, mex=0.75)
     mtext(expression(paste("Excess atom fraction ("^18, "O or "^13, "C)", sep="")), side=3, line=1.3, cex=0.75)
     wad.diff.add.panel(comparisonID=3, AT.iso=AT.13C, y.axis=FALSE)
     par(mgp=c(3,0.25,0))				  #set spacing for the x-axis labels (the second value)
     axis(side=3, at=AT.13C, labels=AT.ape.13C, tck=-0.015, las=1, cex.axis=0.6)
-    text(x=x.min*1.03, y=130*1.01, labels="Week 1", adj=c(0,1), cex=0.6)
-    text(x=x.min*1.03, y=130*0.95, labels="added carbon", adj=c(0,1), cex=0.6)
-    text(x=x.min*1.03, y=130*0.89, labels=expression(paste(""^13, "C", sep="")), adj=c(0,1), cex=0.6)
+    text(x=x.min*1.03, y=N.taxa*1.01, labels="Week 1", adj=c(0,1), cex=0.6)
+    text(x=x.min*1.03, y=N.taxa*0.95, labels="added carbon", adj=c(0,1), cex=0.6)
+    text(x=x.min*1.03, y=N.taxa*0.89, labels=expression(paste(""^13, "C", sep="")), adj=c(0,1), cex=0.6)
     par(mai=c(0.44,0.25,0.1,0.05), cex=1, mex=0.75)
     wad.diff.add.panel(comparisonID=5, AT.iso=AT.18O, y.axis=TRUE)
     par(mgp=c(3,0.45,0))			#set spacing for the y-axis labels (the second value)
-    axis(side=2, at=1:130, labels=rep(NA, 130), tck=-0.015, las=1, cex.axis=0.6)
+    axis(side=2, at=1:N.taxa, labels=rep(NA, N.taxa), tck=-0.015, las=1, cex.axis=0.6)
     mtext("Ranked taxon", side=2, line=0.45, cex=0.75)
-    text(x=x.min*1.03, y=130*1.01, labels="Week 6", adj=c(0,1), cex=0.6)
-    text(x=x.min*1.03, y=130*0.95, labels="control", adj=c(0,1), cex=0.6)
-    text(x=x.min*1.03, y=130*0.89, labels=expression(paste(""^18, "O", sep="")), adj=c(0,1), cex=0.6)
+    text(x=x.min*1.03, y=N.taxa*1.01, labels="Week 6", adj=c(0,1), cex=0.6)
+    text(x=x.min*1.03, y=N.taxa*0.95, labels="control", adj=c(0,1), cex=0.6)
+    text(x=x.min*1.03, y=N.taxa*0.89, labels=expression(paste(""^18, "O", sep="")), adj=c(0,1), cex=0.6)
     par(mgp=c(3,0,0))				  #set spacing for the x-axis labels (the second value)
-    axis(side=1, tck=-0.015, las=1, cex.axis=0.6)
+    axis(side=1, at=AT.wad.diff, labels=AT.wad.diff, tck=-0.015, las=1, cex.axis=0.6)
     par(mai=c(0.44,0.25,0.1,0.05), cex=1, mex=0.75)
     wad.diff.add.panel(comparisonID=6, AT.iso=AT.18O, y.axis=FALSE)
-    text(x=x.min*1.03, y=130*1.01, labels="Week 6", adj=c(0,1), cex=0.6)
-    text(x=x.min*1.03, y=130*0.95, labels="added carbon", adj=c(0,1), cex=0.6)
-    text(x=x.min*1.03, y=130*0.89, labels=expression(paste(""^18, "O", sep="")), adj=c(0,1), cex=0.6)
+    text(x=x.min*1.03, y=N.taxa*1.01, labels="Week 6", adj=c(0,1), cex=0.6)
+    text(x=x.min*1.03, y=N.taxa*0.95, labels="added carbon", adj=c(0,1), cex=0.6)
+    text(x=x.min*1.03, y=N.taxa*0.89, labels=expression(paste(""^18, "O", sep="")), adj=c(0,1), cex=0.6)
     mtext(expression(paste("Difference in weighted average density (g mL"^-1, ")", sep="")), side=1, line=1.4, cex=0.75)
     par(mgp=c(3,0,0))				  #set spacing for the x-axis labels (the second value)
-    axis(side=1, tck=-0.015, las=1, cex.axis=0.6)
+    axis(side=1, at=AT.wad.diff, labels=AT.wad.diff, tck=-0.015, las=1, cex.axis=0.6)
     par(mai=c(0.44,0.25,0.1,0.05), cex=1, mex=0.75)
     wad.diff.add.panel(comparisonID=7, AT.iso=AT.13C, y.axis=FALSE)
-    text(x=x.min*1.03, y=130*1.01, labels="Week 6", adj=c(0,1), cex=0.6)
-    text(x=x.min*1.03, y=130*0.95, labels="added carbon", adj=c(0,1), cex=0.6)
-    text(x=x.min*1.03, y=130*0.89, labels=expression(paste(""^13, "C", sep="")), adj=c(0,1), cex=0.6)
+    text(x=x.min*1.03, y=N.taxa*1.01, labels="Week 6", adj=c(0,1), cex=0.6)
+    text(x=x.min*1.03, y=N.taxa*0.95, labels="added carbon", adj=c(0,1), cex=0.6)
+    text(x=x.min*1.03, y=N.taxa*0.89, labels=expression(paste(""^13, "C", sep="")), adj=c(0,1), cex=0.6)
     par(mgp=c(3,0,0))				  #set spacing for the x-axis labels (the second value)
-    axis(side=1, tck=-0.015, las=1, cex.axis=0.6)
+    axis(side=1, at=AT.wad.diff, labels=AT.wad.diff, tck=-0.015, las=1, cex.axis=0.6)
     rm(wad.diff.add.panel)
     par(mfrow=c(1,1))
 
@@ -1109,7 +1112,7 @@
     
 
 #Import colors for phyla for use below in 1b & 5b:
-  cols.for.phyla <- read.table("qSIP_data/BH_PhylaColors.txt", header=T, sep="\t", comment.char="")
+  cols.for.phyla <- read.table("qSIP_data/BH_PhylaColors_full.txt", header=T, sep="\t", comment.char="")
 
 
 #_1b_Create a refined plot containing both wad.diff and ape on same graph using two axes (Week 1 only):
@@ -1138,18 +1141,21 @@
     phyla <- levels(data.melted$phylum)
     # phyla.cols <- rainbow(length(phyla))
     phyla.cols <- cols.for.phyla$col
-    x.min <- min(all.comparisons$wad.diff.boot.CI.L[all.comparisons$comparisonID %in% c(1,2,3)], na.rm=TRUE)
-    x.max <- max(all.comparisons$wad.diff.boot.CI.U[all.comparisons$comparisonID %in% c(1,2,3)], na.rm=TRUE)
-    AT.ape.18O <- format(seq(-0.4, 0.6, 0.2), digits=1)
+    # x.min <- min(all.comparisons$wad.diff.boot.CI.L[all.comparisons$comparisonID %in% c(1,2,3)], na.rm=TRUE)
+    # x.max <- max(all.comparisons$wad.diff.boot.CI.U[all.comparisons$comparisonID %in% c(1,2,3)], na.rm=TRUE)
+    x.min <- -0.02
+    x.max <- 0.0425
+    AT.wad.diff <- seq(-0.02, 0.04, 0.02)
+    AT.ape.18O <- format(seq(-0.4, 0.8, 0.2), digits=1)
     AT.18O <- (as.numeric(AT.ape.18O)*coef(lm(wad.diff.obs.18O~ape.obs.18O))[2])+coef(lm(wad.diff.obs.18O~ape.obs.18O))[1]
-    AT.ape.13C <- format(seq(-0.4, 0.6, 0.2), digits=1)
+    AT.ape.13C <- format(seq(-0.4, 0.8, 0.2), digits=1)
     AT.13C <- (as.numeric(AT.ape.13C)*coef(lm(wad.diff.obs.13C~ape.obs.13C))[2])+coef(lm(wad.diff.obs.13C~ape.obs.13C))[1]
 
     wad.diff.add.panel <- function(comparisonID, AT.iso, y.axis){
       inds <- all.comparisons$comparisonID == comparisonID
       ranks <- order(all.comparisons$wad.diff.boot.median[inds])
-      tax.order <- data.frame(axis.loc=seq(1, 130), ranks)
-      plot(1:130~all.comparisons$wad.diff.boot.median[inds][tax.order$ranks], type="n", bty="n", xlab="", ylab="", xaxt="n", yaxt="n", xlim=c(x.min, x.max), main="")
+      tax.order <- data.frame(axis.loc=seq(1, N.taxa), ranks)
+      plot(1:N.taxa~all.comparisons$wad.diff.boot.median[inds][tax.order$ranks], type="n", bty="n", xlab="", ylab="", xaxt="n", yaxt="n", xlim=c(x.min, x.max), main="")
       for (p in 1:length(phyla)){
         current.comparison <- all.comparisons[inds,]
         curr.comp.ranked <- current.comparison[tax.order$ranks,]
@@ -1157,16 +1163,12 @@
         mids <- curr.comp.ranked$wad.diff.boot.median[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
         lowers <- curr.comp.ranked$wad.diff.boot.CI.L[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
         uppers <- curr.comp.ranked$wad.diff.boot.CI.U[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
-        points(x=mids, y=tax.nums, pch=21, cex=0.4, col=as.character(phyla.cols)[p], bg=as.character(phyla.cols)[p])
-        arrows(x0=lowers, y0=tax.nums, x1=uppers, y1=tax.nums, length=0, angle=90, code=3, col=as.character(phyla.cols)[p])
+        points(x=mids, y=tax.nums, pch=21, cex=0.15, col=as.character(phyla.cols)[p], bg=as.character(phyla.cols)[p])
+        arrows(x0=lowers, y0=tax.nums, x1=uppers, y1=tax.nums, length=0, angle=90, code=3, col=as.character(phyla.cols)[p], lwd=0.5)
       }
       axis(side=1, at=c(x.min, x.max)*1000, labels=FALSE, tck=0)
       axis(side=3, at=c(x.min, x.max)*1000, labels=FALSE, tck=0)
       abline(v=0, col="black", lty=2)
-      par(mgp=c(3,0,0))				  #set spacing for the x-axis labels (the second value)
-      axis(side=1, labels=FALSE, tck=-0.015, las=1, cex.axis=0.6)
-      par(mgp=c(3,0,0))				  #set spacing for the x-axis labels (the second value)
-      axis(side=3, at=AT.iso, labels=FALSE, tck=-0.015, las=1, cex.axis=0.6)
       if (y.axis == TRUE){
         par(mgp=c(3,0.45,0))			#set spacing for the y-axis labels (the second value)
         axis(side=2, at=c(-1000, 1000), labels=FALSE, tck=0)
@@ -1177,34 +1179,281 @@
     wad.diff.add.panel(comparisonID=1, AT.iso=AT.18O, y.axis=TRUE)
     par(mgp=c(3,0.25,0))				  #set spacing for the x-axis labels (the second value)
     axis(side=3, at=AT.18O, labels=AT.ape.18O, tck=-0.015, las=1, cex.axis=0.6)
-    par(mgp=c(3,0,0))				  #set spacing for the x-axis labels (the second value)
-    axis(side=1, tck=-0.015, las=1, cex.axis=0.6)
+    par(mgp=c(3,-0.08,0))				  #set spacing for the x-axis labels (the second value)
+    axis(side=1, at=AT.wad.diff, labels=AT.wad.diff, tck=-0.015, las=1, cex.axis=0.6)
     par(mgp=c(3,0.45,0))			#set spacing for the y-axis labels (the second value)
-    axis(side=2, at=1:130, labels=rep(NA, 130), tck=-0.015, las=1, cex.axis=0.6)
+    axis(side=2, at=1:N.taxa, labels=rep(NA, N.taxa), tck=-0.015, las=1, cex.axis=0.6)
     mtext("Ranked taxon", side=2, line=0.45, cex=0.75)
-    text(x=x.min*1.03, y=130*1.01, labels="control", adj=c(0,1), cex=0.6)
-    text(x=x.min*1.03, y=130*0.95, labels=expression(paste(""^18, "O", sep="")), adj=c(0,1), cex=0.6)
+    text(x=x.min*1.03, y=N.taxa*1.01, labels="control", adj=c(0,1), cex=0.6)
+    text(x=x.min*1.03, y=N.taxa*0.95, labels=expression(paste(""^18, "O", sep="")), adj=c(0,1), cex=0.6)
     par(xpd=NA)
-    legend(x=0.033, y=0.88*130, xjust=0.5, yjust=1, legend=phyla, bty="n", text.col=as.character(phyla.cols), cex=0.6)
+    legend(x=0.035, y=0.82*N.taxa, xjust=0.5, yjust=1, legend=phyla[1:ceiling(0.5*length(phyla))], bty="n", text.col=as.character(phyla.cols)[1:ceiling(0.5*length(phyla))], cex=0.4)
+    legend(x=0.056, y=0.82*N.taxa, xjust=0.5, yjust=1, legend=phyla[(ceiling(0.5*length(phyla))+1):length(phyla)], bty="n", text.col=as.character(phyla.cols)[(ceiling(0.5*length(phyla))+1):length(phyla)], cex=0.4)
     par(xpd=FALSE)
     par(mai=c(0.44,0.25,0.44,0.05), cex=1, mex=0.75)
     wad.diff.add.panel(comparisonID=2, AT.iso=AT.18O, y.axis=FALSE)
     par(mgp=c(3,0.25,0))				  #set spacing for the x-axis labels (the second value)
     axis(side=3, at=AT.18O, labels=AT.ape.18O, tck=-0.015, las=1, cex.axis=0.6)
-    par(mgp=c(3,0,0))				  #set spacing for the x-axis labels (the second value)
-    axis(side=1, tck=-0.015, las=1, cex.axis=0.6)
-    text(x=x.min*1.03, y=130*1.01, labels="added carbon", adj=c(0,1), cex=0.6)
-    text(x=x.min*1.03, y=130*0.95, labels=expression(paste(""^18, "O", sep="")), adj=c(0,1), cex=0.6)
+    par(mgp=c(3,-0.08,0))				  #set spacing for the x-axis labels (the second value)
+    axis(side=1, at=AT.wad.diff, labels=AT.wad.diff, tck=-0.015, las=1, cex.axis=0.6)
+    text(x=x.min*1.03, y=N.taxa*1.01, labels="added carbon", adj=c(0,1), cex=0.6)
+    text(x=x.min*1.03, y=N.taxa*0.95, labels=expression(paste(""^18, "O", sep="")), adj=c(0,1), cex=0.6)
     par(mai=c(0.44,0.25,0.44,0.05), cex=1, mex=0.75)
-    mtext(expression(paste("Excess atom fraction ("^18, "O or "^13, "C)", sep="")), side=3, line=1.3, cex=0.75)
-    mtext(expression(paste("Difference in weighted average density (g mL"^-1, ")", sep="")), side=1, line=1.4, cex=0.75)
+    mtext(expression(paste("Atom fraction excess ("^18, "O or "^13, "C)", sep="")), side=3, line=1.3, cex=0.75)
+    mtext(expression(paste("Difference in density (g cm"^-3, ")", sep="")), side=1, line=1.4, cex=0.75)
     wad.diff.add.panel(comparisonID=3, AT.iso=AT.13C, y.axis=FALSE)
     par(mgp=c(3,0.25,0))				  #set spacing for the x-axis labels (the second value)
     axis(side=3, at=AT.13C, labels=AT.ape.13C, tck=-0.015, las=1, cex.axis=0.6)
-    par(mgp=c(3,0,0))				  #set spacing for the x-axis labels (the second value)
-    axis(side=1, tck=-0.015, las=1, cex.axis=0.6)
-    text(x=x.min*1.03, y=130*1.01, labels="added carbon", adj=c(0,1), cex=0.6)
-    text(x=x.min*1.03, y=130*0.95, labels=expression(paste(""^13, "C", sep="")), adj=c(0,1), cex=0.6)
+    par(mgp=c(3,-0.08,0))				  #set spacing for the x-axis labels (the second value)
+    axis(side=1, at=AT.wad.diff, labels=AT.wad.diff, tck=-0.015, las=1, cex.axis=0.6)
+    text(x=x.min*1.03, y=N.taxa*1.01, labels="added carbon", adj=c(0,1), cex=0.6)
+    text(x=x.min*1.03, y=N.taxa*0.95, labels=expression(paste(""^13, "C", sep="")), adj=c(0,1), cex=0.6)
+    rm(wad.diff.add.panel)
+    par(mfrow=c(1,1))
+
+    dev.off()
+  #}
+
+
+#_1c_Create a refined plot containing both wad.diff and ape on same graph using two axes (Week 1 only) with phyla sorted:
+  #{
+  #first, determine the empirical relationship between wad.diff and ape for 13C and 18O comparisons:
+    plot(y=all.comparisons$wad.diff.obs, x=all.comparisons$ape.obs) #includes both 18O and 13C comparisons
+      #18O-only data points:
+      plot(y=all.comparisons$wad.diff.obs[all.comparisons$comparisonID %in% c(1,2,5,6)], x=all.comparisons$ape.obs[all.comparisons$comparisonID %in% c(1,2,5,6)]) #only 18O comparisons
+      ape.obs.18O <- all.comparisons$ape.obs[all.comparisons$comparisonID %in% c(1,2,5,6)]
+      wad.diff.obs.18O <- all.comparisons$wad.diff.obs[all.comparisons$comparisonID %in% c(1,2,5,6)]
+      summary(lm(wad.diff.obs.18O~ape.obs.18O))
+      coef(lm(wad.diff.obs.18O~ape.obs.18O))
+      #13C-only data points:
+      plot(y=all.comparisons$wad.diff.obs[all.comparisons$comparisonID %in% c(3,7)], x=all.comparisons$ape.obs[all.comparisons$comparisonID %in% c(3,7)]) #only 13C comparisons
+      ape.obs.13C <- all.comparisons$ape.obs[all.comparisons$comparisonID %in% c(3,7)]
+      wad.diff.obs.13C <- all.comparisons$wad.diff.obs[all.comparisons$comparisonID %in% c(3,7)]
+      summary(lm(wad.diff.obs.13C~ape.obs.13C))
+      coef(lm(wad.diff.obs.13C~ape.obs.13C))
+
+  #plot difference in WADS & APE on same graph with two axes:
+    dev.off()
+    dimensions <- c((18.3/2.54), (7.726101/2.54))
+    # dev.new(width=dimensions[1], height=dimensions[2])
+    pdf(file="qSIP_output/Figures/BH_Pretty_waddiff&ape_Week1_phyla_sorted_colorbrewer.pdf", width=dimensions[1], height=dimensions[2])
+    layout(mat=matrix(c(1,2,3), 1, 3, byrow=TRUE), widths=c(1/3,1/3,1/3))
+    phyla <- levels(data.melted$phylum)
+    phyla <- sort(phyla, decreasing=TRUE)
+    # phyla.cols <- rainbow(length(phyla))
+    phyla.cols <- cols.for.phyla$col
+    phyla.cols <- phyla.cols[length(phyla.cols):1]
+    # x.min <- min(all.comparisons$wad.diff.boot.CI.L[all.comparisons$comparisonID %in% c(1,2,3)], na.rm=TRUE)
+    # x.max <- max(all.comparisons$wad.diff.boot.CI.U[all.comparisons$comparisonID %in% c(1,2,3)], na.rm=TRUE)
+    x.min <- -0.02
+    x.max <- 0.0425
+    AT.wad.diff <- seq(-0.02, 0.04, 0.02)
+    AT.ape.18O <- format(seq(-0.4, 0.8, 0.2), digits=1)
+    AT.18O <- (as.numeric(AT.ape.18O)*coef(lm(wad.diff.obs.18O~ape.obs.18O))[2])+coef(lm(wad.diff.obs.18O~ape.obs.18O))[1]
+    AT.ape.13C <- format(seq(-0.4, 0.8, 0.2), digits=1)
+    AT.13C <- (as.numeric(AT.ape.13C)*coef(lm(wad.diff.obs.13C~ape.obs.13C))[2])+coef(lm(wad.diff.obs.13C~ape.obs.13C))[1]
+
+    wad.diff.add.panel <- function(comparisonID, AT.iso, y.axis, label=FALSE){
+      inds <- all.comparisons$comparisonID == comparisonID
+      ranks <- order(all.comparisons$wad.diff.boot.median[inds])
+      tax.order <- data.frame(axis.loc=seq(1, N.taxa), ranks)
+      plot(1:N.taxa~all.comparisons$wad.diff.boot.median[inds][tax.order$ranks], type="n", bty="n", xlab="", ylab="", xaxt="n", yaxt="n", xlim=c(x.min, x.max), main="")
+      counter <- 1
+      for (p in 1:length(phyla)){
+        current.comparison <- all.comparisons[inds,]
+        curr.comp.ranked <- current.comparison[tax.order$ranks,]
+        # tax.nums <- tax.order$axis.loc[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
+        mids <- curr.comp.ranked$wad.diff.boot.median[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
+        lowers <- curr.comp.ranked$wad.diff.boot.CI.L[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
+        uppers <- curr.comp.ranked$wad.diff.boot.CI.U[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
+        tax.nums <- counter:(counter+length(mids)-1)
+        counter <- counter+length(mids)
+        arrows(x0=lowers, y0=tax.nums, x1=uppers, y1=tax.nums, length=0, angle=90, code=3, col=as.character(phyla.cols)[p], lwd=0.5)
+        points(x=mids, y=tax.nums, pch=21, cex=0.15, lwd=0.125, col="gray30", bg=as.character(phyla.cols)[p])
+        if (label == TRUE){
+          par(xpd=NA)
+          if(is.element(p, c(1,17))){
+            if (p == 17){   #shift Elusimicrobia down one unit
+              text(x=x.max, y=mean(tax.nums)-1, labels=phyla[p], adj=c(0,0.5), pos=4, offset=-3, cex=0.35, col=as.character(phyla.cols)[p])              
+            }
+            else{
+              text(x=x.max, y=mean(tax.nums), labels=phyla[p], adj=c(0,0.5), pos=4, offset=-3, cex=0.35, col=as.character(phyla.cols)[p])
+            }
+          }
+          else if (is.element(p, c(2,5,6,7,11,14,19,20,24,26,27,28,29))){
+            text(x=x.max, y=mean(tax.nums), labels=phyla[p], adj=c(0,0.5), pos=4, offset=-2.25, cex=0.35, col=as.character(phyla.cols)[p])
+          }
+          else if (is.element(p, c(3,25))){
+            text(x=x.max, y=mean(tax.nums), labels=phyla[p], adj=c(0,0.5), pos=4, offset=-1.5, cex=0.35, col=as.character(phyla.cols)[p])
+          }
+          else if (is.element(p, c(12,16,21))){
+            text(x=x.max, y=mean(tax.nums), labels=phyla[p], adj=c(0,0.5), pos=4, offset=-0.75, cex=0.35, col=as.character(phyla.cols)[p])
+          }
+          else if (is.element(p, c(4,9,13,18))){
+            if (p == 18){   #shift Cyanobacteria up one unit
+              text(x=x.max, y=mean(tax.nums)+1, labels=phyla[p], adj=c(0,0.5), pos=4, offset=0, cex=0.35, col=as.character(phyla.cols)[p])              
+            }
+            else{
+              text(x=x.max, y=mean(tax.nums), labels=phyla[p], adj=c(0,0.5), pos=4, offset=0, cex=0.35, col=as.character(phyla.cols)[p])
+            }
+          }
+          else if (is.element(p, c(8,15,22))){
+            text(x=x.max, y=mean(tax.nums), labels=phyla[p], adj=c(0,0.5), pos=4, offset=0.75, cex=0.35, col=as.character(phyla.cols)[p])
+          }
+          else if (is.element(p, c(10,23))){
+            text(x=x.max, y=mean(tax.nums), labels=phyla[p], adj=c(0,0.5), pos=4, offset=1.5, cex=0.35, col=as.character(phyla.cols)[p])
+          }
+          else if (is.element(p, c(99))){
+            text(x=x.max, y=mean(tax.nums), labels=phyla[p], adj=c(0,0.5), pos=4, offset=2.25, cex=0.35, col=as.character(phyla.cols)[p])
+          }
+          else if (is.element(p, c(99))){
+            text(x=x.max, y=mean(tax.nums), labels=phyla[p], adj=c(0,0.5), pos=4, offset=3, cex=0.35, col=as.character(phyla.cols)[p])
+          }
+          par(xpd=FALSE)
+        }
+      }
+      axis(side=1, at=c(x.min, x.max)*1000, labels=FALSE, tck=0)
+      axis(side=3, at=c(x.min, x.max)*1000, labels=FALSE, tck=0)
+      abline(v=0, col="black", lty=2)
+      if (y.axis == TRUE){
+        par(mgp=c(3,0.45,0))			#set spacing for the y-axis labels (the second value)
+        axis(side=2, at=c(-1000, 1000), labels=FALSE, tck=0)
+      }
+    }
+
+    par(mai=c(0.44,0.25,0.44,0.05), cex=1, mex=0.75)
+    wad.diff.add.panel(comparisonID=1, AT.iso=AT.18O, y.axis=TRUE, label=TRUE)
+    par(mgp=c(3,0.25,0))				  #set spacing for the x-axis labels (the second value)
+    axis(side=3, at=AT.18O, labels=AT.ape.18O, tck=-0.015, las=1, cex.axis=0.6)
+    par(mgp=c(3,-0.08,0))				  #set spacing for the x-axis labels (the second value)
+    axis(side=1, at=AT.wad.diff, labels=AT.wad.diff, tck=-0.015, las=1, cex.axis=0.6)
+    par(mgp=c(3,0.45,0))			#set spacing for the y-axis labels (the second value)
+    axis(side=2, at=1:N.taxa, labels=rep(NA, N.taxa), tck=-0.015, las=1, cex.axis=0.6)
+    mtext("Ranked taxon", side=2, line=0.45, cex=0.75)
+    text(x=x.min*1.03, y=N.taxa*1.01, labels="control", adj=c(0,1), cex=0.6)
+    text(x=x.min*1.03, y=N.taxa*0.95, labels=expression(paste(""^18, "O", sep="")), adj=c(0,1), cex=0.6)
+    # par(xpd=NA)
+    # legend(x=0.035, y=0.82*N.taxa, xjust=0.5, yjust=1, legend=phyla[1:ceiling(0.5*length(phyla))], bty="n", text.col=as.character(phyla.cols)[1:ceiling(0.5*length(phyla))], cex=0.4)
+    # legend(x=0.056, y=0.82*N.taxa, xjust=0.5, yjust=1, legend=phyla[(ceiling(0.5*length(phyla))+1):length(phyla)], bty="n", text.col=as.character(phyla.cols)[(ceiling(0.5*length(phyla))+1):length(phyla)], cex=0.4)
+    # par(xpd=FALSE)
+    par(mai=c(0.44,0.25,0.44,0.05), cex=1, mex=0.75)
+    wad.diff.add.panel(comparisonID=2, AT.iso=AT.18O, y.axis=FALSE, label=FALSE)
+    par(mgp=c(3,0.25,0))				  #set spacing for the x-axis labels (the second value)
+    axis(side=3, at=AT.18O, labels=AT.ape.18O, tck=-0.015, las=1, cex.axis=0.6)
+    par(mgp=c(3,-0.08,0))				  #set spacing for the x-axis labels (the second value)
+    axis(side=1, at=AT.wad.diff, labels=AT.wad.diff, tck=-0.015, las=1, cex.axis=0.6)
+    text(x=x.min*1.03, y=N.taxa*1.01, labels="added carbon", adj=c(0,1), cex=0.6)
+    text(x=x.min*1.03, y=N.taxa*0.95, labels=expression(paste(""^18, "O", sep="")), adj=c(0,1), cex=0.6)
+    par(mai=c(0.44,0.25,0.44,0.05), cex=1, mex=0.75)
+    mtext(expression(paste("Atom fraction excess ("^18, "O or "^13, "C)", sep="")), side=3, line=1.3, cex=0.75)
+    mtext(expression(paste("Difference in density (g cm"^-3, ")", sep="")), side=1, line=1.4, cex=0.75)
+    wad.diff.add.panel(comparisonID=3, AT.iso=AT.13C, y.axis=FALSE, label=FALSE)
+    par(mgp=c(3,0.25,0))				  #set spacing for the x-axis labels (the second value)
+    axis(side=3, at=AT.13C, labels=AT.ape.13C, tck=-0.015, las=1, cex.axis=0.6)
+    par(mgp=c(3,-0.08,0))				  #set spacing for the x-axis labels (the second value)
+    axis(side=1, at=AT.wad.diff, labels=AT.wad.diff, tck=-0.015, las=1, cex.axis=0.6)
+    text(x=x.min*1.03, y=N.taxa*1.01, labels="added carbon", adj=c(0,1), cex=0.6)
+    text(x=x.min*1.03, y=N.taxa*0.95, labels=expression(paste(""^13, "C", sep="")), adj=c(0,1), cex=0.6)
+    rm(wad.diff.add.panel)
+    par(mfrow=c(1,1))
+
+    dev.off()
+  #}
+
+
+#_1d_Create a refined plot containing both wad.diff and ape on same graph using two axes (Week 1 only) with all taxa colored gray:
+  #{
+  #first, determine the empirical relationship between wad.diff and ape for 13C and 18O comparisons:
+    plot(y=all.comparisons$wad.diff.obs, x=all.comparisons$ape.obs) #includes both 18O and 13C comparisons
+      #18O-only data points:
+      plot(y=all.comparisons$wad.diff.obs[all.comparisons$comparisonID %in% c(1,2,5,6)], x=all.comparisons$ape.obs[all.comparisons$comparisonID %in% c(1,2,5,6)]) #only 18O comparisons
+      ape.obs.18O <- all.comparisons$ape.obs[all.comparisons$comparisonID %in% c(1,2,5,6)]
+      wad.diff.obs.18O <- all.comparisons$wad.diff.obs[all.comparisons$comparisonID %in% c(1,2,5,6)]
+      summary(lm(wad.diff.obs.18O~ape.obs.18O))
+      coef(lm(wad.diff.obs.18O~ape.obs.18O))
+      #13C-only data points:
+      plot(y=all.comparisons$wad.diff.obs[all.comparisons$comparisonID %in% c(3,7)], x=all.comparisons$ape.obs[all.comparisons$comparisonID %in% c(3,7)]) #only 13C comparisons
+      ape.obs.13C <- all.comparisons$ape.obs[all.comparisons$comparisonID %in% c(3,7)]
+      wad.diff.obs.13C <- all.comparisons$wad.diff.obs[all.comparisons$comparisonID %in% c(3,7)]
+      summary(lm(wad.diff.obs.13C~ape.obs.13C))
+      coef(lm(wad.diff.obs.13C~ape.obs.13C))
+
+  #plot difference in WADS & APE on same graph with two axes:
+    dev.off()
+    dimensions <- c((18.3/2.54), (7.726101/2.54))
+    # dev.new(width=dimensions[1], height=dimensions[2])
+    pdf(file="qSIP_output/Figures/BH_Pretty_waddiff&ape_Week1_b&w.pdf", width=dimensions[1], height=dimensions[2])
+    layout(mat=matrix(c(1,2,3), 1, 3, byrow=TRUE), widths=c(1/3,1/3,1/3))
+    phyla <- levels(data.melted$phylum)
+    # phyla.cols <- rainbow(length(phyla))
+    # phyla.cols <- cols.for.phyla$col
+    # x.min <- min(all.comparisons$wad.diff.boot.CI.L[all.comparisons$comparisonID %in% c(1,2,3)], na.rm=TRUE)
+    # x.max <- max(all.comparisons$wad.diff.boot.CI.U[all.comparisons$comparisonID %in% c(1,2,3)], na.rm=TRUE)
+    x.min <- -0.02
+    x.max <- 0.0425
+    AT.wad.diff <- seq(-0.02, 0.04, 0.02)
+    AT.ape.18O <- format(seq(-0.4, 0.8, 0.2), digits=1)
+    AT.18O <- (as.numeric(AT.ape.18O)*coef(lm(wad.diff.obs.18O~ape.obs.18O))[2])+coef(lm(wad.diff.obs.18O~ape.obs.18O))[1]
+    AT.ape.13C <- format(seq(-0.4, 0.8, 0.2), digits=1)
+    AT.13C <- (as.numeric(AT.ape.13C)*coef(lm(wad.diff.obs.13C~ape.obs.13C))[2])+coef(lm(wad.diff.obs.13C~ape.obs.13C))[1]
+
+    wad.diff.add.panel <- function(comparisonID, AT.iso, y.axis){
+      inds <- all.comparisons$comparisonID == comparisonID
+      ranks <- order(all.comparisons$wad.diff.boot.median[inds])
+      tax.order <- data.frame(axis.loc=seq(1, N.taxa), ranks)
+      plot(1:N.taxa~all.comparisons$wad.diff.boot.median[inds][tax.order$ranks], type="n", bty="n", xlab="", ylab="", xaxt="n", yaxt="n", xlim=c(x.min, x.max), main="")
+      for (p in 1:length(phyla)){
+        current.comparison <- all.comparisons[inds,]
+        curr.comp.ranked <- current.comparison[tax.order$ranks,]
+        tax.nums <- tax.order$axis.loc[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
+        mids <- curr.comp.ranked$wad.diff.boot.median[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
+        lowers <- curr.comp.ranked$wad.diff.boot.CI.L[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
+        uppers <- curr.comp.ranked$wad.diff.boot.CI.U[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
+        arrows(x0=lowers, y0=tax.nums, x1=uppers, y1=tax.nums, length=0, angle=90, code=3, col="gray20", lwd=0.5)
+        points(x=mids, y=tax.nums, pch=21, cex=0.15, lwd=0.125, col="gray20", bg="white")
+      }
+      axis(side=1, at=c(x.min, x.max)*1000, labels=FALSE, tck=0)
+      axis(side=3, at=c(x.min, x.max)*1000, labels=FALSE, tck=0)
+      abline(v=0, col="red", lty=2)
+      if (y.axis == TRUE){
+        par(mgp=c(3,0.45,0))			#set spacing for the y-axis labels (the second value)
+        axis(side=2, at=c(-1000, 1000), labels=FALSE, tck=0)
+      }
+    }
+
+    par(mai=c(0.44,0.25,0.44,0.05), cex=1, mex=0.75)
+    wad.diff.add.panel(comparisonID=1, AT.iso=AT.18O, y.axis=TRUE)
+    par(mgp=c(3,0.25,0))				  #set spacing for the x-axis labels (the second value)
+    axis(side=3, at=AT.18O, labels=AT.ape.18O, tck=-0.015, las=1, cex.axis=0.6)
+    par(mgp=c(3,-0.08,0))				  #set spacing for the x-axis labels (the second value)
+    axis(side=1, at=AT.wad.diff, labels=AT.wad.diff, tck=-0.015, las=1, cex.axis=0.6)
+    par(mgp=c(3,0.45,0))			#set spacing for the y-axis labels (the second value)
+    axis(side=2, at=1:N.taxa, labels=rep(NA, N.taxa), tck=-0.015, las=1, cex.axis=0.6)
+    mtext("Ranked taxon", side=2, line=0.45, cex=0.75)
+    text(x=x.min*1.03, y=N.taxa*1.01, labels="control", adj=c(0,1), cex=0.6)
+    text(x=x.min*1.03, y=N.taxa*0.95, labels=expression(paste(""^18, "O", sep="")), adj=c(0,1), cex=0.6)
+    # par(xpd=NA)
+    # legend(x=0.035, y=0.82*N.taxa, xjust=0.5, yjust=1, legend=phyla[1:ceiling(0.5*length(phyla))], bty="n", text.col=as.character(phyla.cols)[1:ceiling(0.5*length(phyla))], cex=0.4)
+    # legend(x=0.056, y=0.82*N.taxa, xjust=0.5, yjust=1, legend=phyla[(ceiling(0.5*length(phyla))+1):length(phyla)], bty="n", text.col=as.character(phyla.cols)[(ceiling(0.5*length(phyla))+1):length(phyla)], cex=0.4)
+    # par(xpd=FALSE)
+    par(mai=c(0.44,0.25,0.44,0.05), cex=1, mex=0.75)
+    wad.diff.add.panel(comparisonID=2, AT.iso=AT.18O, y.axis=FALSE)
+    par(mgp=c(3,0.25,0))				  #set spacing for the x-axis labels (the second value)
+    axis(side=3, at=AT.18O, labels=AT.ape.18O, tck=-0.015, las=1, cex.axis=0.6)
+    par(mgp=c(3,-0.08,0))				  #set spacing for the x-axis labels (the second value)
+    axis(side=1, at=AT.wad.diff, labels=AT.wad.diff, tck=-0.015, las=1, cex.axis=0.6)
+    text(x=x.min*1.03, y=N.taxa*1.01, labels="added carbon", adj=c(0,1), cex=0.6)
+    text(x=x.min*1.03, y=N.taxa*0.95, labels=expression(paste(""^18, "O", sep="")), adj=c(0,1), cex=0.6)
+    par(mai=c(0.44,0.25,0.44,0.05), cex=1, mex=0.75)
+    mtext(expression(paste("Atom fraction excess ("^18, "O or "^13, "C)", sep="")), side=3, line=1.3, cex=0.75)
+    mtext(expression(paste("Difference in density (g cm"^-3, ")", sep="")), side=1, line=1.4, cex=0.75)
+    wad.diff.add.panel(comparisonID=3, AT.iso=AT.13C, y.axis=FALSE)
+    par(mgp=c(3,0.25,0))				  #set spacing for the x-axis labels (the second value)
+    axis(side=3, at=AT.13C, labels=AT.ape.13C, tck=-0.015, las=1, cex.axis=0.6)
+    par(mgp=c(3,-0.08,0))				  #set spacing for the x-axis labels (the second value)
+    axis(side=1, at=AT.wad.diff, labels=AT.wad.diff, tck=-0.015, las=1, cex.axis=0.6)
+    text(x=x.min*1.03, y=N.taxa*1.01, labels="added carbon", adj=c(0,1), cex=0.6)
+    text(x=x.min*1.03, y=N.taxa*0.95, labels=expression(paste(""^13, "C", sep="")), adj=c(0,1), cex=0.6)
     rm(wad.diff.add.panel)
     par(mfrow=c(1,1))
 
@@ -1229,7 +1478,7 @@
     inds6 <- all.comparisons$comparisonID == 6            #growth with priming (week 6)
     inds7 <- all.comparisons$comparisonID == 7            #growth on glucose with priming (week 6)
     ranks <- order(all.comparisons$r.boot.median[inds1])
-    tax.order <- data.frame(axis.loc=seq(1, 130), ranks)
+    tax.order <- data.frame(axis.loc=seq(1, N.taxa), ranks)
     min(c(all.comparisons$r.boot.CI.L[inds2], all.comparisons$r.boot.CI.L[inds3], all.comparisons$r.boot.CI.L[inds6], all.comparisons$r.boot.CI.L[inds7]), na.rm=TRUE)
     max(c(all.comparisons$r.boot.CI.U[inds2], all.comparisons$r.boot.CI.U[inds3], all.comparisons$r.boot.CI.U[inds6], all.comparisons$r.boot.CI.U[inds7]), na.rm=TRUE)
     max(c(all.comparisons$r.boot.median[inds2], all.comparisons$r.boot.median[inds6]), na.rm=TRUE)
@@ -1249,7 +1498,7 @@
     mtext(expression(paste("Growth on added carbon (day"^-1, ")", sep="")), side=2, line=2.1, cex=0.75)
     mtext("Week 1", side=3, line=-0.1, cex=0.75)
     abline(a=0, b=1, lty=2)
-    legend(x=-0.02, y=1.05*y.max, xjust=0, yjust=1, legend=phyla, bty="n", text.col=phyla.cols, cex=0.6)
+    legend(x=-0.02, y=1.05*y.max, xjust=0, yjust=1, legend=phyla, bty="n", text.col=phyla.cols, cex=0.35)
     for (p in 1:length(phyla)){
       comparison.x <- all.comparisons[inds2,]
       comp.ranked.x <- comparison.x[tax.order$ranks,]
@@ -1310,7 +1559,7 @@
     inds6 <- all.comparisons$comparisonID == 6            #growth with priming (week 6)
     inds7 <- all.comparisons$comparisonID == 7            #growth on glucose with priming (week 6)
     ranks <- order(all.comparisons$r.boot.median[inds1])
-    tax.order <- data.frame(axis.loc=seq(1, 130), ranks)
+    tax.order <- data.frame(axis.loc=seq(1, N.taxa), ranks)
     min(c(all.comparisons$r.boot.CI.L[inds2], all.comparisons$r.boot.CI.L[inds3], all.comparisons$r.boot.CI.L[inds6], all.comparisons$r.boot.CI.L[inds7]), na.rm=TRUE)
     max(c(all.comparisons$r.boot.CI.U[inds2], all.comparisons$r.boot.CI.U[inds3], all.comparisons$r.boot.CI.U[inds6], all.comparisons$r.boot.CI.U[inds7]), na.rm=TRUE)
     max(c(all.comparisons$r.boot.median[inds2], all.comparisons$r.boot.median[inds6]), na.rm=TRUE)
@@ -1357,7 +1606,7 @@
     mtext(expression(paste("Growth on added carbon (day"^-1, ")", sep="")), side=2, line=2.1, cex=0.75)
     mtext("Week 6", side=3, line=-0.1, cex=0.75)
     abline(a=0, b=1, lty=2)
-    legend(x=0.143, y=1.05*y.max, xjust=0, yjust=1, legend=phyla, bty="n", text.col=phyla.cols, cex=0.6)
+    legend(x=0.143, y=1.05*y.max, xjust=0, yjust=1, legend=phyla, bty="n", text.col=phyla.cols, cex=0.35)
     for (p in 1:length(phyla)){
       comparison.x <- all.comparisons[inds6,]
       comp.ranked.x <- comparison.x[tax.order$ranks,]
@@ -1396,7 +1645,7 @@
     inds6 <- all.comparisons$comparisonID == 6            #flux with priming (week 6)
     inds7 <- all.comparisons$comparisonID == 7            #flux on glucose with priming (week 6)
     ranks <- order(all.comparisons$f.boot.median[inds1])
-    tax.order <- data.frame(axis.loc=seq(1, 130), ranks)
+    tax.order <- data.frame(axis.loc=seq(1, N.taxa), ranks)
     min(c(all.comparisons$f.boot.CI.L[inds2], all.comparisons$f.boot.CI.L[inds3], all.comparisons$f.boot.CI.L[inds6], all.comparisons$f.boot.CI.L[inds7]), na.rm=TRUE)*(1/1000)
     max(c(all.comparisons$f.boot.CI.U[inds2], all.comparisons$f.boot.CI.U[inds3], all.comparisons$f.boot.CI.U[inds6], all.comparisons$f.boot.CI.U[inds7]), na.rm=TRUE)*(1/1000)
     max(c(all.comparisons$f.boot.median[inds2], all.comparisons$f.boot.median[inds6]), na.rm=TRUE)*(1/1000)
@@ -1416,7 +1665,7 @@
     mtext(expression(paste("Flux on added carbon (ng C g soil"^-1, " day"^-1, ")", sep="")), side=2, line=1.5, cex=0.75)
     mtext("Week 1", side=3, line=-0.1, cex=0.75)
     abline(a=0, b=1, lty=2)
-    legend(x=-1.5, y=1.05*y.max, xjust=0, yjust=1, legend=phyla, bty="n", text.col=phyla.cols, cex=0.6)
+    legend(x=-1.5, y=1.05*y.max, xjust=0, yjust=1, legend=phyla, bty="n", text.col=phyla.cols, cex=0.35)
     for (p in 1:length(phyla)){
       comparison.x <- all.comparisons[inds2,]
       comp.ranked.x <- comparison.x[tax.order$ranks,]
@@ -1477,7 +1726,7 @@
     inds6 <- all.comparisons$comparisonID == 6            #flux with priming (week 6)
     inds7 <- all.comparisons$comparisonID == 7            #flux on glucose with priming (week 6)
     ranks <- order(all.comparisons$f.boot.median[inds1])
-    tax.order <- data.frame(axis.loc=seq(1, 130), ranks)
+    tax.order <- data.frame(axis.loc=seq(1, N.taxa), ranks)
     min(c(all.comparisons$f.boot.CI.L[inds2], all.comparisons$f.boot.CI.L[inds3], all.comparisons$f.boot.CI.L[inds6], all.comparisons$f.boot.CI.L[inds7]), na.rm=TRUE)*(1/1000)
     max(c(all.comparisons$f.boot.CI.U[inds2], all.comparisons$f.boot.CI.U[inds3], all.comparisons$f.boot.CI.U[inds6], all.comparisons$f.boot.CI.U[inds7]), na.rm=TRUE)*(1/1000)
     max(c(all.comparisons$f.boot.median[inds2], all.comparisons$f.boot.median[inds6]), na.rm=TRUE)*(1/1000)
@@ -1524,7 +1773,7 @@
     mtext(expression(paste("Flux on added carbon (ng C g soil"^-1, " day"^-1, ")", sep="")), side=2, line=1.5, cex=0.75)
     mtext("Week 6", side=3, line=-0.1, cex=0.75)
     abline(a=0, b=1, lty=2)
-    legend(x=10.5, y=1.05*y.max, xjust=0, yjust=1, legend=phyla, bty="n", text.col=phyla.cols, cex=0.6)
+    legend(x=13, y=1.05*y.max, xjust=0, yjust=1, legend=phyla, bty="n", text.col=phyla.cols, cex=0.35)
     for (p in 1:length(phyla)){
       comparison.x <- all.comparisons[inds6,]
       comp.ranked.x <- comparison.x[tax.order$ranks,]
@@ -1679,7 +1928,7 @@
     text(x=1*1.03, y=y.max*0.95, labels="added carbon", adj=c(0,1), cex=0.6)
     text(x=1*1.03, y=y.max*0.89, labels=expression(paste(""^13, "C", sep="")), adj=c(0,1), cex=0.6)
     par(xpd=NA)
-    legend(x=7, y=1.048*y.max, xjust=0, yjust=1, legend=phyla, bty="n", text.col=phyla.cols, cex=0.6)
+    legend(x=7, y=1.048*y.max, xjust=0, yjust=1, legend=phyla, bty="n", text.col=phyla.cols, cex=0.35)
     par(xpd=FALSE)
 
     dev.off()
@@ -2043,14 +2292,14 @@
       phyla <- levels(data.melted$phylum)
       phyla.cols <- cols.for.phyla$col
       ranks <- order(SOM.growth.incr.wk1$r.boot.median)
-      tax.order <- data.frame(axis.loc=seq(1, 130), ranks)
+      tax.order <- data.frame(axis.loc=seq(1, N.taxa), ranks)
       x.min.r <- min(c(SOM.growth.incr.wk1$r.boot.CI.L, SOM.growth.incr.wk6$r.boot.CI.L), na.rm=TRUE)
       x.max.r <- max(c(SOM.growth.incr.wk1$r.boot.CI.U, SOM.growth.incr.wk6$r.boot.CI.U), na.rm=TRUE)
       x.min.f <- min(c(SOM.growth.incr.wk1$f.boot.CI.L, SOM.growth.incr.wk6$f.boot.CI.L), na.rm=TRUE)/1000
       x.max.f <- max(c(SOM.growth.incr.wk1$f.boot.CI.U, SOM.growth.incr.wk6$f.boot.CI.U), na.rm=TRUE)/1000
       
       r.add.panel <- function(DATA.WK, week){
-        plot(y=1:130, x=DATA.WK$r.boot.median[tax.order$ranks], type="n", bty="l", xlab="", ylab="", xaxt="n", yaxt="n", xlim=c(x.min.r, x.max.r), main="")
+        plot(y=1:N.taxa, x=DATA.WK$r.boot.median[tax.order$ranks], type="n", bty="l", xlab="", ylab="", xaxt="n", yaxt="n", xlim=c(x.min.r, x.max.r), main="")
         mtext(paste("Week ", week, sep=""), side=3, line=-0.1, cex=0.75)
         counter <- 1
         for (p in 1:length(phyla)){
@@ -2069,12 +2318,12 @@
         # mtext(expression(paste("r (day"^-1, ")", sep="")), side=1, line=1.4, cex=0.75)
         mtext(expression(paste("increment over baseline in growth on SOM (day"^-1, ")", sep="")), side=1, line=1.4, cex=0.65)
         par(mgp=c(3,0.45,0))			#set spacing for the y-axis labels (the second value)
-        axis(side=2, at=1:130, labels=rep(NA, 103), tck=-0.015, las=1, cex.axis=0.6)
+        axis(side=2, at=1:N.taxa, labels=rep(NA, 103), tck=-0.015, las=1, cex.axis=0.6)
         mtext("Taxon", side=2, line=1.35, cex=0.75)
       }
       
       f.add.panel <- function(DATA.WK, week){
-        plot(y=1:130, x=DATA.WK$f.boot.median[tax.order$ranks]/1000, type="n", bty="l", xlab="", ylab="", xaxt="n", yaxt="n", xlim=c(x.min.f, x.max.f), main="")
+        plot(y=1:N.taxa, x=DATA.WK$f.boot.median[tax.order$ranks]/1000, type="n", bty="l", xlab="", ylab="", xaxt="n", yaxt="n", xlim=c(x.min.f, x.max.f), main="")
         mtext(paste("Week ", week, sep=""), side=3, line=-0.1, cex=0.75)
         counter <- 1
         for (p in 1:length(phyla)){
@@ -2093,18 +2342,315 @@
         # mtext(expression(paste("C flux into biomass (ng C g soil"^-1, " day"^-1, ")", sep="")), side=1, line=1.4, cex=0.75)
         mtext(expression(paste("increment over baseline in growth on SOM (ng C g soil"^-1, " day"^-1, ")", sep="")), side=1, line=1.4, cex=0.65)
         par(mgp=c(3,0.45,0))			#set spacing for the y-axis labels (the second value)
-        axis(side=2, at=1:130, labels=rep(NA, 103), tck=-0.015, las=1, cex.axis=0.6)
+        axis(side=2, at=1:N.taxa, labels=rep(NA, 103), tck=-0.015, las=1, cex.axis=0.6)
         mtext("Taxon", side=2, line=1.35, cex=0.75)
       }
 
       r.add.panel(DATA.WK=SOM.growth.incr.wk1, week = "1")
-      legend(x=0.5*x.max.r, y=0.6*130, legend=phyla, bty="n", text.col=as.character(phyla.cols), cex=0.6)
+      legend(x=0.5*x.max.r, y=0.6*N.taxa, legend=phyla, bty="n", text.col=as.character(phyla.cols), cex=0.6)
       r.add.panel(DATA.WK=SOM.growth.incr.wk6, week = "6")
       f.add.panel(DATA.WK=SOM.growth.incr.wk1, week = "1")
       f.add.panel(DATA.WK=SOM.growth.incr.wk6, week = "6")
       rm(r.add.panel)
       rm(f.add.panel)
       par(mfrow=c(1,1))
+
+      dev.off()
+  #}
+
+
+#_6a_Calculate increase in excess atom fraction 18O caused by glucose addition:
+  #{
+    #This quantity is calculated as: (18O12C vs 16O12C) - (18O vs 16O)
+      #Read in the bootstrapped aef's from the all.taxa.calcs output:
+      ape.boots <- read.table("qSIP_output/BH_bootstrapped_ape.txt", header=TRUE, sep="")
+      names(ape.boots)
+      dim(ape.boots)
+      Tcompare
+    
+      #These are the comparisonID's to do for Week 1 & Week 6:
+      #  2 - 1   #Week 1
+      #  6 - 5   #Week 6
+    
+      #First calculate the desired quantity for r (growth rate):
+        #Get indices for these comparisons
+        inds1 <- ape.boots$comparisonID == 1            #growth in control treatment (week 1)
+        inds2 <- ape.boots$comparisonID == 2            #growth with priming (week 1)
+        inds3 <- ape.boots$comparisonID == 3            #growth on glucose with priming (week 1)
+        inds5 <- ape.boots$comparisonID == 5            #growth in control treatment (week 6)
+        inds6 <- ape.boots$comparisonID == 6            #growth with priming (week 6)
+        inds7 <- ape.boots$comparisonID == 7            #growth on glucose with priming (week 6)
+
+        #Create data frames to store results:
+        Gluc.ape.incr.wk1 <- data.frame(taxonID=factor(ape.boots$taxonID[inds2]), ape.boot.median=numeric(length(ape.boots$taxonID[inds2])), ape.boot.CI.L=numeric(length(ape.boots$taxonID[inds2])), ape.boot.CI.U=numeric(length(ape.boots$taxonID[inds2])))
+        Gluc.ape.incr.wk6 <- data.frame(taxonID=factor(ape.boots$taxonID[inds6]), ape.boot.median=numeric(length(ape.boots$taxonID[inds2])), ape.boot.CI.L=numeric(length(ape.boots$taxonID[inds2])), ape.boot.CI.U=numeric(length(ape.boots$taxonID[inds2])))
+
+        #Ensure that taxa are in the same order for the two comparison IDs:
+        sum(ape.boots$taxonID[inds2] != ape.boots$taxonID[inds1])
+        sum(ape.boots$taxonID[inds6] != ape.boots$taxonID[inds5])
+
+        #Week 1 (increment in growth rate on soil organic matter nover baseline growth):
+        Gluc.ape.incr.wk1.boots <- ape.boots[inds2, 5:dim(ape.boots)[2]] - ape.boots[inds1, 5:dim(ape.boots)[2]]
+        Gluc.ape.incr.wk1$ape.boot.median <- as.numeric(apply(Gluc.ape.incr.wk1.boots, 1, median, na.rm=TRUE))
+        Gluc.ape.incr.wk1$ape.boot.CI.L <- as.numeric(apply(Gluc.ape.incr.wk1.boots, 1, quantile, probs=0.05, na.rm=TRUE))
+        Gluc.ape.incr.wk1$ape.boot.CI.U <- as.numeric(apply(Gluc.ape.incr.wk1.boots, 1, quantile, probs=0.95, na.rm=TRUE))
+
+        #Week 6 (increment in growth rate on soil organic matter nover baseline growth):
+        Gluc.ape.incr.wk6.boots <- ape.boots[inds6, 5:dim(ape.boots)[2]] - ape.boots[inds5, 5:dim(ape.boots)[2]]
+        Gluc.ape.incr.wk6$ape.boot.median <- as.numeric(apply(Gluc.ape.incr.wk6.boots, 1, median, na.rm=TRUE))
+        Gluc.ape.incr.wk6$ape.boot.CI.L <- as.numeric(apply(Gluc.ape.incr.wk6.boots, 1, quantile, probs=0.05, na.rm=TRUE))
+        Gluc.ape.incr.wk6$ape.boot.CI.U <- as.numeric(apply(Gluc.ape.incr.wk6.boots, 1, quantile, probs=0.95, na.rm=TRUE))
+
+
+        #Write the results (Gluc.ape.incr.wk1 & Gluc.ape.incr.wk6) to text files:
+        write.table(Gluc.ape.incr.wk1, "qSIP_output/BH_Gluc_ape_increment_Week1.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
+        write.table(Gluc.ape.incr.wk6, "qSIP_output/BH_Gluc_ape_increment_Week6.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
+  #}
+
+
+#_6b_Graph the increase in excess atom fraction 18O caused by glucose addition vs. excess atom fraction 13C (full axes):
+  #{
+    #EAF increment on glucose (18O) vs EAF 13C:
+    
+      #First get the values for excess atom fraction 13C:
+      ape.13C.wk1 <- data.frame(taxonID=factor(ape.boots$taxonID[inds3]), ape.boot.median=numeric(length(ape.boots$taxonID[inds3])), ape.boot.CI.L=numeric(length(ape.boots$taxonID[inds3])), ape.boot.CI.U=numeric(length(ape.boots$taxonID[inds3])))
+      ape.13C.wk1.boots <- ape.boots[inds3, 5:dim(ape.boots)[2]]
+      ape.13C.wk1$ape.boot.median <- as.numeric(apply(ape.13C.wk1.boots, 1, median, na.rm=TRUE))
+      ape.13C.wk1$ape.boot.CI.L <- as.numeric(apply(ape.13C.wk1.boots, 1, quantile, probs=0.05, na.rm=TRUE))
+      ape.13C.wk1$ape.boot.CI.U <- as.numeric(apply(ape.13C.wk1.boots, 1, quantile, probs=0.95, na.rm=TRUE))
+    
+      #Make sure taxon IDs match between the 18O and 13C data:
+      sum(ape.13C.wk1$taxonID == Gluc.ape.incr.wk1$taxonID)
+      
+      dev.off()
+      dimensions <- c((8.7/2.54), (((((8.7/2.54)-0.49-0.70)+0.40+0.08)*2.54)/2.54))
+      # dev.new(width=dimensions[1], height=dimensions[2])
+      pdf(file="qSIP_output/Figures/BH_Gluc_ape_increment_18O_vs_ape_13C_phyla.pdf", width=dimensions[1], height=dimensions[2])
+      phyla <- levels(data.melted$phylum)
+      # phyla.cols <- rainbow(length(phyla))
+      phyla.cols <- cols.for.phyla$col
+      # x.min <- min(ape.13C.wk1$ape.boot.CI.L, na.rm=TRUE)
+      # x.max <- max(ape.13C.wk1$ape.boot.CI.U, na.rm=TRUE)
+      # y.min <- min(Gluc.ape.incr.wk1$ape.boot.CI.L, na.rm=TRUE)
+      # y.max <- max(Gluc.ape.incr.wk1$ape.boot.CI.U, na.rm=TRUE)
+      x.min <- -0.4
+      x.max <- 0.62
+      y.min <- -0.4
+      y.max <- 0.62
+
+      par(mai=c(0.40,0.49,0.08,0.70), cex=1, mex=0.75)
+      plot(y=Gluc.ape.incr.wk1$ape.boot.CI.U, x=ape.13C.wk1$ape.boot.CI.U, type="n", bty="n", xlab="", ylab="", xaxt="n", yaxt="n", xlim=c(x.min, x.max), ylim=c(y.min,y.max), main="")
+      for (p in 1:length(phyla)){
+        x.pts <- ape.13C.wk1$ape.boot.median[as.character(ape.13C.wk1$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
+        y.pts <- Gluc.ape.incr.wk1$ape.boot.median[as.character(Gluc.ape.incr.wk1$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
+        lowers.13C <- ape.13C.wk1$ape.boot.CI.L[as.character(ape.13C.wk1$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
+        uppers.13C <- ape.13C.wk1$ape.boot.CI.U[as.character(ape.13C.wk1$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
+        lowers.18O <- Gluc.ape.incr.wk1$ape.boot.CI.L[as.character(Gluc.ape.incr.wk1$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
+        uppers.18O <- Gluc.ape.incr.wk1$ape.boot.CI.U[as.character(Gluc.ape.incr.wk1$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
+        arrows(x0=lowers.13C, y0=y.pts, x1=uppers.13C, y1=y.pts, length=0, angle=90, code=3, col=as.character(phyla.cols)[p], lwd=0.85)
+        arrows(x0=x.pts, y0=lowers.18O, x1=x.pts, y1=uppers.18O, length=0, angle=90, code=3, col=as.character(phyla.cols)[p], lwd=0.85)
+        points(x=x.pts, y=y.pts, pch=21, cex=0.6, lwd=0.25, col="gray30", bg=as.character(phyla.cols)[p])
+      }
+      axis(side=1, at=c(-x.max, x.max)*1000, labels=FALSE, tck=0)
+      axis(side=2, at=c(-y.max, y.max)*1000, labels=FALSE, tck=0)
+      abline(a=0, b=0.33, col="black", lty=1)
+
+      par(mgp=c(3,-0.08,0))				  #set spacing for the x-axis labels (the second value)
+      axis(side=1, tck=-0.015, las=1, cex.axis=0.6)
+      par(mgp=c(3,0.45,0))			#set spacing for the y-axis labels (the second value)
+      axis(side=2, tck=-0.015, las=1, cex.axis=0.6)
+      mtext(expression(paste("Increase in atom fraction excess "^18, "O", sep="")), side=2, line=1.85, cex=0.75)
+      mtext(expression(paste("Atom fraction excess "^13, "C", sep="")), side=1, line=1.2, cex=0.75)
+
+      par(xpd=NA)
+      legend(x=x.max, y=y.max+((y.max-y.min)*0.09), xjust=0, yjust=1, legend=phyla, bty="n", text.col=as.character(phyla.cols), cex=0.4)
+      par(xpd=FALSE)
+
+      dev.off()
+  #}
+
+
+#_6c_Graph the increase in excess atom fraction 18O caused by glucose addition vs. excess atom fraction 13C (cropped axes):
+  #{
+    #EAF increment on glucose (18O) vs EAF 13C:
+  
+      #First get the values for excess atom fraction 13C:
+      ape.13C.wk1 <- data.frame(taxonID=factor(ape.boots$taxonID[inds3]), ape.boot.median=numeric(length(ape.boots$taxonID[inds3])), ape.boot.CI.L=numeric(length(ape.boots$taxonID[inds3])), ape.boot.CI.U=numeric(length(ape.boots$taxonID[inds3])))
+      ape.13C.wk1.boots <- ape.boots[inds3, 5:dim(ape.boots)[2]]
+      ape.13C.wk1$ape.boot.median <- as.numeric(apply(ape.13C.wk1.boots, 1, median, na.rm=TRUE))
+      ape.13C.wk1$ape.boot.CI.L <- as.numeric(apply(ape.13C.wk1.boots, 1, quantile, probs=0.05, na.rm=TRUE))
+      ape.13C.wk1$ape.boot.CI.U <- as.numeric(apply(ape.13C.wk1.boots, 1, quantile, probs=0.95, na.rm=TRUE))
+  
+      #Make sure taxon IDs match between the 18O and 13C data:
+      sum(ape.13C.wk1$taxonID == Gluc.ape.incr.wk1$taxonID)
+    
+      dev.off()
+      dimensions <- c((8.7/2.54), (((((8.7/2.54)-0.49-0.70)+0.40+0.08)*2.54)/2.54))
+      # dev.new(width=dimensions[1], height=dimensions[2])
+      pdf(file="qSIP_output/Figures/BH_Gluc_ape_increment_18O_vs_ape_13C_phyla_cropped.pdf", width=dimensions[1], height=dimensions[2])
+      phyla <- levels(data.melted$phylum)
+      # phyla.cols <- rainbow(length(phyla))
+      phyla.cols <- cols.for.phyla$col
+      # x.min <- min(ape.13C.wk1$ape.boot.CI.L, na.rm=TRUE)
+      # x.max <- max(ape.13C.wk1$ape.boot.CI.U, na.rm=TRUE)
+      # y.min <- min(Gluc.ape.incr.wk1$ape.boot.CI.L, na.rm=TRUE)
+      # y.max <- max(Gluc.ape.incr.wk1$ape.boot.CI.U, na.rm=TRUE)
+      x.min <- 0
+      x.max <- 0.62
+      y.min <- 0
+      y.max <- 0.62
+
+      par(mai=c(0.40,0.49,0.08,0.70), cex=1, mex=0.75)
+      plot(y=Gluc.ape.incr.wk1$ape.boot.CI.U, x=ape.13C.wk1$ape.boot.CI.U, type="n", bty="n", xlab="", ylab="", xaxt="n", yaxt="n", xlim=c(x.min, x.max), ylim=c(y.min,y.max), main="")
+      for (p in 1:length(phyla)){
+        x.pts <- ape.13C.wk1$ape.boot.median[as.character(ape.13C.wk1$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
+        y.pts <- Gluc.ape.incr.wk1$ape.boot.median[as.character(Gluc.ape.incr.wk1$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
+        lowers.13C <- ape.13C.wk1$ape.boot.CI.L[as.character(ape.13C.wk1$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
+        uppers.13C <- ape.13C.wk1$ape.boot.CI.U[as.character(ape.13C.wk1$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
+        lowers.18O <- Gluc.ape.incr.wk1$ape.boot.CI.L[as.character(Gluc.ape.incr.wk1$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
+        uppers.18O <- Gluc.ape.incr.wk1$ape.boot.CI.U[as.character(Gluc.ape.incr.wk1$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
+        arrows(x0=lowers.13C, y0=y.pts, x1=uppers.13C, y1=y.pts, length=0, angle=90, code=3, col=as.character(phyla.cols)[p], lwd=0.85)
+        arrows(x0=x.pts, y0=lowers.18O, x1=x.pts, y1=uppers.18O, length=0, angle=90, code=3, col=as.character(phyla.cols)[p], lwd=0.85)
+        points(x=x.pts, y=y.pts, pch=21, cex=0.6, lwd=0.25, col="gray30", bg=as.character(phyla.cols)[p])
+      }
+      axis(side=1, at=c(-x.max, x.max)*1000, labels=FALSE, tck=0)
+      axis(side=2, at=c(-y.max, y.max)*1000, labels=FALSE, tck=0)
+      abline(a=0, b=0.33, col="black", lty=1)
+
+      par(mgp=c(3,-0.08,0))				  #set spacing for the x-axis labels (the second value)
+      axis(side=1, tck=-0.015, las=1, cex.axis=0.6)
+      par(mgp=c(3,0.45,0))			#set spacing for the y-axis labels (the second value)
+      axis(side=2, tck=-0.015, las=1, cex.axis=0.6)
+      mtext(expression(paste("Increase in atom fraction excess "^18, "O", sep="")), side=2, line=1.85, cex=0.75)
+      mtext(expression(paste("Atom fraction excess "^13, "C", sep="")), side=1, line=1.2, cex=0.75)
+
+      par(xpd=NA)
+      legend(x=x.max, y=y.max+((y.max-y.min)*0.09), xjust=0, yjust=1, legend=phyla, bty="n", text.col=as.character(phyla.cols), cex=0.4)
+      par(xpd=FALSE)
+
+      dev.off()
+  #}
+
+
+#_6d_Graph the increase in excess atom fraction 18O caused by glucose addition vs. excess atom fraction 13C (full axes) - B&W (no phyla):
+  #{
+    #EAF increment on glucose (18O) vs EAF 13C:
+  
+      #First get the values for excess atom fraction 13C:
+      ape.13C.wk1 <- data.frame(taxonID=factor(ape.boots$taxonID[inds3]), ape.boot.median=numeric(length(ape.boots$taxonID[inds3])), ape.boot.CI.L=numeric(length(ape.boots$taxonID[inds3])), ape.boot.CI.U=numeric(length(ape.boots$taxonID[inds3])))
+      ape.13C.wk1.boots <- ape.boots[inds3, 5:dim(ape.boots)[2]]
+      ape.13C.wk1$ape.boot.median <- as.numeric(apply(ape.13C.wk1.boots, 1, median, na.rm=TRUE))
+      ape.13C.wk1$ape.boot.CI.L <- as.numeric(apply(ape.13C.wk1.boots, 1, quantile, probs=0.05, na.rm=TRUE))
+      ape.13C.wk1$ape.boot.CI.U <- as.numeric(apply(ape.13C.wk1.boots, 1, quantile, probs=0.95, na.rm=TRUE))
+  
+      #Make sure taxon IDs match between the 18O and 13C data:
+      sum(ape.13C.wk1$taxonID == Gluc.ape.incr.wk1$taxonID)
+    
+      dev.off()
+      dimensions <- c((8.7/2.54), (((((8.7/2.54)-0.49-0.05)+0.40+0.08)*2.54)/2.54))
+      # dev.new(width=dimensions[1], height=dimensions[2])
+      pdf(file="qSIP_output/Figures/BH_Gluc_ape_increment_18O_vs_ape_13C.pdf", width=dimensions[1], height=dimensions[2])
+      phyla <- levels(data.melted$phylum)
+      # phyla.cols <- rainbow(length(phyla))
+      # phyla.cols <- cols.for.phyla$col
+      # x.min <- min(ape.13C.wk1$ape.boot.CI.L, na.rm=TRUE)
+      # x.max <- max(ape.13C.wk1$ape.boot.CI.U, na.rm=TRUE)
+      # y.min <- min(Gluc.ape.incr.wk1$ape.boot.CI.L, na.rm=TRUE)
+      # y.max <- max(Gluc.ape.incr.wk1$ape.boot.CI.U, na.rm=TRUE)
+      x.min <- -0.4
+      x.max <- 0.62
+      y.min <- -0.4
+      y.max <- 0.62
+
+      par(mai=c(0.40,0.49,0.08,0.05), cex=1, mex=0.75)
+      plot(y=Gluc.ape.incr.wk1$ape.boot.CI.U, x=ape.13C.wk1$ape.boot.CI.U, type="n", bty="n", xlab="", ylab="", xaxt="n", yaxt="n", xlim=c(x.min, x.max), ylim=c(y.min,y.max), main="")
+      for (p in 1:length(phyla)){
+        x.pts <- ape.13C.wk1$ape.boot.median[as.character(ape.13C.wk1$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
+        y.pts <- Gluc.ape.incr.wk1$ape.boot.median[as.character(Gluc.ape.incr.wk1$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
+        lowers.13C <- ape.13C.wk1$ape.boot.CI.L[as.character(ape.13C.wk1$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
+        uppers.13C <- ape.13C.wk1$ape.boot.CI.U[as.character(ape.13C.wk1$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
+        lowers.18O <- Gluc.ape.incr.wk1$ape.boot.CI.L[as.character(Gluc.ape.incr.wk1$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
+        uppers.18O <- Gluc.ape.incr.wk1$ape.boot.CI.U[as.character(Gluc.ape.incr.wk1$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
+        arrows(x0=lowers.13C, y0=y.pts, x1=uppers.13C, y1=y.pts, length=0, angle=90, code=3, col="gray20", lwd=0.85)
+        arrows(x0=x.pts, y0=lowers.18O, x1=x.pts, y1=uppers.18O, length=0, angle=90, code=3, col="gray20", lwd=0.85)
+        points(x=x.pts, y=y.pts, pch=21, cex=0.6, lwd=0.5, col="gray20", bg="white")
+      }
+      axis(side=1, at=c(-x.max, x.max)*1000, labels=FALSE, tck=0)
+      axis(side=2, at=c(-y.max, y.max)*1000, labels=FALSE, tck=0)
+      abline(a=0, b=0.33, col="red", lty=1)
+
+      par(mgp=c(3,-0.08,0))				  #set spacing for the x-axis labels (the second value)
+      axis(side=1, tck=-0.015, las=1, cex.axis=0.6)
+      par(mgp=c(3,0.45,0))			#set spacing for the y-axis labels (the second value)
+      axis(side=2, tck=-0.015, las=1, cex.axis=0.6)
+      mtext(expression(paste("Increase in atom fraction excess "^18, "O", sep="")), side=2, line=1.85, cex=0.75)
+      mtext(expression(paste("Atom fraction excess "^13, "C", sep="")), side=1, line=1.2, cex=0.75)
+
+      # par(xpd=NA)
+      # legend(x=x.max, y=y.max+((y.max-y.min)*0.09), xjust=0, yjust=1, legend=phyla, bty="n", text.col=as.character(phyla.cols), cex=0.4)
+      # par(xpd=FALSE)
+
+      dev.off()
+  #}
+
+
+#_6e_Graph the increase in excess atom fraction 18O caused by glucose addition vs. excess atom fraction 13C (cropped axes) - B&W (no phyla):
+  #{
+    #EAF increment on glucose (18O) vs EAF 13C:
+
+      #First get the values for excess atom fraction 13C:
+      ape.13C.wk1 <- data.frame(taxonID=factor(ape.boots$taxonID[inds3]), ape.boot.median=numeric(length(ape.boots$taxonID[inds3])), ape.boot.CI.L=numeric(length(ape.boots$taxonID[inds3])), ape.boot.CI.U=numeric(length(ape.boots$taxonID[inds3])))
+      ape.13C.wk1.boots <- ape.boots[inds3, 5:dim(ape.boots)[2]]
+      ape.13C.wk1$ape.boot.median <- as.numeric(apply(ape.13C.wk1.boots, 1, median, na.rm=TRUE))
+      ape.13C.wk1$ape.boot.CI.L <- as.numeric(apply(ape.13C.wk1.boots, 1, quantile, probs=0.05, na.rm=TRUE))
+      ape.13C.wk1$ape.boot.CI.U <- as.numeric(apply(ape.13C.wk1.boots, 1, quantile, probs=0.95, na.rm=TRUE))
+
+      #Make sure taxon IDs match between the 18O and 13C data:
+      sum(ape.13C.wk1$taxonID == Gluc.ape.incr.wk1$taxonID)
+  
+      dev.off()
+      dimensions <- c((8.7/2.54), (((((8.7/2.54)-0.49-0.05)+0.40+0.08)*2.54)/2.54))
+      # dev.new(width=dimensions[1], height=dimensions[2])
+      pdf(file="qSIP_output/Figures/BH_Gluc_ape_increment_18O_vs_ape_13C_cropped.pdf", width=dimensions[1], height=dimensions[2])
+      phyla <- levels(data.melted$phylum)
+      # phyla.cols <- rainbow(length(phyla))
+      # phyla.cols <- cols.for.phyla$col
+      # x.min <- min(ape.13C.wk1$ape.boot.CI.L, na.rm=TRUE)
+      # x.max <- max(ape.13C.wk1$ape.boot.CI.U, na.rm=TRUE)
+      # y.min <- min(Gluc.ape.incr.wk1$ape.boot.CI.L, na.rm=TRUE)
+      # y.max <- max(Gluc.ape.incr.wk1$ape.boot.CI.U, na.rm=TRUE)
+      x.min <- 0
+      x.max <- 0.62
+      y.min <- 0
+      y.max <- 0.62
+
+      par(mai=c(0.40,0.49,0.08,0.05), cex=1, mex=0.75)
+      plot(y=Gluc.ape.incr.wk1$ape.boot.CI.U, x=ape.13C.wk1$ape.boot.CI.U, type="n", bty="n", xlab="", ylab="", xaxt="n", yaxt="n", xlim=c(x.min, x.max), ylim=c(y.min,y.max), main="")
+      for (p in 1:length(phyla)){
+        x.pts <- ape.13C.wk1$ape.boot.median[as.character(ape.13C.wk1$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
+        y.pts <- Gluc.ape.incr.wk1$ape.boot.median[as.character(Gluc.ape.incr.wk1$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
+        lowers.13C <- ape.13C.wk1$ape.boot.CI.L[as.character(ape.13C.wk1$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
+        uppers.13C <- ape.13C.wk1$ape.boot.CI.U[as.character(ape.13C.wk1$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
+        lowers.18O <- Gluc.ape.incr.wk1$ape.boot.CI.L[as.character(Gluc.ape.incr.wk1$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
+        uppers.18O <- Gluc.ape.incr.wk1$ape.boot.CI.U[as.character(Gluc.ape.incr.wk1$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
+        arrows(x0=lowers.13C, y0=y.pts, x1=uppers.13C, y1=y.pts, length=0, angle=90, code=3, col="gray20", lwd=0.85)
+        arrows(x0=x.pts, y0=lowers.18O, x1=x.pts, y1=uppers.18O, length=0, angle=90, code=3, col="gray20", lwd=0.85)
+        points(x=x.pts, y=y.pts, pch=21, cex=0.6, lwd=0.5, col="gray20", bg="white")
+      }
+      axis(side=1, at=c(-x.max, x.max)*1000, labels=FALSE, tck=0)
+      axis(side=2, at=c(-y.max, y.max)*1000, labels=FALSE, tck=0)
+      abline(a=0, b=0.33, col="red", lty=1)
+
+      par(mgp=c(3,-0.08,0))				  #set spacing for the x-axis labels (the second value)
+      axis(side=1, tck=-0.015, las=1, cex.axis=0.6)
+      par(mgp=c(3,0.45,0))			#set spacing for the y-axis labels (the second value)
+      axis(side=2, tck=-0.015, las=1, cex.axis=0.6)
+      mtext(expression(paste("Increase in atom fraction excess "^18, "O", sep="")), side=2, line=1.85, cex=0.75)
+      mtext(expression(paste("Atom fraction excess "^13, "C", sep="")), side=1, line=1.2, cex=0.75)
+
+      # par(xpd=NA)
+      # legend(x=x.max, y=y.max+((y.max-y.min)*0.09), xjust=0, yjust=1, legend=phyla, bty="n", text.col=as.character(phyla.cols), cex=0.4)
+      # par(xpd=FALSE)
 
       dev.off()
   #}
