@@ -1006,6 +1006,7 @@
       coef(lm(wad.diff.obs.13C~ape.obs.13C))
 
   #plot difference in WADS & APE on same graph with two axes:
+  #(NOTE THAT THERE IS ONE TAXON WHICH HAS PHYLUM == NA AND IS THUS NOT PLOTTED ON THIS FIGURE)
     dev.off()
     dimensions <- c((18.3/2.54), (13.725/2.54))
     # dev.new(width=dimensions[1], height=dimensions[2])
@@ -1133,6 +1134,7 @@
       coef(lm(wad.diff.obs.13C~ape.obs.13C))
 
   #plot difference in WADS & APE on same graph with two axes:
+  #(NOTE THAT THERE IS ONE TAXON WHICH HAS PHYLUM == NA AND IS THUS NOT PLOTTED ON THIS FIGURE)
     dev.off()
     dimensions <- c((18.3/2.54), (7.726101/2.54))
     # dev.new(width=dimensions[1], height=dimensions[2])
@@ -1233,6 +1235,7 @@
       coef(lm(wad.diff.obs.13C~ape.obs.13C))
 
   #plot difference in WADS & APE on same graph with two axes:
+  #(NOTE THAT THERE IS ONE TAXON WHICH HAS PHYLUM == NA AND IS THUS NOT PLOTTED ON THIS FIGURE)
     dev.off()
     dimensions <- c((18.3/2.54), (7.726101/2.54))
     # dev.new(width=dimensions[1], height=dimensions[2])
@@ -1379,6 +1382,7 @@
       coef(lm(wad.diff.obs.13C~ape.obs.13C))
 
   #plot difference in WADS & APE on same graph with two axes:
+  #(NOTE THAT THERE IS ONE TAXON WHICH HAS PHYLUM == NA AND IS THUS NOT PLOTTED ON THIS FIGURE)
     dev.off()
     dimensions <- c((18.3/2.54), (7.726101/2.54))
     # dev.new(width=dimensions[1], height=dimensions[2])
@@ -1830,15 +1834,31 @@
 #_3a_Create a plot of average growth rates for each phylum:
   #{
   #Plot 6 panels: week 1 & week 6
+  #(NOTE THAT THERE IS ONE TAXON WHICH HAS PHYLUM == NA AND IS THUS NOT INCLUDED IN THIS FIGURE)
     dev.off()
     dimensions <- c((18.3/2.54), (13.725/2.54))
     # dev.new(width=dimensions[1], height=dimensions[2])
     pdf(file="qSIP_output/Figures/BH_Pretty_Growth_by_Phylum_6panel.pdf", width=dimensions[1], height=dimensions[2])
     layout(mat=matrix(c(1,2,3,4,5,6), 2, 3, byrow=TRUE), widths=lcm(c(((dimensions[1]-0.27)/3)+0.27,(dimensions[1]-0.27)/3,(dimensions[1]-0.27)/3)*2.54), heights=lcm(c((dimensions[2]-0.08)/2,((dimensions[2]-0.08)/2)+0.08)*2.54))
-    phyla <- levels(taxa.id$phylum)
+    phyla <- levels(data.melted$phylum)
     phyla.cols <- rainbow(length(phyla))
     phykey <- data.frame(phy.num=1:length(phyla), abbr=substr(phyla, 1, 3), phyla=phyla)  #re-assign the 'phy.num' variable to different phyla to change the order for which phyla are plotted
-    PHY <- data.frame(taxonID=taxa.id$taxon, phyla=taxa.id$phylum)
+    phykey$abbr <- as.character(phykey$abbr)
+    phykey$abbr[phykey$phyla == "[Thermi]"] <- "[The]"  #recode some ambiguous abbreviations
+    phykey$abbr[phykey$phyla == "Chlamydiae"] <- "Chlam"
+    phykey$abbr[phykey$phyla == "Chlorobi"] <- "Chlbi"
+    phykey$abbr[phykey$phyla == "Chloroflexi"] <- "Chlfx"    
+    phykey$abbr <- factor(phykey$abbr)
+    taxa.id.present <- taxa.id[as.character(taxa.id$taxon) %in% levels(data.melted$taxon),]
+      taxa.id.present$code <- factor(taxa.id.present$code)
+      taxa.id.present$kingdom <- factor(taxa.id.present$kingdom)
+      taxa.id.present$phylum <- factor(taxa.id.present$phylum)
+      taxa.id.present$class <- factor(taxa.id.present$class)
+      taxa.id.present$order <- factor(taxa.id.present$order)
+      taxa.id.present$family <- factor(taxa.id.present$family)
+      taxa.id.present$genus <- factor(taxa.id.present$genus)
+    PHY <- data.frame(taxonID=taxa.id.present$taxon, phyla=taxa.id.present$phylum)
+    PHY <- PHY[!is.na(PHY$phyla),]  #EXCLUDE THE TAXON THAT IS "NA" for PHYLUM
     for (i in 1:dim(PHY)[1]){
       PHY$abbr[i] <- as.character(phykey$abbr[phykey$phyla == PHY$phyla[i]])
       PHY$phy.num[i] <- phykey$phy.num[phykey$phyla == PHY$phyla[i]]
@@ -1860,13 +1880,13 @@
         N <- length(y)
         boxplot(y~x, add=TRUE, at=AT, bty="l", xlab="", ylab="", xaxt="n", yaxt="n", col="gray96", outpch=21, medlwd=2, boxcol=phyla.cols[p], medcol=phyla.cols[p], whiskcol=phyla.cols[p], staplecol=phyla.cols[p], outcol=phyla.cols[p], outbg="gray96", boxwex=0.85, cex=0.4, outline=TRUE, frame=FALSE)
         par(xpd=NA)
-        text(x=x, y=max(y, na.rm=TRUE)+0.01, labels=N, adj=c(0.5,0), cex=0.45, col="gray60")
+        text(x=x, y=max(y, na.rm=TRUE)+0.01, labels=N, adj=c(0.5,0), cex=0.35, col="gray60")
         par(xpd=FALSE)
       }
       axis(side=1, at=c(x.min, x.max)*1000, labels=FALSE, tck=0)
        if (x.axis.lab == TRUE){
         par(mgp=c(3,0.5,0))				  #set spacing for the x-axis labels (the second value)
-        axis(side=1, at=1:length(phykey$abbr), labels=phykey$abbr, tck=-0.015, las=3, cex.axis=0.6)
+        axis(side=1, at=1:length(phykey$abbr), labels=phykey$abbr, tck=-0.015, las=3, cex.axis=0.4)
       }
       else {
         par(mgp=c(3,0,0))				  #set spacing for the x-axis labels (the second value)
@@ -1887,7 +1907,7 @@
     text(x=1*1.03, y=y.max*0.95, labels="control", adj=c(0,1), cex=0.6)
     text(x=1*1.03, y=y.max*0.89, labels=expression(paste(""^18, "O", sep="")), adj=c(0,1), cex=0.6)
     par(xpd=NA)
-    segments(x0=1-(13*0.04), y0=0, x1=47, y1=0, col="black", lty=2)
+    segments(x0=1-(29*0.04), y0=0, x1=99.5, y1=0, col="black", lty=2)
     par(xpd=FALSE)
     r.by.phylum.add.panel(comparisonID=1, y.axis=TRUE, x.axis.lab=FALSE, overlay=TRUE)
 
@@ -1912,7 +1932,7 @@
     text(x=1*1.03, y=y.max*0.95, labels="control", adj=c(0,1), cex=0.6)
     text(x=1*1.03, y=y.max*0.89, labels=expression(paste(""^18, "O", sep="")), adj=c(0,1), cex=0.6)
     par(xpd=NA)
-    segments(x0=1-(13*0.04), y0=0, x1=47, y1=0, col="black", lty=2)
+    segments(x0=1-(29*0.04), y0=0, x1=99.5, y1=0, col="black", lty=2)
     par(xpd=FALSE)
     r.by.phylum.add.panel(comparisonID=5, y.axis=TRUE, x.axis.lab=TRUE, overlay=TRUE)
 
@@ -1928,7 +1948,7 @@
     text(x=1*1.03, y=y.max*0.95, labels="added carbon", adj=c(0,1), cex=0.6)
     text(x=1*1.03, y=y.max*0.89, labels=expression(paste(""^13, "C", sep="")), adj=c(0,1), cex=0.6)
     par(xpd=NA)
-    legend(x=7, y=1.048*y.max, xjust=0, yjust=1, legend=phyla, bty="n", text.col=phyla.cols, cex=0.35)
+    legend(x=19, y=1.22*y.max, xjust=0, yjust=1, legend=phyla, bty="n", text.col=phyla.cols, cex=0.35)
     par(xpd=FALSE)
 
     dev.off()
@@ -1938,15 +1958,31 @@
 #_3b_Create a plot of average growth rates for each phylum (exclude 13C growth):
   #{
   #Plot 4 panels: week 1 & week 6
+  #(NOTE THAT THERE IS ONE TAXON WHICH HAS PHYLUM == NA AND IS THUS NOT INCLUDED IN THIS FIGURE)
     dev.off()
     dimensions <- c(((18.3-5.8714)/2.54), (13.725/2.54))
     # dev.new(width=dimensions[1], height=dimensions[2])
     pdf(file="qSIP_output/Figures/BH_Pretty_Growth_by_Phylum_4panel.pdf", width=dimensions[1], height=dimensions[2])
     layout(mat=matrix(c(1,2,3,4), 2, 2, byrow=TRUE), widths=lcm(c(((dimensions[1]-0.27)/2)+0.27,(dimensions[1]-0.27)/2)*2.54), heights=lcm(c((dimensions[2]-0.08)/2,((dimensions[2]-0.08)/2)+0.08)*2.54))
-    phyla <- levels(taxa.id$phylum)
+    phyla <- levels(data.melted$phylum)
     phyla.cols <- rainbow(length(phyla))
     phykey <- data.frame(phy.num=1:length(phyla), abbr=substr(phyla, 1, 3), phyla=phyla)  #re-assign the 'phy.num' variable to different phyla to change the order for which phyla are plotted
-    PHY <- data.frame(taxonID=taxa.id$taxon, phyla=taxa.id$phylum)
+    phykey$abbr <- as.character(phykey$abbr)
+    phykey$abbr[phykey$phyla == "[Thermi]"] <- "[The]"  #recode some ambiguous abbreviations
+    phykey$abbr[phykey$phyla == "Chlamydiae"] <- "Chlam"
+    phykey$abbr[phykey$phyla == "Chlorobi"] <- "Chlbi"
+    phykey$abbr[phykey$phyla == "Chloroflexi"] <- "Chlfx"    
+    phykey$abbr <- factor(phykey$abbr)
+    taxa.id.present <- taxa.id[as.character(taxa.id$taxon) %in% levels(data.melted$taxon),]
+      taxa.id.present$code <- factor(taxa.id.present$code)
+      taxa.id.present$kingdom <- factor(taxa.id.present$kingdom)
+      taxa.id.present$phylum <- factor(taxa.id.present$phylum)
+      taxa.id.present$class <- factor(taxa.id.present$class)
+      taxa.id.present$order <- factor(taxa.id.present$order)
+      taxa.id.present$family <- factor(taxa.id.present$family)
+      taxa.id.present$genus <- factor(taxa.id.present$genus)
+    PHY <- data.frame(taxonID=taxa.id.present$taxon, phyla=taxa.id.present$phylum)
+    PHY <- PHY[!is.na(PHY$phyla),]  #EXCLUDE THE TAXON THAT IS "NA" for PHYLUM
     for (i in 1:dim(PHY)[1]){
       PHY$abbr[i] <- as.character(phykey$abbr[phykey$phyla == PHY$phyla[i]])
       PHY$phy.num[i] <- phykey$phy.num[phykey$phyla == PHY$phyla[i]]
@@ -1968,13 +2004,13 @@
         N <- length(y)
         boxplot(y~x, add=TRUE, at=AT, bty="l", xlab="", ylab="", xaxt="n", yaxt="n", col="gray96", outpch=21, medlwd=2, boxcol=phyla.cols[p], medcol=phyla.cols[p], whiskcol=phyla.cols[p], staplecol=phyla.cols[p], outcol=phyla.cols[p], outbg="gray96", boxwex=0.85, cex=0.4, outline=TRUE, frame=FALSE)
         par(xpd=NA)
-        text(x=x, y=max(y, na.rm=TRUE)+0.01, labels=N, adj=c(0.5,0), cex=0.45, col="gray60")
+        text(x=x, y=max(y, na.rm=TRUE)+0.01, labels=N, adj=c(0.5,0), cex=0.35, col="gray60")
         par(xpd=FALSE)
       }
       axis(side=1, at=c(x.min, x.max)*1000, labels=FALSE, tck=0)
        if (x.axis.lab == TRUE){
         par(mgp=c(3,0.5,0))				  #set spacing for the x-axis labels (the second value)
-        axis(side=1, at=1:length(phykey$abbr), labels=phykey$abbr, tck=-0.015, las=3, cex.axis=0.6)
+        axis(side=1, at=1:length(phykey$abbr), labels=phykey$abbr, tck=-0.015, las=3, cex.axis=0.4)
       }
       else {
         par(mgp=c(3,0,0))				  #set spacing for the x-axis labels (the second value)
@@ -1995,7 +2031,7 @@
     text(x=1*1.03, y=y.max*0.95, labels="control", adj=c(0,1), cex=0.6)
     text(x=1*1.03, y=y.max*0.89, labels=expression(paste(""^18, "O", sep="")), adj=c(0,1), cex=0.6)
     par(xpd=NA)
-    segments(x0=1-(13*0.04), y0=0, x1=30.5, y1=0, col="black", lty=2)
+    segments(x0=1-(29*0.04), y0=0, x1=64.5, y1=0, col="black", lty=2)
     par(xpd=FALSE)
     r.by.phylum.add.panel(comparisonID=1, y.axis=TRUE, x.axis.lab=FALSE, overlay=TRUE)
 
@@ -2014,7 +2050,7 @@
     text(x=1*1.03, y=y.max*0.95, labels="control", adj=c(0,1), cex=0.6)
     text(x=1*1.03, y=y.max*0.89, labels=expression(paste(""^18, "O", sep="")), adj=c(0,1), cex=0.6)
     par(xpd=NA)
-    segments(x0=1-(13*0.04), y0=0, x1=30.5, y1=0, col="black", lty=2)
+    segments(x0=1-(29*0.04), y0=0, x1=64.5, y1=0, col="black", lty=2)
     par(xpd=FALSE)
     r.by.phylum.add.panel(comparisonID=5, y.axis=TRUE, x.axis.lab=TRUE, overlay=TRUE)
 
@@ -2024,7 +2060,7 @@
     text(x=1*1.03, y=y.max*0.95, labels="added carbon", adj=c(0,1), cex=0.6)
     text(x=1*1.03, y=y.max*0.89, labels=expression(paste(""^18, "O", sep="")), adj=c(0,1), cex=0.6)
     par(xpd=NA)
-    legend(x=7, y=1.2*y.max, xjust=0, yjust=1, legend=phyla, bty="n", text.col=phyla.cols, cex=0.5)
+    legend(x=13, y=1.24*y.max, xjust=0, yjust=1, legend=phyla, bty="n", text.col=phyla.cols, cex=0.35)
     par(xpd=FALSE)
 
     dev.off()
@@ -2051,17 +2087,17 @@
     w1.glucose.growers <- factor(all.comparisons$taxonID[inds & all.comparisons$r.boot.CI.L > 0 & !is.na(all.comparisons$r.boot.CI.L)])
     #Find the members of the first group that are not in the second group:
     length(setdiff(w1.glucose.growers, w1.addedC.growers))
-    setdiff(w1.glucose.growers, w1.addedC.growers)  #In week 1, there were no taxa that grew on glucose but did not grow in the presence of added carbon
+    setdiff(w1.glucose.growers, w1.addedC.growers)  #In week 1, there was 1 taxon that grew on glucose but did not grow in the presence of added carbon
     length(setdiff(w1.addedC.growers, w1.glucose.growers))
-    setdiff(w1.addedC.growers, w1.glucose.growers)  #In week 1, there were 51 taxa that grew in the presence of added carbon but did not grow on added glucose
+    setdiff(w1.addedC.growers, w1.glucose.growers)  #In week 1, there were 188 taxa that grew in the presence of added carbon but did not grow on added glucose
     length(setdiff(w1.control.growers, w1.addedC.growers))
-    setdiff(w1.control.growers, w1.addedC.growers)  #In week 1, there was 1 taxon that grew in the control treatment (no added carbon) but did not grow when carbon was added
+    setdiff(w1.control.growers, w1.addedC.growers)  #In week 1, there were 8 taxa that grew in the control treatment (no added carbon) but did not grow when carbon was added
     length(setdiff(w1.addedC.growers, w1.control.growers))
-    setdiff(w1.addedC.growers, w1.control.growers)  #In week 1, there were 65 taxa that grew in the presence of added carbon but did not grow in the control treatment (no added carbon)
+    setdiff(w1.addedC.growers, w1.control.growers)  #In week 1, there were 189 taxa that grew in the presence of added carbon but did not grow in the control treatment (no added carbon)
     length(setdiff(w1.control.growers, w1.glucose.growers))
-    setdiff(w1.control.growers, w1.glucose.growers)  #In week 1, there were 15 taxa that grew in the control treatment (no added carbon) but did not grow on added glucose
+    setdiff(w1.control.growers, w1.glucose.growers)  #In week 1, there were 83 taxa that grew in the control treatment (no added carbon) but did not grow on added glucose
     length(setdiff(w1.glucose.growers, w1.control.growers))
-    setdiff(w1.glucose.growers, w1.control.growers)  #In week 1, there were 28 taxa that grew on added glucose but did not grow in the control treatment (no added carbon)
+    setdiff(w1.glucose.growers, w1.control.growers)  #In week 1, there were 77 taxa that grew on added glucose but did not grow in the control treatment (no added carbon)
   
   #Week 6: calculate the number of taxa that grew, grew with priming, grew on glucose with priming:
     #Total number of taxa:
@@ -2081,17 +2117,17 @@
     w6.glucose.growers <- factor(all.comparisons$taxonID[inds & all.comparisons$r.boot.CI.L > 0 & !is.na(all.comparisons$r.boot.CI.L)])
     #Find the members of the first group that are not in the second group:
     length(setdiff(w6.glucose.growers, w6.addedC.growers))
-    setdiff(w6.glucose.growers, w6.addedC.growers)  #In week 6, there were 2 taxa that grew on glucose but did not grow in the presence of added carbon
+    setdiff(w6.glucose.growers, w6.addedC.growers)  #In week 6, there were 11 taxa that grew on glucose but did not grow in the presence of added carbon
     length(setdiff(w6.addedC.growers, w6.glucose.growers))
-    setdiff(w6.addedC.growers, w6.glucose.growers)  #In week 6, there were 30 taxa that grew in the presence of added carbon but did not grow on added glucose
+    setdiff(w6.addedC.growers, w6.glucose.growers)  #In week 6, there were 96 taxa that grew in the presence of added carbon but did not grow on added glucose
     length(setdiff(w6.control.growers, w6.addedC.growers))
-    setdiff(w6.control.growers, w6.addedC.growers)  #In week 6, there were 48 taxa that grew in the control treatment (no added carbon) but did not grow when carbon was added
+    setdiff(w6.control.growers, w6.addedC.growers)  #In week 6, there were 151 taxa that grew in the control treatment (no added carbon) but did not grow when carbon was added
     length(setdiff(w6.addedC.growers, w6.control.growers))
-    setdiff(w6.addedC.growers, w6.control.growers)  #In week 6, there were 6 taxa that grew in the presence of added carbon but did not grow in the control treatment (no added carbon)
+    setdiff(w6.addedC.growers, w6.control.growers)  #In week 6, there were 19 taxa that grew in the presence of added carbon but did not grow in the control treatment (no added carbon)
     length(setdiff(w6.control.growers, w6.glucose.growers))
-    setdiff(w6.control.growers, w6.glucose.growers)  #In week 6, there were 73 taxa that grew in the control treatment (no added carbon) but did not grow on added glucose
+    setdiff(w6.control.growers, w6.glucose.growers)  #In week 6, there were 229 taxa that grew in the control treatment (no added carbon) but did not grow on added glucose
     length(setdiff(w6.glucose.growers, w6.control.growers))
-    setdiff(w6.glucose.growers, w6.control.growers)  #In week 6, there were 3 taxa that grew on added glucose but did not grow in the control treatment (no added carbon)
+    setdiff(w6.glucose.growers, w6.control.growers)  #In week 6, there were 12 taxa that grew on added glucose but did not grow in the control treatment (no added carbon)
   #}
 
 
@@ -2188,10 +2224,10 @@
       C.flux.indirect.taxa
 
       #Create phylum means & medians of taxon medians (ROUGH):
-      C.flux.indirect.phyla <- data.frame(phylum=rep(NA, length(levels(taxa.id$phylum))), f.mean=rep(NA, length(levels(taxa.id$phylum))), f.median=rep(NA, length(levels(taxa.id$phylum))))
-      for (p in 1:length(levels(taxa.id$phylum))){
-        taxa.in.phylum <- taxa.id$taxon[taxa.id$phylum == levels(taxa.id$phylum)[p]]
-        C.flux.indirect.phyla$phylum[p] <- levels(taxa.id$phylum)[p]
+      C.flux.indirect.phyla <- data.frame(phylum=rep(NA, length(levels(data.melted$phylum))), f.mean=rep(NA, length(levels(data.melted$phylum))), f.median=rep(NA, length(levels(data.melted$phylum))))
+      for (p in 1:length(levels(data.melted$phylum))){
+        taxa.in.phylum <- data.melted$taxon[data.melted$phylum == levels(data.melted$phylum)[p]]
+        C.flux.indirect.phyla$phylum[p] <- levels(data.melted$phylum)[p]
         C.flux.indirect.phyla$f.mean[p] <- mean(C.flux.indirect.taxa$f.median[C.flux.indirect.taxa$taxonID %in% taxa.in.phylum], na.rm=TRUE)
         C.flux.indirect.phyla$f.median[p] <- median(C.flux.indirect.taxa$f.median[C.flux.indirect.taxa$taxonID %in% taxa.in.phylum], na.rm=TRUE)
       }
@@ -2283,6 +2319,7 @@
 
 #_5b_Graph the increment in growth rate on soil organic matter over baseline growth:
   #{
+    #(NOTE THAT THERE IS ONE TAXON WHICH HAS PHYLUM == NA AND IS THUS NOT PLOTTED ON THIS FIGURE)
     #Growth rate on SOM (increment over baseline growth rate) - in units of r and C flux:
       dev.off()
       # dev.new(width=7.5, height=7.5)
@@ -2309,8 +2346,8 @@
           uppers <- curr.comp.ranked$r.boot.CI.U[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
           tax.nums <- counter:(counter+length(mids)-1)
           counter <- counter+length(mids)
-          points(x=mids, y=tax.nums, pch=21, cex=0.6, col=as.character(phyla.cols[p]), bg=as.character(phyla.cols[p]))
-          arrows(x0=lowers, y0=tax.nums, x1=uppers, y1=tax.nums, length=0, angle=90, code=3, col=as.character(phyla.cols[p]))
+          arrows(x0=lowers, y0=tax.nums, x1=uppers, y1=tax.nums, length=0, angle=90, code=3, col=as.character(phyla.cols[p], lwd=0.5))
+          points(x=mids, y=tax.nums, pch=21, cex=0.25, lwd=0.125, col="gray30", bg=as.character(phyla.cols[p]))
         }
         abline(v=0, col="black")
         par(mgp=c(3,0,0))				  #set spacing for the x-axis labels (the second value)
@@ -2333,8 +2370,8 @@
           uppers <- curr.comp.ranked$f.boot.CI.U[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
           tax.nums <- counter:(counter+length(mids)-1)
           counter <- counter+length(mids)
-          points(x=mids/1000, y=tax.nums, pch=21, cex=0.6, col=as.character(phyla.cols[p]), bg=as.character(phyla.cols[p]))
-          arrows(x0=lowers/1000, y0=tax.nums, x1=uppers/1000, y1=tax.nums, length=0, angle=90, code=3, col=as.character(phyla.cols[p]))
+          arrows(x0=lowers/1000, y0=tax.nums, x1=uppers/1000, y1=tax.nums, length=0, angle=90, code=3, col=as.character(phyla.cols[p]), lwd=0.5)
+          points(x=mids/1000, y=tax.nums, pch=21, cex=0.25, lwd=0.125, col="gray30", bg=as.character(phyla.cols[p]))
         }
         abline(v=0, col="black")
         par(mgp=c(3,0,0))				  #set spacing for the x-axis labels (the second value)
@@ -2347,10 +2384,13 @@
       }
 
       r.add.panel(DATA.WK=SOM.growth.incr.wk1, week = "1")
-      legend(x=0.5*x.max.r, y=0.6*N.taxa, legend=phyla, bty="n", text.col=as.character(phyla.cols), cex=0.6)
       r.add.panel(DATA.WK=SOM.growth.incr.wk6, week = "6")
       f.add.panel(DATA.WK=SOM.growth.incr.wk1, week = "1")
       f.add.panel(DATA.WK=SOM.growth.incr.wk6, week = "6")
+      par(xpd=NA)
+      legend(x=7, y=0.82*N.taxa, xjust=0.5, yjust=1, legend=phyla[1:ceiling(0.5*length(phyla))], bty="n", text.col=as.character(phyla.cols)[1:ceiling(0.5*length(phyla))], cex=0.4)
+      legend(x=13, y=0.82*N.taxa, xjust=0.5, yjust=1, legend=phyla[(ceiling(0.5*length(phyla))+1):length(phyla)], bty="n", text.col=as.character(phyla.cols)[(ceiling(0.5*length(phyla))+1):length(phyla)], cex=0.4)
+      par(xpd=FALSE)
       rm(r.add.panel)
       rm(f.add.panel)
       par(mfrow=c(1,1))
@@ -2412,6 +2452,7 @@
   #{
     #EAF increment on glucose (18O) vs EAF 13C:
     
+      #(NOTE THAT THERE IS ONE TAXON WHICH HAS PHYLUM == NA AND IS THUS NOT PLOTTED ON THIS FIGURE)
       #First get the values for excess atom fraction 13C:
       ape.13C.wk1 <- data.frame(taxonID=factor(ape.boots$taxonID[inds3]), ape.boot.median=numeric(length(ape.boots$taxonID[inds3])), ape.boot.CI.L=numeric(length(ape.boots$taxonID[inds3])), ape.boot.CI.U=numeric(length(ape.boots$taxonID[inds3])))
       ape.13C.wk1.boots <- ape.boots[inds3, 5:dim(ape.boots)[2]]
@@ -2474,6 +2515,7 @@
   #{
     #EAF increment on glucose (18O) vs EAF 13C:
   
+      #(NOTE THAT THERE IS ONE TAXON WHICH HAS PHYLUM == NA AND IS THUS NOT PLOTTED ON THIS FIGURE)
       #First get the values for excess atom fraction 13C:
       ape.13C.wk1 <- data.frame(taxonID=factor(ape.boots$taxonID[inds3]), ape.boot.median=numeric(length(ape.boots$taxonID[inds3])), ape.boot.CI.L=numeric(length(ape.boots$taxonID[inds3])), ape.boot.CI.U=numeric(length(ape.boots$taxonID[inds3])))
       ape.13C.wk1.boots <- ape.boots[inds3, 5:dim(ape.boots)[2]]
@@ -2536,6 +2578,7 @@
   #{
     #EAF increment on glucose (18O) vs EAF 13C:
   
+      #(NOTE THAT THERE IS ONE TAXON WHICH HAS PHYLUM == NA AND IS THUS NOT PLOTTED ON THIS FIGURE)
       #First get the values for excess atom fraction 13C:
       ape.13C.wk1 <- data.frame(taxonID=factor(ape.boots$taxonID[inds3]), ape.boot.median=numeric(length(ape.boots$taxonID[inds3])), ape.boot.CI.L=numeric(length(ape.boots$taxonID[inds3])), ape.boot.CI.U=numeric(length(ape.boots$taxonID[inds3])))
       ape.13C.wk1.boots <- ape.boots[inds3, 5:dim(ape.boots)[2]]
@@ -2598,6 +2641,7 @@
   #{
     #EAF increment on glucose (18O) vs EAF 13C:
 
+      #(NOTE THAT THERE IS ONE TAXON WHICH HAS PHYLUM == NA AND IS THUS NOT PLOTTED ON THIS FIGURE)
       #First get the values for excess atom fraction 13C:
       ape.13C.wk1 <- data.frame(taxonID=factor(ape.boots$taxonID[inds3]), ape.boot.median=numeric(length(ape.boots$taxonID[inds3])), ape.boot.CI.L=numeric(length(ape.boots$taxonID[inds3])), ape.boot.CI.U=numeric(length(ape.boots$taxonID[inds3])))
       ape.13C.wk1.boots <- ape.boots[inds3, 5:dim(ape.boots)[2]]
