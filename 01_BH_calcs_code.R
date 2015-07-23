@@ -23,12 +23,9 @@
 
 
 #Import raw data & format raw data for analysis:
-  #Read in taxonomic information:
-    taxa.id <- read.table("qSIP_data/BH_taxa_id_full.txt", header=T, sep="\t", stringsAsFactors=T, na.strings="")
-
   #Read in raw uclust sequencing and taxonomy output file obtained from Greg Caporaso & format it properly (separate import steps for the taxonomy/names and the data itself):
   #NOTE: the raw data are in a genus-level BIOM table (sample x taxon abundance table); the file contains all genera assigned by both taxonomy assignment methods, so there are many taxa that have abundances of 0 because they were only assigned in the RDP-assignment
-  #NOTE: there were 790 genera (for the uclust-analysis) and 979 (for the RDP-analysis); the uclust assignments are represented in this data file
+  #NOTE: according to Greg, there were 790 genera (for the uclust-analysis) and 979 (for the RDP-analysis); the uclust assignments are represented in this data file
     #First, read in the raw data with column headings:
       Gdata1 <- read.table("qSIP_data/BH_table_mc4049_sorted_L6_sorted_and_filled.txt", header=T, sep="\t", stringsAsFactors=F)
       dim(Gdata1)
@@ -54,8 +51,7 @@
   #Read in raw data (obtained from Bruce) to get the qPCR and tube-level data (skip first few lines, including header); taxonomic relative abundances are incomplete in this file:
   #NOTE: treatment code names cannot contain spaces
     data <- read.table("qSIP_data/BH_Dual_SIP_IRMS_Data.txt", skip=1, header=F, sep="\t", stringsAsFactors=T)
-  #Name columns; columns 6 and up are droppped (they have incomplete taxonomic abundances):
-    data <- data[,1:5]
+  #Name columns 1 through 5; columns 6 and up will be dropped below (they have incomplete taxonomic abundances):
     names(data)[1:5] <- c("SampleID", "trt.code", "DNA.ng.ul", "density.g.ml", "copy.number")
   
   #Remove a duplicate sample in Gdata to avoid introducing bias in calculating WAD:
@@ -76,6 +72,9 @@
       Gdata$SampleID <- factor(Gdata$SampleID)
       row.names(Gdata) <- 1:dim(Gdata)[1]
       dim(Gdata)
+
+  #Drop columns 6 and up (they have incomplete taxonomic abundances):
+    data <- data[,1:5]
   
   #Fix SampleID codes in 'Gdata' to match those in 'data':
     #Pull out the correct SampleID numbers from the obscure codings:
@@ -135,75 +134,45 @@
     names(data)[6:dim(data)[2]] <- names(Gdata)[2:dim(Gdata)[2]]
   
   #Save taxon names to create a dataframe of numeric taxonomic codes and taxonomic classifications:
-    taxa.names <- taxa.names.raw <- names(data)[6:ncol(data)]
-
+    taxa.names <- names(data)[6:ncol(data)]
 
   #Create a dataframe of numeric taxonomic codes and taxonomic classifications:
     length(taxa.names)
-    taxa.ix <- data.frame(taxon=seq(1, length(taxa.names)), code=taxa.names)
-    taxa.ix$kingdom <- factor(gsub(pattern="[k__]*(.*)\\;[p__]*(.*)\\;[c__]*(.*)\\;[o__]*(.*)\\;[f__]*(.*)\\;[g__]*(.*)", replacement="\\1", x=taxa.names, perl=TRUE))
-    taxa.ix$phylum <- factor(gsub(pattern="[k__]*(.*)\\;[p__]*(.*)\\;[c__]*(.*)\\;[o__]*(.*)\\;[f__]*(.*)\\;[g__]*(.*)", replacement="\\2", x=taxa.names, perl=TRUE))
-    taxa.ix$class <- factor(gsub(pattern="[k__]*(.*)\\;[p__]*(.*)\\;[c__]*(.*)\\;[o__]*(.*)\\;[f__]*(.*)\\;[g__]*(.*)", replacement="\\3", x=taxa.names, perl=TRUE))
-    taxa.ix$order <- factor(gsub(pattern="[k__]*(.*)\\;[p__]*(.*)\\;[c__]*(.*)\\;[o__]*(.*)\\;[f__]*(.*)\\;[g__]*(.*)", replacement="\\4", x=taxa.names, perl=TRUE))
-    taxa.ix$family <- factor(gsub(pattern="[k__]*(.*)\\;[p__]*(.*)\\;[c__]*(.*)\\;[o__]*(.*)\\;[f__]*(.*)\\;[g__]*(.*)", replacement="\\5", x=taxa.names, perl=TRUE))
-    taxa.ix$genus <- factor(gsub(pattern="[k__]*(.*)\\;[p__]*(.*)\\;[c__]*(.*)\\;[o__]*(.*)\\;[f__]*(.*)\\;[g__]*(.*)", replacement="\\6", x=taxa.names, perl=TRUE))
+    taxa.id <- data.frame(taxon=seq(1, length(taxa.names)), code=taxa.names)
+    taxa.id$kingdom <- factor(gsub(pattern="[k__]*(.*)\\;[p__]*(.*)\\;[c__]*(.*)\\;[o__]*(.*)\\;[f__]*(.*)\\;[g__]*(.*)", replacement="\\1", x=taxa.names, perl=TRUE))
+    taxa.id$phylum <- factor(gsub(pattern="[k__]*(.*)\\;[p__]*(.*)\\;[c__]*(.*)\\;[o__]*(.*)\\;[f__]*(.*)\\;[g__]*(.*)", replacement="\\2", x=taxa.names, perl=TRUE))
+    taxa.id$class <- factor(gsub(pattern="[k__]*(.*)\\;[p__]*(.*)\\;[c__]*(.*)\\;[o__]*(.*)\\;[f__]*(.*)\\;[g__]*(.*)", replacement="\\3", x=taxa.names, perl=TRUE))
+    taxa.id$order <- factor(gsub(pattern="[k__]*(.*)\\;[p__]*(.*)\\;[c__]*(.*)\\;[o__]*(.*)\\;[f__]*(.*)\\;[g__]*(.*)", replacement="\\4", x=taxa.names, perl=TRUE))
+    taxa.id$family <- factor(gsub(pattern="[k__]*(.*)\\;[p__]*(.*)\\;[c__]*(.*)\\;[o__]*(.*)\\;[f__]*(.*)\\;[g__]*(.*)", replacement="\\5", x=taxa.names, perl=TRUE))
+    taxa.id$genus <- factor(gsub(pattern="[k__]*(.*)\\;[p__]*(.*)\\;[c__]*(.*)\\;[o__]*(.*)\\;[f__]*(.*)\\;[g__]*(.*)", replacement="\\6", x=taxa.names, perl=TRUE))
     #Replace blanks with NAs:
-    taxa.ix[taxa.ix == ""] <- NA
-    #Convert the factor columns to factor (to eliminate the level for the blanks):
-    taxa.ix$kingdom <- factor(taxa.ix$kingdom)
-    taxa.ix$phylum <- factor(taxa.ix$phylum)
-    taxa.ix$class <- factor(taxa.ix$class)
-    taxa.ix$order <- factor(taxa.ix$order)
-    taxa.ix$family <- factor(taxa.ix$family)
-    taxa.ix$genus <- factor(taxa.ix$genus)
+    taxa.id[taxa.id == ""] <- NA
+      #Re-convert the factor columns to factor (to eliminate the level for the blanks):
+      taxa.id$kingdom <- factor(taxa.id$kingdom)
+      taxa.id$phylum <- factor(taxa.id$phylum)
+      taxa.id$class <- factor(taxa.id$class)
+      taxa.id$order <- factor(taxa.id$order)
+      taxa.id$family <- factor(taxa.id$family)
+      taxa.id$genus <- factor(taxa.id$genus)
 
-        #Test that the "taxa.ix" and "taxa.id" data frames are equivalent:
-        identical(taxa.ix, taxa.id)
-        identical(taxa.id, taxa.ix)
+  #Rename taxa columns in 'data'; columns 6 and up are given the unique numeric identifier code for taxon from the "taxa.id" data frame:
+    names(data)[6:ncol(data)] <- taxa.id$taxon
 
-        all.equal(target=taxa.ix, current=taxa.id)
-
-        #The differences in order are due to an erroneous auto-formatting to date in taxa.id (Excel's fault):
-        levels(taxa.ix$order) == levels(taxa.id$order)
-        which(levels(taxa.ix$order) != levels(taxa.id$order))
-        data.frame(levels(taxa.ix$order), levels(taxa.id$order))[which(levels(taxa.ix$order) != levels(taxa.id$order)),]
-        as.character(taxa.ix$order) == as.character(taxa.id$order)
-        which(as.character(taxa.ix$order) != as.character(taxa.id$order))
-        data.frame(taxa.ix$order, taxa.id$order)[which(as.character(taxa.ix$order) != as.character(taxa.id$order)),]
-
-        #The differences in genus are due to an erroneous auto-formatting to date in taxa.id (Excel's fault); and corresponding frame-shift in ordering of genera factor levels:
-        levels(taxa.ix$genus) == levels(taxa.id$genus)
-        which(levels(taxa.ix$genus) != levels(taxa.id$genus))
-        data.frame(levels(taxa.ix$genus), levels(taxa.id$genus))[which(levels(taxa.ix$genus) != levels(taxa.id$genus)),]
-          #(remove the offending level in each data frame):
-          levels(taxa.ix$genus)[2:length(levels(taxa.ix$genus))] == levels(taxa.id$genus)[c(1:192,194:length(levels(taxa.id$genus)))]
-          which(levels(taxa.ix$genus)[2:length(levels(taxa.ix$genus))] != levels(taxa.id$genus)[c(1:192,194:length(levels(taxa.id$genus)))])
-          data.frame(ix=levels(taxa.ix$genus)[2:length(levels(taxa.ix$genus))], id=levels(taxa.id$genus)[c(1:192,194:length(levels(taxa.id$genus)))])
-        as.character(taxa.ix$genus) == as.character(taxa.id$genus)
-        which(as.character(taxa.ix$genus) != as.character(taxa.id$genus))
-        data.frame(taxa.ix$genus, taxa.id$genus)[which(as.character(taxa.ix$genus) != as.character(taxa.id$genus)),]
-
-
-    taxa.names == taxa.id$code
-    sum(taxa.names == taxa.id$code)
-    #Rename taxa columns; columns 6 and up are given a unique identifier code for taxon to match that in the to-be-created "taxa.id" data frame
-    names(data)[6:ncol(data)] <- seq(1,ncol(data)-5)
-    
-  #Add a column for the sum of proportional abundance of all taxa by fraction
+  #Add a column for the sum of proportional abundance of all taxa by fraction:
     data$sum.abundance <- rowSums(data[,6:ncol(data)])
 
   #Do not correct the proportional abundances of all taxa by scaling by their sum 
-  #(they don't sum to 1, but that is because proportional abundances of rare taxa are not given (removed at the bioinformatics stage) even though these rare taxa are included in the total 'copy.number'
+  #(they already sum to 1 because proportional abundances of singeltons and unassigned OTUs are not included in this dataset (those were removed at the bioinformatics stage) even though the 16S sequences representing these excluded rare 'taxa' are included in the total 'copy.number'
     needs.correcting <- F
     if (needs.correcting) {
       data[6:(ncol(data)-1)] <- data[6:(ncol(data)-1)]/data$sum.abundance
     }
 
-  #Calculate number of copies per uL, based on relative abundance and total number of copies per uL
+  #Calculate number of copies per uL, based on relative abundance and total number of copies per uL:
     ncopies <- data$copy.number*data[,6:(ncol(data)-1)]
     ncopies <- cbind(data[,1:5], ncopies)  # add first 5 columns of data to ncopies
 
-  #Add tube ID to ncopies
+  #Add tube ID to ncopies:
     dotpos <- regexpr("\\.[^\\.]*$", ncopies$SampleID)	# find ".", (number prior to "." is tube number)
     tube <- substr(ncopies$SampleID, 1, dotpos-1)
     ncopies <- cbind(tube, ncopies)
@@ -214,7 +183,7 @@
     rel.abundance.melted <- melt(data, variable.name="taxon", id=c("SampleID", "trt.code", "DNA.ng.ul", "density.g.ml", "copy.number"), value.name="rel.abundance")
     data.melted <- merge(ncopies.melted, rel.abundance.melted)
 
-  #Merge taxa data and reorder data frame by taxon and SampleID
+  #Merge taxa data and reorder data frame by taxon and SampleID:
     data.melted <- merge(data.melted, taxa.id)
     data.melted <- data.melted[order(data.melted$taxon, data.melted$SampleID),]
 
@@ -227,7 +196,7 @@
 
 
 #Import data frame containing the treatment comparisons to perform:
-  Tcompare <- read.table("qSIP_data/BH_TreatmentComparisons1.txt", header=TRUE, sep="\t", colClasses=c("numeric","factor","factor","factor","character","numeric","character"))
+  Tcompare <- read.table("qSIP_data/BH_TreatmentComparisons.txt", header=TRUE, sep="\t", colClasses=c("numeric","factor","factor","factor","character","numeric","character"))
   summary(Tcompare)
   Tcompare
 
@@ -267,7 +236,7 @@
     par(mfrow=c(2,1))
     hist(tubes.per.genus, main="")
     abline(v=35.5, col="red")
-    plot(x=1:length(tubes.per.genus), y=as.numeric(tubes.per.genus), type="l")
+    plot(x=1:length(tubes.per.genus), y=as.numeric(tubes.per.genus), xlab="Number of genera", ylab="Tubes per genus", type="l")
     abline(h=35.5, col="red")
     par(mfrow=c(1,1))
     # tubes.per.genus[as.numeric(tubes.per.genus) == 36]
@@ -326,7 +295,7 @@
   #Calculate the flux of carbon into biomass (with bootstrapped estimates of uncertainty) for taxon 104 as determined by 18O incorporation
     T104T1v2.f.out <- boot.diff.f(X.light=T104T1, X.heavy=T104T2, X.reference=T104ref, M.soil=Sdat, iso.compare="18O", days=7, vars=c("density.g.ml", "copies", "tube", "trt.code", "g.soil"), growth.model="exponential", prop.O.from.water=0.327, v.frac=50, copies.cell=6, pgC.cell=0.1, CI=0.90, draws=1000)
     T104T1v2.f.out
-  #Note that the 'message' in the output of most of the functions warns if a taxon was not detected in a tube(s), however after the filtering step applied above, this is never ther case:
+  #Note that the 'message' in the output of most of the functions warns if a taxon was not detected in a tube(s), however after the filtering step applied above, this is never the case for this particular analysis:
 
 
 #Run all wad.diff, ape, r, & flux calculations for all taxa and all comparisons:
