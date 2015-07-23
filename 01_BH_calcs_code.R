@@ -26,43 +26,58 @@
   #Read in taxonomic information:
     taxa.id <- read.table("qSIP_data/BH_taxa_id_full.txt", header=T, sep="\t", stringsAsFactors=T, na.strings="")
 
-  #Read in raw uclust sequencing and taxonomy output from Greg Caporaso & format it properly (separate taxonomy/names and data steps):
-    Gdata1 <- read.table("qSIP_data/BH_table_mc4049_sorted_L6_sorted_and_filled.txt", header=T, sep="\t", stringsAsFactors=F)
-    dim(Gdata1)
-    Gdata1 <- t(Gdata1)
-    dim(Gdata1)
-    SampleID <- gsub(pattern="X(.+)", replacement="\\1", x=row.names(Gdata1)[2:dim(Gdata1)[1]], perl=TRUE)
-    column.names <- Gdata1[1,]
-    Gdata2 <- read.table("qSIP_data/BH_table_mc4049_sorted_L6_sorted_and_filled.txt", skip=1, header=F, sep="\t", stringsAsFactors=F)
-    dim(Gdata2)
-    Gdata2 <- t(Gdata2[,2:dim(Gdata2)[2]])
-    dim(Gdata2)
-    Gdata <- Gdata2
-    Gdata <- data.frame(SampleID, Gdata)
-    names(Gdata)[2:dim(Gdata)[2]] <- column.names
-    dim(Gdata)
+  #Read in raw uclust sequencing and taxonomy output file obtained from Greg Caporaso & format it properly (separate import steps for the taxonomy/names and the data itself):
+  #NOTE: the raw data are in a genus-level BIOM table (sample x taxon abundance table); the file contains all genera assigned by both taxonomy assignment methods, so there are many taxa that have abundances of 0 because they were only assigned in the RDP-assignment
+  #NOTE: there were 790 genera (for the uclust-analysis) and 979 (for the RDP-analysis); the uclust assignments are represented in this data file
+    #First, read in the raw data with column headings:
+      Gdata1 <- read.table("qSIP_data/BH_table_mc4049_sorted_L6_sorted_and_filled.txt", header=T, sep="\t", stringsAsFactors=F)
+      dim(Gdata1)
+    #Transpose the data so that each taxon is a column:
+      Gdata1 <- t(Gdata1)
+      dim(Gdata1)
+    #Extract and format the row names; these are the sample IDs:
+      SampleID <- gsub(pattern="X(.+)", replacement="\\1", x=row.names(Gdata1)[2:dim(Gdata1)[1]], perl=TRUE)
+    #Store the taxon names as a vector:
+      column.names <- Gdata1[1,]
+    #Second, read in the raw data without headers so that columns are formatted as numeric:
+      Gdata2 <- read.table("qSIP_data/BH_table_mc4049_sorted_L6_sorted_and_filled.txt", skip=1, header=F, sep="\t", stringsAsFactors=F)
+      dim(Gdata2)
+    #Transpose the data so that each taxon is a column (skip the first column, since it contains the taxon names):
+      Gdata2 <- t(Gdata2[,2:dim(Gdata2)[2]])
+      dim(Gdata2)
+      Gdata <- Gdata2
+    #Append the column of sample IDs to the correctly formatted data and assign the taxon names as the names for all other columns:
+      Gdata <- data.frame(SampleID, Gdata)
+      names(Gdata)[2:dim(Gdata)[2]] <- column.names
+      dim(Gdata)
     
-  #Read in raw data to get the qPCR and tube-level data; taxonomic relative abundances are incorrect in this file (skip first few lines, including header)
+  #Read in raw data (obtained from Bruce) to get the qPCR and tube-level data (skip first few lines, including header); taxonomic relative abundances are incomplete in this file:
   #NOTE: treatment code names cannot contain spaces
     data <- read.table("qSIP_data/BH_Dual_SIP_IRMS_Data.txt", skip=1, header=F, sep="\t", stringsAsFactors=T)
-  #Name columns; columns 6 and up are droppped:
+  #Name columns; columns 6 and up are droppped (they have incomplete taxonomic abundances):
     data <- data[,1:5]
     names(data)[1:5] <- c("SampleID", "trt.code", "DNA.ng.ul", "density.g.ml", "copy.number")
   
   #Remove a duplicate sample in Gdata to avoid introducing bias in calculating WAD:
-    #according to Becky on Jan 29, 2015: "Looks like 5.20 (119.5.20) was just sequenced twice, but is the same sample, so either can be used"
-    #figure out which one is represented in 'data':
-    Gdata[Gdata$SampleID %in% "5.20",]
-    Gdata[Gdata$SampleID %in% "119.5.20",]
-    data[data$SampleID == "5.2",]
-    #Actually, 119.5.20 is the one that is represented in 'data', so keep that one:
-    dim(Gdata)
-    Gdata <- Gdata[Gdata$SampleID != "5.20",]
-    Gdata$SampleID <- factor(Gdata$SampleID)
-    row.names(Gdata) <- 1:dim(Gdata)[1]
-    dim(Gdata)
+    #According to Becky's email on Jan 29, 2015: "Looks like 5.20 (119.5.20) was just sequenced twice, but is the same sample, so either can be used."
+    #Figure out which one is represented in 'data':
+      Gdata[Gdata$SampleID %in% "5.20",]
+      Gdata[Gdata$SampleID %in% "119.5.20",]
+      data[data$SampleID == "5.2",]
+      Gdata.5.20.abunds <- as.numeric(Gdata[Gdata$SampleID %in% "5.20", 2:dim(Gdata)[2]])
+      Gdata.119.5.20.abunds <- as.numeric(Gdata[Gdata$SampleID %in% "119.5.20", 2:dim(Gdata)[2]])
+      data.5.2.abunds <- as.numeric(data[data$SampleID == "5.2", 6:dim(data)[2]])
+      #See which one has relative abundances matching those of sample "5.2" in data (exclude genera with abundances of zero):
+      sum(round(data.5.2.abunds[data.5.2.abunds != 0], 5) %in% round(Gdata.5.20.abunds[Gdata.5.20.abunds != 0], 5))
+      sum(round(data.5.2.abunds[data.5.2.abunds != 0], 5) %in% round(Gdata.119.5.20.abunds[Gdata.119.5.20.abunds != 0], 5))
+    #Sample "119.5.20" (in Gdata) is the one that is represented in 'data', so keep that one:
+      dim(Gdata)
+      Gdata <- Gdata[Gdata$SampleID != "5.20",]
+      Gdata$SampleID <- factor(Gdata$SampleID)
+      row.names(Gdata) <- 1:dim(Gdata)[1]
+      dim(Gdata)
   
-  #Fix SampleID in 'Gdata' to match that in 'data':
+  #Fix SampleID codes in 'Gdata' to match those in 'data':
     #Pull out the correct SampleID numbers from the obscure codings:
       SampleID1 <- Gdata$SampleID
       SampleID2 <- SampleID3 <- character(length(SampleID1))
@@ -111,7 +126,7 @@
     dim(Gdata)
     dim(data)
   
-  #Combine Gdata and data:
+  #Combine Gdata and data (first sort by SampleID so that both dataframes are in the same order):
     Gdata <- Gdata[order(Gdata$SampleID),]
     data <- data[order(data$SampleID),]
     Gdata$SampleID == data$SampleID
@@ -119,8 +134,56 @@
     data <- data.frame(data, Gdata[,2:dim(Gdata)[2]])
     names(data)[6:dim(data)[2]] <- names(Gdata)[2:dim(Gdata)[2]]
   
-  #Save taxon names to math with the dataframe of taxonomic codes and data:
+  #Save taxon names to create a dataframe of numeric taxonomic codes and taxonomic classifications:
     taxa.names <- taxa.names.raw <- names(data)[6:ncol(data)]
+
+
+  #Create a dataframe of numeric taxonomic codes and taxonomic classifications:
+    length(taxa.names)
+    taxa.ix <- data.frame(taxon=seq(1, length(taxa.names)), code=taxa.names)
+    taxa.ix$kingdom <- factor(gsub(pattern="[k__]*(.*)\\;[p__]*(.*)\\;[c__]*(.*)\\;[o__]*(.*)\\;[f__]*(.*)\\;[g__]*(.*)", replacement="\\1", x=taxa.names, perl=TRUE))
+    taxa.ix$phylum <- factor(gsub(pattern="[k__]*(.*)\\;[p__]*(.*)\\;[c__]*(.*)\\;[o__]*(.*)\\;[f__]*(.*)\\;[g__]*(.*)", replacement="\\2", x=taxa.names, perl=TRUE))
+    taxa.ix$class <- factor(gsub(pattern="[k__]*(.*)\\;[p__]*(.*)\\;[c__]*(.*)\\;[o__]*(.*)\\;[f__]*(.*)\\;[g__]*(.*)", replacement="\\3", x=taxa.names, perl=TRUE))
+    taxa.ix$order <- factor(gsub(pattern="[k__]*(.*)\\;[p__]*(.*)\\;[c__]*(.*)\\;[o__]*(.*)\\;[f__]*(.*)\\;[g__]*(.*)", replacement="\\4", x=taxa.names, perl=TRUE))
+    taxa.ix$family <- factor(gsub(pattern="[k__]*(.*)\\;[p__]*(.*)\\;[c__]*(.*)\\;[o__]*(.*)\\;[f__]*(.*)\\;[g__]*(.*)", replacement="\\5", x=taxa.names, perl=TRUE))
+    taxa.ix$genus <- factor(gsub(pattern="[k__]*(.*)\\;[p__]*(.*)\\;[c__]*(.*)\\;[o__]*(.*)\\;[f__]*(.*)\\;[g__]*(.*)", replacement="\\6", x=taxa.names, perl=TRUE))
+    #Replace blanks with NAs:
+    taxa.ix[taxa.ix == ""] <- NA
+    #Convert the factor columns to factor (to eliminate the level for the blanks):
+    taxa.ix$kingdom <- factor(taxa.ix$kingdom)
+    taxa.ix$phylum <- factor(taxa.ix$phylum)
+    taxa.ix$class <- factor(taxa.ix$class)
+    taxa.ix$order <- factor(taxa.ix$order)
+    taxa.ix$family <- factor(taxa.ix$family)
+    taxa.ix$genus <- factor(taxa.ix$genus)
+
+        #Test that the "taxa.ix" and "taxa.id" data frames are equivalent:
+        identical(taxa.ix, taxa.id)
+        identical(taxa.id, taxa.ix)
+
+        all.equal(target=taxa.ix, current=taxa.id)
+
+        #The differences in order are due to an erroneous auto-formatting to date in taxa.id (Excel's fault):
+        levels(taxa.ix$order) == levels(taxa.id$order)
+        which(levels(taxa.ix$order) != levels(taxa.id$order))
+        data.frame(levels(taxa.ix$order), levels(taxa.id$order))[which(levels(taxa.ix$order) != levels(taxa.id$order)),]
+        as.character(taxa.ix$order) == as.character(taxa.id$order)
+        which(as.character(taxa.ix$order) != as.character(taxa.id$order))
+        data.frame(taxa.ix$order, taxa.id$order)[which(as.character(taxa.ix$order) != as.character(taxa.id$order)),]
+
+        #The differences in genus are due to an erroneous auto-formatting to date in taxa.id (Excel's fault); and corresponding frame-shift in ordering of genera factor levels:
+        levels(taxa.ix$genus) == levels(taxa.id$genus)
+        which(levels(taxa.ix$genus) != levels(taxa.id$genus))
+        data.frame(levels(taxa.ix$genus), levels(taxa.id$genus))[which(levels(taxa.ix$genus) != levels(taxa.id$genus)),]
+          #(remove the offending level in each data frame):
+          levels(taxa.ix$genus)[2:length(levels(taxa.ix$genus))] == levels(taxa.id$genus)[c(1:192,194:length(levels(taxa.id$genus)))]
+          which(levels(taxa.ix$genus)[2:length(levels(taxa.ix$genus))] != levels(taxa.id$genus)[c(1:192,194:length(levels(taxa.id$genus)))])
+          data.frame(ix=levels(taxa.ix$genus)[2:length(levels(taxa.ix$genus))], id=levels(taxa.id$genus)[c(1:192,194:length(levels(taxa.id$genus)))])
+        as.character(taxa.ix$genus) == as.character(taxa.id$genus)
+        which(as.character(taxa.ix$genus) != as.character(taxa.id$genus))
+        data.frame(taxa.ix$genus, taxa.id$genus)[which(as.character(taxa.ix$genus) != as.character(taxa.id$genus)),]
+
+
     taxa.names == taxa.id$code
     sum(taxa.names == taxa.id$code)
     #Rename taxa columns; columns 6 and up are given a unique identifier code for taxon to match that in the to-be-created "taxa.id" data frame
@@ -198,7 +261,7 @@
     tubes.per.genus <- tapply(data.melted.occurrences$tube, data.melted.occurrences$taxon, length.unique)
     tubes.per.genus <- sort(tubes.per.genus)
 
-  #Keep only those OTUs that occur in all 36 tubes of the experiment:
+  #Keep only those genera that occur in all 36 tubes of the experiment:
     dev.off()
     dev.new(width=3.5, height=7)
     par(mfrow=c(2,1))
