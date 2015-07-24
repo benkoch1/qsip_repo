@@ -25,9 +25,11 @@ Instructions for analyzing data unsing this qSIP package:
 
 3) Find the directory containing the qSIP package; this should be: "qSIP_EAF_release" in the root directory "Mac"
 
-4) Copy the file '01_BH_OTU_calcs_code.R' from this directory into your own working directory created above (you can rename the file if you like).
+4) Copy the file '01_BH_OTU_calcs_code.R' or '01_BH_OTU_calcs_code_piecemeal.R' from this directory into your own working directory created above (you can rename the file if you like).
+		(These files are essentially the same, however '01_BH_OTU_calcs_code_piecemeal.R' splits up the calculations into 7 chunks of 300 OTUs each (and then glues the results back together),
+		whereas '01_BH_OTU_calcs_code.R' performs the calculations on all 2100 OTUs at once.  The two scripts yield identical results; however '01_BH_OTU_calcs_code_piecemeal.R' runs much faster.)
 
-5) Open your copy of the script and set the correct working directory and the correct paths to the qSIP package and input data.
+5) Whichever file you choose, open your copy of the script and set the correct working directory and the correct paths to the qSIP package and input data.
 		i.e., change 'setwd("/Users/bk/Research/Projects/SIP_Modeling/qSIP")' to 'setwd(path/to/my/local/working/directory/created/above)'
 					and change 'func.path <- "/Users/bk/Research/Projects/SIP_Modeling/qSIP/qSIP_repo"' to 'func.path <- "qSIP_EAF_release"'
 					and change 'data.path <- "/Users/bk/Research/Projects/SIP_Modeling/qSIP/qSIP_data"' to 'func.path <- "qSIP_EAF_release/qSIP_data"' (or wherever your input data is located)
@@ -37,6 +39,7 @@ Instructions for analyzing data unsing this qSIP package:
 
 7) Run the entire script in R (i.e., Select all, copy, paste into an open R console, and press enter. Or use your favorite IDE/GUI/editor, like RStudio).
 
-8) Note: the OTU-level data may take several hours to run on the lab machine.  To run a shorter, 'example' dataset that only takes a few minutes, follow the instructions near the end of the script to run the calculations on the 'data.melted.1.20' data frame.
+8) Note: the OTU-level data may take several hours to run on the lab machine (as noted above, running '01_BH_OTU_calcs_code_piecemeal.R' will be much faster than '01_BH_OTU_calcs_code.R').
+    To run a shorter, 'example' dataset that only takes a few minutes, follow the instructions near the end of the script to run the calculations on the 'data.melted.1.20' data frame.
 
 9) Note: if the script is re-run, output files from the previous run will be overwritten.  To prevent them from being overwritten, rename and/or copy them to another folder before re-running the script.
