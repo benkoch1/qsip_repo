@@ -1113,7 +1113,7 @@
     
 
 #Import colors for phyla for use below in 1b & 5b:
-  cols.for.phyla <- read.table("qSIP_data/BH_PhylaColors_full.txt", header=T, sep="\t", comment.char="")
+  cols.for.phyla <- read.table("qSIP_data/BH_PhylaColors.txt", header=T, sep="\t", comment.char="")
 
 
 #_1b_Create a refined plot containing both wad.diff and ape on same graph using two axes (Week 1 only):
