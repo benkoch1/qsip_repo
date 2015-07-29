@@ -34,21 +34,75 @@
     names(data)[10:dim(data)[2]]
   #Rename these 'taxonID' columns to just the numbers (i.e., get rid of the leading 'X')
     names(data)[10:dim(data)[2]] <- gsub(pattern="X(\\d+)", replacement="\\1", x=names(data)[10:dim(data)[2]], perl=TRUE)
-    
+
+
+
+
+  #Identify & exclude outlier density fractions that should be excluded because water mixed in with the CsCl at the light (top) end:
+    #Treatment "C":
+      par(mfrow=c(2,2))
+      for (i in 1:length(levels(factor(as.character(data$rep))))){
+        plot(x=data$density.g.ml[data$combo.trt.code == "C_16O" & data$rep == i], y=data$DNA.ng.ul[data$combo.trt.code == "C_16O" & data$rep == i], pch=21, bg="blue", col="black", xlab="density (g/ml)", ylab="[DNA] (ng/ul)", main=paste("C_", "rep ", i, sep=""))
+        points(x=data$density.g.ml[data$combo.trt.code == "C_18O" & data$rep == i], y=data$DNA.ng.ul[data$combo.trt.code == "C_18O" & data$rep == i], pch=21, bg="red", col="black", cex=0.6)
+        abline(v=1.65) 
+      }
+      par(mfrow=c(1,1))
+
+    #Treatment "Carb":
+      par(mfrow=c(2,2))
+      for (i in 1:length(levels(factor(as.character(data$rep))))){
+        plot(x=data$density.g.ml[data$combo.trt.code == "Carb_16O" & data$rep == i], y=data$DNA.ng.ul[data$combo.trt.code == "Carb_16O" & data$rep == i], pch=21, bg="blue", col="black", xlab="density (g/ml)", ylab="[DNA] (ng/ul)", main=paste("Carb_", "rep ", i, sep=""))
+        points(x=data$density.g.ml[data$combo.trt.code == "Carb_18O" & data$rep == i], y=data$DNA.ng.ul[data$combo.trt.code == "Carb_18O" & data$rep == i], pch=21, bg="red", col="black", cex=0.6)
+        abline(v=1.65) 
+      }
+      par(mfrow=c(1,1))
+
+    #Treatment "N":
+      par(mfrow=c(2,2))
+      for (i in 1:length(levels(factor(as.character(data$rep))))){
+        plot(x=data$density.g.ml[data$combo.trt.code == "N_16O" & data$rep == i], y=data$DNA.ng.ul[data$combo.trt.code == "N_16O" & data$rep == i], pch=21, bg="blue", col="black", xlab="density (g/ml)", ylab="[DNA] (ng/ul)", main=paste("N_", "rep ", i, sep=""))
+        points(x=data$density.g.ml[data$combo.trt.code == "N_18O" & data$rep == i], y=data$DNA.ng.ul[data$combo.trt.code == "N_18O" & data$rep == i], pch=21, bg="red", col="black", cex=0.6)
+        abline(v=1.65) 
+      }
+      par(mfrow=c(1,1))
+
+    #Treatment "pH":
+      par(mfrow=c(2,2))
+      for (i in 1:length(levels(factor(as.character(data$rep))))){
+        plot(x=data$density.g.ml[data$combo.trt.code == "pH_16O" & data$rep == i], y=data$DNA.ng.ul[data$combo.trt.code == "pH_16O" & data$rep == i], pch=21, bg="blue", col="black", xlab="density (g/ml)", ylab="[DNA] (ng/ul)", main=paste("pH_", "rep ", i, sep=""))
+        points(x=data$density.g.ml[data$combo.trt.code == "pH_18O" & data$rep == i], y=data$DNA.ng.ul[data$combo.trt.code == "pH_18O" & data$rep == i], pch=21, bg="red", col="black", cex=0.6)
+        abline(v=1.65) 
+      }
+      par(mfrow=c(1,1))
+
+    #Treatment "S":
+      par(mfrow=c(2,2))
+      for (i in 1:length(levels(factor(as.character(data$rep))))){
+        plot(x=data$density.g.ml[data$combo.trt.code == "S_16O" & data$rep == i], y=data$DNA.ng.ul[data$combo.trt.code == "S_16O" & data$rep == i], pch=21, bg="blue", col="black", xlab="density (g/ml)", ylab="[DNA] (ng/ul)", main=paste("S_", "rep ", i, sep=""))
+        points(x=data$density.g.ml[data$combo.trt.code == "S_18O" & data$rep == i], y=data$DNA.ng.ul[data$combo.trt.code == "S_18O" & data$rep == i], pch=21, bg="red", col="black", cex=0.6)
+        abline(v=1.65) 
+      }
+      par(mfrow=c(1,1))
+
+      graphics.off()
+
+    #Exclude fractions that are less than 1.65 g/ml:
+      data <- data[data$density.g.ml >= 1.65,]
+
   #Add a column for the sum of proportional abundance of all taxa by fraction
     data$sum.abundance <- rowSums(data[,10:ncol(data)])
     data$sum.abundance
 
   #Do not correct the proportional abundances of all taxa by scaling by their sum 
-  #(they don't sum to 1, but that is because proportional abundances of rare taxa are not given (removed at the bioinformatics stage) even though these rare taxa are included in the total 'DNA.ng.ul'
+  #(they don't sum to 1, but that is presumably because proportional abundances of rare taxa are not given (because they were removed at the bioinformatics stage); even though these rare taxa are included in the total 'DNA.ng.ul'
     needs.correcting <- F
     if (needs.correcting) {
       data[10:(ncol(data)-1)] <- data[10:(ncol(data)-1)]/data$sum.abundance
     }
 
   #Calculate mass of DNA per uL, based on relative abundance and total mass of DNA per uL
-  #NOTE: THIS CALCULATION MAY BE PROBLEMATIC; IT ASSUMES THAT TEH NUMBER OF 16S COPIES IS PERFECTLY PROPORTIONAL TO THE MASS OF DNA
-  #ALTHOUGH THESE TWO QUANTITIES ARE CORRELATED, THERE IS GREATER THAN ORDER-OF MAGNITUDE VARIATION IN DNA MASS FOR A GIVE NUMBER OF 16S COPIES
+  #NOTE: THIS CALCULATION MAY BE PROBLEMATIC; IT ASSUMES THAT THE NUMBER OF 16S COPIES IS PERFECTLY PROPORTIONAL TO THE MASS OF DNA
+  #ALTHOUGH THESE TWO QUANTITIES ARE CORRELATED, THERE IS GREATER THAN ORDER-OF MAGNITUDE VARIATION IN DNA MASS FOR A GIVEN NUMBER OF 16S COPIES
     mass.ul <- data$DNA.ng.ul*data[,10:(ncol(data)-1)]
     mass.ul <- cbind(data[,1:9], mass.ul)  # add first 9 columns of data to mass.ul
 
@@ -63,12 +117,6 @@
     data.melted <- data.melted[order(data.melted$taxon, data.melted$sample),]
 
 
-#Import FAKE soil extraction data; mass of soil in each tube was arbitrarily set to 1g to enable us to run 'all.taxa.calcs' below:
-  Sdat <- read.table("qSIP_data/MH_ANT_FakeSoilExtractionData.txt", header=TRUE, sep="\t")
-  summary(Sdat)
-  Sdat
-
-
 #Import data frame containing the treatment comparisons to perform:
 #NOTE: THE DURATION OF THE INCUBATION 'days' IS MADE-UP TO ENABLE RUNNING 'all.taxa.calcs' BELOW:
   Tcompare <- read.table("qSIP_data/MH_ANT_TreatmentComparisons.txt", header=TRUE, sep="\t", colClasses=c("numeric","factor","factor","factor","character","numeric","character"))
@@ -77,21 +125,16 @@
 
 
 #Run all wad.diff, ape, r, & flux calculations for all taxa and all comparisons:
-  #NOTES: only wad and ape results are valid; r, f (C fluxes) results are based on made-up soil mass and incubation duration values to enable running the 'all.taxa.calcs' script
+  #NOTES: only wad and ape results are valid; r, f (C fluxes) results are not calculated here (soil data is not specified); note that incubation duration values in Tcompare are made-up to enable running the 'all.taxa.calcs' script (but the made-up durations do not affect any of the results that are returned)
   #       using set.seed ensures that subsequent function calls utilize the same random number seed, so results are replicated exactly)
   #       using system.time calculates how long it took the function to run
   #       set prop.O.from.water=0.327 according to McHugh et al. unpublished data from E. coli pure cultures incubated with 18O-H2O
   #       rename the bootstrapped output files so that they are not overwritten if 'all.taxa.calcs' is re-run
   set.seed(100)
-  system.time(all.comparisons <- all.taxa.calcs(X.all=data.melted, comparisons=Tcompare, M.soil=Sdat, vars=c("taxon", "density.g.ml", "mass.ul", "tube", "combo.trt.code", "g.soil"), growth.model="exponential", prop.O.from.water=0.327, v.frac=50, copies.cell=6, pgC.cell=0.1, CI=0.90, draws=1000, tailed.test=1))
-  bootstrapped.filenames <- paste("qSIP_output/", c("bootstrapped_wad1.txt", "bootstrapped_wad2.txt", "bootstrapped_wad_diff.txt", "bootstrapped_ape.txt", "bootstrapped_r.txt", "bootstrapped_C_fluxes.txt"), sep="")
-  new.bootstrapped.filenames <- paste("qSIP_output/", "MH_ANT_", c("bootstrapped_wad1.txt", "bootstrapped_wad2.txt", "bootstrapped_wad_diff.txt", "bootstrapped_ape.txt", "bootstrapped_r.txt", "bootstrapped_C_fluxes.txt"), sep="")
+  system.time(all.comparisons <- all.taxa.calcs(X.all=data.melted, comparisons=Tcompare, vars=c("taxon", "density.g.ml", "mass.ul", "tube", "combo.trt.code", "g.soil"), growth.model="exponential", prop.O.from.water=0.327, v.frac=50, copies.cell=6, pgC.cell=0.1, CI=0.90, draws=1000, tailed.test=1))
+  bootstrapped.filenames <- paste("qSIP_output/", c("bootstrapped_wad1.txt", "bootstrapped_wad2.txt", "bootstrapped_wad_diff.txt", "bootstrapped_ape.txt"), sep="")
+  new.bootstrapped.filenames <- paste("qSIP_output/", "MH_ANT_", c("bootstrapped_wad1.txt", "bootstrapped_wad2.txt", "bootstrapped_wad_diff.txt", "bootstrapped_ape.txt"), sep="")
   file.rename(from=bootstrapped.filenames, to=new.bootstrapped.filenames)
-  #Delete those columns in 'all.comparisons' that are not legit (based on made-up soil masses / durations):
-  cols.to.keep <- names(all.comparisons)[!(names(all.comparisons) %in% c("r.obs", "r.boot.mean", "r.boot.median", "r.boot.CI.L", "r.boot.CI.U", "f.obs", "f.boot.mean", "f.boot.median", "f.boot.CI.L", "f.boot.CI.U"))]
-  all.comparisons <- all.comparisons[,cols.to.keep]
-  #Delete those bootstrapped output files that are not legit (based on made-up soil masses / durations):
-  file.remove(paste("qSIP_output/", "MH_ANT_", c("bootstrapped_r.txt", "bootstrapped_C_fluxes.txt"), sep=""))
   summary(all.comparisons)
   dim(all.comparisons)
 
