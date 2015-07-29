@@ -30,43 +30,35 @@
   #NOTE: treatment code names cannot contain spaces
     data <- read.table("qSIP_data/MH_FW_qSIP_data.txt", header=T, sep="\t", stringsAsFactors=T)
     names(data)
-  #Note that columns 8 and up have a unique identifier code for taxon to match that in the "taxa.id" data frame
-    names(data)[8:dim(data)[2]]
+  #Note that columns 9 and up have a unique identifier code for taxon to match that in the "taxa.id" data frame
+    names(data)[9:dim(data)[2]]
   #Rename these 'taxonID' columns to just the numbers (i.e., get rid of the leading 'X')
-    names(data)[8:dim(data)[2]] <- gsub(pattern="X(\\d+)", replacement="\\1", x=names(data)[8:dim(data)[2]], perl=TRUE)
+    names(data)[9:dim(data)[2]] <- gsub(pattern="X(\\d+)", replacement="\\1", x=names(data)[9:dim(data)[2]], perl=TRUE)
     
   #Add a column for the sum of proportional abundance of all taxa by fraction
-    data$sum.abundance <- rowSums(data[,8:ncol(data)])
+    data$sum.abundance <- rowSums(data[,9:ncol(data)])
     data$sum.abundance
 
   #Do not correct the proportional abundances of all taxa by scaling by their sum 
-  #(they don't sum to 1, but that is because proportional abundances of rare taxa are not given (removed at the bioinformatics stage) even though these rare taxa are included in the total 'DNA.ng.ul'
+  #(they don't sum to 1, but that is presumably because proportional abundances of rare taxa are not given (because they were removed at the bioinformatics stage); even though these rare taxa are included in the total 'qPCR.16S.copies.ul' & 'DNA.ng.ul'
     needs.correcting <- F
     if (needs.correcting) {
-      data[8:(ncol(data)-1)] <- data[8:(ncol(data)-1)]/data$sum.abundance
+      data[9:(ncol(data)-1)] <- data[9:(ncol(data)-1)]/data$sum.abundance
     }
 
-  #Calculate mass of DNA per uL, based on relative abundance and total mass of DNA per uL
-  #NOTE: THIS CALCULATION MAY BE PROBLEMATIC; IT ASSUMES THAT TEH NUMBER OF 16S COPIES IS PERFECTLY PROPORTIONAL TO THE MASS OF DNA
-  #ALTHOUGH THESE TWO QUANTITIES ARE CORRELATED, THERE IS GREATER THAN ORDER-OF MAGNITUDE VARIATION IN DNA MASS FOR A GIVE NUMBER OF 16S COPIES
-    mass.ul <- data$DNA.ng.ul*data[,8:(ncol(data)-1)]
-    mass.ul <- cbind(data[,1:7], mass.ul)  # add first 7 columns of data to mass.ul
+  #Calculate number of copies per uL, based on relative abundance and total number of copies per uL:
+    ncopies <- data$qPCR.16S.copies.ul*data[,9:(ncol(data)-1)]
+    ncopies <- cbind(data[,1:8], ncopies)  # add first 8 columns of data to ncopies
 
   #Melt data into long format by tube, sample, tmt, rep, fraction, DNA conc, and density;
-  #Do this for mass.ul and for relative abundance. Merge these to into 1 masterfile: data.melted
-    mass.ul.melted <- melt(mass.ul, id=c("tube", "sample", "tmt", "rep", "fraction", "density.g.ml", "DNA.ng.ul"), measure.vars=as.character(1:236), variable.name="taxon", value.name="mass.ul")
-    rel.abundance.melted <- melt(data, id=c("tube", "sample", "tmt", "rep", "fraction", "density.g.ml", "DNA.ng.ul"), measure.vars=as.character(1:236), variable.name="taxon", value.name="rel.abundance")
-    data.melted <- merge(mass.ul.melted, rel.abundance.melted)
+  #Do this for copies.ul and for relative abundance. Merge these to into 1 masterfile: data.melted
+    ncopies.melted <- melt(ncopies, id=c("tube", "sample", "tmt", "rep", "fraction", "density.g.ml", "DNA.ng.ul", "qPCR.16S.copies.ul"), measure.vars=as.character(1:236), variable.name="taxon", value.name="copies.ul")
+    rel.abundance.melted <- melt(data, id=c("tube", "sample", "tmt", "rep", "fraction", "density.g.ml", "DNA.ng.ul", "qPCR.16S.copies.ul"), measure.vars=as.character(1:236), variable.name="taxon", value.name="rel.abundance")
+    data.melted <- merge(ncopies.melted, rel.abundance.melted)
 
   #Merge taxa data and reorder data frame by taxon and SampleID
     data.melted <- merge(data.melted, taxa.id)
     data.melted <- data.melted[order(data.melted$taxon, data.melted$sample),]
-
-
-#Import FAKE soil extraction data; mass of soil in each tube was arbitrarily set to 1g to enable us to run 'all.taxa.calcs' below:
-  Sdat <- read.table("qSIP_data/MH_FW_FakeSoilExtractionData.txt", header=TRUE, sep="\t")
-  summary(Sdat)
-  Sdat
 
 
 #Import data frame containing the treatment comparisons to perform:
@@ -77,21 +69,16 @@
 
 
 #Run all wad.diff, ape, r, & flux calculations for all taxa and all comparisons:
-  #NOTES: only wad and ape results are valid; r, f (C fluxes) results are based on made-up soil mass and incubation duration values to enable running the 'all.taxa.calcs' script
+  #NOTES: only wad and ape results are valid; r, f (C fluxes) results are not calculated here (soil data is not specified); note that incubation duration values in Tcompare are made-up to enable running the 'all.taxa.calcs' script (but the made-up durations do not affect any of the results that are returned)
   #       using set.seed ensures that subsequent function calls utilize the same random number seed, so results are replicated exactly)
   #       using system.time calculates how long it took the function to run
   #       set prop.O.from.water=0.327 according to McHugh et al. unpublished data from E. coli pure cultures incubated with 18O-H2O
   #       rename the bootstrapped output files so that they are not overwritten if 'all.taxa.calcs' is re-run
   set.seed(100)
-  system.time(all.comparisons <- all.taxa.calcs(X.all=data.melted, comparisons=Tcompare, M.soil=Sdat, vars=c("taxon", "density.g.ml", "mass.ul", "tube", "tmt", "g.soil"), growth.model="exponential", prop.O.from.water=0.327, v.frac=50, copies.cell=6, pgC.cell=0.1, CI=0.90, draws=1000, tailed.test=1))
-  bootstrapped.filenames <- paste("qSIP_output/", c("bootstrapped_wad1.txt", "bootstrapped_wad2.txt", "bootstrapped_wad_diff.txt", "bootstrapped_ape.txt", "bootstrapped_r.txt", "bootstrapped_C_fluxes.txt"), sep="")
-  new.bootstrapped.filenames <- paste("qSIP_output/", "MH_FW_", c("bootstrapped_wad1.txt", "bootstrapped_wad2.txt", "bootstrapped_wad_diff.txt", "bootstrapped_ape.txt", "bootstrapped_r.txt", "bootstrapped_C_fluxes.txt"), sep="")
+  system.time(all.comparisons <- all.taxa.calcs(X.all=data.melted, comparisons=Tcompare, vars=c("taxon", "density.g.ml", "copies.ul", "tube", "tmt", "g.soil"), growth.model="exponential", prop.O.from.water=0.327, v.frac=50, copies.cell=6, pgC.cell=0.1, CI=0.90, draws=1000, tailed.test=1))
+  bootstrapped.filenames <- paste("qSIP_output/", c("bootstrapped_wad1.txt", "bootstrapped_wad2.txt", "bootstrapped_wad_diff.txt", "bootstrapped_ape.txt"), sep="")
+  new.bootstrapped.filenames <- paste("qSIP_output/", "MH_FW_", c("bootstrapped_wad1.txt", "bootstrapped_wad2.txt", "bootstrapped_wad_diff.txt", "bootstrapped_ape.txt"), sep="")
   file.rename(from=bootstrapped.filenames, to=new.bootstrapped.filenames)
-  #Delete those columns in 'all.comparisons' that are not legit (based on made-up soil masses / durations):
-  cols.to.keep <- names(all.comparisons)[!(names(all.comparisons) %in% c("r.obs", "r.boot.mean", "r.boot.median", "r.boot.CI.L", "r.boot.CI.U", "f.obs", "f.boot.mean", "f.boot.median", "f.boot.CI.L", "f.boot.CI.U"))]
-  all.comparisons <- all.comparisons[,cols.to.keep]
-  #Delete those bootstrapped output files that are not legit (based on made-up soil masses / durations):
-  file.remove(paste("qSIP_output/", "MH_FW_", c("bootstrapped_r.txt", "bootstrapped_C_fluxes.txt"), sep=""))
   summary(all.comparisons)
   dim(all.comparisons)
 
