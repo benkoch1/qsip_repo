@@ -83,7 +83,7 @@ all.taxa.calcs <- function(X.all, comparisons, M.soil=NULL, vars=c("taxon", "den
   sham <- FALSE
   if (is.null(M.soil)){
     sham <- TRUE
-    M.soil <- data.frame(X1=sort(as.numeric(levels(X.all[,vars[4]]))), X2=rep(1, length(sort(as.numeric(levels(X.all[,vars[4]]))))))
+    M.soil <- data.frame(X1=sort(levels(factor(X.all[,vars[4]]))), X2=rep(1, length(sort(levels(factor(X.all[,vars[4]]))))))
     names(M.soil) <- c(paste(vars[4]), paste(vars[6]))
   }
 
