@@ -41,13 +41,13 @@ ape.calc <- function(X.light, X.heavy, boot.out.light, boot.out.heavy, MW.out, i
   }
   else if (iso.compare == "13C"){                                     #if the treatments being compared are 13C (heavy) vs 12C (light) do the 13-carbon calculation...
     ape.of.fully.labeled.13C <- 1-(11237.2/(1000000+11237.2))         #atom percent excess of a substance with 100% 13C atoms (relative to VPDB; see IAEA 1995, Werner & Brand 2001)
-    heavy.max.MW <- MW.out$MW + MW.out$Catoms
+    heavy.max.MW <- MW.out$MW + (MW.out$Catoms * (1.008665 * (1000000/(1000000+11237.2))))    #assumes unlabeled DNA already contains a minute amount of 13C (at the natural abundance level of VPDB)
     obs.ape <- (obs.labeled.MW-MW.out$MW)/(heavy.max.MW-MW.out$MW) * ape.of.fully.labeled.13C
     boot.apes <- (boot.labeled.MW-MW.out$MW)/(heavy.max.MW-MW.out$MW) * ape.of.fully.labeled.13C
   }
   else if (iso.compare == "18O"){                                     #if the treatments being compared are 18O (heavy) vs 16O (light) do the 18-oxygen calculation...
     ape.of.fully.labeled.18O <- 1-(2005.20/(1000000+379.9+2005.20))   #atom percent excess of a substance with 100% 18O atoms (relative to VSMOW; see IAEA 1995, Werner & Brand 2001)
-    heavy.max.MW <- MW.out$MW + (MW.out$Oatoms*2)
+    heavy.max.MW <- MW.out$MW + (MW.out$Oatoms * ((1.008665 * 2 * (1000000/(1000000+379.9+2005.20))) + (1.008665 * 1 * (379.9/(1000000+379.9+2005.20)))))    #assumes unlabeled DNA already contains minute amounts of 18O and 17O (at the natural abundance levels of those isotopes in VSMOW)
     obs.ape <- (obs.labeled.MW-MW.out$MW)/(heavy.max.MW-MW.out$MW) * ape.of.fully.labeled.18O
     boot.apes <- (boot.labeled.MW-MW.out$MW)/(heavy.max.MW-MW.out$MW) * ape.of.fully.labeled.18O
   }

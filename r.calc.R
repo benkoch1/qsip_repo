@@ -60,8 +60,8 @@ r.calc <- function(X.light, X.heavy, boot.out.light, boot.out.heavy, MW.out, iso
     obs.copies.soil <- mean(c(boot.out.light$obs.wads$tot.copies/boot.out.light$obs.wads$g.soil, boot.out.heavy$obs.wads$tot.copies/boot.out.heavy$obs.wads$g.soil), na.rm=T)
     boot.copies.soil <- apply(cbind(boot.out.light$boot.tot.copies/boot.out.light$boot.g.soil, boot.out.heavy$boot.tot.copies/boot.out.heavy$boot.g.soil), 1, mean, na.rm=T)
     
-    obs.r <- obs.copies.soil * ((heavy.MW-obs.labeled.MW)/(heavy.MW-MW.out$MW)) * (((obs.labeled.MW-MW.out$MW)/(heavy.MW-obs.labeled.MW))/days)
-    boot.r <- boot.copies.soil * ((heavy.MW-boot.labeled.MW)/(heavy.MW-MW.out$MW)) * (((boot.labeled.MW-MW.out$MW)/(heavy.MW-boot.labeled.MW))/days)
+    obs.r <- obs.copies.soil * (((obs.labeled.MW-MW.out$MW)/(heavy.MW-MW.out$MW))/days)
+    boot.r <- boot.copies.soil * (((boot.labeled.MW-MW.out$MW)/(heavy.MW-MW.out$MW))/days)
   }
   else if (growth.model=="exponential"){                              #if growth.model is "exponential", calculate r using an exponential growth model
     obs.r <- log((heavy.MW-MW.out$MW)/(heavy.MW-obs.labeled.MW))/days
