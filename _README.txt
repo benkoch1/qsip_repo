@@ -31,8 +31,8 @@ Instructions for analyzing data unsing this qSIP package:
 
 5) Whichever file you choose, open your copy of the script and set the correct working directory and the correct paths to the qSIP package and input data.
 		i.e., change 'setwd("/Users/bk/Research/Projects/SIP_Modeling/qSIP")' to 'setwd(path/to/my/local/working/directory/created/above)'
-					and change 'func.path <- "/Users/bk/Research/Projects/SIP_Modeling/qSIP/qSIP_repo"' to 'func.path <- "qSIP_EAF_release"'
-					and change 'data.path <- "/Users/bk/Research/Projects/SIP_Modeling/qSIP/qSIP_data"' to 'func.path <- "qSIP_EAF_release/qSIP_data"' (or wherever your input data is located)
+					and change 'func.path <- "/Users/bk/Research/Projects/SIP_Modeling/qSIP/qSIP_repo"' to 'func.path <- "/qSIP_EAF_release"'
+					and change 'data.path <- "/Users/bk/Research/Projects/SIP_Modeling/qSIP/qSIP_data"' to 'func.path <- "/qSIP_EAF_release/qSIP_data"' (or wherever your input data is located)
 
 6) Open R.  If you haven't yet installed the "reshape2" package, do so now (once you do this you won't have to do it again).
 		To install the package, type the following into R and follow the on-screen instructions: "install.packages("reshape2", dependencies=T)"
