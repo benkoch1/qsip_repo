@@ -9,6 +9,7 @@
   #Set path for the qSIP input data:
     data.path <- "/Users/bk/Research/Projects/SIP_Modeling/qSIP/qSIP_data"
   library(reshape2)
+  source(paste(func.path, "/sample.vec.R", sep=""))   #sample.vec
   source(paste(func.path, "/WAD.func.R", sep=""))   #WAD.func
   source(paste(func.path, "/fit.norm.func.R", sep=""))   #fit.norm.func
   source(paste(func.path, "/boot.WAD.func.R", sep=""))    #boot.WAD.func

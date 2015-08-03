@@ -38,7 +38,7 @@ boot.WAD.func <- function(X, vars=c("density.g.ml", "copies", "tube"), CI=0.90, 
   # Bootstrapping: Calculate a bootstrap vector of mean WADs across reps:
    boot.wads <- numeric()
    for (i in 1:draws){
-     boot.wads[i] <- mean(sample(obs.wads$wad, dim(obs.wads)[1], replace=TRUE), na.rm=T)
+     boot.wads[i] <- mean(sample.vec(obs.wads$wad, dim(obs.wads)[1], replace=TRUE), na.rm=T)
    }
    boot.wads.CI <- quantile(boot.wads, probs=c((1-CI)/2, 1-((1-CI)/2)), na.rm=T)
    reps.NAs <- obs.wads$rep[is.na(obs.wads$wad)]
