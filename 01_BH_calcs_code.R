@@ -4,6 +4,7 @@
 #Set working directory and load libraries & scripts:
   setwd("/Users/bk/Research/Projects/SIP_Modeling/qSIP")
   library(reshape2)
+  source("qSIP_repo/sample.vec.R")   #sample.vec
   source("qSIP_repo/WAD.func.R")   #WAD.func
   source("qSIP_repo/fit.norm.func.R")   #fit.norm.func
   source("qSIP_repo/boot.WAD.func.R")    #boot.WAD.func

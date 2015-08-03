@@ -22,7 +22,7 @@ boot.pop <- function(X, vars=c("copies", "tube"), CI=0.90, draws=1000){
   # Bootstrapping: Calculate a bootstrap vector of mean abundance across reps:
   boot.N <- numeric()
   for (i in 1:draws){
-    boot.N[i] <- mean(sample(obs.N$copies, dim(obs.N)[1], replace=TRUE), na.rm=T)
+    boot.N[i] <- mean(sample.vec(obs.N$copies, dim(obs.N)[1], replace=TRUE), na.rm=T)
   }
   boot.N.CI <- quantile(boot.N, probs=c((1-CI)/2, 1-((1-CI)/2)), na.rm=T)
 
