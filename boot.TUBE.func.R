@@ -47,7 +47,7 @@ boot.TUBE.func <- function(X, M.soil, vars=c("density.g.ml", "copies", "tube", "
   boot.wads <- numeric()
   boot.tot.copies <- boot.g.soil <- matrix(nrow=draws, ncol=dim(obs.wads)[1])
   for (i in 1:draws){
-    indices <- sample(1:dim(obs.wads)[1], dim(obs.wads)[1], replace=TRUE)
+    indices <- sample.vec(1:dim(obs.wads)[1], dim(obs.wads)[1], replace=TRUE)
     boot.wads[i] <- mean(obs.wads$wad[indices], na.rm=T)
     boot.tot.copies[i,] <- obs.wads$tot.copies[indices]
     boot.g.soil[i,] <- obs.wads$g.soil[indices]

@@ -4,6 +4,7 @@
 #Set working directory and load libraries & scripts:
   setwd("/Users/bk/Research/Projects/SIP_Modeling/qSIP")
   library(reshape2)
+  source("qSIP_repo/sample.vec.R")   #sample.vec
   source("qSIP_repo/WAD.func.R")   #WAD.func
   source("qSIP_repo/fit.norm.func.R")   #fit.norm.func
   source("qSIP_repo/boot.WAD.func.R")    #boot.WAD.func
@@ -34,9 +35,6 @@
     names(data)[10:dim(data)[2]]
   #Rename these 'taxonID' columns to just the numbers (i.e., get rid of the leading 'X')
     names(data)[10:dim(data)[2]] <- gsub(pattern="X(\\d+)", replacement="\\1", x=names(data)[10:dim(data)[2]], perl=TRUE)
-
-
-
 
   #Identify & exclude outlier density fractions that should be excluded because water mixed in with the CsCl at the light (top) end:
     #Treatment "C":
