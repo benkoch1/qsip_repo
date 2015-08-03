@@ -19,7 +19,7 @@ boot.TUBE.pop <- function(X, M.soil, vars=c("copies", "tube", "g.soil"), vol=50,
   boot.N <- numeric()
   boot.tot.copies <- boot.g.soil <- matrix(nrow=draws, ncol=dim(obs.N)[1])
   for (i in 1:draws){
-    indices <- sample(1:dim(obs.N)[1], dim(obs.N)[1], replace=TRUE)
+    indices <- sample.vec(1:dim(obs.N)[1], dim(obs.N)[1], replace=TRUE)
     boot.N[i] <- mean(obs.N$copies[indices], na.rm=T)
     boot.tot.copies[i,] <- obs.N$tot.copies[indices]
     boot.g.soil[i,] <- obs.N$g.soil[indices]
