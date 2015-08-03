@@ -110,7 +110,7 @@ all.taxa.calcs <- function(X.all, comparisons, M.soil=NULL, vars=c("taxon", "den
     #Calculate bootstrap vectors of the resampled indices by which to calculate mean WADs, mean of total 16S copies, and mass of soil across reps:
     trt.indices <- matrix(nrow=draws, ncol=N.reps)
     for (h in 1:draws){
-      trt.indices[h,] <- sample(1:N.reps, N.reps, replace=TRUE)
+      trt.indices[h,] <- sample.vec(1:N.reps, N.reps, replace=TRUE)
     }
     
     #Name the matrix for the current treatment:

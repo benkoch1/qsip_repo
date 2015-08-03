@@ -43,7 +43,7 @@ all.taxa.calcs.pop <- function(X.all, comparisons, M.soil, vars=c("taxon", "copi
     #Calculate bootstrap vectors of the resampled indices by which to calculate mean abundances and mass of soil across reps:
     group.indices <- matrix(nrow=draws, ncol=N.reps)
     for (h in 1:draws){
-      group.indices[h,] <- sample(1:N.reps, N.reps, replace=TRUE)
+      group.indices[h,] <- sample.vec(1:N.reps, N.reps, replace=TRUE)
     }
   
     #Name the matrix for the current treatment:

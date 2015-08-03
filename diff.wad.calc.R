@@ -55,7 +55,7 @@ diff.wad.calc <- function(X1, X2, boot.out1, boot.out2, var="trt.code", CI=0.90,
    N <- length(obs.wads.all[,1])
    perm.diff <- numeric(draws)  
    for (p in 1:draws){
-     perm <- sample(1:N)
+     perm <- sample.vec(1:N)
      perm.diff[p] <- diff(by(obs.wads.all[perm,1], obs.wads.all[,2], mean, na.rm=T))
    }
    if (tailed.test == 2){
