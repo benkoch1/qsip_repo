@@ -6,12 +6,11 @@
   setwd("/Users/bk/Research/Projects/SIP_Modeling/qSIP")
   load("qSIP_workspaces/2015_07_30_01_BH_OTU_calcs_code_piecemeal/.RData")
   
-#Until 01_BH_OTU_calcs_code... is re-run, need to update functions here to reflect change in 'sample' & 'new boot.WAD.flex' function:
+#Until 01_BH_OTU_calcs_code... is re-run, need to update functions here to reflect change in 'sample':
   source(paste(func.path, "/sample.vec.R", sep=""))   #sample.vec
   source(paste(func.path, "/WAD.func.R", sep=""))   #WAD.func
   source(paste(func.path, "/fit.norm.func.R", sep=""))   #fit.norm.func
   source(paste(func.path, "/boot.WAD.func.R", sep=""))    #boot.WAD.func
-  source(paste(func.path, "/boot.WAD.flex.R", sep=""))    #boot.WAD.flex
   source(paste(func.path, "/diff.wad.calc.R", sep=""))    #diff.wad.calc
   source(paste(func.path, "/boot.diff.wad.R", sep=""))   #boot.diff.wad
   source(paste(func.path, "/MW.calc.R", sep=""))   #MW.calc
@@ -155,8 +154,8 @@
           current.reps.all <- levels(factor(as.character(current.data$tube)))
           # current.reps <- current.reps.all[1:unlab.wad.boots$num.reps[i]]
           current.data <- current.data[current.data$tube %in% current.reps.all,]
-        #Calculate the WAD for the current dataset with bootstrapping (using the more flexible version of boot.WAD.flex to enable variable values for 'size'):
-          current.boot.out <- boot.WAD.flex(X=current.data, vars=c("density.g.ml", "copies", "tube"), CI=0.90, draws=1000, size=unlab.wad.boots$num.reps[i])
+        #Calculate the WAD for the current dataset with bootstrapping (using the flexible version of boot.WAD.func to enable variable values for 'size'):
+          current.boot.out <- boot.WAD.func(X=current.data, vars=c("density.g.ml", "copies", "tube"), CI=0.90, draws=1000, size=unlab.wad.boots$num.reps[i])
         #Write the bootstrapped WADs to the correct row of the output dataframe:
           unlab.wad.boots[i,5:dim(unlab.wad.boots)[2]] <- current.boot.out$boot.wads
       }
