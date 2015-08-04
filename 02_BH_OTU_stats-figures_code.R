@@ -11,6 +11,7 @@
   source(paste(func.path, "/WAD.func.R", sep=""))   #WAD.func
   source(paste(func.path, "/fit.norm.func.R", sep=""))   #fit.norm.func
   source(paste(func.path, "/boot.WAD.func.R", sep=""))    #boot.WAD.func
+  source(paste(func.path, "/boot.WAD.flex.R", sep=""))    #boot.WAD.flex
   source(paste(func.path, "/diff.wad.calc.R", sep=""))    #diff.wad.calc
   source(paste(func.path, "/boot.diff.wad.R", sep=""))   #boot.diff.wad
   source(paste(func.path, "/MW.calc.R", sep=""))   #MW.calc
