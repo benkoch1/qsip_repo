@@ -5,6 +5,25 @@
 #(Adjust path to most recently saved workspace as neccesary)
   setwd("/Users/bk/Research/Projects/SIP_Modeling/qSIP")
   load("qSIP_workspaces/2015_07_30_01_BH_OTU_calcs_code_piecemeal/.RData")
+  
+#Until 01_BH_OTU_calcs_code... is re-run, need to update functions here to reflect change in 'sample' & 'new boot.WAD.flex' function:
+  source(paste(func.path, "/sample.vec.R", sep=""))   #sample.vec
+  source(paste(func.path, "/WAD.func.R", sep=""))   #WAD.func
+  source(paste(func.path, "/fit.norm.func.R", sep=""))   #fit.norm.func
+  source(paste(func.path, "/boot.WAD.func.R", sep=""))    #boot.WAD.func
+  source(paste(func.path, "/diff.wad.calc.R", sep=""))    #diff.wad.calc
+  source(paste(func.path, "/boot.diff.wad.R", sep=""))   #boot.diff.wad
+  source(paste(func.path, "/MW.calc.R", sep=""))   #MW.calc
+  source(paste(func.path, "/MW.calc.Schildkraut.R", sep=""))   #MW.calc.Schildkraut
+  source(paste(func.path, "/comparison.message.R", sep=""))    #comparison.message
+  source(paste(func.path, "/ape.calc.R", sep=""))    #ape.calc
+  source(paste(func.path, "/boot.diff.ape.R", sep=""))    #boot.diff.ape
+  source(paste(func.path, "/r.calc.R", sep=""))   #r.calc
+  source(paste(func.path, "/boot.diff.r.R", sep=""))   #boot.diff.r
+  source(paste(func.path, "/boot.TUBE.func.R", sep=""))    #boot.TUBE.func
+  source(paste(func.path, "/f.calc.R", sep=""))   #f.calc
+  source(paste(func.path, "/boot.diff.f.R", sep=""))   #boot.diff.f
+  source(paste(func.path, "/all.taxa.calcs.R", sep=""))   #all.taxa.calcs
 
 
 #_0a_Evaluate how the number of replicates affects the estimate of WAD for the unlabeled treatment:
@@ -83,6 +102,7 @@
       dim(data.melted)
       dim(data.melted.unlab)
 
+
   #Calculate WAD for each OTU by bootstrapping each level of possible replication for all treatment-week combinations:
     #Set the number of unlabeled OTUs for which to do the bootstrapping (i.e., do the first X OTUs of the total number of OTUs):
       length(levels(data.melted.unlab$taxon))
@@ -132,100 +152,49 @@
         #Define the subset of data to pass to boot.WAD.func according to those treatment codes (and the number of reps):
           current.data <- data.melted.unlab[data.melted.unlab$taxon==as.character(unlab.wad.boots$taxon[i]) & data.melted.unlab$trt.code %in% current.trt.codes,]
           current.reps.all <- levels(factor(as.character(current.data$tube)))
-          current.reps <- current.reps.all[1:unlab.wad.boots$num.reps[i]]
-          current.data <- current.data[current.data$tube %in% current.reps,]
-        #Calculate the WAD for the current dataset with bootstrapping:
-          current.boot.out <- boot.WAD.func(X=current.data, vars=c("density.g.ml", "copies", "tube"), CI=0.90, draws=1000)
+          # current.reps <- current.reps.all[1:unlab.wad.boots$num.reps[i]]
+          current.data <- current.data[current.data$tube %in% current.reps.all,]
+        #Calculate the WAD for the current dataset with bootstrapping (using the more flexible version of boot.WAD.flex to enable variable values for 'size'):
+          current.boot.out <- boot.WAD.flex(X=current.data, vars=c("density.g.ml", "copies", "tube"), CI=0.90, draws=1000, size=unlab.wad.boots$num.reps[i])
         #Write the bootstrapped WADs to the correct row of the output dataframe:
           unlab.wad.boots[i,5:dim(unlab.wad.boots)[2]] <- current.boot.out$boot.wads
       }
 
 
-    test <- data.melted.unlab[data.melted.unlab$taxon==623634 & data.melted.unlab$trt.code == "1_C_16O" & data.melted.unlab$tube == 1,]
-    test.out <- boot.WAD.func(X=test, vars=c("density.g.ml", "copies", "tube"), CI=0.90, draws=1000)
-    test.out
-    mean(sample(test.out$obs.wads$wad, 1, replace=TRUE), na.rm=T)
+  #Create figures of WAD vs number of reps (for one OTU to start with):
+    dev.off()
+    # dev.new(width=7, height=7)
+    pdf(file="qSIP_output/Figures/BH_OTU_Taxon623634_unlabeled_wad_vs_reps.pdf", width=7, height=7)
+    par(mai=c(1.02, 1.02, 0.82, 0.22))
+    y.min <- min(unlab.wad.boots[unlab.wad.boots$taxon == 623634, 5:dim(unlab.wad.boots)[2]])
+    y.max <- max(unlab.wad.boots[unlab.wad.boots$taxon == 623634, 5:dim(unlab.wad.boots)[2]])
+    plot(x=c(0, max(unlab.wad.boots$num.reps)), y=c(min(unlab.wad.boots[,5:dim(unlab.wad.boots)[2]]), max(unlab.wad.boots[,5:dim(unlab.wad.boots)[2]])), bty="l", type="n", ylab=expression(paste("Weighted average density (g mL"^-1, ")", sep="")), xlab="Number of replicates", ylim=c(y.min, y.max))
+      arrows(x0=unlab.wad.boots$num.reps[unlab.wad.boots$id == "all" & unlab.wad.boots$taxon == 623634], y0=as.numeric(apply(unlab.wad.boots[unlab.wad.boots$id == "all"  & unlab.wad.boots$taxon == 623634, 5:dim(unlab.wad.boots)[2]], 1, quantile, probs=0.05)), x1=unlab.wad.boots$num.reps[unlab.wad.boots$id == "all" & unlab.wad.boots$taxon == 623634], y1=as.numeric(apply(unlab.wad.boots[unlab.wad.boots$id == "all"  & unlab.wad.boots$taxon == 623634, 5:dim(unlab.wad.boots)[2]], 1, quantile, probs=0.95)), length=0.00, angle=90, code=3, col="red", lwd=2)
+      points(x=unlab.wad.boots$num.reps[unlab.wad.boots$id == "all" & unlab.wad.boots$taxon == 623634], y=as.numeric(apply(unlab.wad.boots[unlab.wad.boots$id == "all"  & unlab.wad.boots$taxon == 623634, 5:dim(unlab.wad.boots)[2]], 1, median)), pch=21, col="red", bg="red", cex=1.1)
+      mtext(text="OTU 623634", side=3, line=0, cex=1)
+
+    dev.off()
 
 
+    dev.off()
+    # dev.new(width=7, height=7)
+    pdf(file="qSIP_output/Figures/BH_OTU_Taxon623634_unlabeled_wad_vs_reps_with_tmts.pdf", width=7, height=7)
+    par(mai=c(1.02, 1.02, 0.82, 0.22))
+    y.min <- min(unlab.wad.boots[unlab.wad.boots$taxon == 623634, 5:dim(unlab.wad.boots)[2]])
+    y.max <- max(unlab.wad.boots[unlab.wad.boots$taxon == 623634, 5:dim(unlab.wad.boots)[2]])
+    plot(x=c(0, max(unlab.wad.boots$num.reps)), y=c(min(unlab.wad.boots[,5:dim(unlab.wad.boots)[2]]), max(unlab.wad.boots[,5:dim(unlab.wad.boots)[2]])), bty="l", type="n", ylab=expression(paste("Weighted average density (g mL"^-1, ")", sep="")), xlab="Number of replicates", ylim=c(y.min, y.max))
+      T623634.unlab.wad.all.reps <- as.numeric(apply(unlab.wad.boots[unlab.wad.boots$id == "all"  & unlab.wad.boots$taxon == 623634 & unlab.wad.boots$num.reps == 1, 5:dim(unlab.wad.boots)[2]], 1, unique))
+      points(x=jitter(rep(1, length(T623634.unlab.wad.all.reps)), factor=4), y=T623634.unlab.wad.all.reps, pch=21, col="black", bg="white", cex=1)
+      T623634.unlab.all.tmts.jitter <- jitter(unlab.wad.boots$num.reps[c(3,6,9,12)], factor=3)
+      arrows(x0=T623634.unlab.all.tmts.jitter, y0=as.numeric(apply(unlab.wad.boots[c(3,6,9,12), 5:dim(unlab.wad.boots)[2]], 1, quantile, probs=0.05)), x1=T623634.unlab.all.tmts.jitter, y1=as.numeric(apply(unlab.wad.boots[c(3,6,9,12), 5:dim(unlab.wad.boots)[2]], 1, quantile, probs=0.95)), length=0.03, angle=90, code=3, col=c("darkgreen", "blue", "purple", "darkorange4"))
+      points(x=T623634.unlab.all.tmts.jitter, y=as.numeric(apply(unlab.wad.boots[c(3,6,9,12), 5:dim(unlab.wad.boots)[2]], 1, median)), pch=21, col="black", bg=c("darkgreen", "blue", "purple", "darkorange4"), cex=1)
+      T623634.unlab.paired.tmts.jitter <- jitter(unlab.wad.boots$num.reps[c(18,24,30,36)], factor=2)
+      arrows(x0=T623634.unlab.paired.tmts.jitter, y0=as.numeric(apply(unlab.wad.boots[c(18,24,30,36), 5:dim(unlab.wad.boots)[2]], 1, quantile, probs=0.05)), x1=T623634.unlab.paired.tmts.jitter, y1=as.numeric(apply(unlab.wad.boots[c(18,24,30,36), 5:dim(unlab.wad.boots)[2]], 1, quantile, probs=0.95)), length=0.03, angle=90, code=3, col=c("darkolivegreen4", "cornflowerblue", "magenta2", "coral1"))
+      points(x=T623634.unlab.paired.tmts.jitter, y=as.numeric(apply(unlab.wad.boots[c(18,24,30,36), 5:dim(unlab.wad.boots)[2]], 1, median)), pch=21, col="black", bg=c("darkolivegreen4", "cornflowerblue", "magenta2", "coral1"), cex=1)
+      arrows(x0=unlab.wad.boots$num.reps[unlab.wad.boots$id == "all" & unlab.wad.boots$taxon == 623634], y0=as.numeric(apply(unlab.wad.boots[unlab.wad.boots$id == "all"  & unlab.wad.boots$taxon == 623634, 5:dim(unlab.wad.boots)[2]], 1, quantile, probs=0.05)), x1=unlab.wad.boots$num.reps[unlab.wad.boots$id == "all" & unlab.wad.boots$taxon == 623634], y1=as.numeric(apply(unlab.wad.boots[unlab.wad.boots$id == "all"  & unlab.wad.boots$taxon == 623634, 5:dim(unlab.wad.boots)[2]], 1, quantile, probs=0.95)), length=0.00, angle=90, code=3, col="red", lwd=2)
+      points(x=unlab.wad.boots$num.reps[unlab.wad.boots$id == "all" & unlab.wad.boots$taxon == 623634], y=as.numeric(apply(unlab.wad.boots[unlab.wad.boots$id == "all"  & unlab.wad.boots$taxon == 623634, 5:dim(unlab.wad.boots)[2]], 1, median)), pch=21, col="red", bg="red", cex=1.1)
+      mtext(text="OTU 623634", side=3, line=0, cex=1)
+      legend(x=12, y=y.max, xjust=1, yjust=1, bty="n", legend=c("raw reps", "wk1noC", "wk1plusC", "wk6noC", "wk6plusC", "wk1", "wk6", "noC", "plusC", "combined reps"), pch=21, col=c(rep("black", 9), "red"), pt.bg=c("white", "darkgreen", "blue", "purple", "darkorange4", "darkolivegreen4", "cornflowerblue", "magenta2", "coral1", "red"), cex=0.5, pt.cex=c(rep(1, 9), 1.1))
 
-    #Avoiding the problem with sample(x) where length(x)==1:
-
-    #Work-around from May 19, 2015 in cohort.start.end.func:
-      #sample with replacement from the replicate measures of abundance and write the mean of that sample:
-      #but need to incorporate an if-else statement to avoid the problem of sampling from the vector 1:x in the case of length(x)==1:
-      if(length(measured.abundances.on.date)==1){
-        N.by.date$N.m2.mean[d] <- measured.abundances.on.date
-      }
-      else {
-        N.by.date$N.m2.mean[d] <- mean(sample(x=measured.abundances.on.date, size=length(measured.abundances.on.date), replace=TRUE))
-      }
-
-    #The best solution; create a function to force sample to always treat x as a vector:
-      #(see examples on the ?sample page and also here: http://stackoverflow.com/questions/13990125/sampling-in-r-from-vector-of-varying-length)
-      sample.vec <- function(x, ...){
-        x[sample(length(x), ...)]
-      }
-
-    #Testing:
-      x <- 1:10
-      sample.vec(10, size=1, replace=TRUE)
-      sample.vec(10, size=1, replace=FALSE)
-      sample.vec(10, size=3, replace=TRUE)
-      sample.vec(1:10, size=10, replace=TRUE)
-      sample.vec(1:10, size=10, replace=FALSE)
-      sample.vec(1:10, size=5, replace=TRUE)
-      sample.vec(1:10, size=5, replace=FALSE)
-      
-
-
-
-
-    #Fix sample for vectors of length 1 (throughout code!): 
-    #(these are the files with sample calls): (maybe others in different branches?)
-                # 01_BH_calcs_code.R
-                # 01_BH_OTU_calcs_code_piecemeal.R
-                # 01_BH_OTU_calcs_code.R
-                # 01_MH_ANT_calcs_code.R
-                # 01_MH_FW_calcs_code.R
-                # 01_TM_calcs_code.R
-                # 02_BH_OTU_stats-figures_code.R
-                # all.taxa.calcs.pop.R
-                # all.taxa.calcs.R
-                # boot.pop.R
-                # boot.TUBE.func.R
-                # boot.TUBE.pop.R
-                # boot.WAD.func.R
-                # diff.wad.calc.R
-
-
-
-
-
-    plot(x=c(0, max(unlab.wad.boots$num.reps)), y=c(min(unlab.wad.boots[,5:dim(unlab.wad.boots)[2]]), max(unlab.wad.boots[,5:dim(unlab.wad.boots)[2]])), bty="l", type="n", ylab=expression(paste("Weighted average density (g mL"^-1, ")", sep="")), xlab="Number of replicates", ylim=c(1.65, 1.7))
-    arrows(x0=unlab.wad.boots$num.reps[unlab.wad.boots$id == "all" & unlab.wad.boots$taxon == 623634], y0=as.numeric(apply(unlab.wad.boots[unlab.wad.boots$id == "all"  & unlab.wad.boots$taxon == 623634, 5:dim(unlab.wad.boots)[2]], 1, quantile, probs=0.05)), x1=unlab.wad.boots$num.reps[unlab.wad.boots$id == "all" & unlab.wad.boots$taxon == 623634], y1=as.numeric(apply(unlab.wad.boots[unlab.wad.boots$id == "all"  & unlab.wad.boots$taxon == 623634, 5:dim(unlab.wad.boots)[2]], 1, quantile, probs=0.95)), length=0.03, angle=90, code=3, col="black")
-    points(x=unlab.wad.boots$num.reps[unlab.wad.boots$id == "all" & unlab.wad.boots$taxon == 623634], y=as.numeric(apply(unlab.wad.boots[unlab.wad.boots$id == "all"  & unlab.wad.boots$taxon == 623634, 5:dim(unlab.wad.boots)[2]], 1, median)), pch=21, col="black", bg="black", cex=1)
-
-
-    #Get a subset of OTUs that occured in all unlabeled (16-O, 12-C) tubes
-    #bootstrap wad for each OTU from 1 to total number of reps using these sets:
-      #week1 noC
-      #week1 +C
-      #week6 noC
-      #week6 +C
-      #noC (week1 & week6)
-      #+C (week1 & week6)
-      #week1 (noC & +C)
-      #week6 (noC & +C)
-      #week1 noC, week1 +C, week6 noC, week6 +C
-  
-    #that is 9 data frames for median only, each with ncol=nOTUs and nrow=total number of reps for that set
-    #or: 1 data frame with X+1000 columns
-    #X are ID columns: set (1-9, as above), #reps bootstrapped, OTU
-    #(so ~(12+24+12)*numOTUs rows = 48*numOTUs)
-  
-    #Use boot.WAD.func
-  
-
-  
-  
+    dev.off()
   #}
