@@ -241,8 +241,8 @@ all.taxa.calcs <- function(X.all, comparisons, M.soil=NULL, vars=c("taxon", "den
                               boot.wads.CI=quantile(boot.wads, probs=c((1-CI)/2, 1-((1-CI)/2)), na.rm=T)
           )
 
-        #Calculate the appropriate output values:
-        diff.wad.out <- diff.wad.calc(X1=X.light, X2=X.heavy, boot.out1=boot.out.light, boot.out2=boot.out.heavy, var=vars[5], CI=CI, draws=draws, tailed.test=tailed.test)
+        #Calculate the appropriate output values (suppress warnings in diff.wad.calc; these warn about multiple treatment levels in 'X.light' and 'X.heavy' which may be commonly (and correctly) specified in the 'comparisons' dataframe):
+        diff.wad.out <- suppressWarnings(diff.wad.calc(X1=X.light, X2=X.heavy, boot.out1=boot.out.light, boot.out2=boot.out.heavy, var=vars[5], CI=CI, draws=draws, tailed.test=tailed.test))
         ape.out <- ape.calc(X.light=X.light, X.heavy=X.heavy, boot.out.light=boot.out.light, boot.out.heavy=boot.out.heavy, MW.out=MW.out, iso.compare=iso.compare, var=vars[5], CI=CI)
         r.out <- r.calc(X.light=X.light, X.heavy=X.heavy, boot.out.light=boot.out.light, boot.out.heavy=boot.out.heavy, MW.out=MW.out, iso.compare=iso.compare, days=days, var=vars[5], growth.model=growth.model, prop.O.from.water=prop.O.from.water, CI=CI)
         f.out <- f.calc(X.light=X.light, X.heavy=X.heavy, boot.out.light=boot.out.light, boot.out.heavy=boot.out.heavy, MW.out=MW.out, iso.compare=iso.compare, days=days, var=vars[5], growth.model=growth.model, prop.O.from.water=prop.O.from.water, copies.cell=copies.cell, pgC.cell=pgC.cell, CI=CI)
