@@ -64,7 +64,7 @@
 
 #Import data frame containing the treatment comparisons to perform:
 #NOTE: THE DURATION OF THE INCUBATION 'days' IS MADE-UP TO ENABLE RUNNING 'all.taxa.calcs' BELOW:
-  Tcompare <- read.table("qSIP_data/MH_FW_TreatmentComparisons.txt", header=TRUE, sep="\t", colClasses=c("numeric","factor","factor","factor","character","numeric","character"))
+  Tcompare <- read.table("qSIP_data/MH_FW_TreatmentComparisons.txt", header=TRUE, sep="\t", colClasses=c("numeric","factor","character","character","character","numeric","character"))
   summary(Tcompare)
   Tcompare
 

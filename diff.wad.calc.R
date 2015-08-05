@@ -41,8 +41,12 @@ diff.wad.calc <- function(X1, X2, boot.out1, boot.out2, var="trt.code", CI=0.90,
    boot.diffs.CI <- quantile(boot.diffs, probs=c((1-CI)/2, 1-((1-CI)/2)), na.rm=T)
 
   # Create obs.wads.by.group dataframe for output:
-   group.names <- c(levels(factor(X1[,var])), levels(factor(X2[,var])))
-   if (length(group.names) > 2) print("ERROR: 'diff.wad.calc' is attempting to compare more than two groups")
+   group1.names <- sort(levels(factor(X1[,var])))
+   group2.names <- sort(levels(factor(X2[,var])))
+   if (length(group1.names) > 1 & length(group2.names) <= 1) warning("treatment 1 in 'diff.wad.calc' contains multiple levels")
+   if (length(group1.names) <= 1 & length(group2.names) > 1) warning("treatment 2 in 'diff.wad.calc' contains multiple levels")
+   if (length(group1.names) > 1 & length(group2.names) > 1) warning("treatments 1 & 2 in 'diff.wad.calc' both contain multiple levels")
+   group.names <- c(paste(sort(levels(factor(X1[,var]))), collapse="_"), paste(sort(levels(factor(X2[,var]))), collapse="_"))
    obs.wads.by.group <- data.frame(matrix(nrow=2, ncol=2))
    names(obs.wads.by.group) <- c("obs.wad.mean", "group")
    obs.wads.by.group$group <- group.names

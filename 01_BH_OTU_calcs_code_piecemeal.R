@@ -139,7 +139,7 @@
 
 
 #Import data frame containing the treatment comparisons to perform:
-  Tcompare <- read.table(paste(data.path, "/BH_TreatmentComparisons.txt", sep=""), header=TRUE, sep="\t", colClasses=c("numeric","factor","factor","factor","character","numeric","character"))
+  Tcompare <- read.table(paste(data.path, "/BH_TreatmentComparisons.txt", sep=""), header=TRUE, sep="\t", colClasses=c("numeric","factor","character","character","character","numeric","character"))
   summary(Tcompare)
   Tcompare
 
