@@ -70,7 +70,7 @@
 #                     (not all inputs would be needed for certain quantities)
 #                     If M.soil is not provided, then only WAD and ape results are returned; if M.soil is provided then all results (WAD, ape, r, f) are returned
 #                     treatment code names cannot contain spaces
-#                     the reference treatments in the comparisons data frame can be separated by semicolons, commas, or spaces (or a combination of semicolons and spaces or commas and spaces)
+#                     the treatments in the comparisons data frame (columns trt.code.1, trt.code.2, trt.refs) can be separated by semicolons, commas, or spaces (or a combination of semicolons and spaces or commas and spaces)
 #                     if the comparisons data frame is imported as a csv file, using commas to separate reference treatments may be problematic unless quoting is used (recommend using tab-delimited text files for import)
 #                     this function (along with ape, r, f) cannot handle comparing doubly-labeled treatments (yet)
 #                     'copies' is really 'copies.ul'
@@ -93,18 +93,42 @@ all.taxa.calcs <- function(X.all, comparisons, M.soil=NULL, vars=c("taxon", "den
   #Create empty data frames for the bootstrapped C flux and bootstrapped growth rate outputs, and also the bootstrapped ape, wad.diff, wad2, and wad1 values:
   C.flux.boots <- r.boots <- ape.boots <- wad.diff.boots <- wad2.boots <- wad1.boots <- data.frame(matrix(nrow=0, ncol=draws+4))
   
-  #Establish the number of comparisons and the number of treatments and the number of taxa:
+  #Establish the number of comparisons and the number of taxa:
   N.comparisons <- length(levels(factor(comparisons$comparisonID)))
-  N.treatments <- length(levels(factor(X.all[,vars[5]])))   #Note: could make this faster by only calculating bootstrap indices for the treatments listed in the 'comparisons' dataframe, rather than all treatments in the original data
   N.taxa <- length(levels(X.all[,vars[1]]))
+  
+  #Create a key relating treatment codes in the raw data to the "effective" treatments specified by (potentially) multiple trt codes in the comparisons data frame:
+  trt.names.1 <- trt.names.2 <- data.frame(matrix(NA, nrow=dim(comparisons)[1], ncol=2+length(levels(factor(X.all[,vars[5]])))))
+  names(trt.names.1) <- names(trt.names.2) <- c("trt", "eff.trt.name", paste("indiv.trt.name.", 1:(dim(trt.names.1)[2]-2), sep=""))
+  pattern <- "([[:space:]]*(,|;)[[:space:]]*)|([[:space:]]+)"
+  m1 <- gregexpr(pattern, comparisons$trt.code.1, perl=TRUE)
+  m2 <- gregexpr(pattern, comparisons$trt.code.2, perl=TRUE)
+  for (j in 1:dim(comparisons)[1]){
+    trt.names.1$trt[j] <- 1
+    trt.names.1$eff.trt.name[j] <- paste(sort(unlist(regmatches(comparisons$trt.code.1, m1, invert=TRUE)[[j]])), collapse="_")
+    curr.treatments.1 <- sort(unlist(regmatches(comparisons$trt.code.1, m1, invert=TRUE)[[j]]))
+    trt.names.1[j,3:(2+length(curr.treatments.1))] <- curr.treatments.1
+    trt.names.2$trt[j] <- 2
+    trt.names.2$eff.trt.name[j] <- paste(sort(unlist(regmatches(comparisons$trt.code.2, m2, invert=TRUE)[[j]])), collapse="_")
+    curr.treatments.2 <- sort(unlist(regmatches(comparisons$trt.code.2, m2, invert=TRUE)[[j]]))
+    trt.names.2[j,3:(2+length(curr.treatments.2))] <- curr.treatments.2
+  }
+  trt.names <- unique(rbind(trt.names.1, trt.names.2))
+  
+  #Establish the number of unique treatments and 'effective' treatments specified in the 'comparisons' data.frame:
+  all.treatments <- sort(unique(as.character(unlist(trt.names[,3:dim(trt.names)[2]])))[!is.na(unique(as.character(unlist(trt.names[,3:dim(trt.names)[2]]))))])
+  all.eff.treatments <- sort(unique(as.character(trt.names$eff.trt.name)))
+  N.treatments <- length(all.treatments)
+  N.eff.treatments <- length(all.eff.treatments)
 
   #Create an empty dataframe for building a key that relates treatment codes to the names of treatments used in the output lists:
-  TRTID <- data.frame(trt.mat.name=character(N.treatments), trt.code=character(N.treatments), stringsAsFactors=FALSE)
+  TRTID <- data.frame(trt.mat.name=character(N.eff.treatments), trt.code=character(N.eff.treatments), stringsAsFactors=FALSE)
   
   #Generate bootstrap samples for all taxon-treatment combinations:
-  for (p in 1:N.treatments){
-    #Calculate the number of reps over which to resample - for each treatment:
-    test.data <- X.all[X.all[,vars[5]]==as.character(levels(factor(X.all[,vars[5]]))[p]),]
+  for (p in 1:N.eff.treatments){
+    #Calculate the number of reps over which to resample - for each 'effective' treatment:
+    curr.trts.incl.NAs <- as.character(unique(trt.names[trt.names$eff.trt.name == all.eff.treatments[p], 3:dim(trt.names)[2]]))
+    test.data <- X.all[X.all[,vars[5]] %in% curr.trts.incl.NAs[curr.trts.incl.NAs != "NA"],]
     N.reps <- length(levels(factor(test.data[,vars[4]])))
 
     #Calculate bootstrap vectors of the resampled indices by which to calculate mean WADs, mean of total 16S copies, and mass of soil across reps:
@@ -113,11 +137,11 @@ all.taxa.calcs <- function(X.all, comparisons, M.soil=NULL, vars=c("taxon", "den
       trt.indices[h,] <- sample.vec(1:N.reps, N.reps, replace=TRUE)
     }
     
-    #Name the matrix for the current treatment:
-    assign(paste("TRT_", as.character(levels(factor(X.all[,vars[5]]))[p]), sep=""), trt.indices)
-    #Write the current treatment code and the name of the treatment used in the output matrix to the 'key' dataframe:
-    TRTID$trt.mat.name[p] <- paste("TRT_", as.character(levels(factor(X.all[,vars[5]]))[p]), sep="")
-    TRTID$trt.code[p] <- as.character(levels(factor(X.all[,vars[5]]))[p])
+    #Name the matrix for the current (effective) treatment:
+    assign(paste("TRT_", as.character(all.eff.treatments[p]), sep=""), trt.indices)
+    #Write the current (effective) treatment code and the name of the (effective) treatment used in the output matrix to the 'key' dataframe:
+    TRTID$trt.mat.name[p] <- paste("TRT_", as.character(all.eff.treatments[p]), sep="")
+    TRTID$trt.code[p] <- as.character(all.eff.treatments[p])
   }
   #Convert columns in the TRTID 'key' dataframe to factor:
   TRTID$trt.mat.name <- factor(TRTID$trt.mat.name)
@@ -130,23 +154,32 @@ all.taxa.calcs <- function(X.all, comparisons, M.soil=NULL, vars=c("taxon", "den
 
     if (is.na(iso.compare)){}
     else{
+      #Get a vector of codes for treatment 1 that are to be used as unlabeled 'light' treatments (without heavy isotopes) in the current comparison:
+      raw.trt.1 <- comparisons$trt.code.1[c]
+      m <- gregexpr(pattern, raw.trt.1, perl=TRUE)
+      trt.1 <- sort(unlist(regmatches(raw.trt.1, m, invert=TRUE)))
+
+      #Get a vector of codes for treatment 2 that are to be used as labeled 'heavy' treatments in the current comparison:
+      raw.trt.2 <- comparisons$trt.code.2[c]
+      m <- gregexpr(pattern, raw.trt.2, perl=TRUE)
+      trt.2 <- sort(unlist(regmatches(raw.trt.2, m, invert=TRUE)))
+
       #Get a vector of codes for the treatments that are to be used as 'reference' treatments (without heavy isotopes) in the current comparison:
       raw.trt.refs <- comparisons$trt.refs[c]
-      pattern <- "([[:space:]]*(,|;)[[:space:]]*)|([[:space:]]+)"
       m <- gregexpr(pattern, raw.trt.refs, perl=TRUE)
-      trt.refs <- unlist(regmatches(raw.trt.refs, m, invert=TRUE))
+      trt.refs <- sort(unlist(regmatches(raw.trt.refs, m, invert=TRUE)))
 
       #Get the duration of the incubation period for the current comparison:
       days <- comparisons$days[c]
 
       #Get the names of the matrices of resampled indices for the 'light' and 'heavy' treatments:
-      mat.name.light <- as.character(TRTID$trt.mat.name[TRTID$trt.code == as.character(comparisons$trt.code.1[c])])
-      mat.name.heavy <- as.character(TRTID$trt.mat.name[TRTID$trt.code == as.character(comparisons$trt.code.2[c])])
+      mat.name.light <- as.character(TRTID$trt.mat.name[TRTID$trt.code == as.character(trt.names.1$eff.trt.name[c])])
+      mat.name.heavy <- as.character(TRTID$trt.mat.name[TRTID$trt.code == as.character(trt.names.2$eff.trt.name[c])])
 
       for (i in 1:N.taxa){  #for each taxon...
         #Subset the data by taxon and comparison and calculate the necessary values from the 'reference' treatments:
-        X.light <- X.all[X.all[,vars[1]]==levels(X.all[,vars[1]])[i] & X.all[,vars[5]]==as.character(comparisons$trt.code.1[c]),]
-        X.heavy <- X.all[X.all[,vars[1]]==levels(X.all[,vars[1]])[i] & X.all[,vars[5]]==as.character(comparisons$trt.code.2[c]),]
+        X.light <- X.all[X.all[,vars[1]]==levels(X.all[,vars[1]])[i] & X.all[,vars[5]] %in% trt.1,]
+        X.heavy <- X.all[X.all[,vars[1]]==levels(X.all[,vars[1]])[i] & X.all[,vars[5]] %in% trt.2,]
         X.reference <- X.all[X.all[,vars[1]]==levels(X.all[,vars[1]])[i] & X.all[,vars[5]] %in% trt.refs,]
         MW.out <- MW.calc(X=X.reference, vars=vars[2:4])
 
@@ -208,8 +241,8 @@ all.taxa.calcs <- function(X.all, comparisons, M.soil=NULL, vars=c("taxon", "den
                               boot.wads.CI=quantile(boot.wads, probs=c((1-CI)/2, 1-((1-CI)/2)), na.rm=T)
           )
 
-        #Calculate the appropriate output values:
-        diff.wad.out <- diff.wad.calc(X1=X.light, X2=X.heavy, boot.out1=boot.out.light, boot.out2=boot.out.heavy, var=vars[5], CI=CI, draws=draws, tailed.test=tailed.test)
+        #Calculate the appropriate output values (suppress warnings in diff.wad.calc; these warn about multiple treatment levels in 'X.light' and 'X.heavy' which may be commonly (and correctly) specified in the 'comparisons' dataframe):
+        diff.wad.out <- suppressWarnings(diff.wad.calc(X1=X.light, X2=X.heavy, boot.out1=boot.out.light, boot.out2=boot.out.heavy, var=vars[5], CI=CI, draws=draws, tailed.test=tailed.test))
         ape.out <- ape.calc(X.light=X.light, X.heavy=X.heavy, boot.out.light=boot.out.light, boot.out.heavy=boot.out.heavy, MW.out=MW.out, iso.compare=iso.compare, var=vars[5], CI=CI)
         r.out <- r.calc(X.light=X.light, X.heavy=X.heavy, boot.out.light=boot.out.light, boot.out.heavy=boot.out.heavy, MW.out=MW.out, iso.compare=iso.compare, days=days, var=vars[5], growth.model=growth.model, prop.O.from.water=prop.O.from.water, CI=CI)
         f.out <- f.calc(X.light=X.light, X.heavy=X.heavy, boot.out.light=boot.out.light, boot.out.heavy=boot.out.heavy, MW.out=MW.out, iso.compare=iso.compare, days=days, var=vars[5], growth.model=growth.model, prop.O.from.water=prop.O.from.water, copies.cell=copies.cell, pgC.cell=pgC.cell, CI=CI)
@@ -218,8 +251,8 @@ all.taxa.calcs <- function(X.all, comparisons, M.soil=NULL, vars=c("taxon", "den
         f.to.add <- r.to.add <- ape.to.add <- wad.diff.to.add <- wad2.to.add <- wad1.to.add <- data.frame(matrix(nrow=1, ncol=draws+4))
         f.to.add[1] <- r.to.add[1] <- ape.to.add[1] <- wad.diff.to.add[1] <- wad2.to.add[1] <- wad1.to.add[1] <- levels(X.all[,vars[1]])[i]
         f.to.add[2] <- r.to.add[2] <- ape.to.add[2] <- wad.diff.to.add[2] <- wad2.to.add[2] <- wad1.to.add[2] <- as.character(comparisons$comparisonID[c])
-        f.to.add[3] <- r.to.add[3] <- ape.to.add[3] <- wad.diff.to.add[3] <- wad2.to.add[3] <- wad1.to.add[3] <- as.character(comparisons$trt.code.1[c])
-        f.to.add[4] <- r.to.add[4] <- ape.to.add[4] <- wad.diff.to.add[4] <- wad2.to.add[4] <- wad1.to.add[4] <- as.character(comparisons$trt.code.2[c])
+        f.to.add[3] <- r.to.add[3] <- ape.to.add[3] <- wad.diff.to.add[3] <- wad2.to.add[3] <- wad1.to.add[3] <- as.character(diff.wad.out$obs.wads.by.group$group[1])
+        f.to.add[4] <- r.to.add[4] <- ape.to.add[4] <- wad.diff.to.add[4] <- wad2.to.add[4] <- wad1.to.add[4] <- as.character(diff.wad.out$obs.wads.by.group$group[2])
         wad1.to.add[5:dim(wad1.to.add)[2]] <- diff.wad.out$boot.wads1
         wad2.to.add[5:dim(wad2.to.add)[2]] <- diff.wad.out$boot.wads2
         wad.diff.to.add[5:dim(wad.diff.to.add)[2]] <- diff.wad.out$boot.diffs
@@ -244,8 +277,8 @@ all.taxa.calcs <- function(X.all, comparisons, M.soil=NULL, vars=c("taxon", "den
         info.to.add <- data.frame(
                           taxonID=levels(X.all[,vars[1]])[i],
                           comparisonID=as.character(comparisons$comparisonID[c]),
-                          trt.code.1=as.character(comparisons$trt.code.1[c]),
-                          trt.code.2=as.character(comparisons$trt.code.2[c]),
+                          trt.code.1=as.character(diff.wad.out$obs.wads.by.group$group[1]),
+                          trt.code.2=as.character(diff.wad.out$obs.wads.by.group$group[2]),
 
                           wad1.obs.mean=diff.wad.out$obs.wads.by.group$obs.wad.mean[1],
                           wad2.obs.mean=diff.wad.out$obs.wads.by.group$obs.wad.mean[2],
