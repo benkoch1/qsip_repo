@@ -2247,12 +2247,50 @@
       names(r.boots)
       dim(r.boots)
       Tcompare
+
+      #Read in the bootstrapped aef's from the all.taxa.calcs output:
+      ape.boots <- read.table("qSIP_output/BH_bootstrapped_ape.txt", header=TRUE, sep="")
+      names(ape.boots)
+      dim(ape.boots)
+      Tcompare
       
       #These are the comparisonID's to do for Week 1 & Week 6:
       #  2 - 3 - 1   #Week 1
       #  6 - 7 - 5   #Week 6
       
-      #First calculate the desired quantity for r (growth rate):
+      #First calculate the desired quantity for ape (atom excess fraction):
+        #Get indices for these comparisons
+        inds1 <- ape.boots$comparisonID == 1            #growth in control treatment (week 1)
+        inds2 <- ape.boots$comparisonID == 2            #growth with priming (week 1)
+        inds3 <- ape.boots$comparisonID == 3            #growth on glucose with priming (week 1)
+        inds5 <- ape.boots$comparisonID == 5            #growth in control treatment (week 6)
+        inds6 <- ape.boots$comparisonID == 6            #growth with priming (week 6)
+        inds7 <- ape.boots$comparisonID == 7            #growth on glucose with priming (week 6)
+
+        #Create data frames to store results:
+        SOM.growth.incr.wk1 <- data.frame(taxonID=factor(r.boots$taxonID[inds2]), ape.boot.median=numeric(length(r.boots$taxonID[inds2])), ape.boot.CI.L=numeric(length(r.boots$taxonID[inds2])), ape.boot.CI.U=numeric(length(r.boots$taxonID[inds2])), r.boot.median=numeric(length(r.boots$taxonID[inds2])), r.boot.CI.L=numeric(length(r.boots$taxonID[inds2])), r.boot.CI.U=numeric(length(r.boots$taxonID[inds2])), f.boot.median=numeric(length(r.boots$taxonID[inds2])), f.boot.CI.L=numeric(length(r.boots$taxonID[inds2])), f.boot.CI.U=numeric(length(r.boots$taxonID[inds2])))
+        SOM.growth.incr.wk6 <- data.frame(taxonID=factor(r.boots$taxonID[inds6]), ape.boot.median=numeric(length(r.boots$taxonID[inds6])), ape.boot.CI.L=numeric(length(r.boots$taxonID[inds6])), ape.boot.CI.U=numeric(length(r.boots$taxonID[inds6])), r.boot.median=numeric(length(r.boots$taxonID[inds6])), r.boot.CI.L=numeric(length(r.boots$taxonID[inds6])), r.boot.CI.U=numeric(length(r.boots$taxonID[inds6])), f.boot.median=numeric(length(r.boots$taxonID[inds6])), f.boot.CI.L=numeric(length(r.boots$taxonID[inds6])), f.boot.CI.U=numeric(length(r.boots$taxonID[inds6])))
+
+        #Ensure that taxa are in the same order for the three comparison IDs:
+        sum(ape.boots$taxonID[inds2] != ape.boots$taxonID[inds3])
+        sum(ape.boots$taxonID[inds3] != ape.boots$taxonID[inds1])
+        sum(ape.boots$taxonID[inds6] != ape.boots$taxonID[inds7])
+        sum(ape.boots$taxonID[inds7] != ape.boots$taxonID[inds5])
+
+        #Week 1 (increment in growth rate on soil organic matter nover baseline growth):
+        SOM.growth.incr.ape.wk1.boots <- ape.boots[inds2, 5:dim(ape.boots)[2]] - ape.boots[inds3, 5:dim(ape.boots)[2]] - ape.boots[inds1, 5:dim(ape.boots)[2]]
+        SOM.growth.incr.wk1$ape.boot.median <- as.numeric(apply(SOM.growth.incr.ape.wk1.boots, 1, median, na.rm=TRUE))
+        SOM.growth.incr.wk1$ape.boot.CI.L <- as.numeric(apply(SOM.growth.incr.ape.wk1.boots, 1, quantile, probs=0.05, na.rm=TRUE))
+        SOM.growth.incr.wk1$ape.boot.CI.U <- as.numeric(apply(SOM.growth.incr.ape.wk1.boots, 1, quantile, probs=0.95, na.rm=TRUE))
+
+        #Week 6 (increment in growth rate on soil organic matter nover baseline growth):
+        SOM.growth.incr.ape.wk6.boots <- ape.boots[inds6, 5:dim(ape.boots)[2]] - ape.boots[inds7, 5:dim(ape.boots)[2]] - ape.boots[inds5, 5:dim(ape.boots)[2]]
+        SOM.growth.incr.wk6$ape.boot.median <- as.numeric(apply(SOM.growth.incr.ape.wk6.boots, 1, median, na.rm=TRUE))
+        SOM.growth.incr.wk6$ape.boot.CI.L <- as.numeric(apply(SOM.growth.incr.ape.wk6.boots, 1, quantile, probs=0.05, na.rm=TRUE))
+        SOM.growth.incr.wk6$ape.boot.CI.U <- as.numeric(apply(SOM.growth.incr.ape.wk6.boots, 1, quantile, probs=0.95, na.rm=TRUE))
+
+
+      #Next calculate the desired quantity for r (growth rate):
         #Get indices for these comparisons
         inds1 <- r.boots$comparisonID == 1            #growth in control treatment (week 1)
         inds2 <- r.boots$comparisonID == 2            #growth with priming (week 1)
@@ -2260,10 +2298,6 @@
         inds5 <- r.boots$comparisonID == 5            #growth in control treatment (week 6)
         inds6 <- r.boots$comparisonID == 6            #growth with priming (week 6)
         inds7 <- r.boots$comparisonID == 7            #growth on glucose with priming (week 6)
-
-        #Create data frames to store results:
-        SOM.growth.incr.wk1 <- data.frame(taxonID=factor(r.boots$taxonID[inds2]), r.boot.median=numeric(length(r.boots$taxonID[inds2])), r.boot.CI.L=numeric(length(r.boots$taxonID[inds2])), r.boot.CI.U=numeric(length(r.boots$taxonID[inds2])), f.boot.median=numeric(length(r.boots$taxonID[inds2])), f.boot.CI.L=numeric(length(r.boots$taxonID[inds2])), f.boot.CI.U=numeric(length(r.boots$taxonID[inds2])))
-        SOM.growth.incr.wk6 <- data.frame(taxonID=factor(r.boots$taxonID[inds6]), r.boot.median=numeric(length(r.boots$taxonID[inds2])), r.boot.CI.L=numeric(length(r.boots$taxonID[inds2])), r.boot.CI.U=numeric(length(r.boots$taxonID[inds2])), f.boot.median=numeric(length(r.boots$taxonID[inds2])), f.boot.CI.L=numeric(length(r.boots$taxonID[inds2])), f.boot.CI.U=numeric(length(r.boots$taxonID[inds2])))
 
         #Ensure that taxa are in the same order for the three comparison IDs:
         sum(r.boots$taxonID[inds2] != r.boots$taxonID[inds3])
@@ -2402,8 +2436,7 @@
 #_6a_Calculate increase in excess atom fraction 18O caused by glucose addition:
   #{
     #This quantity is calculated as: (18O12C vs 16O12C) - (18O vs 16O)
-      #Read in the bootstrapped aef's from the all.taxa.calcs output:
-      ape.boots <- read.table("qSIP_output/BH_bootstrapped_ape.txt", header=TRUE, sep="")
+      #Bootstrapped aef's from the all.taxa.calcs output were already read in above (in step 5a):
       names(ape.boots)
       dim(ape.boots)
       Tcompare
