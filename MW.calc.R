@@ -11,10 +11,11 @@
 #                     MW: molecular weight (g/mol) of the taxon's DNA
 #                     Catoms: mean number of carbon atoms per nucleotide for the taxon
 #                     Oatoms: mean number of carbon atoms per nucleotide for the taxon
+#                     Natoms: mean number of nitrogen atoms per nucleotide for the taxon
 #                     message: warning message listing replicates that had no occurrences (i.e., all y values for a rep are 0); value for message is "none" when all replicates are present
 #
 #     notes:          requires the function 'WAD.func'
-#     assumptions:    assumes a fixed GC content, molecular weight, and carbon content for each taxon based on the mean observed WAD
+#     assumptions:    assumes a fixed GC content, molecular weight, carbon, and nitrogen content for each taxon based on the mean observed WAD
 #                     oxygen content is fixed for DNA regardless of GC content
 #                     the weighted average density of unlabeled DNA is a good proxy for GC content of the taxon, according to the well-known relationship between GC content and the density of DNA (uses equation from McHugh & Morrissey unpublished data)
 #                       (NOTE: This is not caused by the effect of GC content on molecular weight, which is negligible. It is caused by differences in the relationship between base composition and binding with water that occurs in CsCl.)
@@ -51,5 +52,6 @@ MW.calc <- function(X, vars=c("density.g.ml", "copies", "tube")){
    MW <- (GC*0.496) + 307.691      #Molecular weight (g/mol) varies with GC content
    Catoms <- (-0.5*GC) + 10        #Carbon content varies with GC content
    Oatoms <- 6                     #Oxygen content is constant for DNA regardless of GC content
-   data.frame(WAD=density, GC=GC, MW=MW, Catoms=Catoms, Oatoms=Oatoms, message=message)
+   Natoms <- (0.5*GC) + 3.5        #Nitrogen content varies with GC content
+   data.frame(WAD=density, GC=GC, MW=MW, Catoms=Catoms, Oatoms=Oatoms, Natoms=Natoms, message=message)
 }
