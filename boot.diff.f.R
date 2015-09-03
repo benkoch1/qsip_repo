@@ -6,7 +6,7 @@
 #     X.heavy: data frame with data for treatment 2, the labeled, or 'heavy', treatment
 #     X.reference: data frame with data for the taxon from all treatments without heavy isotopes
 #     M.soil: data frame with mass of soil for each replicate; must contain two columns, one for replicate ID and one for mass of soil
-#     iso.compare: code specifying which isotopes are being compared; "13C" specifies the comparison between 13C (heavy) vs 12C (light) treatments; "18O" specifies the comparison between 18O (heavy) vs 16O (light) treatments; any other value returns an error
+#     iso.compare: code specifying which isotopes are being compared; "13C" specifies the comparison between 13C (heavy) vs 12C (light) treatments; "18O" specifies the comparison between 18O (heavy) vs 16O (light) treatments; "15N" specifies the comparison between 15N (heavy) vs 14N (light) treatments; any other value returns an error
 #     days: duration of the incubation period in days
 #     vars: vector of variable names for the x, y, replicate ID, treatment ID, and soil mass columns in the data frames; default is c("density.g.ml", "copies" ,"tube", "trt.code", "g.soil")
 #     growth.model: model to use for calculating growth ("linear" or "exponential"); default is "exponential"
@@ -32,7 +32,7 @@
 #                     number of reps need not be equal between the two groups
 #     assumptions:    assumes either a linear growth model ( Nt=N0+(rt) ) or an exponential growth model ( Nt=N0*e^(rt) )
 #                     note that the units of r differ between the linear model (copies * day-1 * g soil-1) and the exponential model (1/day), but the flux calculations are adjusted according to the model specified so that the final units of carbon flux are the same (picograms of carbon per gram of soil per day)
-#                     assumes a fixed GC content, molecular weight, and carbon content for each taxon based on the mean observed WAD
+#                     assumes a fixed GC content, molecular weight, carbon, and nitrogen content for each taxon based on the mean observed WAD
 #                     oxygen content is fixed for DNA regardless of GC content
 #                     the weighted average density of unlabeled DNA is a good proxy for GC content of the taxon, according to the well-known relationship between GC content and the density of DNA (Schildkraut et al. 1962)
 #                       (NOTE: This is not caused by the effect of GC content on molecular weight, which is negligible. It is caused by differences in the relationship between base composition and binding with water that occurs in CsCl.)
