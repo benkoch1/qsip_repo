@@ -5,7 +5,7 @@
 #     X.light: data frame with data for treatment 1, the unlabeled, or 'light', treatment
 #     X.heavy: data frame with data for treatment 2, the labeled, or 'heavy', treatment
 #     X.reference: data frame with data for the taxon from all treatments without heavy isotopes
-#     iso.compare: code specifying which isotopes are being compared; "13C" specifies the comparison between 13C (heavy) vs 12C (light) treatments; "18O" specifies the comparison between 18O (heavy) vs 16O (light) treatments; any other value returns an error
+#     iso.compare: code specifying which isotopes are being compared; "13C" specifies the comparison between 13C (heavy) vs 12C (light) treatments; "18O" specifies the comparison between 18O (heavy) vs 16O (light) treatments; "15N" specifies the comparison between 15N (heavy) vs 14N (light) treatments; any other value returns an error
 #     vars: vector of variable names for the x, y, replicate ID, and treatment ID columns in the data frames; default is c("density.g.ml", "copies" ,"tube", "trt.code")
 #     CI: confidence interval (0-1); default is 0.90
 #     draws: number of bootstrap iterations; default is 1000
@@ -21,7 +21,7 @@
 #     notes:          requires the functions 'WAD.func', 'boot.WAD.func', 'MW.calc', 'ape.calc', & 'comparison.message'
 #                     names of the x, y, replicate ID, and treatment ID columns in the three data frames (two treatments plus reference) must match exactly
 #                     number of reps need not be equal between the two groups
-#     assumptions:    assumes a fixed GC content, molecular weight, and carbon content for each taxon based on the mean observed WAD
+#     assumptions:    assumes a fixed GC content, molecular weight, carbon, and nitrogen content for each taxon based on the mean observed WAD
 #                     oxygen content is fixed for DNA regardless of GC content
 #                     the weighted average density of unlabeled DNA is a good proxy for GC content of the taxon, according to the well-known relationship between GC content and the density of DNA (Schildkraut et al. 1962)
 #                       (NOTE: This is not caused by the effect of GC content on molecular weight, which is negligible. It is caused by differences in the relationship between base composition and binding with water that occurs in CsCl.)
