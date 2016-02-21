@@ -166,8 +166,8 @@
     #remember, there is no taxon-level variation (because DNA is quantified in bulk); therefore look at the values per tube across all taxa:
     apply(prop.DNA.missing, 1, max)
     #For all tubes except 9 & 15 (18O-rep3 & 18O-rep5), there is less than 3% of total DNA in fractions that lack 16S data, indicating that for these tubes, the sum of 16S copies across all fractions should adequately represent tube-level 16S abundances
-    #Tube 9 (18O-rep3) has 10% of total DNA in missing 16D fractions
-    #Tube 15 (18O-rep5) has 24% of total DNA in missing 16D fractions
+    #Tube 9 (18O-rep3) has 10% of total DNA in missing 16S fractions
+    #Tube 15 (18O-rep5) has 24% of total DNA in missing 16S fractions
     #(Note that tubes 1,4,7,10,13 are the Time0 treatments and lack 16S copy data only because individual fractions were not sequenced)
 
 
@@ -180,7 +180,7 @@
 
 
 
-#Isolate soil extraction data & calculate mass of soil represented by the DNA in each tube:
+#Import soil extraction data & calculate mass of soil represented by the DNA in each tube:
   Sdat <- read.table("qSIP_data/TM_SoilExtractionData.txt", header=TRUE, sep="\t")
   #Assign tube numbers in same way as was done above for full data set:
   tube.key <- gsub(pattern="(.*)\\-(\\d+)", replacement="\\2\\.\\1", x=Sdat$sample, perl=TRUE)
@@ -275,7 +275,7 @@
 
   #Keep only those taxa that occurred in all (or nearly all) tubes of the experiment:
     #Because two tubes of the 18O treatment were already removed from analysis, do the filtering like this (2 STEPS):
-    #To reamin in the analysis, a taxon must occur in all three remaining 18O tubes.
+    #To remain in the analysis, a taxon must occur in all three remaining 18O tubes.
     #That taxon must also occur in at least 8 of the 10 remaining tubes from the 16O and Time zero treatment.
   
     #First, we'll determine which taxa meet those criteria, using the 'ncopies.tube.melted' data frame, 
