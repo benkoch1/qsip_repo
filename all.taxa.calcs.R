@@ -106,11 +106,11 @@ all.taxa.calcs <- function(X.all, comparisons, M.soil=NULL, vars=c("taxon", "den
   for (j in 1:dim(comparisons)[1]){
     trt.names.1$trt[j] <- 1
     trt.names.1$eff.trt.name[j] <- paste(sort(unlist(regmatches(comparisons$trt.code.1, m1, invert=TRUE)[[j]])), collapse="_")
-    curr.treatments.1 <- sort(unlist(regmatches(comparisons$trt.code.1, m1, invert=TRUE)[[j]]))
+    curr.treatments.1 <- as.character(sort(unlist(regmatches(comparisons$trt.code.1, m1, invert=TRUE)[[j]])))
     trt.names.1[j,3:(2+length(curr.treatments.1))] <- curr.treatments.1
     trt.names.2$trt[j] <- 2
     trt.names.2$eff.trt.name[j] <- paste(sort(unlist(regmatches(comparisons$trt.code.2, m2, invert=TRUE)[[j]])), collapse="_")
-    curr.treatments.2 <- sort(unlist(regmatches(comparisons$trt.code.2, m2, invert=TRUE)[[j]]))
+    curr.treatments.2 <- as.character(sort(unlist(regmatches(comparisons$trt.code.2, m2, invert=TRUE)[[j]])))
     trt.names.2[j,3:(2+length(curr.treatments.2))] <- curr.treatments.2
   }
   trt.names <- unique(rbind(trt.names.1, trt.names.2))
