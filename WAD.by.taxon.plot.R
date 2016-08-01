@@ -19,11 +19,6 @@
     obs.wads.by.taxon <- LIST[[1]]
     reps.by.trt <- LIST[[2]]
     
-    #Establish y-axis tick-mark locations:
-    AT.y <- seq(0, max(as.numeric(as.character(curr.data$taxon))), 50)
-    AT.y.minor <- seq(0, max(as.numeric(as.character(curr.data$taxon))), 10)
-    AT.y.minor2 <- seq(0, max(as.numeric(as.character(curr.data$taxon))), 5)
-  
     #Colors for different levels of replication:
     ink <- c("grey80", rainbow(n=12)[c(3,1,5,7,9,11)])
     ink[4] <-"#24B300FF"
@@ -42,6 +37,11 @@
     all.se <- all.se[order(as.numeric(as.character(all.se[,1]))),]
     row.names(all.se) <- 1:dim(all.se)[1]
     
+    #Establish y-axis tick-mark locations:
+    AT.y <- seq(0, max(as.numeric(as.character(curr.data$taxon))), 50)
+    AT.y.minor <- seq(0, max(as.numeric(as.character(curr.data$taxon))), 10)
+    AT.y.minor2 <- seq(0, max(as.numeric(as.character(curr.data$taxon))), 5)
+  
     #Plot of SE of abserved WADS for all taxa by treatment:
     for (m in 1:dim(reps.by.trt)[1]){
       curr.reps <- as.character(unlist(reps.by.trt[m,2:dim(reps.by.trt)[2]]))
