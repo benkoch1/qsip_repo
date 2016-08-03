@@ -40,6 +40,9 @@
   #Rename taxa columns; columns 12 and up are given a unique identifier code for taxon to match that in the to-be-created "taxa.id" data frame
     names(data)[12:ncol(data)] <- seq(1,ncol(data)-11)
 
+
+##########{___________Quality screening of the data: identify & exclude density outliers_____________________________
+  
   #Identify & exclude outlier density fractions that should be excluded because water mixed in with the CsCl at the light (top) end:
     par(mfrow=c(3,2))
     for (i in 1:length(levels(factor(as.character(data$rep))))){
@@ -70,6 +73,11 @@
     #Exclude fractions that are less than 1.65 g/ml:
       data <- data[data$density.g.ml >= 1.65,]
 
+##########}__________________________________________________________________________________________________________
+
+
+##########{___________Format data and create a dataframe containing taxonomic information____________________________
+  
   #Add a column for the sum of proportional abundance of all taxa by fraction
     data$sum.abundance <- rowSums(data[,12:ncol(data)])
 
@@ -152,7 +160,12 @@
     data.melted <- merge(data.melted, taxa.id)
     data.melted <- data.melted[order(data.melted$taxon, data.melted$tube, data.melted$fraction),]
     rownames(data.melted) <- 1:dim(data.melted)[1]
-    
+
+##########}__________________________________________________________________________________________________________
+
+
+##########{___________Quality screening of the data: exclude replicates likely to have inadequate 16S data___________
+      
   #Remove observations (fractions) where 16S copies were not measured:
     #First collect those fractions where 16S copies were not measured to assess the proportion of total DNA represented in those fractions
     data.melted.no.16S <- data.melted[is.na(data.melted$copies),]
@@ -170,6 +183,7 @@
     #Tube 15 (18O-rep5) has 24% of total DNA in missing 16S fractions
     #(Note that tubes 1,4,7,10,13 are the Time0 treatments and lack 16S copy data only because individual fractions were not sequenced)
 
+##########}__________________________________________________________________________________________________________
 
 
 #BASED ON THE ABOVE ANALYSIS, DROP TUBES 9 AND 15 (18O-REP3 & 18O-REP5) FROM FURTHER ANALYSIS:
@@ -177,7 +191,6 @@
   #(reorder data frame by taxon, tube (rep & treatment), and fraction)
   data.melted <- data.melted[order(data.melted$taxon, data.melted$tube, data.melted$fraction),]
   rownames(data.melted) <- 1:dim(data.melted)[1]
-
 
 
 #Import soil extraction data & calculate mass of soil represented by the DNA in each tube:
@@ -199,6 +212,10 @@
     taxa.names.raw == taxa.names.T0
     sum(taxa.names.raw != taxa.names.T0)
   #They are the same.
+  
+  
+##########{___________Format Time0 data______________________________________________________________________________
+  
   #Rename taxa columns as was done for full dataset; columns 6 and up are given a unique identifier code for taxon to match that in the "taxa.id" data frame
     names(data.T0)[6:ncol(data.T0)] <- seq(1,ncol(data.T0)-5)
 
@@ -219,7 +236,11 @@
     }
     ncopies.T0 <- cbind(tube=tube.T0, ncopies.T0)
 
+##########}__________________________________________________________________________________________________________
 
+
+##########{___________Calculate tube-level abundance of 16S genes for all replicates_________________________________
+  
 #Create a tube-level 16S dataset by adding analagous tube-level data to Time0 data set (assume tube = sum of fractions; see the check on this assumption above):
   #Create an empty data frame:
     ncopies.tube <- data.frame(matrix(NA, nrow=length(levels(factor(ncopies$rep))) * length(levels(ncopies$tmt)), ncol=dim(ncopies.T0)[2]))
@@ -256,6 +277,7 @@
     ncopies.tube.melted <- ncopies.tube.melted[order(ncopies.tube.melted$taxon, ncopies.tube.melted$tube),]
     rownames(ncopies.tube.melted) <- 1:dim(ncopies.tube.melted)[1]
 
+##########}__________________________________________________________________________________________________________
 
 
 #BASED ON THE ABOVE ANALYSIS, DROP TUBES 9 AND 15 (18O-REP3 & 18O-REP5) FROM FURTHER POPULATION-LEVEL ANALYSIS:
@@ -265,6 +287,7 @@
   rownames(ncopies.tube.melted) <- 1:dim(ncopies.tube.melted)[1]
 
 
+##########{___________Filter out rare taxa that do not occur in a sufficient number of replicates____________________
 
 #Filter the data so that only taxa with an appropriate level of occurrence and replication among the tubes and treatments of the experiment are retained for further analysis:
   #{
@@ -472,6 +495,7 @@
         #~99% of reads are kept using this filtering approach (after any filtering that was done in qiime & after exclusion of outlier density fractions)
   #}
 
+##########}__________________________________________________________________________________________________________
 
 
 #Import data frame containing the treatment comparisons to perform:
@@ -486,7 +510,8 @@
   TcompareTime0
 
 
-#Some examples of how to use the functions:
+##########{___________Some examples of how to use the qSIP functions_________________________________________________
+
   #Create a subset of the data containing only data for taxon 104 in tube 2 of treatment '16O'
     T104T1T2 <- data.melted[data.melted$taxon==104 & data.melted$tmt=="16O" & data.melted$tube==2,]
   #Calculate the weighted average density for taxon 104 in tube 2:
@@ -529,6 +554,8 @@
     T341T1v2.out <- boot.diff.wad(T341T1, T341T2, vars=c("density.g.ml", "copies", "tube", "tmt"), CI=0.90, draws=1000, tailed.test=1)
     T341T1v2.out
 
+##########}__________________________________________________________________________________________________________
+
 
 #Run all wad.diff, ape, r, & flux calculations for all taxa and all comparisons:
   #NOTES: using set.seed ensures that subsequent function calls utilize the same random number seed, so results are replicated exactly)
@@ -556,7 +583,8 @@
 
 
 
-#Some examples of how to use the population-level functions:
+##########{___________Some examples of how to use the population-level functions_____________________________________
+
   #Create a subset of the data containing only data for taxon 74 in all tubes of treatment 'Time0'
     T74T0.tube <- ncopies.tube.melted[ncopies.tube.melted$taxon==74 & ncopies.tube.melted$tmt=="Time0",]
   #Calculate the bootstrapped (and observed) copies/uL for taxon 74 in treatment 'Time0'
@@ -609,6 +637,8 @@
     T74T0v12.f.out <- boot.f.pop(T0=T74T0.tube, Tt=rbind(T74T1.tube, T74T2.tube), M.soil=Sdat, days=10, vars=c("copies", "tube", "tmt", "g.soil"), growth.model="exponential", vol=c(100, 50), copies.cell=6, pgC.cell=0.1, CI=0.90, draws=1000)
     T74T0v12.f.out
 
+##########}__________________________________________________________________________________________________________
+
 
 #Run all population-based r & flux calculations for all taxa:
   #NOTES: the treatments for time t (day 10) abundances are both the 16O and 18O treatments ('Time0' is the only treatment used for time 0)
@@ -632,7 +662,7 @@
 
 
 
-#Calculate birth, death, and net growth and flux rates:
+#Calculate birth, death, and net growth and flux rates:________________________________________________________________________________________________________
   #{
     #Read in the bootstrapped growth and C fluxe estimates from the all.taxa.calcs & all.taxa.calcs.pop output:
       r.gross.boots <- read.table("qSIP_output/TM_bootstrapped_r.txt", header=TRUE, sep="")
@@ -842,7 +872,7 @@
   cols.for.phyla <- read.table("qSIP_data/TM_PhylaColors.txt", header=T, sep="\t", comment.char="")
 
 
-#Graph the bootstrapped birth, death, and net growth and flux rates:
+#Graph the bootstrapped birth, death, and net growth and flux rates:___________________________________________________________________________________________
   #{
     #Growth & C flux rates - in units of r and C flux:
       graphics.off()
@@ -991,7 +1021,7 @@
   #}
 
 
-#Graph the observed birth, death, and (bootstrapped) net growth and flux rates:
+#Graph the observed birth, death, and (bootstrapped) net growth and flux rates:________________________________________________________________________________
   #{
     #Growth & C flux rates - in units of r and C flux:
       graphics.off()
@@ -1122,7 +1152,7 @@
   #}
 
 
-#Graph the bootstrapped birth, death, and net growth rates (no flux panel):
+#Graph the bootstrapped birth, death, and net growth rates (no flux panel):____________________________________________________________________________________
   #{
     #Growth rates - in units of r:
       graphics.off()
@@ -1194,7 +1224,7 @@
   #}
 
 
-#Graph the observed birth, death, and (bootstrapped) net growth rates (no flux panel):
+#Graph the observed birth, death, and (bootstrapped) net growth rates (no flux panel):_________________________________________________________________________
   #{
     #Growth rates - in units of r:
       graphics.off()
@@ -1260,7 +1290,7 @@
   #}
 
 
-#Graph the bootstrapped birth, death, and net growth rates only (horizontal layout):
+#Graph the bootstrapped birth, death, and net growth rates only (horizontal layout):___________________________________________________________________________
   #{
     #Growth rates - in units of r:
       graphics.off()
@@ -1337,7 +1367,7 @@
   #}
 
 
-#Graph the bootstrapped birth, death, and net growth rates only (horizontal layout - formatted for powerpoint):
+#Graph the bootstrapped birth, death, and net growth rates only (horizontal layout - formatted for powerpoint):________________________________________________
   #{
     #Growth rates - in units of r:
       graphics.off()
@@ -1418,7 +1448,7 @@
   #}
 
 
-#Graph the bootstrapped birth, death, and net growth rates only, without phyla (horizontal layout):
+#Graph the bootstrapped birth, death, and net growth rates only, without phyla (horizontal layout):____________________________________________________________
   #{
     #Growth rates - in units of r:
       graphics.off()
@@ -1470,7 +1500,7 @@
   #}
 
 
-#Graph the bootstrapped birth, death, and net growth rates only, without phyla (horizontal layout - formatted for powerpoint):
+#Graph the bootstrapped birth, death, and net growth rates only, without phyla (horizontal layout - formatted for powerpoint):_________________________________
   #{
     #Growth rates - in units of r:
       graphics.off()
@@ -1524,7 +1554,7 @@
   #}
 
 
-#Graph the bootstrapped birth rates only, without phyla (horizontal layout - formatted for powerpoint):
+#Graph the bootstrapped birth rates only, without phyla (horizontal layout - formatted for powerpoint):________________________________________________________
   #{
     #Growth rates - in units of r:
       graphics.off()
@@ -1573,7 +1603,7 @@
   #}
 
 
-#Graph the bootstrapped death rates only, without phyla (horizontal layout - formatted for powerpoint):
+#Graph the bootstrapped death rates only, without phyla (horizontal layout - formatted for powerpoint):________________________________________________________
   #{
     #Growth rates - in units of r:
       graphics.off()
@@ -1622,7 +1652,7 @@
   #}
 
 
-#Graph the bootstrapped net growth rates only, without phyla (horizontal layout - formatted for powerpoint):
+#Graph the bootstrapped net growth rates only, without phyla (horizontal layout - formatted for powerpoint):___________________________________________________
   #{
     #Growth rates - in units of r:
       graphics.off()
@@ -1671,7 +1701,7 @@
   #}
 
 
-#Examine the distributions of birth, death, and net growth rates:
+#Examine the distributions of birth, death, and net growth rates:______________________________________________________________________________________________
   #{
     #Histograms:
       par(mfrow=c(2,2))
@@ -1696,7 +1726,7 @@
   #}
 
 
-#Quick look at the sensitivity of the results to the parameter U (taxon 190):
+#Quick look at the sensitivity of the results to the parameter U (taxon 190):__________________________________________________________________________________
   #{
     #Calculate sensitivity to U (observed):
       T190T1 <- data.melted[data.melted$taxon==190 & data.melted$tmt=="16O",]
@@ -1820,7 +1850,7 @@
   #}
   
 
-#More in-depth analysis of the sensitivity to U (all taxa):
+#More in-depth analysis of the sensitivity to U (all taxa):____________________________________________________________________________________________________
   #{
     #Create dataframes (two per taxon) of relevant variables across a range of values for U:
       #Example for taxon 190:
@@ -2065,7 +2095,7 @@
   #}
 
 
-#Get the observed total copies per gram of soil at time t for each taxon:
+#Get the observed total copies per gram of soil at time t for each taxon:______________________________________________________________________________________
   #{
     #Create a vector of the taxon-specific sensitivity file names to use in plotting:
       all.sens.files <-list.files("qSIP_output/Sensitivity")
@@ -2083,7 +2113,7 @@
   #}
 
 
-#Plot rates vs. number of copies/g.soil for all 3 rates (r.net, b, d) at both levels of abundance (T0 & Tt):
+#Plot rates vs. number of copies/g.soil for all 3 rates (r.net, b, d) at both levels of abundance (T0 & Tt):___________________________________________________
   #{
     #Verify that taxa are in same order in each data.frame:
       summary(U.sens.all.taxa)
@@ -2176,7 +2206,7 @@
   #}
 
 
-#Estimate assemblage-level turnover rates and compare to literature values using radiolabeled nucleotides/amino acids:
+#Estimate assemblage-level turnover rates and compare to literature values using radiolabeled nucleotides/amino acids:_________________________________________
   #{
     #Calculate assemblage-level turnover using death rates (convert death rates to positive values) and initial abundances:
       graphics.off()
@@ -2197,7 +2227,7 @@
   #}
 
 
-#Graph the literature bacterial assemblage turnover rates in comparison to those estimated here - formatted for powerpoint):
+#Graph the literature bacterial assemblage turnover rates in comparison to those estimated here - formatted for powerpoint):___________________________________
   #{
     #Turnover rates - in units of day-1:
       graphics.off()
@@ -2227,7 +2257,7 @@
   #}
 
 
-#Graph the literature bacterial assemblage turnover rates only - formatted for powerpoint):
+#Graph the literature bacterial assemblage turnover rates only - formatted for powerpoint):____________________________________________________________________
   #{
     #Turnover rates - in units of day-1:
       graphics.off()
