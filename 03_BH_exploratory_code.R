@@ -121,13 +121,21 @@
     data.18O <- read.table("qSIP_data/BH_18O_alltaxa.txt", header=T, sep="\t", stringsAsFactors=T)
     data.18O
 
-    #Remove the outlier for proportion of oxygen from water for one of the unlabeled replicates:
-    data.18O$prop.O.from.water[data.18O$prop.O.from.water < 0] <- NA
+    #Natural abundance 18O EAF of water:
+    min(data.18O$eaf.18O.H2O)
+      #same as: 
+      (2005.20/(1000000+379.9+2005.20))
+
+    #Two ways to calculate the mean proportion of oxygen in DNA from environmental water using the labeling data (E. coli only); both yield nearly identical answers:
+    mean(data.18O$prop.O.from.water, na.rm=TRUE)     #average of values already computed previously using the mixing model
+    eaf.18O.H2O <- (data.18O$eaf.18O.DNA - min(data.18O$eaf.18O.H2O))/(data.18O$eaf.18O.H2O - min(data.18O$eaf.18O.H2O))     #independent verification of mixing model method
+    mean(eaf.18O.H2O[is.finite(eaf.18O.H2O)])
+    lm(data.18O$eaf.18O.DNA~data.18O$eaf.18O.H2O)$coef[2]     #as the slope of the regression line of measured EAF 18O of DNA vs. EAF 18O of H2O in the incubation
 
     #Create a data frame listing the mean weighted-average densities, GC content, MW, & C content for the reference treatments for each taxon:
     wad.ref.18O <- data.frame(taxon=levels(data.18O$taxon), wad=NA, GC=NA, GC.calc=NA, MW=NA, Catoms=NA, Oatoms=NA)
     for (k in 1:dim(wad.ref.18O)[1]){
-      wad.ref.18O$wad[k] <- mean(data.18O$wad.g.ml[data.18O$taxon == wad.ref.18O$taxon[k] & data.18O$eaf.18O.H2O <= 0.002])
+      wad.ref.18O$wad[k] <- mean(data.18O$wad.g.ml[data.18O$taxon == wad.ref.18O$taxon[k] & data.18O$eaf.18O.H2O <= min(data.18O$eaf.18O.H2O)])
       wad.ref.18O$GC[k] <- unique(data.18O$GC[data.18O$taxon == wad.ref.18O$taxon[k]])
     }
       # Calculate GC content, molecular weight, and C content:
