@@ -316,7 +316,7 @@ graphics.off()	#close all graphics windows
     #because it contains tube-level taxon abundances across all treatments (Time 0 included)
     #then, we'll also keep only those same taxa in the 'data.melted' data frame, which only has data for the two isotope treatments (16O and 18O)
 
-    #EXPLORATORY:
+    #EXPLORATORY (This would be a simplified filtering strategy that does not adequately account for the need to maintain sufficeint replication across all treatments):
       #Subset the melted tube-level abundance data into only those taxon-tubes with copies present:
       ncopies.tube.melted.occurrences <- ncopies.tube.melted[ncopies.tube.melted$copies > 0,]
           #Convert the factor columns to factor:
