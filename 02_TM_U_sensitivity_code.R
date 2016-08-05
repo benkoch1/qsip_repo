@@ -158,7 +158,7 @@ graphics.off()	#close all graphics windows
       graphics.off()    
       # dev.new(width=8.5, height=11)
       pdf(file="qSIP_output/Figures/TM_U_sensitivity_taxon190.pdf", width=8.5, height=11)
-      U.sens.plot.func(LIST=U.sens.T190, U=0.327, taxonID=190, selected.Us=seq(0.1,1,length.out=10))
+      U.sens.plot.func(LIST=U.sens.T190, U=0.33, taxonID=190, selected.Us=seq(0.1,1,length.out=10))
 
       dev.off()
 
@@ -166,7 +166,7 @@ graphics.off()	#close all graphics windows
       #Create a directory (if it doesn't exist already) for writing the taxon-specific data frames with sensitivity results:
         dir.create(path=paste(getwd(), "/qSIP_output/Sensitivity", sep=""), showWarnings=FALSE)
       #Set desired target U for analysis:
-        U.target <- 0.327
+        U.target <- 0.33
       #Create a dataframe containing summary info from sensitivity analysis for all taxa:
         U.sens.all.taxa <- data.frame(taxon=levels(data.melted$taxon))
         U.sens.all.taxa$tot.copies.g.soil.t0.boot.CI.U <- U.sens.all.taxa$tot.copies.g.soil.t0.boot.CI.L <- U.sens.all.taxa$tot.copies.g.soil.t0.boot.median <- U.sens.all.taxa$tot.copies.g.soil.t0.obs <- rep(NA, length(U.sens.all.taxa$taxon))
@@ -234,11 +234,11 @@ graphics.off()	#close all graphics windows
         curr.U.sens.MW <- read.table(paste("qSIP_output/Sensitivity/", MW.sens.files[i], sep=""), header=TRUE, sep="\t", colClasses="numeric")
         curr.taxon <- gsub(pattern=".+\\_(\\d+)\\.txt", replacement="\\1", x=sens.files[i], perl=TRUE)   #get the ID (name) of the current taxon
         curr.U.sens.list <- list(U.sens=curr.U.sens, U.sens.MW=curr.U.sens.MW)
-        U.sens.plot.func(LIST=curr.U.sens.list, U=0.327, taxonID=as.numeric(curr.taxon), selected.Us=seq(0.1,1,length.out=10))
+        U.sens.plot.func(LIST=curr.U.sens.list, U=0.33, taxonID=as.numeric(curr.taxon), selected.Us=seq(0.1,1,length.out=10))
       }
       dev.off()
 
-    #Create a summary graph of the abundance of unlabeled 'light' copies (t=0, t=10) at U=0.327 (all taxa):
+    #Create a summary graph of the abundance of unlabeled 'light' copies (t=0, t=10) at U=0.33 (all taxa):
       graphics.off()
       # dev.new(width=9.7, height=7.5)
       pdf(file="qSIP_output/Figures/TM_Taxa_same_order_PhylumGroups_unlabeled_abundance.pdf", width=9.7, height=7.5)
@@ -338,7 +338,7 @@ graphics.off()	#close all graphics windows
 
       U.add.panel <- function(DATA){
         plot(y=1:dim(DATA)[1], x=DATA$U.max.Tabun.less.equal.0abun.at.U.target.obs[tax.order$ranks], type="n", bty="l", xlab="", ylab="", xaxt="n", yaxt="n", xlim=c(x.min.U, x.max.U), main="")
-        abline(v=0.327, col="black", lwd=0.5)
+        abline(v=0.33, col="black", lwd=0.5)
         counter <- 1
         for (p in 1:length(phyla)){
           curr.comp.ranked <- DATA[tax.order$ranks,]
@@ -623,7 +623,7 @@ graphics.off()	#close all graphics windows
     T190ref.MW.out
 
   #Calculate the intrinsic rate of increase (r, with bootstrapped estimates of uncertainty) for taxon 190 as determined by 18O incorporation
-    T190T1v2.r.out <- boot.diff.r(X.light=T190T1, X.heavy=T190T2, X.reference=T190ref, M.soil=Sdat, iso.compare="18O", days=10, vars=c("density.g.ml", "copies", "tube", "tmt", "g.soil"), growth.model="exponential", prop.O.from.water=0.327, v.frac=50, CI=0.90, draws=1000)
+    T190T1v2.r.out <- boot.diff.r(X.light=T190T1, X.heavy=T190T2, X.reference=T190ref, M.soil=Sdat, iso.compare="18O", days=10, vars=c("density.g.ml", "copies", "tube", "tmt", "g.soil"), growth.model="exponential", prop.O.from.water=0.33, v.frac=50, CI=0.90, draws=1000)
     T190T1v2.r.out[2:6]
 
   #Create a subset of the data containing only data for taxon 190:
