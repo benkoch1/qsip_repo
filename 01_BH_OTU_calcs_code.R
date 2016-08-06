@@ -302,7 +302,6 @@
   #       the reference treatments for the comparisons are restricted to those in the same week of the experiment
   #       using set.seed ensures that subsequent function calls utilize the same random number seed, so results are replicated exactly)
   #       using system.time calculates how long it took the function to run
-  #       set prop.O.from.water=0.327 according to McHugh et al. unpublished data from E. coli pure cultures incubated with 18O-H2O
   #       rename the bootstrapped output files so that they are not overwritten if 'all.taxa.calcs' is re-run
   set.seed(100)
   system.time(all.comparisons <- all.taxa.calcs(X.all=data.melted, comparisons=Tcompare, vars=c("taxon", "density.g.ml", "copies", "tube", "trt.code", "g.soil"), growth.model="exponential", v.frac=50, CI=0.90, draws=1000, tailed.test=1))
