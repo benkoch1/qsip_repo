@@ -318,7 +318,6 @@
   #       the reference treatments for the comparisons are restricted to those in the same week of the experiment
   #       using set.seed ensures that subsequent function calls utilize the same random number seed, so results are replicated exactly)
   #       using system.time calculates how long it took the function to run
-  #       set prop.O.from.water=0.327 according to McHugh et al. unpublished data from E. coli pure cultures incubated with 18O-H2O
   #       rename the bootstrapped output files so that they are not overwritten if 'all.taxa.calcs' is re-run
 
   #Run the analyses on each subset of the data:
