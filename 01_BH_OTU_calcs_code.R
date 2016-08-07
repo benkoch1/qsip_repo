@@ -9,23 +9,25 @@
   #Set path for the qSIP input data:
     data.path <- "/Users/bk/Research/Projects/SIP_Modeling/qSIP/qSIP_data"
   library(reshape2)
-  source(paste(func.path, "/sample.vec.R", sep=""))   #sample.vec
-  source(paste(func.path, "/WAD.func.R", sep=""))   #WAD.func
-  source(paste(func.path, "/fit.norm.func.R", sep=""))   #fit.norm.func
-  source(paste(func.path, "/boot.WAD.func.R", sep=""))    #boot.WAD.func
-  source(paste(func.path, "/diff.wad.calc.R", sep=""))    #diff.wad.calc
-  source(paste(func.path, "/boot.diff.wad.R", sep=""))   #boot.diff.wad
-  source(paste(func.path, "/MW.calc.R", sep=""))   #MW.calc
-  source(paste(func.path, "/MW.calc.Schildkraut.R", sep=""))   #MW.calc.Schildkraut
-  source(paste(func.path, "/comparison.message.R", sep=""))    #comparison.message
-  source(paste(func.path, "/ape.calc.R", sep=""))    #ape.calc
-  source(paste(func.path, "/boot.diff.ape.R", sep=""))    #boot.diff.ape
-  source(paste(func.path, "/r.calc.R", sep=""))   #r.calc
-  source(paste(func.path, "/boot.diff.r.R", sep=""))   #boot.diff.r
-  source(paste(func.path, "/boot.TUBE.func.R", sep=""))    #boot.TUBE.func
-  source(paste(func.path, "/f.calc.R", sep=""))   #f.calc
-  source(paste(func.path, "/boot.diff.f.R", sep=""))   #boot.diff.f
-  source(paste(func.path, "/all.taxa.calcs.R", sep=""))   #all.taxa.calcs
+  source(paste(func.path, "/sample.vec.R", sep=""))             #sample.vec
+  source(paste(func.path, "/WAD.func.R", sep=""))               #WAD.func
+  source(paste(func.path, "/fit.norm.func.R", sep=""))          #fit.norm.func
+  source(paste(func.path, "/boot.WAD.func.R", sep=""))          #boot.WAD.func
+  source(paste(func.path, "/diff.wad.calc.R", sep=""))          #diff.wad.calc
+  source(paste(func.path, "/boot.diff.wad.R", sep=""))          #boot.diff.wad
+  source(paste(func.path, "/MW.calc.R", sep=""))                #MW.calc
+  source(paste(func.path, "/MW.calc.Schildkraut.R", sep=""))    #MW.calc.Schildkraut
+  source(paste(func.path, "/comparison.message.R", sep=""))     #comparison.message
+  source(paste(func.path, "/ape.calc.R", sep=""))               #ape.calc
+  source(paste(func.path, "/boot.diff.ape.R", sep=""))          #boot.diff.ape
+  source(paste(func.path, "/r.calc.R", sep=""))                 #r.calc
+  source(paste(func.path, "/boot.diff.r.R", sep=""))            #boot.diff.r
+  source(paste(func.path, "/boot.TUBE.func.R", sep=""))         #boot.TUBE.func
+  source(paste(func.path, "/f.calc.R", sep=""))                 #f.calc
+  source(paste(func.path, "/boot.diff.f.R", sep=""))            #boot.diff.f
+  source(paste(func.path, "/all.taxa.calcs.R", sep=""))         #all.taxa.calcs
+  source(paste(func.path, "/WAD.by.taxon.func.R", sep=""))      #WAD.by.taxon.func
+  source(paste(func.path, "/WAD.by.taxon.plot.R", sep=""))      #WAD.by.taxon.plot
 
 
 #Import raw data & taxomic information and format raw data for analysis:
