@@ -215,7 +215,7 @@ graphics.off()	#close all graphics windows
 
 #Import Time0 data & save taxon names to check that they are the same as in the full dataset:
   #NOTE: treatment code names cannot contain spaces
-    data.T0 <- read.table("qSIP_data/TM_qSIP_T0_Data_redo.txt", header=T, sep="\t", stringsAsFactors=T, colClasses=c("numeric","factor",rep("numeric",367)))
+    data.T0 <- read.table("qSIP_data/TM_qSIP_T0_Data.txt", header=T, sep="\t", stringsAsFactors=T, colClasses=c("numeric","factor",rep("numeric",367)))
     taxa.names.T0 <- names(data.T0)[6:ncol(data.T0)]
   #Check that taxa names in T0 dataset are the same as those in the full (raw) dataset:
     taxa.names.raw == taxa.names.T0
