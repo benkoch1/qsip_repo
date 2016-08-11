@@ -36,9 +36,308 @@ graphics.off()	#close all graphics windows
   source("qSIP_repo/WAD.by.taxon.plot.R")         #WAD.by.taxon.plot
 
 
+#Read in lab qSIP data (obtained from Theresa) to get the qPCR and tube-level information:
+  #NOTE: treatment code names cannot contain spaces
+  labdata <- read.table("qSIP_data/TM_qSIP_data.txt", header=T, sep="\t", stringsAsFactors=T)
+    #Create tube IDs and add fraction numbers to 'data'
+      #Assign tube numbers according to replicate ID and treatment ID:
+        tube.key <- data.frame(tube=1:15, rep=rep(c(1,2,3,4,5), each=3), tmt=rep(c("Time0", "16O", "18O"), times=5))
+      tube <- numeric(dim(labdata)[1])
+      for (i in 1:dim(labdata)[1]){
+        tube[i] <- tube.key$tube[tube.key$rep == labdata$rep[i] & tube.key$tmt == labdata$tmt[i]]
+      }
+      fraction <- gsub(pattern="^([^\\-])$", replacement=NA, x=labdata$sample, perl=TRUE)      #samples without a '-' in thier 'sample' name get an 'NA' for 'fraction'
+      fraction <- gsub(pattern="(.*)(\\d)\\-(.+)", replacement="\\3", x=fraction, perl=TRUE)   #all other samples get the last digits in their 'sample' name for 'fraction'
+      fraction <- as.numeric(as.character(fraction))
+      labdata <- data.frame(tube, fraction, labdata)
+      summary(labdata)
+
+
+#Import soil extraction data & calculate mass of soil represented by the DNA in each tube:
+  Sdat <- read.table("qSIP_data/TM_SoilExtractionData.txt", header=TRUE, sep="\t")
+  #Add tube IDs, rep, and tmt to 'Sdat':
+    tmt <- gsub(pattern="^([^\\-])$", replacement="Time0", x=Sdat$sample, perl=TRUE)           #samples without a '-' in thier 'sample' name get are 'Time0' treatments
+    tmt <- gsub(pattern="(.*)\\-(\\d+)", replacement="\\1", x=tmt, perl=TRUE)                  #all other samples get the prefix in 'sample' name as their treatment code
+    tmt <- factor(as.character(tmt))
+    rep <- gsub(pattern="(.*)\\-(\\d+)", replacement="\\2", x=Sdat$sample, perl=TRUE)          #the second number in the 'sample' name is the rep; samples without a '-' in thier 'sample' name get that full string for 'rep'
+    rep <- as.numeric(as.character(rep))
+    Sdat <- data.frame(rep, tmt, Sdat)
+    tube <- numeric(dim(Sdat)[1])
+    for (i in 1:dim(Sdat)[1]){
+      tube[i] <- tube.key$tube[tube.key$rep == Sdat$rep[i] & tube.key$tmt == Sdat$tmt[i]]
+    }
+    Sdat <- data.frame(tube, Sdat)
+    Sdat
+    summary(Sdat)
+
+#Read in the mapping file (obtained from Michaela Hayer) to translate the sample codes in the sequence data into meaningful treatment, tube, and fraction information:
+  map <- read.table("qSIP_data/TM_mapping_file.txt", header=T, sep="\t", comment.char="", stringsAsFactors=F)
+  #Edit the mapping file so that variable names and codes match those in the lab qSIP data:
+    names(map) <- c("SampleID", "sample.rep.fraction", "tmt", "description")
+    map$tmt[map$tmt == "C"] <- "Time0"
+    map$sample.rep.fraction <- factor(map$sample.rep.fraction)
+    map$tmt <- factor(map$tmt)
+    map$description <- factor(map$description)
+    #Add tube IDs, rep, and fraction numbers to 'map'
+      rep <- gsub(pattern="^(\\d+)\\.(\\d+)\\.(\\d+)$", replacement="\\2", x=map$sample.rep.fraction, perl=TRUE)   #the second number in the 'sample' name is the rep; samples without a '.' in thier 'sample' name get that full string for 'rep'
+      rep <- as.numeric(as.character(rep))
+      map <- data.frame(map, rep)
+      tube <- numeric(dim(map)[1])
+      for (i in 1:dim(map)[1]){
+        tube[i] <- tube.key$tube[tube.key$rep == map$rep[i] & tube.key$tmt == map$tmt[i]]
+      }
+      fraction <- gsub(pattern="^([^\\.]$)", replacement=NA, x=map$sample.rep.fraction, perl=TRUE)                 #samples without a '.' in thier 'sample' name get an 'NA' for 'fraction'
+      fraction <- gsub(pattern="(.*)(\\d)\\.(.+)", replacement="\\3", x=fraction, perl=TRUE)                       #all other samples get the last digits in their 'sample' name for 'fraction'
+      fraction <- as.numeric(as.character(fraction))
+      map <- data.frame(map, tube, fraction)
+      summary(map)
+  
+
+#Import raw sequencing data & save taxon names to create a dataframe of taxonomic codes and data:
+  #NOTE: there are 5 versions of the sequencing data:
+  # 1) 'Gdata'  genus-level (L6) BIOM table (sample x taxon abundance table) with relative abundances calculated after filtering out taxa using the 0.005% threshold
+  # 2) 'Sdata'  species-level (L7) BIOM table (sample x taxon abundance table) with relative abundances calculated after filtering out taxa using the 0.005% threshold
+  # 3) 'O5data'  OTU-level BIOM table (sample x taxon abundance table) with raw sequence counts; this dataset was filtered to remove OTUs below the 0.005% threshold
+  # 4) 'O12data'  OTU-level BIOM table (sample x taxon abundance table) with raw sequence counts; this dataset was filtered to remove singleton and doubleton OTUs
+  # 5) 'O1data'  OTU-level BIOM table (sample x taxon abundance table) with raw sequence counts; this dataset was filtered to remove only singleton OTUs
+  
+  #Genus-level relative abundance data after 0.005% filtering:
+  #Read in raw sequencing and taxonomy output file obtained from Michaela Hayer & format it properly (separate import steps for the taxonomy/names and the data itself):
+    #First, read in the raw data with column headings:
+      Gdata1 <- read.table("qSIP_data/TM_uc_97_non_chimeras_otu_table_no_low_sample_filtered_.005%filtered_L6.txt", header=T, sep="\t", stringsAsFactors=F)
+      dim(Gdata1)
+    #Transpose the data so that each taxon is a column:
+      Gdata1 <- t(Gdata1)
+      dim(Gdata1)
+    #Extract and format the row names; these are the sample IDs:
+      SampleID <- gsub(pattern="X(.+)", replacement="\\1", x=row.names(Gdata1)[2:dim(Gdata1)[1]], perl=TRUE)
+    #Store the taxon names as a vector:
+      taxa.names <- Gdata1[1,]
+    #Second, read in the raw data without headers so that columns are formatted as numeric:
+      Gdata2 <- read.table("qSIP_data/TM_uc_97_non_chimeras_otu_table_no_low_sample_filtered_.005%filtered_L6.txt", skip=1, header=F, sep="\t", stringsAsFactors=F)
+      dim(Gdata2)
+    #Transpose the data so that each taxon is a column (skip the first column, since it contains the taxon names):
+      Gdata2 <- t(Gdata2[,2:dim(Gdata2)[2]])
+      dim(Gdata2)
+      Gdata <- Gdata2
+    #Append the column of sample IDs to the correctly formatted data and assign the taxon names as the names for all other columns:
+      Gdata <- data.frame(SampleID, Gdata)
+      names(Gdata)[2:dim(Gdata)[2]] <- taxa.names
+      Gdata$SampleID <- as.numeric(as.character(Gdata$SampleID))
+      row.names(Gdata) <- 1:dim(Gdata)[1]
+      dim(Gdata)
+
+  #Create a dataframe of numeric taxonomic codes and taxonomic classifications:
+    length(taxa.names)
+    taxa.id <- data.frame(taxon=seq(1, length(taxa.names)), code=taxa.names)
+    taxa.id$kingdom <- factor(gsub(pattern="[k__]*(.*)\\;[p__]*(.*)\\;[c__]*(.*)\\;[o__]*(.*)\\;[f__]*(.*)\\;[g__]*(.*)", replacement="\\1", x=taxa.names, perl=TRUE))
+    taxa.id$phylum <- factor(gsub(pattern="[k__]*(.*)\\;[p__]*(.*)\\;[c__]*(.*)\\;[o__]*(.*)\\;[f__]*(.*)\\;[g__]*(.*)", replacement="\\2", x=taxa.names, perl=TRUE))
+    taxa.id$class <- factor(gsub(pattern="[k__]*(.*)\\;[p__]*(.*)\\;[c__]*(.*)\\;[o__]*(.*)\\;[f__]*(.*)\\;[g__]*(.*)", replacement="\\3", x=taxa.names, perl=TRUE))
+    taxa.id$order <- factor(gsub(pattern="[k__]*(.*)\\;[p__]*(.*)\\;[c__]*(.*)\\;[o__]*(.*)\\;[f__]*(.*)\\;[g__]*(.*)", replacement="\\4", x=taxa.names, perl=TRUE))
+    taxa.id$family <- factor(gsub(pattern="[k__]*(.*)\\;[p__]*(.*)\\;[c__]*(.*)\\;[o__]*(.*)\\;[f__]*(.*)\\;[g__]*(.*)", replacement="\\5", x=taxa.names, perl=TRUE))
+    taxa.id$genus <- factor(gsub(pattern="[k__]*(.*)\\;[p__]*(.*)\\;[c__]*(.*)\\;[o__]*(.*)\\;[f__]*(.*)\\;[g__]*(.*)", replacement="\\6", x=taxa.names, perl=TRUE))
+    #Replace blank cells in 'taxa.id' with NAs:
+    taxa.id[taxa.id == ""] <- NA
+      #Re-convert the factor columns to factor (to eliminate the level for the blanks):
+      taxa.id$kingdom <- factor(taxa.id$kingdom)
+      taxa.id$phylum <- factor(taxa.id$phylum)
+      taxa.id$class <- factor(taxa.id$class)
+      taxa.id$order <- factor(taxa.id$order)
+      taxa.id$family <- factor(taxa.id$family)
+      taxa.id$genus <- factor(taxa.id$genus)
+
+  #Rename taxa columns in 'data'; columns 2 and up are given the unique numeric identifier code for taxon from the "taxa.id" data frame:
+    names(Gdata)[2:ncol(Gdata)] <- taxa.id$taxon
+
+
+#Combine the lab qSIP data and the sequencing data into one master data file by using the mapping file:
+    data1 <- merge(map, Gdata, all.x=TRUE)
+    row.names(data1) <- 1:dim(data1)[1]
+    data.all <- merge(labdata, data1, all.x=TRUE)
+    row.names(data.all) <- 1:dim(data.all)[1]
+
+
+##########{___________Quality screening of the data: identify & exclude density outliers_____________________________
+
+  #Identify & exclude outlier density fractions that should be excluded because water mixed in with the CsCl at the light (top) end:
+    par(mfrow=c(3,2))
+    for (i in 1:length(levels(factor(as.character(data.all$rep))))){
+      plot(x=data.all$density.g.ml[data.all$tmt == "16O" & data.all$rep == i], y=data.all$DNA.ng.ul[data.all$tmt == "16O" & data.all$rep == i], pch=21, bg="blue", col="black", xlab="density (g/ml)", ylab="[DNA] (ng/ul)", main=paste("rep ", i, sep=""))
+      points(x=data.all$density.g.ml[data.all$tmt == "18O" & data.all$rep == i], y=data.all$DNA.ng.ul[data.all$tmt == "18O" & data.all$rep == i], pch=21, bg="red", col="black", cex=0.6)
+      abline(v=1.65) 
+    }
+    par(mfrow=c(1,1))
+    #View on a shorter axis as DNA concentration:
+      par(mfrow=c(3,2))
+      for (i in 1:length(levels(factor(as.character(data.all$rep))))){
+        plot(x=data.all$density.g.ml[data.all$tmt == "16O" & data.all$rep == i], y=data.all$DNA.ng.ul[data.all$tmt == "16O" & data.all$rep == i], pch=21, bg="blue", col="black", xlim=c(1.575, max(data.all$density.g.ml, na.rm=TRUE)), xlab="density (g/ml)", ylab="[DNA] (ng/ul)", main=paste("rep ", i, sep=""))
+        points(x=data.all$density.g.ml[data.all$tmt == "18O" & data.all$rep == i], y=data.all$DNA.ng.ul[data.all$tmt == "18O" & data.all$rep == i], pch=21, bg="red", col="black", cex=0.6)
+        abline(v=1.65) 
+      }
+      par(mfrow=c(1,1))
+    #View on a shorter axis as number of 16S copies:
+      par(mfrow=c(3,2))
+      for (i in 1:length(levels(factor(as.character(data.all$rep))))){
+        plot(x=data.all$density.g.ml[data.all$tmt == "16O" & data.all$rep == i], y=data.all$qPCR.16S.copies.ul[data.all$tmt == "16O" & data.all$rep == i], pch=21, bg="blue", col="black", xlim=c(1.575, max(data.all$density.g.ml, na.rm=TRUE)), xlab="density (g/ml)", ylab="copies/ul", main=paste("rep ", i, sep=""))
+        points(x=data.all$density.g.ml[data.all$tmt == "18O" & data.all$rep == i], y=data.all$qPCR.16S.copies.ul[data.all$tmt == "18O" & data.all$rep == i], pch=21, bg="red", col="black", cex=0.6)
+        abline(v=1.65) 
+      }
+      par(mfrow=c(1,1))
+
+      graphics.off()
+
+    #Exclude fractions that are less than 1.65 g/ml:
+      data <- data.all[data.all$density.g.ml >= 1.65 | is.na(data.all$density.g.ml),]
+
+##########}__________________________________________________________________________________________________________
+
+
+##########{___________Calculate 16S copies per uL & 'melt' data into long format; merge in taxa data_________________
+  
+  #Add a column for the sum of proportional abundance of all taxa by fraction
+    data$sum.abundance <- rowSums(data[,17:ncol(data)])
+
+  #Do not correct the proportional abundances of all taxa by scaling by their sum because all 'true' taxa are included and they already sum to 1
+  #OTUs were filtered to include only those ≥0.005% of total sequences.
+  #The excluded OTUs can be considered erroneous and therefore it is proper to exclude them before calculating relative abundances, as was done in this case.
+    data$sum.abundance
+
+  #Calculate number of copies per uL, based on relative abundance and total number of copies per uL
+    ncopies <- data$qPCR.16S.copies.ul*data[,17:(ncol(data)-1)]
+    ncopies <- cbind(data[,1:16], ncopies)  # add first 16 columns of data to ncopies
+
+  #Melt data into long format by rep, tmt, density , DNA.ng.ul, etc.;
+  #Do this for ncopies and for relative abundance, then merge these to into 1 masterfile: data.melted
+    ncopies.melted <- melt(data=ncopies, id.vars=c("tube", "fraction", "rep", "tmt", "sample", "nD", "density.g.ml", "DNA.ng.ul", "DNA.percent.tube", "qPCR.16S.copies.ul", "qPCR.DNA.ng.ul", "ng.DNA.g.soil.calc", "copies.g.soil.calc", "SampleID"), measure.vars=as.character(1:364), variable.name="taxon", value.name="copies")
+    rel.abundance.melted <- melt(data=data, id.vars=c("tube", "fraction", "rep", "tmt", "sample", "nD", "density.g.ml", "DNA.ng.ul", "DNA.percent.tube", "qPCR.16S.copies.ul", "qPCR.DNA.ng.ul", "ng.DNA.g.soil.calc", "copies.g.soil.calc", "SampleID"), measure.vars=as.character(1:364), variable.name="taxon", value.name="rel.abundance")
+    data.melted <- merge(ncopies.melted, rel.abundance.melted)
+
+  #Merge taxa data (not including the 'code column') and reorder data frame by taxon, tube (rep & treatment), and fraction:
+    data.melted <- merge(data.melted, taxa.id[,c(1,3:8)])
+    data.melted <- data.melted[order(data.melted$taxon, data.melted$tube, data.melted$fraction),]
+    rownames(data.melted) <- 1:dim(data.melted)[1]
+
+##########}__________________________________________________________________________________________________________
+
+
+##########{___________Calculate tube-level abundance of 16S genes for all replicates_________________________________
+  
+#Create a tube-level 16S dataset using tube-level data from the Time0 samples and by creating analagous tube-level data from the fraction-based dataset (assume tube = sum of fractions; see the check on this assumption below):
+  #Create an empty data frame:
+    ncopies.tube <- data.frame(matrix(NA, nrow=length(levels(factor(ncopies$rep))) * length(levels(ncopies$tmt)), ncol=5+dim(ncopies)[2]-16))
+    names(ncopies.tube) <- c("tube", "rep", "tmt", "DNA.ng.ul", "qPCR.16S.copies.ul", names(ncopies)[17:dim(ncopies)[2]])
+    # ncopies.tube[,] <- NA
+
+  #Calculate number of copies per uL:
+    for (k in unique(ncopies$tube)){
+      ncopies.tube$tube[k] <- k
+      if (unique(ncopies$tmt[ncopies$tube == k]) == "Time0"){
+        ncopies.tube$rep[k] <- unique(ncopies$rep[ncopies$tube == k & is.na(ncopies$fraction)])
+        ncopies.tube$tmt[k] <- as.character(unique(ncopies$tmt[ncopies$tube == k & is.na(ncopies$fraction)]))
+        ncopies.tube$qPCR.16S.copies.ul[k] <- unique(ncopies$qPCR.16S.copies.ul[ncopies$tube == k & is.na(ncopies$fraction)])
+        ncopies.tube$DNA.ng.ul[k] <- unique(ncopies$DNA.ng.ul[ncopies$tube == k & is.na(ncopies$fraction)])
+        ncopies.tube[k,6:dim(ncopies.tube)[2]] <- apply(ncopies[ncopies$tube == k & is.na(ncopies$fraction), 17:dim(ncopies)[2]], 2, sum, na.rm=TRUE)
+      }
+      else {
+        ncopies.tube$rep[k] <- unique(ncopies$rep[ncopies$tube == k])
+        ncopies.tube$tmt[k] <- as.character(unique(ncopies$tmt[ncopies$tube == k]))
+        ncopies.tube[k,6:dim(ncopies.tube)[2]] <- apply(ncopies[ncopies$tube == k, 17:dim(ncopies)[2]], 2, sum, na.rm=TRUE)
+        ncopies.tube$qPCR.16S.copies.ul[k] <- sum(ncopies.tube[k,6:dim(ncopies.tube)[2]])
+        ncopies.tube$DNA.ng.ul[k] <- Sdat$mean.qubit.ng.ul[Sdat$tube == k]
+      }
+    }
+    ncopies.tube$tmt <- factor(ncopies.tube$tmt)
+    ncopies.tube[,1:10]
+    
+  #Check that the sum of copies/uL across all taxa is the same as the tube-level estimate of total copies/uL:
+    data.frame(ncopies.tube$qPCR.16S.copies.ul, apply(ncopies.tube[,6:dim(ncopies.tube)[2]], 1, sum))
+
+  #Melt tube-level 16S data into long format by tube, rep, tmt:
+    ncopies.tube.melted <- melt(data=ncopies.tube, id.vars=c("tube", "rep", "tmt"), measure.vars=as.character(1:364), variable.name="taxon", value.name="copies")
+
+  #Merge with taxa data (not including the 'code column') and reorder data frame by taxon and tube (rep & treatment):
+    ncopies.tube.melted <- merge(ncopies.tube.melted, taxa.id[,c(1,3:8)])
+    ncopies.tube.melted <- ncopies.tube.melted[order(ncopies.tube.melted$taxon, ncopies.tube.melted$tube),]
+    rownames(ncopies.tube.melted) <- 1:dim(ncopies.tube.melted)[1]
+
+##########}__________________________________________________________________________________________________________
+
+
+##########{___________Quality screening of the data: exclude replicates likely to have inadequate 16S data___________
+      
+  #Remove observations (fractions) where 16S copies were not measured:
+    #First look at all the data and note that tubes #6 & #14 did not have any unmeasured fractions:
+    tapply(data.melted$copies, INDEX=list(data.melted$tube, data.melted$tmt), function(x) sum(is.na(x)))
+    #Collect those fractions where 16S copies were not measured to assess the proportion of total DNA represented in those fractions
+    data.melted.no.16S <- data.melted[is.na(data.melted$copies),]
+    data.melted <- data.melted[!is.na(data.melted$copies),]
+    #Proportion of DNA (for each tube and taxon) that was in fractions lacking 16S copy data:
+    #(so long as these proportions are low, there shouldn't be a problem estimating total 16S copies per tube based on the sum of fractions with 16S copies)
+    #(Note again that tubes #6 & #14 did not have any unmeasured fractions, therefore we need to create rows for these tubes below)
+    table(data.melted.no.16S$tube, data.melted.no.16S$tmt)
+    prop.DNA.missing <- tapply(data.melted.no.16S$DNA.percent.tube, INDEX=list(data.melted.no.16S$tube, data.melted.no.16S$taxon), sum)
+    prop.DNA.missing <- rbind(prop.DNA.missing[1:5,], rep(0, dim(prop.DNA.missing)[2]), prop.DNA.missing[6:12,], rep(0, dim(prop.DNA.missing)[2]), prop.DNA.missing[13,])
+    dimnames(prop.DNA.missing)[[1]][c(6,14:15)] <- c("6", "14", "15")
+    #Look at the proportion of DNA (for each tube and taxon) that was in fractions lacking 16S copy data
+    #remember, there is no taxon-level variation (because DNA is quantified in bulk); therefore look at the values per tube across all taxa:
+    apply(prop.DNA.missing, 1, max)
+    tube.key
+    #For all tubes except 5 & 9 & 15 (16O-rep2 & 18O-rep3 & 18O-rep5), there is ≤1% of total DNA in fractions that lack 16S data, indicating that for those tubes, the sum of 16S copies across all fractions should adequately represent tube-level 16S abundances
+    #Tube 5 (16O-rep2) has 17% of total DNA in missing 16S fractions
+    #Tube 9 (18O-rep3) has 10% of total DNA in missing 16S fractions
+    #Tube 15 (18O-rep5) has 24% of total DNA in missing 16S fractions
+    #(Note that tubes 1,4,7,10,13 are the Time0 treatments and lack 16S copy data only because individual fractions were not sequenced)
+
+##########}__________________________________________________________________________________________________________
+
+
+#BASED ON THE ABOVE ANALYSIS, DROP TUBES 9 AND 15 (18O-REP3 & 18O-REP5) FROM FURTHER ANALYSIS:
+  data.melted <- data.melted[!is.element(data.melted$tube, c(9,15)),]
+  #(reorder data frame by taxon, tube (rep & treatment), and fraction)
+  data.melted <- data.melted[order(data.melted$taxon, data.melted$tube, data.melted$fraction),]
+  rownames(data.melted) <- 1:dim(data.melted)[1]
+
+
+
+
+
+Exclude 3 or 2 or 0?  Will have to filter differently.  Should probably really do paired bootstrapping in qSIP and in pop calcs (need to link the two for that) because total copies per tube seem to vary mostly among reps, not independently among tubes or isotope treatments.
+Prioritizing: do paired bootstrapping later, after initial draft (or possibly after reviews).
+(for paired bootstrapping, do not exclude any reps based on inadequate 16S data, and filter rare taxa such that it has to occur in at least 3 tubes of each treatment and after meeting that criterion, then it must also occur in all 3 tmts within a rep; if not, it is filtered out
+Screen: 0 (5 18O, 5 16O)
+        2 (4 18O, 4 16O)
+        3 (3 180, 4 16O)
+
+(want to have a taxon in at least 3 reps of each treatment)       
+Filter: 0  (13of15 OR 9of15)  must be in 13 of 15 total tubes  OR  must be in ≥3 reps of each treatment
+        2  (11of13 OR 9or10of13)  must be in 11 of 13 remaining tubes  OR  must be in ≥3 of the 4 remaining 18O reps; in ≥3 of the 4 remaining 16O reps; in ≥3or4 of the 5 Time0 reps
+        3  (13of15 OR 9of15)  must be in all 3 remaining 18O reps; in ≥3 of the 4 remaining 16O reps; in ≥3or4 of the 5 Time0 reps
+      
+First, let's just try the criterion that a taxon must occur in at least 3 reps of each treatment.  This is the simplest, most straightforward, and can be implemented the same way for all three screening options.  If it works, great.  If not, then I'll revisit.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #Import raw data & save taxon names to create a dataframe of taxonomic codes and data:
   #NOTE: treatment code names cannot contain spaces
-    data <- read.table("qSIP_data/TM_qSIP_data.txt", header=T, sep="\t", stringsAsFactors=T)
+    data <- read.table("qSIP_data/TM_qSIP_data_2014_12_03.txt", header=T, sep="\t", stringsAsFactors=T)
     taxa.names <- taxa.names.raw <- names(data)[12:ncol(data)]
   #Rename taxa columns; columns 12 and up are given a unique identifier code for taxon to match that in the to-be-created "taxa.id" data frame
     names(data)[12:ncol(data)] <- seq(1,ncol(data)-11)
@@ -215,7 +514,7 @@ graphics.off()	#close all graphics windows
 
 #Import Time0 data & save taxon names to check that they are the same as in the full dataset:
   #NOTE: treatment code names cannot contain spaces
-    data.T0 <- read.table("qSIP_data/TM_qSIP_T0_Data.txt", header=T, sep="\t", stringsAsFactors=T, colClasses=c("numeric","factor",rep("numeric",367)))
+    data.T0 <- read.table("qSIP_data/TM_qSIP_T0_Data_redo_2015_04_30.txt", header=T, sep="\t", stringsAsFactors=T, colClasses=c("numeric","factor",rep("numeric",367)))
     taxa.names.T0 <- names(data.T0)[6:ncol(data.T0)]
   #Check that taxa names in T0 dataset are the same as those in the full (raw) dataset:
     taxa.names.raw == taxa.names.T0
