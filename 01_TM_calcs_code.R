@@ -98,8 +98,8 @@ graphics.off()	#close all graphics windows
   # 1) 'Gdata'  genus-level (L6) BIOM table (sample x taxon abundance table) with relative abundances calculated after filtering out taxa using the 0.005% threshold
   # 2) 'Sdata'  species-level (L7) BIOM table (sample x taxon abundance table) with relative abundances calculated after filtering out taxa using the 0.005% threshold
   # 3) 'O5data'  OTU-level BIOM table (sample x taxon abundance table) with raw sequence counts; this dataset was filtered to remove OTUs below the 0.005% threshold
-  # 4) 'O12data'  OTU-level BIOM table (sample x taxon abundance table) with raw sequence counts; this dataset was filtered to remove singleton and doubleton OTUs
-  # 5) 'O1data'  OTU-level BIOM table (sample x taxon abundance table) with raw sequence counts; this dataset was filtered to remove only singleton OTUs
+  # 4) 'O12data'  OTU-level BIOM table (sample x taxon abundance table) with raw sequence counts; this dataset was filtered to remove singleton and doubleton OTUs; note that 15 samples (#121-132,147,149,178) from a separate experiment are included in this data file becasue they were sequenced in the same run; those samples are not in the mapping file; also because this data was not filtered at the 0.005% threshold, it contains 5 samples (#24,106,108,110,115) that do not appear in any of the 0.005%-filtered datasets because those samples had very few sequence reads and were therefore filtered out when the 0.005% threshold was applied
+  # 5) 'O1data'  OTU-level BIOM table (sample x taxon abundance table) with raw sequence counts; this dataset was filtered to remove only singleton OTUs; note that 15 samples (#121-132,147,149,178) from a separate experiment are included in this data file becasue they were sequenced in the same run; those samples are not in the mapping file; also because this data was not filtered at the 0.005% threshold, it contains 5 samples (#24,106,108,110,115) that do not appear in any of the 0.005%-filtered datasets because those samples had very few sequence reads and were therefore filtered out when the 0.005% threshold was applied
   
   #Genus-level relative abundance data after 0.005% filtering:
   #Read in raw sequencing and taxonomy output file obtained from Michaela Hayer & format it properly (separate import steps for the taxonomy/names and the data itself):
@@ -291,310 +291,32 @@ graphics.off()	#close all graphics windows
 ##########}__________________________________________________________________________________________________________
 
 
-#BASED ON THE ABOVE ANALYSIS, DROP TUBES 9 AND 15 (18O-REP3 & 18O-REP5) FROM FURTHER ANALYSIS:
-  data.melted <- data.melted[!is.element(data.melted$tube, c(9,15)),]
-  #(reorder data frame by taxon, tube (rep & treatment), and fraction)
-  data.melted <- data.melted[order(data.melted$taxon, data.melted$tube, data.melted$fraction),]
-  rownames(data.melted) <- 1:dim(data.melted)[1]
-
-
-
-
-
-Exclude 3 or 2 or 0?  Will have to filter differently.  Should probably really do paired bootstrapping in qSIP and in pop calcs (need to link the two for that) because total copies per tube seem to vary mostly among reps, not independently among tubes or isotope treatments.
-Prioritizing: do paired bootstrapping later, after initial draft (or possibly after reviews).
-(for paired bootstrapping, do not exclude any reps based on inadequate 16S data, and filter rare taxa such that it has to occur in at least 3 tubes of each treatment and after meeting that criterion, then it must also occur in all 3 tmts within a rep; if not, it is filtered out
-Screen: 0 (5 18O, 5 16O)
-        2 (4 18O, 4 16O)
-        3 (3 180, 4 16O)
-
-(want to have a taxon in at least 3 reps of each treatment)       
-Filter: 0  (13of15 OR 9of15)  must be in 13 of 15 total tubes  OR  must be in ≥3 reps of each treatment
-        2  (11of13 OR 9or10of13)  must be in 11 of 13 remaining tubes  OR  must be in ≥3 of the 4 remaining 18O reps; in ≥3 of the 4 remaining 16O reps; in ≥3or4 of the 5 Time0 reps
-        3  (13of15 OR 9of15)  must be in all 3 remaining 18O reps; in ≥3 of the 4 remaining 16O reps; in ≥3or4 of the 5 Time0 reps
-      
-First, let's just try the criterion that a taxon must occur in at least 3 reps of each treatment.  This is the simplest, most straightforward, and can be implemented the same way for all three screening options.  If it works, great.  If not, then I'll revisit.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-#Import raw data & save taxon names to create a dataframe of taxonomic codes and data:
-  #NOTE: treatment code names cannot contain spaces
-    data <- read.table("qSIP_data/TM_qSIP_data_2014_12_03.txt", header=T, sep="\t", stringsAsFactors=T)
-    taxa.names <- taxa.names.raw <- names(data)[12:ncol(data)]
-  #Rename taxa columns; columns 12 and up are given a unique identifier code for taxon to match that in the to-be-created "taxa.id" data frame
-    names(data)[12:ncol(data)] <- seq(1,ncol(data)-11)
-
-
-##########{___________Quality screening of the data: identify & exclude density outliers_____________________________
-  
-  #Identify & exclude outlier density fractions that should be excluded because water mixed in with the CsCl at the light (top) end:
-    par(mfrow=c(3,2))
-    for (i in 1:length(levels(factor(as.character(data$rep))))){
-      plot(x=data$density.g.ml[data$tmt == "16O" & data$rep == i], y=data$DNA.ng.ul[data$tmt == "16O" & data$rep == i], pch=21, bg="blue", col="black", xlab="density (g/ml)", ylab="[DNA] (ng/ul)", main=paste("rep ", i, sep=""))
-      points(x=data$density.g.ml[data$tmt == "18O" & data$rep == i], y=data$DNA.ng.ul[data$tmt == "18O" & data$rep == i], pch=21, bg="red", col="black", cex=0.6)
-      abline(v=1.65) 
-    }
-    par(mfrow=c(1,1))
-    #View on a shorter axis as DNA concentration:
-      par(mfrow=c(3,2))
-      for (i in 1:length(levels(factor(as.character(data$rep))))){
-        plot(x=data$density.g.ml[data$tmt == "16O" & data$rep == i], y=data$DNA.ng.ul[data$tmt == "16O" & data$rep == i], pch=21, bg="blue", col="black", xlim=c(1.575, max(data$density.g.ml, na.rm=TRUE)), xlab="density (g/ml)", ylab="[DNA] (ng/ul)", main=paste("rep ", i, sep=""))
-        points(x=data$density.g.ml[data$tmt == "18O" & data$rep == i], y=data$DNA.ng.ul[data$tmt == "18O" & data$rep == i], pch=21, bg="red", col="black", cex=0.6)
-        abline(v=1.65) 
-      }
-      par(mfrow=c(1,1))
-    #View on a shorter axis as number of 16S copies:
-      par(mfrow=c(3,2))
-      for (i in 1:length(levels(factor(as.character(data$rep))))){
-        plot(x=data$density.g.ml[data$tmt == "16O" & data$rep == i], y=data$qPCR.16S.copies.ul[data$tmt == "16O" & data$rep == i], pch=21, bg="blue", col="black", xlim=c(1.575, max(data$density.g.ml, na.rm=TRUE)), xlab="density (g/ml)", ylab="copies/ul", main=paste("rep ", i, sep=""))
-        points(x=data$density.g.ml[data$tmt == "18O" & data$rep == i], y=data$qPCR.16S.copies.ul[data$tmt == "18O" & data$rep == i], pch=21, bg="red", col="black", cex=0.6)
-        abline(v=1.65) 
-      }
-      par(mfrow=c(1,1))
-
-      graphics.off()
-
-    #Exclude fractions that are less than 1.65 g/ml:
-      data <- data[data$density.g.ml >= 1.65,]
-
-##########}__________________________________________________________________________________________________________
-
-
-##########{___________Format data and create a dataframe containing taxonomic information____________________________
-  
-  #Add a column for the sum of proportional abundance of all taxa by fraction
-    data$sum.abundance <- rowSums(data[,12:ncol(data)])
-
-  #Do not correct the proportional abundances of all taxa by scaling by their sum because all 'true' taxa are included and they already sum to 1
-  #According to Theresa's methods, OTUs were filtered to include only those ≥0.005% of total sequences.
-  #The excluded OTUs can be considered erroneous and therefore it is proper to exclude them before calculating relative abundances, as was done in this case.
-    data$sum.abundance
-
-  #Calculate number of copies per uL, based on relative abundance and total number of copies per uL
-    ncopies <- data$qPCR.16S.copies.ul*data[,12:(ncol(data)-1)]
-    ncopies <- cbind(data[,1:11], ncopies)  # add first 11 columns of data to ncopies
-
-  #Create tube IDs and add fraction numbers to ncopies
-    tube.key <- gsub(pattern="(.*)(\\d)\\-(.+)", replacement="\\2\\.\\1", x=ncopies$sample, perl=TRUE)
-    tube <- as.numeric(factor(tube.key))
-    fraction <- gsub(pattern="(.*)(\\d)\\-(.+)", replacement="\\3", x=ncopies$sample, perl=TRUE)
-    ncopies <- cbind(tube, fraction, ncopies)
-    ncopies$fraction <- as.numeric(as.character(ncopies$fraction))
-
-  #Melt data into long format by rep, tmt, density , DNA.ng.ul, etc.;
-  #Do this for ncopies and for relative abundance, then merge these to into 1 masterfile: data.melted
-    ncopies.melted <- melt(data=ncopies, id.vars=c("tube", "fraction", "rep", "tmt", "sample", "nD", "density.g.ml", "DNA.ng.ul", "DNA.percent.tube", "qPCR.16S.copies.ul", "qPCR.DNA.ng.ul", "ng.DNA.g.soil.calc", "copies.g.soil.calc"), measure.vars=as.character(1:364), variable.name="taxon", value.name="copies")
-    rel.abundance.melted <- melt(data=data, id.vars=c("rep", "tmt", "sample", "nD", "density.g.ml", "DNA.ng.ul", "DNA.percent.tube", "qPCR.16S.copies.ul", "qPCR.DNA.ng.ul", "ng.DNA.g.soil.calc", "copies.g.soil.calc"), measure.vars=as.character(1:364), variable.name="taxon", value.name="rel.abundance")
-    data.melted <- merge(ncopies.melted, rel.abundance.melted)
-
-  #Create a dataframe of taxonomic codes and data:
-    taxa.id <- data.frame(matrix(NA, nrow=length(taxa.names), ncol=7))
-    names(taxa.id)<- c("taxon", "kingdom", "phylum", "class", "order", "family", "genus")
-    for (i in 1:length(taxa.names)){      #separate taxonomic assignments based on the ".w__" separators
-      taxa.names[i] <- gsub(pattern="(.*)\\.\\.(.*)", replacement="\\1\\.\\2", x=taxa.names[i], perl=TRUE)              #replace any ".." with "."
-      taxa.names[i] <- gsub(pattern="(.*)\\.\\.(.*)", replacement="\\1\\.\\2", x=taxa.names[i], perl=TRUE)              #replace any ".." with "."
-      taxa.names[i] <- gsub(pattern="(.*)\\.\\.(.*)", replacement="\\1\\.\\2", x=taxa.names[i], perl=TRUE)              #replace any ".." with "."
-      taxa.names[i] <- gsub(pattern="(.*)\\.\\.(.*)", replacement="\\1\\.\\2", x=taxa.names[i], perl=TRUE)              #replace any ".." with "."
-      taxa.names[i] <- gsub(pattern="(.*)\\.\\.(.*)", replacement="\\1\\.\\2", x=taxa.names[i], perl=TRUE)              #replace any ".." with "."
-      taxa.id$taxon[i] <- i
-      taxa.id$kingdom[i] <- gsub(pattern="k[\\_]+([^\\_]*)\\.+\\w+\\_+\\.*([^\\_]*)\\.+\\w+\\_+\\.*([^\\_]*)\\.+\\w+\\_+\\.*([^\\_]*)\\.+\\w+\\_+\\.*([^\\_]*)\\.+\\w+\\_+\\.*(.*)", replacement="\\1", x=taxa.names[i], perl=TRUE)
-      taxa.id$phylum[i] <- gsub(pattern="k[\\_]+([^\\_]*)\\.+\\w+\\_+\\.*([^\\_]*)\\.+\\w+\\_+\\.*([^\\_]*)\\.+\\w+\\_+\\.*([^\\_]*)\\.+\\w+\\_+\\.*([^\\_]*)\\.+\\w+\\_+\\.*(.*)", replacement="\\2", x=taxa.names[i], perl=TRUE)
-      taxa.id$class[i] <- gsub(pattern="k[\\_]+([^\\_]*)\\.+\\w+\\_+\\.*([^\\_]*)\\.+\\w+\\_+\\.*([^\\_]*)\\.+\\w+\\_+\\.*([^\\_]*)\\.+\\w+\\_+\\.*([^\\_]*)\\.+\\w+\\_+\\.*(.*)", replacement="\\3", x=taxa.names[i], perl=TRUE)
-      taxa.id$order[i] <- gsub(pattern="k[\\_]+([^\\_]*)\\.+\\w+\\_+\\.*([^\\_]*)\\.+\\w+\\_+\\.*([^\\_]*)\\.+\\w+\\_+\\.*([^\\_]*)\\.+\\w+\\_+\\.*([^\\_]*)\\.+\\w+\\_+\\.*(.*)", replacement="\\4", x=taxa.names[i], perl=TRUE)
-      taxa.id$family[i] <- gsub(pattern="k[\\_]+([^\\_]*)\\.+\\w+\\_+\\.*([^\\_]*)\\.+\\w+\\_+\\.*([^\\_]*)\\.+\\w+\\_+\\.*([^\\_]*)\\.+\\w+\\_+\\.*([^\\_]*)\\.+\\w+\\_+\\.*(.*)", replacement="\\5", x=taxa.names[i], perl=TRUE)
-      taxa.id$genus[i] <- gsub(pattern="k[\\_]+([^\\_]*)\\.+\\w+\\_+\\.*([^\\_]*)\\.+\\w+\\_+\\.*([^\\_]*)\\.+\\w+\\_+\\.*([^\\_]*)\\.+\\w+\\_+\\.*([^\\_]*)\\.+\\w+\\_+\\.*(.*)", replacement="\\6", x=taxa.names[i], perl=TRUE)
-    }
-    for (i in 1:dim(taxa.id)[1]){       #deal with oddly-separated "Other" taxonomic assignments
-      for (j in 2:dim(taxa.id)[2]){
-        if (!is.null(taxa.id[i,j]) & grepl(pattern="Other", x=taxa.id[i,j], perl=TRUE)){
-          taxa.names[i] <- gsub(pattern="(.*)\\_\\_\\.(.*)", replacement="\\1\\_\\_\\2", x=taxa.names[i], perl=TRUE)              #replace any "__." with "__"
-          taxa.names[i] <- gsub(pattern="(.*)\\_\\_\\.(.*)", replacement="\\1\\_\\_\\2", x=taxa.names[i], perl=TRUE)              #replace any "__." with "__"
-          taxa.names[i] <- gsub(pattern="(.*)\\_\\_\\.(.*)", replacement="\\1\\_\\_\\2", x=taxa.names[i], perl=TRUE)              #replace any "__." with "__"
-          taxa.names[i] <- gsub(pattern="(.*)\\_\\_\\.(.*)", replacement="\\1\\_\\_\\2", x=taxa.names[i], perl=TRUE)              #replace any "__." with "__"
-          taxa.names[i] <- gsub(pattern="(.*)\\_\\_\\.(.*)", replacement="\\1\\_\\_\\2", x=taxa.names[i], perl=TRUE)              #replace any "__." with "__"
-          if (j==2) taxa.id$kingdom[i] <- gsub(pattern="k[\\_]+([^\\_\\.]*)\\.+(.*)\\.+(.*)\\.+(.*)\\.+(.*)\\.+(.*)", replacement="\\1", x=taxa.names[i], perl=TRUE)
-          if (j==3) taxa.id$phylum[i] <- gsub(pattern="k[\\_]+([^\\_\\.]*)\\.+(.*)\\.+(.*)\\.+(.*)\\.+(.*)\\.+(.*)", replacement="\\2", x=taxa.names[i], perl=TRUE)
-          if (j==4) taxa.id$class[i] <- gsub(pattern="k[\\_]+([^\\_\\.]*)\\.+(.*)\\.+(.*)\\.+(.*)\\.+(.*)\\.+(.*)", replacement="\\3", x=taxa.names[i], perl=TRUE)
-          if (j==5) taxa.id$order[i] <- gsub(pattern="k[\\_]+([^\\_\\.]*)\\.+(.*)\\.+(.*)\\.+(.*)\\.+(.*)\\.+(.*)", replacement="\\4", x=taxa.names[i], perl=TRUE)
-          if (j==6) taxa.id$family[i] <- gsub(pattern="k[\\_]+([^\\_\\.]*)\\.+(.*)\\.+(.*)\\.+(.*)\\.+(.*)\\.+(.*)", replacement="\\5", x=taxa.names[i], perl=TRUE)
-          if (j==7) taxa.id$genus[i] <- gsub(pattern="k[\\_]+([^\\_\\.]*)\\.+(.*)\\.+(.*)\\.+(.*)\\.+(.*)\\.+(.*)", replacement="\\6", x=taxa.names[i], perl=TRUE)
-        }
-      }
-    }
-    for (i in 1:dim(taxa.id)[1]){       #remove the "w__" prefixes off of some of the assignments left over from the step above
-      for (j in 2:dim(taxa.id)[2]){
-        if (!is.null(taxa.id[i,j]) & grepl(pattern="\\w\\_+", x=taxa.id[i,j], perl=TRUE)){
-          taxa.id[i,j] <- gsub(pattern="\\w\\_+(.*)", replacement="\\1", x=taxa.id[i,j], perl=TRUE)
-        }
-      }
-    }
-    #Convert '' to NA:
-    for (i in 1:dim(taxa.id)[1]){
-      for (j in 2:dim(taxa.id)[2]){
-        if (taxa.id[i,j] == ""){
-          taxa.id[i,j] <- NA
-        }
-      }
-    }
-    #Convert character vectors to factors:
-    for (j in 2:dim(taxa.id)[2]){
-      taxa.id[,j] <- factor(taxa.id[,j])
-    }
-    taxa.id
-
-  #Merge taxa data and reorder data frame by taxon, tube (rep & treatment), and fraction:
-    data.melted <- merge(data.melted, taxa.id)
+#BASED ON THE ABOVE ANALYSIS, DROP TUBES 5, 9, AND 15 (16O-REP2, 18O-REP3, & 18O-REP5) FROM FURTHER ANALYSIS:
+  #qSIP data:
+    data.melted <- data.melted[!is.element(data.melted$tube, c(5,9,15)),]
+    #(reorder data frame by taxon, tube (rep & treatment), and fraction)
     data.melted <- data.melted[order(data.melted$taxon, data.melted$tube, data.melted$fraction),]
     rownames(data.melted) <- 1:dim(data.melted)[1]
-
-##########}__________________________________________________________________________________________________________
-
-
-##########{___________Quality screening of the data: exclude replicates likely to have inadequate 16S data___________
-      
-  #Remove observations (fractions) where 16S copies were not measured:
-    #First look at all the data and note that tube #14 did not have any unmeasured fractions:
-    tapply(data.melted$copies, INDEX=list(data.melted$tube, data.melted$tmt), function(x) sum(is.na(x)))
-    #Collect those fractions where 16S copies were not measured to assess the proportion of total DNA represented in those fractions
-    data.melted.no.16S <- data.melted[is.na(data.melted$copies),]
-    data.melted <- data.melted[!is.na(data.melted$copies),]
-    #Proportion of DNA (for each tube and taxon) that was in fractions lacking 16S copy data:
-    #(so long as these proportions are low, there shouldn't be a problem estimating total 16S copies per tube based on the sum of fractions with 16S copies)
-    #(Note again that tube #14 did not have any unmeasured fractions, therefore we need to create a row for this tube below)
-    table(data.melted.no.16S$tube, data.melted.no.16S$tmt)
-    prop.DNA.missing <- tapply(data.melted.no.16S$DNA.percent.tube, INDEX=list(data.melted.no.16S$tube, data.melted.no.16S$taxon), sum)
-    prop.DNA.missing <- rbind(prop.DNA.missing[1:13,], rep(0, dim(prop.DNA.missing)[2]), prop.DNA.missing[14,])
-    rownames(prop.DNA.missing)[14:15] <- c("14", "15")
-    #Look at the proportion of DNA (for each tube and taxon) that was in fractions lacking 16S copy data
-    #remember, there is no taxon-level variation (because DNA is quantified in bulk); therefore look at the values per tube across all taxa:
-    apply(prop.DNA.missing, 1, max)
-    #For all tubes except 9 & 15 (18O-rep3 & 18O-rep5), there is less than 3% of total DNA in fractions that lack 16S data, indicating that for these tubes, the sum of 16S copies across all fractions should adequately represent tube-level 16S abundances
-    #Tube 9 (18O-rep3) has 10% of total DNA in missing 16S fractions
-    #Tube 15 (18O-rep5) has 24% of total DNA in missing 16S fractions
-    #(Note that tubes 1,4,7,10,13 are the Time0 treatments and lack 16S copy data only because individual fractions were not sequenced)
-
-##########}__________________________________________________________________________________________________________
-
-
-#BASED ON THE ABOVE ANALYSIS, DROP TUBES 9 AND 15 (18O-REP3 & 18O-REP5) FROM FURTHER ANALYSIS:
-  data.melted <- data.melted[!is.element(data.melted$tube, c(9,15)),]
-  #(reorder data frame by taxon, tube (rep & treatment), and fraction)
-  data.melted <- data.melted[order(data.melted$taxon, data.melted$tube, data.melted$fraction),]
-  rownames(data.melted) <- 1:dim(data.melted)[1]
-
-
-#Import soil extraction data & calculate mass of soil represented by the DNA in each tube:
-  Sdat <- read.table("qSIP_data/TM_SoilExtractionData.txt", header=TRUE, sep="\t")
-  #Assign tube numbers in same way as was done above for full data set:
-  tube.key <- gsub(pattern="(.*)\\-(\\d+)", replacement="\\2\\.\\1", x=Sdat$sample, perl=TRUE)
-  Sdat$tube <- as.numeric(factor(tube.key))
-  Sdat$g.soil <- (Sdat$mean.qubit.ng.ul * Sdat$ul.used.to.make.800.ng) * (1/Sdat$total.ng.DNA) * (Sdat$g.soil.extracted)
-  Sdat$g.soil - Sdat$g.soil.tube
-  summary(Sdat)
-  Sdat
-
-
-#Import Time0 data & save taxon names to check that they are the same as in the full dataset:
-  #NOTE: treatment code names cannot contain spaces
-    data.T0 <- read.table("qSIP_data/TM_qSIP_T0_Data_redo_2015_04_30.txt", header=T, sep="\t", stringsAsFactors=T, colClasses=c("numeric","factor",rep("numeric",367)))
-    taxa.names.T0 <- names(data.T0)[6:ncol(data.T0)]
-  #Check that taxa names in T0 dataset are the same as those in the full (raw) dataset:
-    taxa.names.raw == taxa.names.T0
-    sum(taxa.names.raw != taxa.names.T0)
-  #They are the same.
-  
-  
-##########{___________Format Time0 data______________________________________________________________________________
-  
-  #Rename taxa columns as was done for full dataset; columns 6 and up are given a unique identifier code for taxon to match that in the "taxa.id" data frame
-    names(data.T0)[6:ncol(data.T0)] <- seq(1,ncol(data.T0)-5)
-
-  #Add a column for the sum of proportional abundance of all taxa by fraction
-    data.T0$sum.abundance <- apply(data.T0[,6:dim(data.T0)[2]], 1, sum)
-
-  #Do not correct the proportional abundances of all taxa by scaling by their sum because all 'true' taxa are included and they already sum to 1
-  #According to Theresa's methods, OTUs were filtered to include only those ≥0.005% of total sequences.
-  #The excluded OTUs can be considered erroneous and therefore it is proper to exclude them before calculating relative abundances, as was done in this case.
-    data.T0$sum.abundance
-    
-  #Calculate number of copies per uL, based on relative abundance and total number of copies per uL
-    ncopies.T0 <- data.T0$qPCR.16S.copies.ul*data.T0[,6:(ncol(data.T0)-1)]
-    ncopies.T0 <- cbind(data.T0[,1:5], ncopies.T0)  # add first 5 columns of data to ncopies
-
-  #Create tube IDs
-    tube.T0 <- numeric(dim(ncopies.T0)[1])
-    for (j in 1:dim(ncopies.T0)[1]){
-      tube.T0[j] <- unique(ncopies$tube[ncopies$rep == ncopies.T0$rep[j] & as.character(ncopies$tmt) == as.character(ncopies.T0$tmt[j])])
-    }
-    ncopies.T0 <- cbind(tube=tube.T0, ncopies.T0)
-
-##########}__________________________________________________________________________________________________________
-
-
-##########{___________Calculate tube-level abundance of 16S genes for all replicates_________________________________
-  
-#Create a tube-level 16S dataset by adding analagous tube-level data from the fraction-based dataset to the Time0 data set (assume tube = sum of fractions; see the check on this assumption above):
-  #Create an empty data frame:
-    ncopies.tube <- data.frame(matrix(NA, nrow=length(levels(factor(ncopies$rep))) * length(levels(ncopies$tmt)), ncol=dim(ncopies.T0)[2]))
-    names(ncopies.tube) <- names(ncopies.T0)
-    ncopies.tube[,] <- NA
-
-  #Calculate number of copies per uL:
-    for (k in unique(ncopies$tube)){
-      if (unique(ncopies$tmt[ncopies$tube == k]) == "Time0"){
-        ncopies.tube[k,] <- ncopies.T0[ncopies.T0$tube == k,]
-        ncopies.tube$tmt[k] <- as.character(ncopies.T0$tmt[ncopies.T0$tube == k])
-      }
-      else {
-        ncopies.tube$tube[k] <- k
-        ncopies.tube$rep[k] <- unique(ncopies$rep[ncopies$tube == k])
-        ncopies.tube$tmt[k] <- as.character(unique(ncopies$tmt[ncopies$tube == k]))
-        ncopies.tube$sample[k] <- unique(ncopies$rep[ncopies$tube == k])
-        ncopies.tube[k,7:dim(ncopies.tube)[2]] <- apply(ncopies[ncopies$tube == k, 14:dim(ncopies)[2]], 2, sum, na.rm=TRUE)
-        ncopies.tube$qPCR.16S.copies.ul[k] <- sum(ncopies.tube[k,7:dim(ncopies.tube)[2]])
-        ncopies.tube$DNA.ng.ul[k] <- Sdat$mean.qubit.ng.ul[Sdat$tube == k]
-      }
-    }
-    ncopies.tube$tmt <- factor(ncopies.tube$tmt)
-    ncopies.tube[,1:10]
-    
-  #Check that the sum of copies/uL across all taxa is the same as the tube-level estimate of total copies/uL:
-    data.frame(ncopies.tube$qPCR.16S.copies.ul, apply(ncopies.tube[,7:dim(ncopies.tube)[2]], 1, sum))
-
-  #Melt tube-level 16S data into long format by tube, rep, tmt, density, etc.;
-    ncopies.tube.melted <- melt(data=ncopies.tube, id.vars=c("tube", "rep", "tmt", "sample"), measure.vars=as.character(1:364), variable.name="taxon", value.name="copies")
-
-  #Merge with taxa data and reorder data frame by taxon and tube (rep & treatment):
-    ncopies.tube.melted <- merge(ncopies.tube.melted, taxa.id)
+  #tube-level abundance data:
+    ncopies.tube.melted <- ncopies.tube.melted[!is.element(ncopies.tube.melted$tube, c(5,9,15)),]
+    #(reorder data frame by taxon and tube (rep & treatment))
     ncopies.tube.melted <- ncopies.tube.melted[order(ncopies.tube.melted$taxon, ncopies.tube.melted$tube),]
     rownames(ncopies.tube.melted) <- 1:dim(ncopies.tube.melted)[1]
 
-##########}__________________________________________________________________________________________________________
+  #Note that it could be defensible to do this screening-out step above differently.
+    #Here are some possibilities:
+      #Exclude: 0 (leaves 5 18O, 5 16O, 5 Time0)
+      #         2 (leaves 4 18O, 4 16O, 5 Time0) (uses a 15% cutoff)
+      #         3 (leaves 3 180, 4 16O, 5 Time0) (uses a 10% cutoff (effectively a 1% cutoff in this case))
+      #If paired bootstrapping is implemented (and it probably should be on this data set because total copies per tube seem to vary mostly among reps, not independently among tubes or isotope treatments), then we should probably go with the option of not excluding any tubes at this step based on inadequate 16S data.
+      #Then, we would filter rare taxa such that a taxon has to occur in at least 3 tubes of each treatment and after meeting that criterion, then it must also occur in all 3 treatments within a rep (to allow paired calculations to be performed); if not, it is filtered out
 
-
-#BASED ON THE ABOVE ANALYSIS, DROP TUBES 9 AND 15 (18O-REP3 & 18O-REP5) FROM FURTHER POPULATION-LEVEL ANALYSIS:
-  ncopies.tube.melted <- ncopies.tube.melted[!is.element(ncopies.tube.melted$tube, c(9,15)),]
-  #(reorder data frame by taxon and tube (rep & treatment))
-  ncopies.tube.melted <- ncopies.tube.melted[order(ncopies.tube.melted$taxon, ncopies.tube.melted$tube),]
-  rownames(ncopies.tube.melted) <- 1:dim(ncopies.tube.melted)[1]
+  #Depending on which of these options is chosen, the filtering of rare taxa may need to be done differently below.
+    #Here are some options for the case where paired bootstrapping is NOT implemented:
+      #If 0 tubes are excluded in the step above, then impose one of these critera: a taxon must be in ≥13 of 15 total tubes  OR  must be in ≥3 reps of each treatment;  (these have the net result of 13of15 OR 9of15)
+      #If 2 tubes are excluded in the step above, then impose one of these critera: a taxon must be in ≥11 of 13 remaining tubes  OR  must be in ≥3 of the 4 remaining 18O reps AND in ≥3 of the 4 remaining 16O reps AND in ≥3or4 of the 5 Time0 reps;  (these have the net result of 11of13 OR 9or10of13)
+      #If 3 tubes are excluded in the step above, then impose one of these critera: a taxon must be in all 3 remaining 18O reps; in ≥3 of the 4 remaining 16O reps; in ≥3or4 of the 5 Time0 reps;  (these have the net result of 9or10of15)
+    #Below, I have elected to use the simplest, most straightforward criterion (one that can also be implemented regardless of the screening option chosen above) that a taxon must occur in at least 3 reps (post-screening) of all three treatments (18O, 16O, Time0).  It seems to work well so far; if it does not, then I will revisit this filtering step later.
 
 
 ##########{___________Filter out rare taxa that do not occur in a sufficient number of replicates____________________
@@ -605,59 +327,18 @@ First, let's just try the criterion that a taxon must occur in at least 3 reps o
     data.melted.all <- data.melted
     ncopies.tube.melted.all <- ncopies.tube.melted
 
-
-  #Keep only those taxa that occurred in all (or nearly all) tubes of the experiment:
-    #Because two tubes of the 18O treatment were already removed from analysis, do the filtering like this (2 STEPS):
+  #Keep only those taxa that occurred in nearly all tubes of the experiment:
+    #Because two tubes of the 18O treatment and one tube of the 16O treatment were already removed from analysis, do the filtering like this (3 STEPS):
     #To remain in the analysis, a taxon must occur in all three remaining 18O tubes.
-    #That taxon must also occur in at least 8 of the 10 remaining tubes from the 16O and Time zero treatment.
+    #That taxon must also occur in at least 3 of the 4 remaining 16O tubes and in 3 of the 5 Time0 tubes.
   
     #First, we'll determine which taxa meet those criteria, using the 'ncopies.tube.melted' data frame, 
-    #because it contains tube-level taxon abundances across all treatments (Time 0 included)
-    #then, we'll also keep only those same taxa in the 'data.melted' data frame, which only has data for the two isotope treatments (16O and 18O)
+    #because it contains tube-level taxon abundances across all treatments (Time0 included)
+    #then, we'll also keep only those same taxa in the 'data.melted' data frame
 
-    #EXPLORATORY (This would be a simplified filtering strategy that does not adequately account for the need to maintain sufficeint replication across all treatments):
-      #Subset the melted tube-level abundance data into only those taxon-tubes with copies present:
-      ncopies.tube.melted.occurrences <- ncopies.tube.melted[ncopies.tube.melted$copies > 0,]
-          #Convert the factor columns to factor:
-            ncopies.tube.melted.occurrences$taxon <- factor(ncopies.tube.melted.occurrences$taxon)
-            ncopies.tube.melted.occurrences$kingdom <- factor(ncopies.tube.melted.occurrences$kingdom)
-            ncopies.tube.melted.occurrences$phylum <- factor(ncopies.tube.melted.occurrences$phylum)
-            ncopies.tube.melted.occurrences$class <- factor(ncopies.tube.melted.occurrences$class)
-            ncopies.tube.melted.occurrences$order <- factor(ncopies.tube.melted.occurrences$order)
-            ncopies.tube.melted.occurrences$family <- factor(ncopies.tube.melted.occurrences$family)
-            ncopies.tube.melted.occurrences$genus <- factor(ncopies.tube.melted.occurrences$genus)
-        dim(ncopies.tube.melted)
-        dim(ncopies.tube.melted.occurrences)
-
-      #Create a function to pass to tapply for calculating the number of unique tubes having copies for each taxon:
-        length.unique <- function(X){
-          length(unique(X))
-        }
-
-      #Calculate the number of unique tubes with copies present for each taxon:
-        tubes.per.taxon <- tapply(ncopies.tube.melted.occurrences$tube, ncopies.tube.melted.occurrences$taxon, length.unique)
-        tubes.per.taxon <- sort(tubes.per.taxon)
-
-      #Consider keeping only those taxa that occur in at least 11 of the 13 remaining tubes of the experiment:
-        dev.off()
-        dev.new(width=3.5, height=7)
-        par(mfrow=c(2,1))
-        hist(tubes.per.taxon, xlab="# of tubes per taxon", ylab="# of taxa", main="")
-        abline(v=10.5, col="red")
-        plot(x=1:length(tubes.per.taxon), y=as.numeric(tubes.per.taxon), xlab="taxon (sorted by # tubes per taxon)", ylab="# of tubes per taxon", type="l")
-        abline(h=10.5, col="red")
-        par(mfrow=c(1,1))
-        length(tubes.per.taxon)   #total number of taxa
-        # tubes.per.taxon[as.numeric(tubes.per.taxon) >= 11]
-        length(tubes.per.taxon[as.numeric(tubes.per.taxon) >= 11])   #number of taxa that occurred in at least 11 of the 13 remaining tubes
-
-        dev.off()
-
-
-    #That's all groovy above, but since we already excluded two tubes [TUBES 9 AND 15 (18O-REP3 & 18O-REP5) -- SEE ABOVE] from the analysis, we need a modified filtering strategy:
 
     #STEP 1:
-      #Therefore, subset the data into only those taxon-tubes with copies present in the 18O treatment (which is the treatment lacking all 5 reps):
+      #Subset the data into only those taxon-tubes with copies present in the 18O treatment:
       ncopies.tube.melted.occurrences.18O <- ncopies.tube.melted[ncopies.tube.melted$copies > 0 & ncopies.tube.melted$tmt == "18O",]
           #Convert the factor columns to factor:
             ncopies.tube.melted.occurrences.18O$taxon <- factor(ncopies.tube.melted.occurrences.18O$taxon)
@@ -669,6 +350,11 @@ First, let's just try the criterion that a taxon must occur in at least 3 reps o
             ncopies.tube.melted.occurrences.18O$genus <- factor(ncopies.tube.melted.occurrences.18O$genus)
         dim(ncopies.tube.melted)
         dim(ncopies.tube.melted.occurrences.18O)
+
+      #Create a function to pass to tapply for calculating the number of unique tubes having copies for each taxon:
+        length.unique <- function(X){
+          length(unique(X))
+        }
 
       #Calculate the number of unique tubes in the 18O treatment with copies present for each taxon:
         tubes.per.taxon.18O <- tapply(ncopies.tube.melted.occurrences.18O$tube, ncopies.tube.melted.occurrences.18O$taxon, length.unique)
@@ -703,43 +389,44 @@ First, let's just try the criterion that a taxon must occur in at least 3 reps o
         dim(ncopies.tube.melted.all)
         dim(ncopies.tube.melted)
 
+
     #STEP 2:
-      #Next, subset the step-1 filtered data above into only those taxon-tubes with copies present in the other two treatments (Time 0 and 18O):
-      ncopies.tube.melted.occurrences.not18O <- ncopies.tube.melted[ncopies.tube.melted$copies > 0 & ncopies.tube.melted$tmt != "18O",]
+      #Next, subset the step-1 filtered data above into only those taxon-tubes with copies present in the 16O treatment:
+      ncopies.tube.melted.occurrences.16O <- ncopies.tube.melted[ncopies.tube.melted$copies > 0 & ncopies.tube.melted$tmt == "16O",]
           #Convert the factor columns to factor:
-            ncopies.tube.melted.occurrences.not18O$taxon <- factor(ncopies.tube.melted.occurrences.not18O$taxon)
-            ncopies.tube.melted.occurrences.not18O$kingdom <- factor(ncopies.tube.melted.occurrences.not18O$kingdom)
-            ncopies.tube.melted.occurrences.not18O$phylum <- factor(ncopies.tube.melted.occurrences.not18O$phylum)
-            ncopies.tube.melted.occurrences.not18O$class <- factor(ncopies.tube.melted.occurrences.not18O$class)
-            ncopies.tube.melted.occurrences.not18O$order <- factor(ncopies.tube.melted.occurrences.not18O$order)
-            ncopies.tube.melted.occurrences.not18O$family <- factor(ncopies.tube.melted.occurrences.not18O$family)
-            ncopies.tube.melted.occurrences.not18O$genus <- factor(ncopies.tube.melted.occurrences.not18O$genus)
+            ncopies.tube.melted.occurrences.16O$taxon <- factor(ncopies.tube.melted.occurrences.16O$taxon)
+            ncopies.tube.melted.occurrences.16O$kingdom <- factor(ncopies.tube.melted.occurrences.16O$kingdom)
+            ncopies.tube.melted.occurrences.16O$phylum <- factor(ncopies.tube.melted.occurrences.16O$phylum)
+            ncopies.tube.melted.occurrences.16O$class <- factor(ncopies.tube.melted.occurrences.16O$class)
+            ncopies.tube.melted.occurrences.16O$order <- factor(ncopies.tube.melted.occurrences.16O$order)
+            ncopies.tube.melted.occurrences.16O$family <- factor(ncopies.tube.melted.occurrences.16O$family)
+            ncopies.tube.melted.occurrences.16O$genus <- factor(ncopies.tube.melted.occurrences.16O$genus)
         dim(ncopies.tube.melted.all)
         dim(ncopies.tube.melted)
-        dim(ncopies.tube.melted.occurrences.not18O)
+        dim(ncopies.tube.melted.occurrences.16O)
 
-      #Calculate the number of unique tubes in the non-18O treatments (i.e., Time 0 and 16O) with copies present for each taxon:
-        tubes.per.taxon.not18O <- tapply(ncopies.tube.melted.occurrences.not18O$tube, ncopies.tube.melted.occurrences.not18O$taxon, length.unique)
-        tubes.per.taxon.not18O <- sort(tubes.per.taxon.not18O)
+      #Calculate the number of unique tubes in the 16O treatment with copies present for each taxon:
+        tubes.per.taxon.16O <- tapply(ncopies.tube.melted.occurrences.16O$tube, ncopies.tube.melted.occurrences.16O$taxon, length.unique)
+        tubes.per.taxon.16O <- sort(tubes.per.taxon.16O)
 
-      #Keep only those taxa that occur in at least 8 of the 10 non-18O tubes of the experiment:
+      #Keep only those taxa that occur in at least 3 of the 4 remaining 16O tubes of the experiment:
         dev.off()
         dev.new(width=3.5, height=7)
         par(mfrow=c(2,1))
-        hist(tubes.per.taxon.not18O, xlab="# of tubes per taxon", ylab="# of taxa", main="")
-        abline(v=7.5, col="red")
-        plot(x=1:length(tubes.per.taxon.not18O), y=as.numeric(tubes.per.taxon.not18O), xlab="taxon (sorted by # tubes per taxon)", ylab="# of tubes per taxon", type="l")
-        abline(h=7.5, col="red")
+        hist(tubes.per.taxon.16O, xlab="# of tubes per taxon", ylab="# of taxa", main="")
+        abline(v=2.75, col="red")
+        plot(x=1:length(tubes.per.taxon.16O), y=as.numeric(tubes.per.taxon.16O), xlab="taxon (sorted by # tubes per taxon)", ylab="# of tubes per taxon", type="l")
+        abline(h=2.75, col="red")
         par(mfrow=c(1,1))
-        length(tubes.per.taxon.not18O)   #total number of taxa occuring in the combined 16O & Time0 treatments
-        # tubes.per.taxon.not18O[as.numeric(tubes.per.taxon.not18O) >= 8]
-        length(tubes.per.taxon.not18O[as.numeric(tubes.per.taxon.not18O) >= 8])   #number of taxa that occurred in at least 8 of the 10 tubes from the combined 16O & Time0 treatments
+        length(tubes.per.taxon.16O)   #total number of taxa occuring in the 16O treatment
+        # tubes.per.taxon.16O[as.numeric(tubes.per.taxon.16O) >= 3]
+        length(tubes.per.taxon.16O[as.numeric(tubes.per.taxon.16O) >= 3])   #number of taxa that occurred in at least 3 of the 4 remaining tubes from the 16O treatment
 
         dev.off()
 
-      #Now, subset the ncopies.tube.melted dataframe FOR REAL AGAIN so that it only contains taxon-tubes for taxa occurring in at least 8 of the 10 non-18O tubes of the experiment:
+      #Now, subset the ncopies.tube.melted dataframe FOR REAL AGAIN so that it only contains taxon-tubes for taxa occurring in at least 3 of the 4 remaining 16O tubes of the experiment:
       #(This is in addition to the STEP 1 filtering step above, which kept only taxa that occurred in all 3 of the remaining 18O reps)
-        ncopies.tube.melted <- ncopies.tube.melted[ncopies.tube.melted$taxon %in% names(tubes.per.taxon.not18O[as.numeric(tubes.per.taxon.not18O) >= 8]),]
+        ncopies.tube.melted <- ncopies.tube.melted[ncopies.tube.melted$taxon %in% names(tubes.per.taxon.16O[as.numeric(tubes.per.taxon.16O) >= 3]),]
         row.names(ncopies.tube.melted) <- 1:dim(ncopies.tube.melted)[1]
           #Re-convert the factor columns to factor:
             ncopies.tube.melted$taxon <- factor(ncopies.tube.melted$taxon)
@@ -758,54 +445,98 @@ First, let's just try the criterion that a taxon must occur in at least 3 reps o
         levels(ncopies.tube.melted.all$taxon)[!is.element(levels(ncopies.tube.melted.all$taxon), levels(ncopies.tube.melted$taxon))]
 
 
-    #Filter the 'data.melted' qSIP data frame in the same way as was done above for the 'ncopies.tube.melted' dataframe so that they both contain the same set of taxa:
-      data.melted  <- data.melted[data.melted$taxon %in% levels(ncopies.tube.melted$taxon),]
-      row.names(data.melted) <- 1:dim(data.melted)[1]
-        #Re-convert the factor columns to factor:
-          data.melted$taxon <- factor(data.melted$taxon)
-          data.melted$kingdom <- factor(data.melted$kingdom)
-          data.melted$phylum <- factor(data.melted$phylum)
-          data.melted$class <- factor(data.melted$class)
-          data.melted$order <- factor(data.melted$order)
-          data.melted$family <- factor(data.melted$family)
-          data.melted$genus <- factor(data.melted$genus)
-      dim(data.melted.all)
-      dim(data.melted)
-      length(levels(data.melted.all$taxon))
-      length(levels(data.melted$taxon))
-      #Taxa excluded according to the filtering steps above:
-      length(levels(data.melted.all$taxon)[!is.element(levels(data.melted.all$taxon), levels(data.melted$taxon))])        
-      levels(data.melted.all$taxon)[!is.element(levels(data.melted.all$taxon), levels(data.melted$taxon))]
+    #STEP 3:
+      #Next, subset the step-1 & step-2 filtered data above into only those taxon-tubes with copies present in the Time0 treatment:
+      ncopies.tube.melted.occurrences.Time0 <- ncopies.tube.melted[ncopies.tube.melted$copies > 0 & ncopies.tube.melted$tmt == "Time0",]
+          #Convert the factor columns to factor:
+            ncopies.tube.melted.occurrences.Time0$taxon <- factor(ncopies.tube.melted.occurrences.Time0$taxon)
+            ncopies.tube.melted.occurrences.Time0$kingdom <- factor(ncopies.tube.melted.occurrences.Time0$kingdom)
+            ncopies.tube.melted.occurrences.Time0$phylum <- factor(ncopies.tube.melted.occurrences.Time0$phylum)
+            ncopies.tube.melted.occurrences.Time0$class <- factor(ncopies.tube.melted.occurrences.Time0$class)
+            ncopies.tube.melted.occurrences.Time0$order <- factor(ncopies.tube.melted.occurrences.Time0$order)
+            ncopies.tube.melted.occurrences.Time0$family <- factor(ncopies.tube.melted.occurrences.Time0$family)
+            ncopies.tube.melted.occurrences.Time0$genus <- factor(ncopies.tube.melted.occurrences.Time0$genus)
+        dim(ncopies.tube.melted.all)
+        dim(ncopies.tube.melted)
+        dim(ncopies.tube.melted.occurrences.Time0)
+
+      #Calculate the number of unique tubes in the Time0 treatment with copies present for each taxon:
+        tubes.per.taxon.Time0 <- tapply(ncopies.tube.melted.occurrences.Time0$tube, ncopies.tube.melted.occurrences.Time0$taxon, length.unique)
+        tubes.per.taxon.Time0 <- sort(tubes.per.taxon.Time0)
+
+      #Keep only those taxa that occur in at least 3 of the Time0 tubes of the experiment:
+        dev.off()
+        dev.new(width=3.5, height=7)
+        par(mfrow=c(2,1))
+        hist(tubes.per.taxon.Time0, xlab="# of tubes per taxon", ylab="# of taxa", main="")
+        abline(v=2.75, col="red")
+        plot(x=1:length(tubes.per.taxon.Time0), y=as.numeric(tubes.per.taxon.Time0), xlab="taxon (sorted by # tubes per taxon)", ylab="# of tubes per taxon", type="l")
+        abline(h=2.75, col="red")
+        par(mfrow=c(1,1))
+        length(tubes.per.taxon.Time0)   #total number of taxa occuring in the Time0 treatment
+        # tubes.per.taxon.Time0[as.numeric(tubes.per.taxon.Time0) >= 3]
+        length(tubes.per.taxon.Time0[as.numeric(tubes.per.taxon.Time0) >= 3])   #number of taxa that occurred in at least 3 of the 5 tubes from the Time0 treatment
+
+        dev.off()
+
+      #Now, subset the ncopies.tube.melted dataframe FOR REAL AGAIN so that it only contains taxon-tubes for taxa occurring in at least 3 of the 5 Time0 tubes of the experiment:
+      #(This is in addition to the STEP 1 filtering step above, which kept only taxa that occurred in all 3 of the remaining 18O reps, and the STEP 2 filtering step above, which kept only taxa that occurred in 3 of the remaining 4 16O reps)
+        ncopies.tube.melted <- ncopies.tube.melted[ncopies.tube.melted$taxon %in% names(tubes.per.taxon.Time0[as.numeric(tubes.per.taxon.Time0) >= 3]),]
+        row.names(ncopies.tube.melted) <- 1:dim(ncopies.tube.melted)[1]
+          #Re-convert the factor columns to factor:
+            ncopies.tube.melted$taxon <- factor(ncopies.tube.melted$taxon)
+            ncopies.tube.melted$kingdom <- factor(ncopies.tube.melted$kingdom)
+            ncopies.tube.melted$phylum <- factor(ncopies.tube.melted$phylum)
+            ncopies.tube.melted$class <- factor(ncopies.tube.melted$class)
+            ncopies.tube.melted$order <- factor(ncopies.tube.melted$order)
+            ncopies.tube.melted$family <- factor(ncopies.tube.melted$family)
+            ncopies.tube.melted$genus <- factor(ncopies.tube.melted$genus)
+        dim(ncopies.tube.melted.all)
+        dim(ncopies.tube.melted)
+        length(levels(ncopies.tube.melted.all$taxon))
+        length(levels(ncopies.tube.melted$taxon))
+        #Taxa excluded according to the filtering steps above:
+        length(levels(ncopies.tube.melted.all$taxon)[!is.element(levels(ncopies.tube.melted.all$taxon), levels(ncopies.tube.melted$taxon))])        
+        levels(ncopies.tube.melted.all$taxon)[!is.element(levels(ncopies.tube.melted.all$taxon), levels(ncopies.tube.melted$taxon))]
+
+
+    #FINAL STEP:
+      #Filter the 'data.melted' qSIP data frame in the same way as was done above for the 'ncopies.tube.melted' dataframe so that they both contain the same set of taxa:
+        data.melted  <- data.melted[data.melted$taxon %in% levels(ncopies.tube.melted$taxon),]
+        row.names(data.melted) <- 1:dim(data.melted)[1]
+          #Re-convert the factor columns to factor:
+            data.melted$taxon <- factor(data.melted$taxon)
+            data.melted$kingdom <- factor(data.melted$kingdom)
+            data.melted$phylum <- factor(data.melted$phylum)
+            data.melted$class <- factor(data.melted$class)
+            data.melted$order <- factor(data.melted$order)
+            data.melted$family <- factor(data.melted$family)
+            data.melted$genus <- factor(data.melted$genus)
+        dim(data.melted.all)
+        dim(data.melted)
+        length(levels(data.melted.all$taxon))
+        length(levels(data.melted$taxon))
+        #Taxa excluded according to the filtering steps above:
+        length(levels(data.melted.all$taxon)[!is.element(levels(data.melted.all$taxon), levels(data.melted$taxon))])        
+        levels(data.melted.all$taxon)[!is.element(levels(data.melted.all$taxon), levels(data.melted$taxon))]
     
 
-    #Calculate the proportion of sequence reads excluded (after any filtering that was done in qiime & after exclusion of outlier density fractions) when the threshold 
-      # for inclusion of a taxon is set such that it must occur according to the criteria above:
+    #Calculate the proportion of sequence reads excluded (after QIIME filtering & after exclusion of outlier density fractions) when the threshold for inclusion of a taxon is set such that it must occur according to the criteria above (in at least 3 reps of each treatment):
       #First, calculate the sum of all relative abundances of all taxa prior to filtering:
-        #Do this for the 16O and 18O data (but remember to exclude tubes 9 & 15 (18O-rep3 & 18O-rep5)):
-          taxa.rel.abundance <- apply(data[!(data$tmt == "18O" & is.element(data$rep, c(3,5))), 12:(dim(data)[2]-1)], 2, sum, na.rm=TRUE)
-          sum(as.numeric(taxa.rel.abundance)) == sum(data[!(data$tmt == "18O" & is.element(data$rep, c(3,5))), 12:(dim(data)[2]-1)], na.rm=TRUE)
+        #Do this for the Time0 and 16O and 18O data (but remember to exclude tubes 5 & 9 & 15 (16O-rep2 & 18O-rep3 & 18O-rep5)):
+          taxa.rel.abundance <- apply(data[!is.element(data$tube, c(5,9,15)), 17:(dim(data)[2]-1)], 2, sum, na.rm=TRUE)
+          sum(as.numeric(taxa.rel.abundance)) == sum(data[!is.element(data$tube, c(5,9,15)), 17:(dim(data)[2]-1)], na.rm=TRUE)
           tot.rel.abundance <- sum(as.numeric(taxa.rel.abundance))
           tot.rel.abundance
-        #Do this for the Time 0 data (excluding tubes 9 & 15 (18O-rep3 & 18O-rep5) is uneccesary since they do not occur in this data frame):
-          T0.taxa.rel.abundance <- apply(data.T0[,6:(dim(data.T0)[2]-1)], 2, sum, na.rm=TRUE)
-          sum(as.numeric(T0.taxa.rel.abundance)) == sum(data.T0[,6:(dim(data.T0)[2]-1)], na.rm=TRUE)
-          T0.tot.rel.abundance <- sum(as.numeric(T0.taxa.rel.abundance))
-          T0.tot.rel.abundance
-        #Sum the two to get total overall relative abundance across all treatments (16O, 18O, Time 0):
-          ALL.tot.rel.abundance <- tot.rel.abundance + T0.tot.rel.abundance
-          ALL.tot.rel.abundance
       #Next, calculate the sum of all relative abundances of all taxa that remain after filtering:
-        #Do this for the 16O and 18O data (but remember to exclude tubes 9 & 15 (18O-rep3 & 18O-rep5)):
-          data.rel.abundance.filtered <- data[!(data$tmt == "18O" & is.element(data$rep, c(3,5))), names(data)[names(data) %in% levels(ncopies.tube.melted$taxon)]]
+        #Do this for the Time0 and 16O and 18O data (but remember to exclude tubes 5 & 9 & 15 (16O-rep2 & 18O-rep3 & 18O-rep5)):
+          data.rel.abundance.filtered <- data[!is.element(data$tube, c(5,9,15)), names(data)[names(data) %in% levels(ncopies.tube.melted$taxon)]]
           sum(data.rel.abundance.filtered, na.rm=TRUE)
-        #Do this for the Time 0 data (excluding tubes 9 & 15 (18O-rep3 & 18O-rep5) is uneccesary since they do not occur in this data frame):
-          data.T0.rel.abundance.filtered <- data.T0[, names(data.T0)[names(data.T0) %in% levels(ncopies.tube.melted$taxon)]]
-          sum(data.T0.rel.abundance.filtered, na.rm=TRUE)
       #Excluded reads are Y proportion of total reads:
-        (ALL.tot.rel.abundance - (sum(data.rel.abundance.filtered, na.rm=TRUE) + sum(data.T0.rel.abundance.filtered, na.rm=TRUE))) / ALL.tot.rel.abundance
+        (tot.rel.abundance - sum(data.rel.abundance.filtered, na.rm=TRUE)) / tot.rel.abundance
       #Included reads are Y proportion of total reads:
-        (sum(data.rel.abundance.filtered, na.rm=TRUE) + sum(data.T0.rel.abundance.filtered, na.rm=TRUE)) / ALL.tot.rel.abundance
-        #~99% of reads are kept using this filtering approach (after any filtering that was done in qiime & after exclusion of outlier density fractions)
+        sum(data.rel.abundance.filtered, na.rm=TRUE) / tot.rel.abundance
+        #~99% of reads are kept using this filtering approach (after the filtering that was done in QIIME & after exclusion of outlier density fractions)
   #}
 
 ##########}__________________________________________________________________________________________________________
