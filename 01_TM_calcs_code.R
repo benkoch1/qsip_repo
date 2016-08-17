@@ -297,11 +297,32 @@ graphics.off()	#close all graphics windows
     #(reorder data frame by taxon, tube (rep & treatment), and fraction)
     data.melted <- data.melted[order(data.melted$taxon, data.melted$tube, data.melted$fraction),]
     rownames(data.melted) <- 1:dim(data.melted)[1]
+    #remove any empty factor levels:
+    data.melted$taxon <- factor(data.melted$taxon)
+    data.melted$tmt <- factor(data.melted$tmt)
+    data.melted$sample <- factor(data.melted$sample)
+    data.melted$kingdom <- factor(data.melted$kingdom)
+    data.melted$phylum <- factor(data.melted$phylum)
+    data.melted$class <- factor(data.melted$class)
+    data.melted$order <- factor(data.melted$order)
+    data.melted$family <- factor(data.melted$family)
+    data.melted$genus <- factor(data.melted$genus)
+
   #tube-level abundance data:
     ncopies.tube.melted <- ncopies.tube.melted[!is.element(ncopies.tube.melted$tube, c(5,9,15)),]
     #(reorder data frame by taxon and tube (rep & treatment))
     ncopies.tube.melted <- ncopies.tube.melted[order(ncopies.tube.melted$taxon, ncopies.tube.melted$tube),]
     rownames(ncopies.tube.melted) <- 1:dim(ncopies.tube.melted)[1]
+    #remove any empty factor levels:
+    ncopies.tube.melted$taxon <- factor(ncopies.tube.melted$taxon)
+    ncopies.tube.melted$tmt <- factor(ncopies.tube.melted$tmt)
+    ncopies.tube.melted$kingdom <- factor(ncopies.tube.melted$kingdom)
+    ncopies.tube.melted$phylum <- factor(ncopies.tube.melted$phylum)
+    ncopies.tube.melted$class <- factor(ncopies.tube.melted$class)
+    ncopies.tube.melted$order <- factor(ncopies.tube.melted$order)
+    ncopies.tube.melted$family <- factor(ncopies.tube.melted$family)
+    ncopies.tube.melted$genus <- factor(ncopies.tube.melted$genus)
+
 
   #Note that it could be defensible to do this screening-out step above differently.
     #Here are some possibilities:
@@ -540,6 +561,61 @@ graphics.off()	#close all graphics windows
   #}
 
 ##########}__________________________________________________________________________________________________________
+
+
+
+
+
+
+
+#Create small 'test' datasets that only includes a few taxa:
+  #qSIP data:
+    data.melted <- data.melted[is.element(data.melted$taxon, c(1,5,118,190,227,296)),]
+    #(reorder data frame by taxon, tube (rep & treatment), and fraction)
+    data.melted <- data.melted[order(data.melted$taxon, data.melted$tube, data.melted$fraction),]
+    rownames(data.melted) <- 1:dim(data.melted)[1]
+    #remove any empty factor levels:
+    data.melted$taxon <- factor(data.melted$taxon)
+    data.melted$tmt <- factor(data.melted$tmt)
+    data.melted$sample <- factor(data.melted$sample)
+    data.melted$kingdom <- factor(data.melted$kingdom)
+    data.melted$phylum <- factor(data.melted$phylum)
+    data.melted$class <- factor(data.melted$class)
+    data.melted$order <- factor(data.melted$order)
+    data.melted$family <- factor(data.melted$family)
+    data.melted$genus <- factor(data.melted$genus)
+    
+  #tube-level abundance data:
+    ncopies.tube.melted <- ncopies.tube.melted[is.element(ncopies.tube.melted$taxon, c(1,5,118,190,227,296)),]
+    #(reorder data frame by taxon and tube (rep & treatment))
+    ncopies.tube.melted <- ncopies.tube.melted[order(ncopies.tube.melted$taxon, ncopies.tube.melted$tube),]
+    rownames(ncopies.tube.melted) <- 1:dim(ncopies.tube.melted)[1]
+    #remove any empty factor levels:
+    ncopies.tube.melted$taxon <- factor(ncopies.tube.melted$taxon)
+    ncopies.tube.melted$tmt <- factor(ncopies.tube.melted$tmt)
+    ncopies.tube.melted$kingdom <- factor(ncopies.tube.melted$kingdom)
+    ncopies.tube.melted$phylum <- factor(ncopies.tube.melted$phylum)
+    ncopies.tube.melted$class <- factor(ncopies.tube.melted$class)
+    ncopies.tube.melted$order <- factor(ncopies.tube.melted$order)
+    ncopies.tube.melted$family <- factor(ncopies.tube.melted$family)
+    ncopies.tube.melted$genus <- factor(ncopies.tube.melted$genus)
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 #Import data frame containing the treatment comparisons to perform:
