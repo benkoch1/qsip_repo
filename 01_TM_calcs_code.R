@@ -67,6 +67,9 @@ graphics.off()	#close all graphics windows
       tube[i] <- tube.key$tube[tube.key$rep == Sdat$rep[i] & tube.key$tmt == Sdat$tmt[i]]
     }
     Sdat <- data.frame(tube, Sdat)
+  #Calculate mass of soil represented by the DNA in each tube:
+    Sdat$g.soil <- (Sdat$mean.qubit.ng.ul * Sdat$ul.used.to.make.800.ng) * (1/Sdat$total.ng.DNA) * (Sdat$g.soil.extracted)
+    Sdat$g.soil - Sdat$g.soil.tube
     Sdat
     summary(Sdat)
 
@@ -600,6 +603,18 @@ graphics.off()	#close all graphics windows
     ncopies.tube.melted$family <- factor(ncopies.tube.melted$family)
     ncopies.tube.melted$genus <- factor(ncopies.tube.melted$genus)
     
+
+
+
+#Save workspace:
+  save(list=ls(all.names=TRUE), file="qSIP_workspaces/TM_01/.RData", envir=.GlobalEnv)
+
+
+
+
+
+
+
 
 
 
