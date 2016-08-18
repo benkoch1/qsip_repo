@@ -25,14 +25,14 @@ graphics.off()	#close all graphics windows
 
 #Quick look at the sensitivity of the results to the parameter U (taxon 190):__________________________________________________________________________________
   #{
-    #Calculate sensitivity to U (observed):
+    #Calculate sensitivity to U (observed) EXPONENTIAL GROWTH MODEL:
       T190T1 <- data.melted[data.melted$taxon==190 & data.melted$tmt=="16O",]
       T190T2 <- data.melted[data.melted$taxon==190 & data.melted$tmt=="18O",]
       T190ref <- data.melted[data.melted$taxon==190 & (data.melted$tmt=="16O"),]
       T190T0.tube <- ncopies.tube.melted[ncopies.tube.melted$taxon==190 & ncopies.tube.melted$tmt=="Time0",]
       T190T1.tube <- ncopies.tube.melted[ncopies.tube.melted$taxon==190 & ncopies.tube.melted$tmt=="16O",]
       T190T2.tube <- ncopies.tube.melted[ncopies.tube.melted$taxon==190 & ncopies.tube.melted$tmt=="18O",]
-      T190T0v12.r.out <- boot.r.pop(T0=T190T0.tube, Tt=rbind(T190T1.tube, T190T2.tube), M.soil=Sdat, days=10, vars=c("copies", "tube", "tmt", "g.soil"), growth.model="linear", vol=c(100, 50), CI=0.90, draws=1000)
+      T190T0v12.r.out <- boot.r.pop(T0=T190T0.tube, Tt=rbind(T190T1.tube, T190T2.tube), M.soil=Sdat, days=10, vars=c("copies", "tube", "tmt", "g.soil"), growth.model="exponential", vol=c(100, 50), CI=0.90, draws=1000)
       T190T0.tube.copies.out <- boot.TUBE.pop(X=T190T0.tube, M.soil=Sdat, vars=c("copies", "tube", "g.soil"), vol=100, CI=0.90, draws=1000)
       T190T12.tube.copies.out <- boot.TUBE.pop(X=rbind(T190T1.tube, T190T2.tube), M.soil=Sdat, vars=c("copies", "tube", "g.soil"), vol=50, CI=0.90, draws=1000)
       U.r.sens.T190.obs <- data.frame(U=seq(0.01, 1, 0.001))
@@ -41,17 +41,16 @@ graphics.off()	#close all graphics windows
       U.r.sens.T190.obs$light.copies.g.soil.t10 <- rep(NA, length(U.r.sens.T190.obs$U))
       U.r.sens.T190.obs$r.net <- T190T0v12.r.out$obs.r
       for (i in 1:length(U.r.sens.T190.obs$U)){
-        T190T1v2.r.out <- boot.diff.r(X.light=T190T1, X.heavy=T190T2, X.reference=T190ref, M.soil=Sdat, iso.compare="18O", days=10, vars=c("density.g.ml", "copies", "tube", "tmt", "g.soil"), growth.model="linear", prop.O.from.water=U.r.sens.T190.obs$U[i], v.frac=50, CI=0.90, draws=1000)
-        # U.r.sens.T190.obs$light.copies.g.soil.t10[i] <- U.r.sens.T190.obs$tot.copies.g.soil.t10[i] * (1 / exp(T190T1v2.r.out$obs.r * 10))    #if exponential growth model was used
-        U.r.sens.T190.obs$light.copies.g.soil.t10[i] <- U.r.sens.T190.obs$tot.copies.g.soil.t10[i] - (T190T1v2.r.out$obs.r * 10)             #if linear growth model was used
+        T190T1v2.r.out <- boot.diff.r(X.light=T190T1, X.heavy=T190T2, X.reference=T190ref, M.soil=Sdat, iso.compare="18O", days=10, vars=c("density.g.ml", "copies", "tube", "tmt", "g.soil"), growth.model="exponential", prop.O.from.water=U.r.sens.T190.obs$U[i], v.frac=50, CI=0.90, draws=1000)
+        U.r.sens.T190.obs$light.copies.g.soil.t10[i] <- U.r.sens.T190.obs$tot.copies.g.soil.t10[i] * (1 / exp(T190T1v2.r.out$obs.r * 10))    #transformation if exponential growth model was used
         U.r.sens.T190.obs$r.gross[i] <- T190T1v2.r.out$obs.r
         U.r.sens.T190.obs$d[i] <- T190T0v12.r.out$obs.r - T190T1v2.r.out$obs.r
       }
 
-    #Graph sensitivity of abundances to U (observed):
+    #Graph sensitivity of abundances to U (observed) EXPONENTIAL GROWTH MODEL:
       dev.off()    
       # dev.new(width=7.5, height=7.5)
-      pdf(file="qSIP_output/Figures/TM_abundance_sensitivity_to_U_taxon190_obs.pdf", width=7.5, height=7.5)
+      pdf(file="qSIP_output/Figures/TM_abundance_sensitivity_to_U_taxon190_obs_exponential.pdf", width=7.5, height=7.5)
       par(mai=c(0.44,0.63,0.2,0.05), cex=1, mex=0.75)				#set the margins (bottom, left, top, right) in inches
       y.values <- c(U.r.sens.T190.obs$tot.copies.g.soil.t0, U.r.sens.T190.obs$tot.copies.g.soil.t10, U.r.sens.T190.obs$light.copies.g.soil.t10)
       y.values <- y.values[y.values != -Inf & y.values != Inf & !is.na(y.values)]
@@ -73,17 +72,17 @@ graphics.off()	#close all graphics windows
 
       dev.off()
   
-    #Graph sensitivity of growth rates to U (observed):
+    #Graph sensitivity of growth rates to U (observed) EXPONENTIAL GROWTH MODEL:
       dev.off()    
       # dev.new(width=7.5, height=7.5)
-      pdf(file="qSIP_output/Figures/TM_growth_sensitivity_to_U_taxon190_obs.pdf", width=7.5, height=7.5)
+      pdf(file="qSIP_output/Figures/TM_growth_sensitivity_to_U_taxon190_obs_exponential.pdf", width=7.5, height=7.5)
       par(mai=c(0.44,0.63,0.2,0.05), cex=1, mex=0.75)				#set the margins (bottom, left, top, right) in inches
       y.values <- c(U.r.sens.T190.obs$r.net, U.r.sens.T190.obs$r.gross, U.r.sens.T190.obs$d)
       y.values <- y.values[y.values != -Inf & y.values != Inf & !is.na(y.values)]
-      y.min <- min(y.values)
-      y.max <- max(y.values)
-      # y.min <- -1    #if exponential growth model was used
-      # y.max <- 1     #if exponential growth model was used
+      # y.min <- min(y.values)
+      # y.max <- max(y.values)
+      y.min <- -1
+      y.max <- 1
 
       plot(y=U.r.sens.T190.obs$r.net, x=U.r.sens.T190.obs$U, type="n", bty="l", xlab="", ylab="", xaxt="n", yaxt="n", xlim=c(0, 1), ylim=c(y.min, y.max), main="Taxon 190")
         points(y=U.r.sens.T190.obs$r.net, x=U.r.sens.T190.obs$U, pch=21, cex=0.6, col=as.character(phyla.cols[12]), bg=as.character(phyla.cols[12]))
@@ -95,13 +94,85 @@ graphics.off()	#close all graphics windows
         mtext("U", side=1, line=1.35, cex=0.75)
         par(mgp=c(3,0.45,0))			#set spacing for the y-axis labels (the second value)
         axis(side=2, tck=-0.008, las=1, cex.axis=0.6)
-        # mtext(expression(paste("day"^-1, sep="")), side=2, line=2.4, cex=0.75)                         #if exponential growth model was used
-        mtext(expression(paste("copies g soil"^-1, " day"^-1, sep="")), side=2, line=2.4, cex=0.75)    #if linear growth model was used
+        mtext(expression(paste("day"^-1, sep="")), side=2, line=2.4, cex=0.75)                         #units if exponential growth model was used
         legend(x=1, y=y.max, legend=c("net", "gross", "death"), pch=21, col=c(as.character(phyla.cols[12]), as.character(phyla.cols[12]), "gray30"), pt.bg=c(as.character(phyla.cols[12]), "white", as.character(phyla.cols[12])), bty="o", cex=0.6, xjust=1, yjust=1)
 
       dev.off()
   
-    #Calculate sensitivity to U (bootstrapping):
+
+    #Calculate sensitivity to U (observed) LINEAR GROWTH MODEL:
+      T190T1 <- data.melted[data.melted$taxon==190 & data.melted$tmt=="16O",]
+      T190T2 <- data.melted[data.melted$taxon==190 & data.melted$tmt=="18O",]
+      T190ref <- data.melted[data.melted$taxon==190 & (data.melted$tmt=="16O"),]
+      T190T0.tube <- ncopies.tube.melted[ncopies.tube.melted$taxon==190 & ncopies.tube.melted$tmt=="Time0",]
+      T190T1.tube <- ncopies.tube.melted[ncopies.tube.melted$taxon==190 & ncopies.tube.melted$tmt=="16O",]
+      T190T2.tube <- ncopies.tube.melted[ncopies.tube.melted$taxon==190 & ncopies.tube.melted$tmt=="18O",]
+      T190T0v12.r.out <- boot.r.pop(T0=T190T0.tube, Tt=rbind(T190T1.tube, T190T2.tube), M.soil=Sdat, days=10, vars=c("copies", "tube", "tmt", "g.soil"), growth.model="linear", vol=c(100, 50), CI=0.90, draws=1000)
+      T190T0.tube.copies.out <- boot.TUBE.pop(X=T190T0.tube, M.soil=Sdat, vars=c("copies", "tube", "g.soil"), vol=100, CI=0.90, draws=1000)
+      T190T12.tube.copies.out <- boot.TUBE.pop(X=rbind(T190T1.tube, T190T2.tube), M.soil=Sdat, vars=c("copies", "tube", "g.soil"), vol=50, CI=0.90, draws=1000)
+      U.r.sens.T190.obs <- data.frame(U=seq(0.01, 1, 0.001))
+      U.r.sens.T190.obs$tot.copies.g.soil.t0 <- mean(T190T0.tube.copies.out$obs.N$tot.copies / T190T0.tube.copies.out$obs.N$g.soil)
+      U.r.sens.T190.obs$tot.copies.g.soil.t10 <- mean(T190T12.tube.copies.out$obs.N$tot.copies / T190T12.tube.copies.out$obs.N$g.soil)
+      U.r.sens.T190.obs$light.copies.g.soil.t10 <- rep(NA, length(U.r.sens.T190.obs$U))
+      U.r.sens.T190.obs$r.net <- T190T0v12.r.out$obs.r
+      for (i in 1:length(U.r.sens.T190.obs$U)){
+        T190T1v2.r.out <- boot.diff.r(X.light=T190T1, X.heavy=T190T2, X.reference=T190ref, M.soil=Sdat, iso.compare="18O", days=10, vars=c("density.g.ml", "copies", "tube", "tmt", "g.soil"), growth.model="linear", prop.O.from.water=U.r.sens.T190.obs$U[i], v.frac=50, CI=0.90, draws=1000)
+        U.r.sens.T190.obs$light.copies.g.soil.t10[i] <- U.r.sens.T190.obs$tot.copies.g.soil.t10[i] - (T190T1v2.r.out$obs.r * 10)             #transformation if linear growth model was used
+        U.r.sens.T190.obs$r.gross[i] <- T190T1v2.r.out$obs.r
+        U.r.sens.T190.obs$d[i] <- T190T0v12.r.out$obs.r - T190T1v2.r.out$obs.r
+      }
+
+    #Graph sensitivity of abundances to U (observed) LINEAR GROWTH MODEL:
+      dev.off()    
+      # dev.new(width=7.5, height=7.5)
+      pdf(file="qSIP_output/Figures/TM_abundance_sensitivity_to_U_taxon190_obs_linear.pdf", width=7.5, height=7.5)
+      par(mai=c(0.44,0.63,0.2,0.05), cex=1, mex=0.75)				#set the margins (bottom, left, top, right) in inches
+      y.values <- c(U.r.sens.T190.obs$tot.copies.g.soil.t0, U.r.sens.T190.obs$tot.copies.g.soil.t10, U.r.sens.T190.obs$light.copies.g.soil.t10)
+      y.values <- y.values[y.values != -Inf & y.values != Inf & !is.na(y.values)]
+      y.min <- min(y.values)
+      y.max <- max(y.values)*1.1
+
+      plot(y=U.r.sens.T190.obs$tot.copies.g.soil.t10, x=U.r.sens.T190.obs$U, type="n", bty="l", xlab="", ylab="", xaxt="n", yaxt="n", xlim=c(0, 1), ylim=c(y.min, y.max), main="Taxon 190")
+        points(y=U.r.sens.T190.obs$tot.copies.g.soil.t10, x=U.r.sens.T190.obs$U, pch=21, cex=0.6, col=as.character(phyla.cols[12]), bg=as.character(phyla.cols[12]))
+        points(y=U.r.sens.T190.obs$tot.copies.g.soil.t0, x=U.r.sens.T190.obs$U, pch=21, cex=0.6, col="green", bg="green")
+        points(y=U.r.sens.T190.obs$light.copies.g.soil.t10, x=U.r.sens.T190.obs$U, pch=21, cex=0.6, col="gray30", bg="gray30")
+        abline(h=0, col="black")
+        par(mgp=c(3,0,0))				  #set spacing for the x-axis labels (the second value)
+        axis(side=1, tck=-0.008, las=1, cex.axis=0.6)
+        mtext("U", side=1, line=1.35, cex=0.75)
+        par(mgp=c(3,0.45,0))			#set spacing for the y-axis labels (the second value)
+        axis(side=2, tck=-0.008, las=1, cex.axis=0.6)
+        mtext(expression(paste("Abundance (16S copies g soil"^-1, ")", sep="")), side=2, line=2.4, cex=0.75)
+        legend(x=1, y=y.max, legend=c("total, time 10", "total (unlabeled), time 0", "unlabeled, time 10"), pch=21, col=c(as.character(phyla.cols[12]), "green", "gray30"), pt.bg=c(as.character(phyla.cols[12]), "green", "gray30"), bty="o", cex=0.6, xjust=1, yjust=1)
+
+      dev.off()
+  
+    #Graph sensitivity of growth rates to U (observed) LINEAR GROWTH MODEL:
+      dev.off()    
+      # dev.new(width=7.5, height=7.5)
+      pdf(file="qSIP_output/Figures/TM_growth_sensitivity_to_U_taxon190_obs_linear.pdf", width=7.5, height=7.5)
+      par(mai=c(0.44,0.63,0.2,0.05), cex=1, mex=0.75)				#set the margins (bottom, left, top, right) in inches
+      y.values <- c(U.r.sens.T190.obs$r.net, U.r.sens.T190.obs$r.gross, U.r.sens.T190.obs$d)
+      y.values <- y.values[y.values != -Inf & y.values != Inf & !is.na(y.values)]
+      y.min <- min(y.values)
+      y.max <- max(y.values)
+
+      plot(y=U.r.sens.T190.obs$r.net, x=U.r.sens.T190.obs$U, type="n", bty="l", xlab="", ylab="", xaxt="n", yaxt="n", xlim=c(0, 1), ylim=c(y.min, y.max), main="Taxon 190")
+        points(y=U.r.sens.T190.obs$r.net, x=U.r.sens.T190.obs$U, pch=21, cex=0.6, col=as.character(phyla.cols[12]), bg=as.character(phyla.cols[12]))
+        points(y=U.r.sens.T190.obs$r.gross, x=U.r.sens.T190.obs$U, pch=21, cex=0.6, col=as.character(phyla.cols[12]), bg="white")
+        points(y=U.r.sens.T190.obs$d, x=U.r.sens.T190.obs$U, pch=21, cex=0.6, col="gray30", bg=as.character(phyla.cols[12]))
+        abline(h=0, col="black")
+        par(mgp=c(3,0,0))				  #set spacing for the x-axis labels (the second value)
+        axis(side=1, tck=-0.008, las=1, cex.axis=0.6)
+        mtext("U", side=1, line=1.35, cex=0.75)
+        par(mgp=c(3,0.45,0))			#set spacing for the y-axis labels (the second value)
+        axis(side=2, tck=-0.008, las=1, cex.axis=0.6)
+        mtext(expression(paste("copies g soil"^-1, " day"^-1, sep="")), side=2, line=2.4, cex=0.75)    #units if linear growth model was used
+        legend(x=1, y=y.max, legend=c("net", "gross", "death"), pch=21, col=c(as.character(phyla.cols[12]), as.character(phyla.cols[12]), "gray30"), pt.bg=c(as.character(phyla.cols[12]), "white", as.character(phyla.cols[12])), bty="o", cex=0.6, xjust=1, yjust=1)
+
+      dev.off()
+  
+    #Calculate sensitivity to U (bootstrapping) LINEAR GROWTH MODEL:
     T190T1 <- data.melted[data.melted$taxon==190 & data.melted$tmt=="16O",]
     T190T2 <- data.melted[data.melted$taxon==190 & data.melted$tmt=="18O",]
     T190ref <- data.melted[data.melted$taxon==190 & (data.melted$tmt=="16O"),]
@@ -119,7 +190,7 @@ graphics.off()	#close all graphics windows
       U.r.sens.T190.boot$d.CI.U[i] <- quantile(T190T0v12.r.out$boot.r - T190T1v2.r.out$boot.r, probs=0.95, na.rm=TRUE)
     }
 
-    #Graph sensitivity of growth rates to U (bootstrapping):
+    #Graph sensitivity of growth rates to U (bootstrapping) LINEAR GROWTH MODEL:
       dev.off()    
       # dev.new(width=7.5, height=7.5)
       pdf(file="qSIP_output/Figures/TM_growth_sensitivity_to_U_taxon190_boots.pdf", width=7.5, height=7.5)
@@ -155,14 +226,14 @@ graphics.off()	#close all graphics windows
     #Create dataframes (two per taxon) of relevant variables across a range of values for U:
       #Example for taxon 190:
       set.seed(100)
-      system.time(U.sens.T190 <- U.sens.func(DATA=data.melted, DATA.POP=ncopies.tube.melted, taxonID=190, time0="Time0", tmt1="16O", tmt2="18O", M.soil=Sdat, iso.compare="18O", days=10, vars=c("taxon", "density.g.ml", "copies", "tube", "tmt", "g.soil"), growth.model="exponential", vol=c(100, 50), CI=0.90, draws=1000, sens.seq=seq(0.01, 1, 0.01)))
+      system.time(U.sens.T190 <- U.sens.func(DATA=data.melted, DATA.POP=ncopies.tube.melted, taxonID=190, time0="Time0", tmt1="16O", tmt2="18O", M.soil=Sdat, iso.compare="18O", days=10, vars=c("taxon", "density.g.ml", "copies", "tube", "tmt", "g.soil"), growth.model="linear", vol=c(100, 50), CI=0.90, draws=1000, sens.seq=seq(0.01, 1, 0.01)))
 
     #Create graphs of relevant variables across a range of values for U (for a specific taxon):
       #Example for taxon 190:
       graphics.off()    
       # dev.new(width=8.5, height=11)
       pdf(file="qSIP_output/Figures/TM_U_sensitivity_taxon190.pdf", width=8.5, height=11)
-      U.sens.plot.func(LIST=U.sens.T190, U=0.33, taxonID=190, selected.Us=seq(0.1,1,length.out=10))
+      U.sens.plot.func(LIST=U.sens.T190, taxonID=190, U=0.33, growth.model="linear", selected.Us=seq(0.1,1,length.out=10))
 
       dev.off()
 
@@ -182,7 +253,7 @@ graphics.off()	#close all graphics windows
         set.seed(100)
         for(i in 1:length(U.sens.all.taxa$taxon)){
           curr.taxon <- as.character(U.sens.all.taxa$taxon[i])
-          curr.U.sens.list <- U.sens.func(DATA=data.melted, DATA.POP=ncopies.tube.melted, taxonID=as.numeric(curr.taxon), time0="Time0", tmt1="16O", tmt2="18O", M.soil=Sdat, iso.compare="18O", days=10, vars=c("taxon", "density.g.ml", "copies", "tube", "tmt", "g.soil"), growth.model="exponential", vol=c(100, 50), CI=0.90, draws=1000, sens.seq=seq(0.01, 1, 0.01))
+          curr.U.sens.list <- U.sens.func(DATA=data.melted, DATA.POP=ncopies.tube.melted, taxonID=as.numeric(curr.taxon), time0="Time0", tmt1="16O", tmt2="18O", M.soil=Sdat, iso.compare="18O", days=10, vars=c("taxon", "density.g.ml", "copies", "tube", "tmt", "g.soil"), growth.model="linear", vol=c(100, 50), CI=0.90, draws=1000, sens.seq=seq(0.01, 1, 0.01))
           U.target.index <- which(abs(curr.U.sens.list$U.sens$U-U.target) == min(abs(curr.U.sens.list$U.sens$U-U.target)))
           U.sens.all.taxa$tot.copies.g.soil.t0.obs[i] <- unique(curr.U.sens.list$U.sens$tot.copies.g.soil.t0.obs)
           U.sens.all.taxa$tot.copies.g.soil.t0.boot.median[i] <- unique(curr.U.sens.list$U.sens$tot.copies.g.soil.t0.boot.median)
@@ -238,9 +309,18 @@ graphics.off()	#close all graphics windows
         curr.U.sens.MW <- read.table(paste("qSIP_output/Sensitivity/", MW.sens.files[i], sep=""), header=TRUE, sep="\t", colClasses="numeric")
         curr.taxon <- gsub(pattern=".+\\_(\\d+)\\.txt", replacement="\\1", x=sens.files[i], perl=TRUE)   #get the ID (name) of the current taxon
         curr.U.sens.list <- list(U.sens=curr.U.sens, U.sens.MW=curr.U.sens.MW)
-        U.sens.plot.func(LIST=curr.U.sens.list, U=0.33, taxonID=as.numeric(curr.taxon), selected.Us=seq(0.1,1,length.out=10))
+        U.sens.plot.func(LIST=curr.U.sens.list, taxonID=as.numeric(curr.taxon), U=0.33, growth.model="linear", selected.Us=seq(0.1,1,length.out=10))
       }
       dev.off()
+
+
+
+
+#Save workspace:
+  save(list=ls(all.names=TRUE), file="qSIP_workspaces/TM_01-02/.RData", envir=.GlobalEnv)
+
+
+
 
     #Create a summary graph of the abundance of unlabeled 'light' copies (t=0, t=10) at U=0.33 (all taxa):
       graphics.off()
