@@ -568,6 +568,14 @@ graphics.off()	#close all graphics windows
 
 
 
+#Save workspace:
+  save(list=ls(all.names=TRUE), file="qSIP_workspaces/TM_01/.RData", envir=.GlobalEnv)
+
+
+
+
+
+
 
 
 
@@ -606,8 +614,6 @@ graphics.off()	#close all graphics windows
 
 
 
-#Save workspace:
-  save(list=ls(all.names=TRUE), file="qSIP_workspaces/TM_01/.RData", envir=.GlobalEnv)
 
 
 
