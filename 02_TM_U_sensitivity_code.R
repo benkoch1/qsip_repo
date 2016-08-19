@@ -1,4 +1,4 @@
-# This code analyzes the sensitivity of the U parameter and constrains U for the TM qSIP data
+# This code analyzes the sensitivity of the U parameter, constrains U, and compares growth models for the TM qSIP data
 
 
 graphics.off()	#close all graphics windows
@@ -279,6 +279,7 @@ graphics.off()	#close all graphics windows
 
     #Create graphs of relevant variables across a range of values for U (for a specific taxon):
       #Example for taxon 190:
+      #note: set a priori value of U=0.33 according to McHugh et al. unpublished data from E. coli pure cultures incubated with 18O-H2O
       graphics.off()    
       # dev.new(width=8.5, height=11)
       pdf(file="qSIP_output/Figures/TM_U_sensitivity_taxon190_exponential.pdf", width=8.5, height=11)
@@ -290,6 +291,7 @@ graphics.off()	#close all graphics windows
       #Create a directory (if it doesn't exist already) for writing the taxon-specific data frames with sensitivity results:
         dir.create(path=paste(getwd(), "/qSIP_output/TM_Sensitivity_Exponential", sep=""), showWarnings=FALSE)
       #Set desired target U for analysis:
+        #note: this is based on U=0.33 according to McHugh et al. unpublished data from E. coli pure cultures incubated with 18O-H2O
         U.target <- 0.33
       #Create a dataframe containing summary info from sensitivity analysis for all taxa:
         U.sens.all.taxa <- data.frame(taxon=levels(data.melted$taxon))
@@ -346,6 +348,7 @@ graphics.off()	#close all graphics windows
         # U.max.Tabun.less.equal.0abun.at.U.target.boot.median  ...  max of range in U for which Q.light.10.boot.median <= Q.light.0.boot.median
 
     #Create graphs of relevant variables across a range of values for U (for all taxa):
+      #note: set a priori value of U=0.33 according to McHugh et al. unpublished data from E. coli pure cultures incubated with 18O-H2O
       graphics.off()
       #Create a vector of the taxon-specific sensitivity file names to use in plotting:
       all.sens.files <-list.files("qSIP_output/TM_Sensitivity_Exponential")
@@ -364,6 +367,7 @@ graphics.off()	#close all graphics windows
 
 
     #Create a summary graph of the abundance of unlabeled 'light' copies (t=0, t=10) at U=0.33 (all taxa):
+      #note: this is based on U=0.33 according to McHugh et al. unpublished data from E. coli pure cultures incubated with 18O-H2O
       graphics.off()
       # dev.new(width=9.7, height=7.5)
       pdf(file="qSIP_output/Figures/TM_Taxa_same_order_PhylumGroups_unlabeled_abundance_exponential.pdf", width=9.7, height=7.5)
@@ -464,7 +468,7 @@ graphics.off()	#close all graphics windows
 
       U.add.panel <- function(DATA){
         plot(y=1:dim(DATA)[1], x=DATA$U.max.Tabun.less.equal.0abun.at.U.target.obs[tax.order$ranks], type="n", bty="l", xlab="", ylab="", xaxt="n", yaxt="n", xlim=c(x.min.U, x.max.U), main="")
-        abline(v=0.33, col="black", lwd=0.5)
+        abline(v=0.33, col="black", lwd=0.5)     #note: this is based on U=0.33 according to McHugh et al. unpublished data from E. coli pure cultures incubated with 18O-H2O
         counter <- 1
         for (p in 1:length(phyla)){
           curr.comp.ranked <- DATA[tax.order$ranks,]
@@ -570,6 +574,7 @@ graphics.off()	#close all graphics windows
 
     #Create graphs of relevant variables across a range of values for U (for a specific taxon):
       #Example for taxon 190:
+      #note: set a priori value of U=0.33 according to McHugh et al. unpublished data from E. coli pure cultures incubated with 18O-H2O
       graphics.off()    
       # dev.new(width=8.5, height=11)
       pdf(file="qSIP_output/Figures/TM_U_sensitivity_taxon190_linear.pdf", width=8.5, height=11)
@@ -581,6 +586,7 @@ graphics.off()	#close all graphics windows
       #Create a directory (if it doesn't exist already) for writing the taxon-specific data frames with sensitivity results:
         dir.create(path=paste(getwd(), "/qSIP_output/TM_Sensitivity_Linear", sep=""), showWarnings=FALSE)
       #Set desired target U for analysis:
+        #note: this is based on U=0.33 according to McHugh et al. unpublished data from E. coli pure cultures incubated with 18O-H2O
         U.target <- 0.33
       #Create a dataframe containing summary info from sensitivity analysis for all taxa:
         U.sens.all.taxa <- data.frame(taxon=levels(data.melted$taxon))
@@ -637,6 +643,7 @@ graphics.off()	#close all graphics windows
         # U.max.Tabun.less.equal.0abun.at.U.target.boot.median  ...  max of range in U for which Q.light.10.boot.median <= Q.light.0.boot.median
 
     #Create graphs of relevant variables across a range of values for U (for all taxa):
+      #note: set a priori value of U=0.33 according to McHugh et al. unpublished data from E. coli pure cultures incubated with 18O-H2O
       graphics.off()
       #Create a vector of the taxon-specific sensitivity file names to use in plotting:
       all.sens.files <-list.files("qSIP_output/TM_Sensitivity_Linear")
@@ -655,6 +662,7 @@ graphics.off()	#close all graphics windows
 
 
     #Create a summary graph of the abundance of unlabeled 'light' copies (t=0, t=10) at U=0.33 (all taxa):
+      #note: this is based on U=0.33 according to McHugh et al. unpublished data from E. coli pure cultures incubated with 18O-H2O
       graphics.off()
       # dev.new(width=9.7, height=7.5)
       pdf(file="qSIP_output/Figures/TM_Taxa_same_order_PhylumGroups_unlabeled_abundance_linear.pdf", width=9.7, height=7.5)
@@ -755,7 +763,7 @@ graphics.off()	#close all graphics windows
 
       U.add.panel <- function(DATA){
         plot(y=1:dim(DATA)[1], x=DATA$U.max.Tabun.less.equal.0abun.at.U.target.obs[tax.order$ranks], type="n", bty="l", xlab="", ylab="", xaxt="n", yaxt="n", xlim=c(x.min.U, x.max.U), main="")
-        abline(v=0.33, col="black", lwd=0.5)
+        abline(v=0.33, col="black", lwd=0.5)     #note: this is based on U=0.33 according to McHugh et al. unpublished data from E. coli pure cultures incubated with 18O-H2O
         counter <- 1
         for (p in 1:length(phyla)){
           curr.comp.ranked <- DATA[tax.order$ranks,]
@@ -896,325 +904,3 @@ graphics.off()	#close all graphics windows
 
 
 
-
-
-
-
-
-
-#Reload the saved workspace resulting from the previous script:
-  setwd("/Users/bk/Research/Projects/SIP_Modeling/qSIP")
-  load("qSIP_workspaces/TM_01-02/.RData")
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-#THIS BLOCK NO LONGER NEEDED; USE 'all.growth.abund.exp' OR 'all.growth.abund.lin' INSTEAD:
-
-#Get the observed total copies per gram of soil at time t for each taxon:______________________________________________________________________________________
-  #{
-    #Create a vector of the taxon-specific sensitivity file names to use in plotting:
-      all.sens.files <-list.files("qSIP_output/Sensitivity")
-      sens.files <- sort(all.sens.files[(length(levels(data.melted$taxon))+1):length(all.sens.files)])
-    #Create a data frame containing the number of total copies per gram of soil at Time t (observed) for all taxa:
-      all.abund.tT <- data.frame(matrix(NA, nrow=length(levels(data.melted$taxon)), ncol=2))
-      names(all.abund.tT) <- c("taxon", "tot.copies.g.soil.tT.obs")
-      for (i in 1:length(levels(data.melted$taxon))){
-        curr.U.sens <- read.table(paste("qSIP_output/Sensitivity/", sens.files[i], sep=""), header=TRUE, sep="\t", colClasses="numeric")
-        curr.taxon <- gsub(pattern=".+\\_(\\d+)\\.txt", replacement="\\1", x=sens.files[i], perl=TRUE)   #get the ID (name) of the current taxon
-        all.abund.tT$taxon[i] <- as.numeric(curr.taxon)
-        all.abund.tT$tot.copies.g.soil.tT.obs[i] <- unique(curr.U.sens$tot.copies.g.soil.tT.obs)
-      }
-      summary(all.abund.tT)
-  #}
-
-
-
-#MOVE TO FIGURES CODE & REWORK BASED ON REAL RATES OUTPUT FROM ALL.TAXA.CALCS & ALL.TAXA.CALCS.POP:
-
-#Plot rates vs. number of copies/g.soil for all 3 rates (r.net, b, d) at both levels of abundance (T0 & Tt):___________________________________________________
-  #{
-    #Verify that taxa are in same order in each data.frame:
-      summary(U.sens.all.taxa)
-      summary(all.rates)
-      sum(all.rates$taxonID != U.sens.all.taxa$taxon)
-      sum(as.numeric(as.character(all.rates$taxonID)) != all.abund.tT$taxon)
-      sum(as.numeric(as.character(U.sens.all.taxa$taxon)) != all.abund.tT$taxon)
-    #Create the plots (with all rates on arithmetic axis):
-      par(mfrow=c(2,3))
-      plot(y=all.rates$d.boot.median, x=log10(U.sens.all.taxa$tot.copies.g.soil.t0.obs), bty="l", type="p", pch=21, col="black", bg="black", ylab="d.boot.median (day-1)", xlab="log10(tot.copies.T0.obs) (copies g soil-1)", ylim=c(-0.5, 0.5))
-      abline(lm(all.rates$d.boot.median~log10(U.sens.all.taxa$tot.copies.g.soil.t0.obs)), col="red", lwd=3)
-      plot(y=all.rates$b.boot.median, x=log10(U.sens.all.taxa$tot.copies.g.soil.t0.obs), bty="l", type="p", pch=21, col="black", bg="black", ylab="b.boot.median (day-1)", xlab="log10(tot.copies.T0.obs) (copies g soil-1)", ylim=c(-0.5, 0.5))
-      abline(lm(all.rates$b.boot.median~log10(U.sens.all.taxa$tot.copies.g.soil.t0.obs)), col="red", lwd=3)
-      plot(y=all.rates$r.net.boot.median, x=log10(U.sens.all.taxa$tot.copies.g.soil.t0.obs), bty="l", type="p", pch=21, col="black", bg="black", ylab="r.net.boot.median (day-1)", xlab="log10(tot.copies.T0.obs) (copies g soil-1)", ylim=c(-0.5, 0.5))
-      abline(lm(all.rates$r.net.boot.median~log10(U.sens.all.taxa$tot.copies.g.soil.t0.obs)), col="red", lwd=3)
-      plot(y=all.rates$d.boot.median, x=log10(all.abund.tT$tot.copies.g.soil.tT.obs), bty="l", type="p", pch=21, col="black", bg="black", ylab="d.boot.median (day-1)", xlab="log10(tot.copies.Tt.obs) (copies g soil-1)", ylim=c(-0.5, 0.5))
-      plot(y=all.rates$b.boot.median, x=log10(all.abund.tT$tot.copies.g.soil.tT.obs), bty="l", type="p", pch=21, col="black", bg="black", ylab="b.boot.median (day-1)", xlab="log10(tot.copies.Tt.obs) (copies g soil-1)", ylim=c(-0.5, 0.5))
-      plot(y=all.rates$r.net.boot.median, x=log10(all.abund.tT$tot.copies.g.soil.tT.obs), bty="l", type="p", pch=21, col="black", bg="black", ylab="r.net.boot.median (day-1)", xlab="log10(tot.copies.Tt.obs) (copies g soil-1)", ylim=c(-0.5, 0.5))
-      par(mfrow=c(1,1))
-    #Look at regressions:
-      # d vs copies.T0:
-        X.temp <- log10(U.sens.all.taxa$tot.copies.g.soil.t0.obs)
-        Y.temp <- all.rates$d.boot.median
-        summary(lm(Y.temp~X.temp))
-      # b vs copies.T0:
-        X.temp <- log10(U.sens.all.taxa$tot.copies.g.soil.t0.obs)
-        Y.temp <- all.rates$b.boot.median
-        summary(lm(Y.temp~X.temp))
-      # r.net vs copies.T0:
-        X.temp <- log10(U.sens.all.taxa$tot.copies.g.soil.t0.obs)
-        Y.temp <- all.rates$r.net.boot.median
-        summary(lm(Y.temp~X.temp))
-      # d vs copies.Tt:
-        X.temp <- log10(all.abund.tT$tot.copies.g.soil.tT.obs)
-        Y.temp <- all.rates$d.boot.median
-        summary(lm(Y.temp~X.temp))
-      # b vs copies.T0:
-        X.temp <- log10(all.abund.tT$tot.copies.g.soil.tT.obs)
-        Y.temp <- all.rates$b.boot.median
-        summary(lm(Y.temp~X.temp))
-      # r.net vs copies.T0:
-        X.temp <- log10(all.abund.tT$tot.copies.g.soil.tT.obs)
-        Y.temp <- all.rates$r.net.boot.median
-        summary(lm(Y.temp~X.temp))
-
-      #Create the plots (with all b & d rates on log10 axis):
-        par(mfrow=c(2,3))
-        plot(y=log10(-all.rates$d.boot.median), x=log10(U.sens.all.taxa$tot.copies.g.soil.t0.obs), bty="l", type="p", pch=21, col="black", bg="black", ylab="log10(abs(d.boot.median)) (day-1)", xlab="log10(tot.copies.T0.obs) (copies g soil-1)")
-        abline(lm(log10(-all.rates$d.boot.median)~log10(U.sens.all.taxa$tot.copies.g.soil.t0.obs)), col="red", lwd=3)
-        plot(y=log10(all.rates$b.boot.median), x=log10(U.sens.all.taxa$tot.copies.g.soil.t0.obs), bty="l", type="p", pch=21, col="black", bg="black", ylab="log10(b.boot.median) (day-1)", xlab="log10(tot.copies.T0.obs) (copies g soil-1)")
-        plot(y=all.rates$r.net.boot.median, x=log10(U.sens.all.taxa$tot.copies.g.soil.t0.obs), bty="l", type="p", pch=21, col="black", bg="black", ylab="r.net.boot.median (day-1)", xlab="log10(tot.copies.T0.obs) (copies g soil-1)", ylim=c(-0.5, 0.5))
-        abline(lm(all.rates$r.net.boot.median~log10(U.sens.all.taxa$tot.copies.g.soil.t0.obs)), col="red", lwd=3)
-        plot(y=log10(-all.rates$d.boot.median), x=log10(all.abund.tT$tot.copies.g.soil.tT.obs), bty="l", type="p", pch=21, col="black", bg="black", ylab="log10(abs(d.boot.median)) (day-1)", xlab="log10(tot.copies.Tt.obs) (copies g soil-1)")
-        plot(y=log10(all.rates$b.boot.median), x=log10(all.abund.tT$tot.copies.g.soil.tT.obs), bty="l", type="p", pch=21, col="black", bg="black", ylab="log10(b.boot.median) (day-1)", xlab="log10(tot.copies.Tt.obs) (copies g soil-1)")
-        abline(lm(log10(all.rates$b.boot.median)~log10(all.abund.tT$tot.copies.g.soil.tT.obs)), col="red", lwd=3)
-        plot(y=all.rates$r.net.boot.median, x=log10(all.abund.tT$tot.copies.g.soil.tT.obs), bty="l", type="p", pch=21, col="black", bg="black", ylab="r.net.boot.median (day-1)", xlab="log10(tot.copies.Tt.obs) (copies g soil-1)", ylim=c(-0.5, 0.5))
-        par(mfrow=c(1,1))
-      #Look at regressions:
-        # d vs copies.T0:
-          X.temp <- log10(U.sens.all.taxa$tot.copies.g.soil.t0.obs)
-          Y.temp <- log10(-all.rates$d.boot.median)
-          summary(lm(Y.temp~X.temp))
-        # b vs copies.T0:
-          X.temp <- log10(U.sens.all.taxa$tot.copies.g.soil.t0.obs)
-          Y.temp <- log10(all.rates$b.boot.median)
-          summary(lm(Y.temp~X.temp))
-        # r.net vs copies.T0:
-          X.temp <- log10(U.sens.all.taxa$tot.copies.g.soil.t0.obs)
-          Y.temp <- all.rates$r.net.boot.median
-          summary(lm(Y.temp~X.temp))
-        # d vs copies.Tt:
-          X.temp <- log10(all.abund.tT$tot.copies.g.soil.tT.obs)
-          Y.temp <- log10(-all.rates$d.boot.median)
-          summary(lm(Y.temp~X.temp))
-        # b vs copies.T0:
-          X.temp <- log10(all.abund.tT$tot.copies.g.soil.tT.obs)
-          Y.temp <- log10(all.rates$b.boot.median)
-          summary(lm(Y.temp~X.temp))
-        # r.net vs copies.T0:
-          X.temp <- log10(all.abund.tT$tot.copies.g.soil.tT.obs)
-          Y.temp <- all.rates$r.net.boot.median
-          summary(lm(Y.temp~X.temp))
-
-      #Look at the relationship between birth rate and net growth rate:
-        plot(y=all.rates$r.net.boot.median, x=log10(all.rates$b.boot.median), bty="l", type="p", pch=21, col="black", bg="black", ylab="r.net.boot.median (day-1)", xlab="log10(b.boot.median) (day-1)")
-        abline(lm(all.rates$r.net.boot.median~log10(all.rates$b.boot.median)), col="red", lwd=3)
-        summary(lm(all.rates$r.net.boot.median~log10(all.rates$b.boot.median)))
-      
-        graphics.off()
-  #}
-
-
-
-#MOVE TO FIGURES CODE:
-
-#Estimate assemblage-level turnover rates and compare to literature values using radiolabeled nucleotides/amino acids:_________________________________________
-  #{
-    #Calculate assemblage-level turnover using death rates (convert death rates to positive values) and initial abundances:
-      graphics.off()
-      assemblage.turnover.d <- sum(-all.rates$d.boot.median*U.sens.all.taxa$tot.copies.g.soil.t0.obs) / sum(U.sens.all.taxa$tot.copies.g.soil.t0.obs)
-      assemblage.turnover.d
-    #Calculate assemblage-level turnover using birth rates and initial abundances:
-      assemblage.turnover.b <- sum(all.rates$b.boot.median*U.sens.all.taxa$tot.copies.g.soil.t0.obs) / sum(U.sens.all.taxa$tot.copies.g.soil.t0.obs)
-      assemblage.turnover.b
-    #Import literature values for bacterial assemblage-level turnover from Rousk & Baath 2011 (Table 1):
-      Lit.turnover <- read.table("qSIP_data/Lit_turnover_for_R.txt", header=TRUE, sep="\t")
-      summary(Lit.turnover)
-    #Graph literature turnover values to compare with those from these data (rough graph):
-      x.values.lit <- (1:dim(Lit.turnover)[1])-1
-      plot(y=Lit.turnover$mean.turnover.rate.days, x=x.values.lit, bty="l", type="p", pch=21, col="black", bg="black", xlim=c(0,100), ylim=c(0,max(Lit.turnover[,4:6], na.rm=TRUE)))
-      arrows(x0=x.values.lit, y0=Lit.turnover$min.turnover.rate.days, x1=x.values.lit, y1=Lit.turnover$max.turnover.rate.days, length=0, angle=90, code=3)
-      points(x=15, y=assemblage.turnover.d, pch=21, col="black", bg="red")    #death rate is more reflective of true turnover than is birth rate
-      points(x=15, y=assemblage.turnover.b, pch=21, col="black", bg="green")
-  #}
-
-
-#Graph the literature bacterial assemblage turnover rates in comparison to those estimated here - formatted for powerpoint):___________________________________
-  #{
-    #Turnover rates - in units of day-1:
-      graphics.off()
-      # dev.new(width=3.5, height=5)
-      pdf(file="qSIP_output/Figures/TM_assemblage_turnover_comparison_slide.pdf", width=3.5, height=5)
-      par(mai=c(0.49,0.80,0.03,0.03), cex=1, mex=0.75)				#set the margins (bottom, left, top, right) in inches
-      phyla.cols <- cols.for.phyla$col
-      y.mins <- c(0, as.numeric(unlist(Lit.turnover[,4:6])), assemblage.turnover.d, assemblage.turnover.b)
-      y.maxs <- c(0, as.numeric(unlist(Lit.turnover[,4:6])), assemblage.turnover.d, assemblage.turnover.b)
-      y.min <- min(y.mins[y.mins != -Inf], na.rm=TRUE)
-      y.max <- max(y.maxs[y.maxs != Inf], na.rm=TRUE)
-      x.values.lit <- (1:dim(Lit.turnover)[1])-1
-
-      plot(y=c(1,1), x=c(0,15), type="n", bty="l", xlab="", ylab="", xaxt="n", yaxt="n", ylim=c(y.min, y.max), main="")
-      arrows(x0=x.values.lit, y0=Lit.turnover$min.turnover.rate.days, x1=x.values.lit, y1=Lit.turnover$max.turnover.rate.days, length=0, angle=90, code=3, col="black", lwd=1.5)
-      points(x=x.values.lit, y=Lit.turnover$mean.turnover.rate.days, pch=21, cex=1.5, col="black", bg="black")
-      points(x=13.5, y=assemblage.turnover.d, pch=21, cex=1.5, col="black", bg="red")    #death rate is more reflective of true turnover than is birth rate
-
-      par(mgp=c(3,0,0))			#set spacing for the x-axis labels (the second value)
-      axis(side=1, at=0:15, labels=NA, tck=0, las=1, cex.axis=1.0)
-      mtext("Literature values", side=1, line=1.4, at=5.5, cex=1.6)
-      par(mgp=c(3,0.45,0))				  #set spacing for the y-axis labels (the second value)
-      axis(side=2, tck=-0.010, las=1, cex.axis=1.0)
-      mtext(expression(paste("Assemblage turnover rate (day"^-1, ")", sep="")), side=2, line=2.6, cex=1.6)
-
-      dev.off()
-  #}
-
-
-#Graph the literature bacterial assemblage turnover rates only - formatted for powerpoint):____________________________________________________________________
-  #{
-    #Turnover rates - in units of day-1:
-      graphics.off()
-      # dev.new(width=3.5, height=5)
-      pdf(file="qSIP_output/Figures/TM_assemblage_turnover_literature_only_slide.pdf", width=3.5, height=5)
-      par(mai=c(0.49,0.80,0.03,0.03), cex=1, mex=0.75)				#set the margins (bottom, left, top, right) in inches
-      phyla.cols <- cols.for.phyla$col
-      y.mins <- c(0, as.numeric(unlist(Lit.turnover[,4:6])), assemblage.turnover.d, assemblage.turnover.b)
-      y.maxs <- c(0, as.numeric(unlist(Lit.turnover[,4:6])), assemblage.turnover.d, assemblage.turnover.b)
-      y.min <- min(y.mins[y.mins != -Inf], na.rm=TRUE)
-      y.max <- max(y.maxs[y.maxs != Inf], na.rm=TRUE)
-      x.values.lit <- (1:dim(Lit.turnover)[1])-1
-
-      plot(y=c(1,1), x=c(0,15), type="n", bty="l", xlab="", ylab="", xaxt="n", yaxt="n", ylim=c(y.min, y.max), main="")
-      arrows(x0=x.values.lit, y0=Lit.turnover$min.turnover.rate.days, x1=x.values.lit, y1=Lit.turnover$max.turnover.rate.days, length=0, angle=90, code=3, col="black", lwd=1.5)
-      points(x=x.values.lit, y=Lit.turnover$mean.turnover.rate.days, pch=21, cex=1.5, col="black", bg="black")
-
-      par(mgp=c(3,0,0))			#set spacing for the x-axis labels (the second value)
-      axis(side=1, at=0:15, labels=NA, tck=0, las=1, cex.axis=1.0)
-      mtext("Literature values", side=1, line=1.4, at=5.5, cex=1.6)
-      par(mgp=c(3,0.45,0))				  #set spacing for the y-axis labels (the second value)
-      axis(side=2, tck=-0.010, las=1, cex.axis=1.0)
-      mtext(expression(paste("Assemblage turnover rate (day"^-1, ")", sep="")), side=2, line=2.6, cex=1.6)
-
-      dev.off()
-  #}
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-#OKAY TO DELETE:
-
-#Misc Troubleshooting:
-  #Create a subset of the data containing only data for taxon 190:
-    T190T1 <- data.melted[data.melted$taxon==190 & data.melted$tmt=="16O",]
-    T190T2 <- data.melted[data.melted$taxon==190 & data.melted$tmt=="18O",]
-    T190T1
-    T190T2
-
-  #Calculate the bootstrapped (and observed) weighted average density estimates for taxon 190 along with the corresponding values for soil mass and total 16S copies from the tubes chosen for each bootstrap sample
-    T190T1.tube.out <- boot.TUBE.func(X=T190T1, M.soil=Sdat, vars=c("density.g.ml", "copies", "tube", "g.soil"), v.frac=50, CI=0.90, draws=1000)
-    T190T2.tube.out <- boot.TUBE.func(X=T190T2, M.soil=Sdat, vars=c("density.g.ml", "copies", "tube", "g.soil"), v.frac=50, CI=0.90, draws=1000)
-    T190T1.tube.out[4:9]
-    T190T2.tube.out[4:9]
-
-  #Create a subset of the data containing only data for taxon 190 in all tubes of the 'reference' treatments (i.e., '16O')
-    T190ref <- data.melted[data.melted$taxon==190 & (data.melted$tmt=="16O"),]
-    T190ref
-
-  #Calculate the molecular weight, GC content, and average number of carbon and oxygen atoms per DNA nucleotide for taxon 190:
-    T190ref.MW.out <- MW.calc(X=T190ref, vars=c("density.g.ml", "copies", "tube"))
-    T190ref.MW.out
-
-  #Calculate the intrinsic rate of increase (r, with bootstrapped estimates of uncertainty) for taxon 190 as determined by 18O incorporation
-    T190T1v2.r.out <- boot.diff.r(X.light=T190T1, X.heavy=T190T2, X.reference=T190ref, M.soil=Sdat, iso.compare="18O", days=10, vars=c("density.g.ml", "copies", "tube", "tmt", "g.soil"), growth.model="exponential", prop.O.from.water=0.33, v.frac=50, CI=0.90, draws=1000)
-    T190T1v2.r.out[2:6]
-
-  #Create a subset of the data containing only data for taxon 190:
-    T190T0.tube <- ncopies.tube.melted[ncopies.tube.melted$taxon==190 & ncopies.tube.melted$tmt=="Time0",]
-    T190T1.tube <- ncopies.tube.melted[ncopies.tube.melted$taxon==190 & ncopies.tube.melted$tmt=="16O",]
-    T190T2.tube <- ncopies.tube.melted[ncopies.tube.melted$taxon==190 & ncopies.tube.melted$tmt=="18O",]
-    T190T0.tube
-    T190T1.tube
-    T190T2.tube
-
-  #Calculate the bootstrapped (and observed) copies/uL for taxon 190 along with the corresponding values for soil mass and total 16S copies from the tubes chosen for each bootstrap sample
-    T190T0.tube.copies.out <- boot.TUBE.pop(X=T190T0.tube, M.soil=Sdat, vars=c("copies", "tube", "g.soil"), vol=100, CI=0.90, draws=1000)
-    T190T12.tube.copies.out <- boot.TUBE.pop(X=rbind(T190T1.tube, T190T2.tube), M.soil=Sdat, vars=c("copies", "tube", "g.soil"), vol=50, CI=0.90, draws=1000)
-    T190T0.tube.copies.out[4:9]
-    T190T12.tube.copies.out[4:9]
-
-    N.0 <- mean(T190T0.tube.copies.out$obs.N$tot.copies/T190T0.tube.copies.out$obs.N$g.soil)
-    N.10 <- mean(T190T12.tube.copies.out$obs.N$tot.copies/T190T12.tube.copies.out$obs.N$g.soil)
-
-    log(N.10 / N.0) * (1/10)
-
-  
-  
-
-
-
-
-
-
-
-
-
-
-#Look at the rows of the output that contain at least one 'Inf' or '-Inf' value:
-  all.comparisons.pop[apply((all.comparisons.pop[,5:14] == Inf | all.comparisons.pop[,5:14] == -Inf), 1, sum) > 0,] 
-#Look at the rows of the output that contain at least one 'NA' value:
-  all.comparisons.pop[apply(is.na(all.comparisons.pop[,5:14]), 1, sum) > 0,] 
-
-
-
-
-
-
-
-
-
-
-
-#Save workspace:
-  save(list=ls(all.names=TRUE), file="qSIP_workspaces/TM_01-02/.RData", envir=.GlobalEnv)
