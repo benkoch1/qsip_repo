@@ -512,13 +512,52 @@ graphics.off()	#close all graphics windows
 
       dev.off()  
 
+
     #Rename U.sens.all.taxa to denote that exponential growth model was used:
       U.sens.all.taxa.exp <- U.sens.all.taxa
       rm(U.sens.all.taxa)
 
 
-    #Write the sensitivity summary results for all taxa (U.sens.all.taxa) to a text file:
+    #Write the sensitivity summary results for all taxa (U.sens.all.taxa.exp) to a text file:
       write.table(U.sens.all.taxa.exp, "qSIP_output/TM_U_sens_all_taxa_exponential.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
+
+
+    #Constrain U by finding the maximum range of plausbile U values common to all taxa and taking the mean of that range:
+      #Range in plausible U values based on observed data & corresponding consensus value of U:
+        U.min.obs <- max(U.sens.all.taxa.exp$U.min.Tabun.less.equal.0abun.at.U.target.obs)   #across all taxa, this is the highest value of the lower bound for the range in plausible U values
+        U.max.obs <- min(U.sens.all.taxa.exp$U.max.Tabun.less.equal.0abun.at.U.target.obs)   #across all taxa, this is the lowest value of the upper bound for the range in plausible U values
+        U.consensus.obs <- mean(c(U.max.obs, U.min.obs))
+        U.min.obs
+        U.max.obs
+        U.consensus.obs
+      #Range in plausible U values based on bootstrapped data & corresponding consensus value of U:
+        U.min.boot <- max(U.sens.all.taxa.exp$U.min.Tabun.less.equal.0abun.at.U.target.boot.median)   #across all taxa, this is the highest value of the lower bound for the range in plausible U values
+        U.max.boot <- min(U.sens.all.taxa.exp$U.max.Tabun.less.equal.0abun.at.U.target.boot.median)   #across all taxa, this is the lowest value of the upper bound for the range in plausible U values
+        U.consensus.boot <- mean(c(U.max.boot, U.min.boot))
+        U.min.boot
+        U.max.boot
+        U.consensus.boot
+      #Consensus value of U:
+        U.consensus.obs.exp <- U.consensus.obs
+        rm(U.consensus.obs, U.min.obs, U.max.obs, U.consensus.boot, U.min.boot, U.max.boot)
+        U.consensus.obs.exp     #USE THIS ONE (OBSERVED VALUES HAVE LESS POTENTIAL FOR BIAS)
+
+
+    #Get all growth and abundance estimates for all taxa at the consensus value of U:
+      #Create a vector of the taxon-specific sensitivity file names to use in plotting:
+        all.sens.files.exp <-list.files("qSIP_output/TM_Sensitivity_Exponential")
+        sens.files.exp <- sort(all.sens.files.exp[(length(levels(data.melted$taxon))+1):length(all.sens.files.exp)])
+      #Create a data frame containing all growth and abundance estimates for all taxa at the consensus value of U:
+        example.sens.frame <- curr.U.sens.list$U.sens     #example sensitivity data.frame (from above) for setting proper names and dimensions
+        all.growth.abund.exp <- data.frame(matrix(NA, nrow=length(levels(data.melted$taxon)), ncol=1+dim(example.sens.frame)[2]))
+        names(all.growth.abund.exp) <- c("taxon", names(example.sens.frame))
+        for (i in 1:length(levels(data.melted$taxon))){
+          curr.U.sens <- read.table(paste("qSIP_output/TM_Sensitivity_Exponential/", sens.files.exp[i], sep=""), header=TRUE, sep="\t", colClasses="numeric")
+          curr.taxon <- gsub(pattern=".+\\_(\\d+)\\.txt", replacement="\\1", x=sens.files.exp[i], perl=TRUE)   #get the ID (name) of the current taxon
+          all.growth.abund.exp$taxon[i] <- as.numeric(curr.taxon)
+          all.growth.abund.exp[i,2:dim(all.growth.abund.exp)[2]] <- curr.U.sens[which(abs(curr.U.sens$U-round(U.consensus.obs.exp,2)) == min(abs(curr.U.sens$U-round(U.consensus.obs.exp,2)))),]
+        }
+        summary(all.growth.abund.exp)
   #}
 
 
@@ -764,26 +803,99 @@ graphics.off()	#close all graphics windows
 
       dev.off()  
 
+
     #Rename U.sens.all.taxa to denote that linear growth model was used:
       U.sens.all.taxa.lin <- U.sens.all.taxa
       rm(U.sens.all.taxa)
 
 
-    #Write the sensitivity summary results for all taxa (U.sens.all.taxa) to a text file:
+    #Write the sensitivity summary results for all taxa (U.sens.all.taxa.lin) to a text file:
       write.table(U.sens.all.taxa.lin, "qSIP_output/TM_U_sens_all_taxa_linear.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
+
+
+    #Constrain U by finding the maximum range of plausbile U values common to all taxa and taking the mean of that range:
+      #Range in plausible U values based on observed data & corresponding consensus value of U:
+        U.min.obs <- max(U.sens.all.taxa.lin$U.min.Tabun.less.equal.0abun.at.U.target.obs)   #across all taxa, this is the highest value of the lower bound for the range in plausible U values
+        U.max.obs <- min(U.sens.all.taxa.lin$U.max.Tabun.less.equal.0abun.at.U.target.obs)   #across all taxa, this is the lowest value of the upper bound for the range in plausible U values
+        U.consensus.obs <- mean(c(U.max.obs, U.min.obs))
+        U.min.obs
+        U.max.obs
+        U.consensus.obs
+      #Range in plausible U values based on bootstrapped data & corresponding consensus value of U:
+        U.min.boot <- max(U.sens.all.taxa.lin$U.min.Tabun.less.equal.0abun.at.U.target.boot.median)   #across all taxa, this is the highest value of the lower bound for the range in plausible U values
+        U.max.boot <- min(U.sens.all.taxa.lin$U.max.Tabun.less.equal.0abun.at.U.target.boot.median)   #across all taxa, this is the lowest value of the upper bound for the range in plausible U values
+        U.consensus.boot <- mean(c(U.max.boot, U.min.boot))
+        U.min.boot
+        U.max.boot
+        U.consensus.boot
+      #Consensus value of U:
+        U.consensus.obs.lin <- U.consensus.obs
+        rm(U.consensus.obs, U.min.obs, U.max.obs, U.consensus.boot, U.min.boot, U.max.boot)
+        U.consensus.obs.lin     #USE THIS ONE (OBSERVED VALUES HAVE LESS POTENTIAL FOR BIAS)
+
+
+    #Get all growth and abundance estimates for all taxa at the consensus value of U:
+      #Create a vector of the taxon-specific sensitivity file names to use in plotting:
+        all.sens.files.lin <-list.files("qSIP_output/TM_Sensitivity_Linear")
+        sens.files.lin <- sort(all.sens.files.lin[(length(levels(data.melted$taxon))+1):length(all.sens.files.lin)])
+      #Create a data frame containing all growth and abundance estimates for all taxa at the consensus value of U:
+        example.sens.frame <- curr.U.sens.list$U.sens     #example sensitivity data.frame (from above) for setting proper names and dimensions
+        all.growth.abund.lin <- data.frame(matrix(NA, nrow=length(levels(data.melted$taxon)), ncol=1+dim(example.sens.frame)[2]))
+        names(all.growth.abund.lin) <- c("taxon", names(example.sens.frame))
+        for (i in 1:length(levels(data.melted$taxon))){
+          curr.U.sens <- read.table(paste("qSIP_output/TM_Sensitivity_Linear/", sens.files.lin[i], sep=""), header=TRUE, sep="\t", colClasses="numeric")
+          curr.taxon <- gsub(pattern=".+\\_(\\d+)\\.txt", replacement="\\1", x=sens.files.lin[i], perl=TRUE)   #get the ID (name) of the current taxon
+          all.growth.abund.lin$taxon[i] <- as.numeric(curr.taxon)
+          all.growth.abund.lin[i,2:dim(all.growth.abund.lin)[2]] <- curr.U.sens[which(abs(curr.U.sens$U-round(U.consensus.obs.lin,2)) == min(abs(curr.U.sens$U-round(U.consensus.obs.lin,2)))),]
+        }
+        summary(all.growth.abund.lin)
   #}
 
 
+#Estimate assemblage-level turnover rates and compare to literature values using radiolabeled nucleotides/amino acids:_________________________________________
+  #{
+    #EXPONENTIAL GROWTH MODEL:
+      #Calculate assemblage-level turnover using death rates (convert death rates to positive values) and initial abundances:
+        assemblage.turnover.d.exp <- sum(-all.growth.abund.exp$d.boot.median * all.growth.abund.exp$tot.copies.g.soil.t0.boot.median) / sum(all.growth.abund.exp$tot.copies.g.soil.t0.boot.median)
+        assemblage.turnover.d.exp
+      #Calculate assemblage-level turnover using birth rates and initial abundances:
+        assemblage.turnover.b.exp <- sum(all.growth.abund.exp$r.gross.boot.median * all.growth.abund.exp$tot.copies.g.soil.t0.boot.median) / sum(all.growth.abund.exp$tot.copies.g.soil.t0.boot.median)
+        assemblage.turnover.b.exp
 
+    #LINEAR GROWTH MODEL:
+      #Calculate assemblage-level turnover using death rates (convert death rates to positive values) and initial abundances:
+        assemblage.turnover.d.lin <- sum(-all.growth.abund.lin$d.boot.median) / sum(all.growth.abund.lin$tot.copies.g.soil.t0.boot.median)
+        assemblage.turnover.d.lin
+      #Calculate assemblage-level turnover using birth rates and initial abundances:
+        assemblage.turnover.b.lin <- sum(all.growth.abund.lin$r.gross.boot.median) / sum(all.growth.abund.lin$tot.copies.g.soil.t0.boot.median)
+        assemblage.turnover.b.lin
 
+    #Import literature values for bacterial assemblage-level turnover from Rousk & Baath 2011 (Table 1):
+      Lit.turnover <- read.table("qSIP_data/Lit_turnover_for_R.txt", header=TRUE, sep="\t")
+      summary(Lit.turnover)
+      
+    #Graph literature turnover values to compare with those from these data (rough graph):
+      graphics.off()
+      x.values.lit <- (1:dim(Lit.turnover)[1])-1
+      plot(y=Lit.turnover$mean.turnover.rate.days, x=x.values.lit, bty="l", type="p", pch=21, col="black", bg="black", xlim=c(0,100), ylim=c(0,max(Lit.turnover[,4:6], na.rm=TRUE)), xaxt="n", xlab="", ylab="Assemblage turnover rate (day-1)")
+      arrows(x0=x.values.lit, y0=Lit.turnover$min.turnover.rate.days, x1=x.values.lit, y1=Lit.turnover$max.turnover.rate.days, length=0, angle=90, code=3)
+      points(x=15, y=assemblage.turnover.d.exp, pch=21, col="black", bg="red")    #death rate is more reflective of true turnover than is birth rate
+      points(x=15, y=assemblage.turnover.b.exp, pch=21, col="black", bg="green")
+      points(x=20, y=assemblage.turnover.d.lin, pch=22, col="black", bg="red")    #death rate is more reflective of true turnover than is birth rate
+      points(x=20, y=assemblage.turnover.b.lin, pch=22, col="black", bg="green")
+      legend(x=100, y=1.04*max(Lit.turnover[,4:6], na.rm=TRUE), legend=c("exponential growth model (d)", "linear growth model (d)", "exponential growth model (b)", "linear growth model (b)"), pch=c(21,22,21,22), col="black", pt.bg=c("red", "red", "green", "green"), bty="o", cex=1.0, xjust=1, yjust=1)
 
-
+      dev.off()
+  #}
 
 
 
 
 #Save workspace:
   save(list=ls(all.names=TRUE), file="qSIP_workspaces/TM_01-02/.RData", envir=.GlobalEnv)
+
+
+
 
 
 
@@ -801,86 +913,6 @@ graphics.off()	#close all graphics windows
 
 
 
-#EXPONENTIAL
-#Constrain U by finding the maximum range of plausbile U values common to all taxa and taking the mean of that range:
-  #Range in plausible U values based on observed data & corresponding consensus value of U:
-    U.min.obs <- max(U.sens.all.taxa.exp$U.min.Tabun.less.equal.0abun.at.U.target.obs)   #across all taxa, this is the highest value of the lower bound for the range in plausible U values
-    U.max.obs <- min(U.sens.all.taxa.exp$U.max.Tabun.less.equal.0abun.at.U.target.obs)   #across all taxa, this is the lowest value of the upper bound for the range in plausible U values
-    U.consensus.obs <- mean(c(U.max.obs, U.min.obs))
-    U.min.obs
-    U.max.obs
-    U.consensus.obs
-  #Range in plausible U values based on bootstrapped data & corresponding consensus value of U:
-    U.min.boot <- max(U.sens.all.taxa.exp$U.min.Tabun.less.equal.0abun.at.U.target.boot.median)   #across all taxa, this is the highest value of the lower bound for the range in plausible U values
-    U.max.boot <- min(U.sens.all.taxa.exp$U.max.Tabun.less.equal.0abun.at.U.target.boot.median)   #across all taxa, this is the lowest value of the upper bound for the range in plausible U values
-    U.consensus.boot <- mean(c(U.max.boot, U.min.boot))
-    U.min.boot
-    U.max.boot
-    U.consensus.boot
-  #Consensus value of U:
-    U.consensus.obs.exp <- U.consensus.obs
-    rm(U.consensus.obs, U.min.obs, U.max.obs, U.consensus.boot, U.min.boot, U.max.boot)
-    U.consensus.obs.exp     #USE THIS ONE (OBSERVED VALUES HAVE LESS POTENTIAL FOR BIAS)
-
-
-#Get all growth and abundance estimates for all taxa at the consensus value of U:
-  #Create a vector of the taxon-specific sensitivity file names to use in plotting:
-    all.sens.files.exp <-list.files("qSIP_output/TM_Sensitivity_Exponential")
-    sens.files.exp <- sort(all.sens.files.exp[(length(levels(data.melted$taxon))+1):length(all.sens.files.exp)])
-  #Create a data frame containing all growth and abundance estimates for all taxa at the consensus value of U:
-    example.sens.frame <- curr.U.sens.list$U.sens     #example sensitivity data.frame (from above) for setting proper names and dimensions
-    all.growth.abund.exp <- data.frame(matrix(NA, nrow=length(levels(data.melted$taxon)), ncol=1+dim(example.sens.frame)[2]))
-    names(all.growth.abund.exp) <- c("taxon", names(example.sens.frame))
-    for (i in 1:length(levels(data.melted$taxon))){
-      curr.U.sens <- read.table(paste("qSIP_output/TM_Sensitivity_Exponential/", sens.files.exp[i], sep=""), header=TRUE, sep="\t", colClasses="numeric")
-      curr.taxon <- gsub(pattern=".+\\_(\\d+)\\.txt", replacement="\\1", x=sens.files.exp[i], perl=TRUE)   #get the ID (name) of the current taxon
-      all.growth.abund.exp$taxon[i] <- as.numeric(curr.taxon)
-      all.growth.abund.exp[i,2:dim(all.growth.abund.exp)[2]] <- curr.U.sens[which(abs(curr.U.sens$U-round(U.consensus.obs.exp,2)) == min(abs(curr.U.sens$U-round(U.consensus.obs.exp,2)))),]
-    }
-    summary(all.growth.abund.exp)
-
-
-
-
-
-
-#LINEAR
-#Constrain U by finding the maximum range of plausbile U values common to all taxa and taking the mean of that range:
-  #Range in plausible U values based on observed data & corresponding consensus value of U:
-    U.min.obs <- max(U.sens.all.taxa.lin$U.min.Tabun.less.equal.0abun.at.U.target.obs)   #across all taxa, this is the highest value of the lower bound for the range in plausible U values
-    U.max.obs <- min(U.sens.all.taxa.lin$U.max.Tabun.less.equal.0abun.at.U.target.obs)   #across all taxa, this is the lowest value of the upper bound for the range in plausible U values
-    U.consensus.obs <- mean(c(U.max.obs, U.min.obs))
-    U.min.obs
-    U.max.obs
-    U.consensus.obs
-  #Range in plausible U values based on bootstrapped data & corresponding consensus value of U:
-    U.min.boot <- max(U.sens.all.taxa.lin$U.min.Tabun.less.equal.0abun.at.U.target.boot.median)   #across all taxa, this is the highest value of the lower bound for the range in plausible U values
-    U.max.boot <- min(U.sens.all.taxa.lin$U.max.Tabun.less.equal.0abun.at.U.target.boot.median)   #across all taxa, this is the lowest value of the upper bound for the range in plausible U values
-    U.consensus.boot <- mean(c(U.max.boot, U.min.boot))
-    U.min.boot
-    U.max.boot
-    U.consensus.boot
-  #Consensus value of U:
-    U.consensus.obs.lin <- U.consensus.obs
-    rm(U.consensus.obs, U.min.obs, U.max.obs, U.consensus.boot, U.min.boot, U.max.boot)
-    U.consensus.obs.lin     #USE THIS ONE (OBSERVED VALUES HAVE LESS POTENTIAL FOR BIAS)
-
-
-#Get all growth and abundance estimates for all taxa at the consensus value of U:
-  #Create a vector of the taxon-specific sensitivity file names to use in plotting:
-    all.sens.files.lin <-list.files("qSIP_output/TM_Sensitivity_Linear")
-    sens.files.lin <- sort(all.sens.files.lin[(length(levels(data.melted$taxon))+1):length(all.sens.files.lin)])
-  #Create a data frame containing all growth and abundance estimates for all taxa at the consensus value of U:
-    example.sens.frame <- curr.U.sens.list$U.sens     #example sensitivity data.frame (from above) for setting proper names and dimensions
-    all.growth.abund.lin <- data.frame(matrix(NA, nrow=length(levels(data.melted$taxon)), ncol=1+dim(example.sens.frame)[2]))
-    names(all.growth.abund.lin) <- c("taxon", names(example.sens.frame))
-    for (i in 1:length(levels(data.melted$taxon))){
-      curr.U.sens <- read.table(paste("qSIP_output/TM_Sensitivity_Linear/", sens.files.lin[i], sep=""), header=TRUE, sep="\t", colClasses="numeric")
-      curr.taxon <- gsub(pattern=".+\\_(\\d+)\\.txt", replacement="\\1", x=sens.files.lin[i], perl=TRUE)   #get the ID (name) of the current taxon
-      all.growth.abund.lin$taxon[i] <- as.numeric(curr.taxon)
-      all.growth.abund.lin[i,2:dim(all.growth.abund.lin)[2]] <- curr.U.sens[which(abs(curr.U.sens$U-round(U.consensus.obs.lin,2)) == min(abs(curr.U.sens$U-round(U.consensus.obs.lin,2)))),]
-    }
-    summary(all.growth.abund.lin)
 
 
 
@@ -891,6 +923,11 @@ graphics.off()	#close all graphics windows
 
 
 
+
+
+
+
+#THIS BLOCK NO LONGER NEEDED; USE 'all.growth.abund.exp' OR 'all.growth.abund.lin' INSTEAD:
 
 #Get the observed total copies per gram of soil at time t for each taxon:______________________________________________________________________________________
   #{
@@ -909,6 +946,9 @@ graphics.off()	#close all graphics windows
       summary(all.abund.tT)
   #}
 
+
+
+#MOVE TO FIGURES CODE & REWORK BASED ON REAL RATES OUTPUT FROM ALL.TAXA.CALCS & ALL.TAXA.CALCS.POP:
 
 #Plot rates vs. number of copies/g.soil for all 3 rates (r.net, b, d) at both levels of abundance (T0 & Tt):___________________________________________________
   #{
@@ -1002,6 +1042,9 @@ graphics.off()	#close all graphics windows
         graphics.off()
   #}
 
+
+
+#MOVE TO FIGURES CODE:
 
 #Estimate assemblage-level turnover rates and compare to literature values using radiolabeled nucleotides/amino acids:_________________________________________
   #{
@@ -1100,7 +1143,7 @@ graphics.off()	#close all graphics windows
 
 
 
-
+#OKAY TO DELETE:
 
 #Misc Troubleshooting:
   #Create a subset of the data containing only data for taxon 190:
