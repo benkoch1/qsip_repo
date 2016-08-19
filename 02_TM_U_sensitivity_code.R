@@ -801,6 +801,91 @@ graphics.off()	#close all graphics windows
 
 
 
+#EXPONENTIAL
+#Constrain U by finding the maximum range of plausbile U values common to all taxa and taking the mean of that range:
+  #Range in plausible U values based on observed data & corresponding consensus value of U:
+    U.min.obs <- max(U.sens.all.taxa.exp$U.min.Tabun.less.equal.0abun.at.U.target.obs)   #across all taxa, this is the highest value of the lower bound for the range in plausible U values
+    U.max.obs <- min(U.sens.all.taxa.exp$U.max.Tabun.less.equal.0abun.at.U.target.obs)   #across all taxa, this is the lowest value of the upper bound for the range in plausible U values
+    U.consensus.obs <- mean(c(U.max.obs, U.min.obs))
+    U.min.obs
+    U.max.obs
+    U.consensus.obs
+  #Range in plausible U values based on bootstrapped data & corresponding consensus value of U:
+    U.min.boot <- max(U.sens.all.taxa.exp$U.min.Tabun.less.equal.0abun.at.U.target.boot.median)   #across all taxa, this is the highest value of the lower bound for the range in plausible U values
+    U.max.boot <- min(U.sens.all.taxa.exp$U.max.Tabun.less.equal.0abun.at.U.target.boot.median)   #across all taxa, this is the lowest value of the upper bound for the range in plausible U values
+    U.consensus.boot <- mean(c(U.max.boot, U.min.boot))
+    U.min.boot
+    U.max.boot
+    U.consensus.boot
+  #Consensus value of U:
+    U.consensus.obs.exp <- U.consensus.obs
+    rm(U.consensus.obs, U.min.obs, U.max.obs, U.consensus.boot, U.min.boot, U.max.boot)
+    U.consensus.obs.exp     #USE THIS ONE (OBSERVED VALUES HAVE LESS POTENTIAL FOR BIAS)
+
+
+#Get all growth and abundance estimates for all taxa at the consensus value of U:
+  #Create a vector of the taxon-specific sensitivity file names to use in plotting:
+    all.sens.files.exp <-list.files("qSIP_output/TM_Sensitivity_Exponential")
+    sens.files.exp <- sort(all.sens.files.exp[(length(levels(data.melted$taxon))+1):length(all.sens.files.exp)])
+  #Create a data frame containing all growth and abundance estimates for all taxa at the consensus value of U:
+    example.sens.frame <- curr.U.sens.list$U.sens     #example sensitivity data.frame (from above) for setting proper names and dimensions
+    all.growth.abund.exp <- data.frame(matrix(NA, nrow=length(levels(data.melted$taxon)), ncol=1+dim(example.sens.frame)[2]))
+    names(all.growth.abund.exp) <- c("taxon", names(example.sens.frame))
+    for (i in 1:length(levels(data.melted$taxon))){
+      curr.U.sens <- read.table(paste("qSIP_output/TM_Sensitivity_Exponential/", sens.files.exp[i], sep=""), header=TRUE, sep="\t", colClasses="numeric")
+      curr.taxon <- gsub(pattern=".+\\_(\\d+)\\.txt", replacement="\\1", x=sens.files.exp[i], perl=TRUE)   #get the ID (name) of the current taxon
+      all.growth.abund.exp$taxon[i] <- as.numeric(curr.taxon)
+      all.growth.abund.exp[i,2:dim(all.growth.abund.exp)[2]] <- curr.U.sens[which(abs(curr.U.sens$U-round(U.consensus.obs.exp,2)) == min(abs(curr.U.sens$U-round(U.consensus.obs.exp,2)))),]
+    }
+    summary(all.growth.abund.exp)
+
+
+
+
+
+
+#LINEAR
+#Constrain U by finding the maximum range of plausbile U values common to all taxa and taking the mean of that range:
+  #Range in plausible U values based on observed data & corresponding consensus value of U:
+    U.min.obs <- max(U.sens.all.taxa.lin$U.min.Tabun.less.equal.0abun.at.U.target.obs)   #across all taxa, this is the highest value of the lower bound for the range in plausible U values
+    U.max.obs <- min(U.sens.all.taxa.lin$U.max.Tabun.less.equal.0abun.at.U.target.obs)   #across all taxa, this is the lowest value of the upper bound for the range in plausible U values
+    U.consensus.obs <- mean(c(U.max.obs, U.min.obs))
+    U.min.obs
+    U.max.obs
+    U.consensus.obs
+  #Range in plausible U values based on bootstrapped data & corresponding consensus value of U:
+    U.min.boot <- max(U.sens.all.taxa.lin$U.min.Tabun.less.equal.0abun.at.U.target.boot.median)   #across all taxa, this is the highest value of the lower bound for the range in plausible U values
+    U.max.boot <- min(U.sens.all.taxa.lin$U.max.Tabun.less.equal.0abun.at.U.target.boot.median)   #across all taxa, this is the lowest value of the upper bound for the range in plausible U values
+    U.consensus.boot <- mean(c(U.max.boot, U.min.boot))
+    U.min.boot
+    U.max.boot
+    U.consensus.boot
+  #Consensus value of U:
+    U.consensus.obs.lin <- U.consensus.obs
+    rm(U.consensus.obs, U.min.obs, U.max.obs, U.consensus.boot, U.min.boot, U.max.boot)
+    U.consensus.obs.lin     #USE THIS ONE (OBSERVED VALUES HAVE LESS POTENTIAL FOR BIAS)
+
+
+#Get all growth and abundance estimates for all taxa at the consensus value of U:
+  #Create a vector of the taxon-specific sensitivity file names to use in plotting:
+    all.sens.files.lin <-list.files("qSIP_output/TM_Sensitivity_Linear")
+    sens.files.lin <- sort(all.sens.files.lin[(length(levels(data.melted$taxon))+1):length(all.sens.files.lin)])
+  #Create a data frame containing all growth and abundance estimates for all taxa at the consensus value of U:
+    example.sens.frame <- curr.U.sens.list$U.sens     #example sensitivity data.frame (from above) for setting proper names and dimensions
+    all.growth.abund.lin <- data.frame(matrix(NA, nrow=length(levels(data.melted$taxon)), ncol=1+dim(example.sens.frame)[2]))
+    names(all.growth.abund.lin) <- c("taxon", names(example.sens.frame))
+    for (i in 1:length(levels(data.melted$taxon))){
+      curr.U.sens <- read.table(paste("qSIP_output/TM_Sensitivity_Linear/", sens.files.lin[i], sep=""), header=TRUE, sep="\t", colClasses="numeric")
+      curr.taxon <- gsub(pattern=".+\\_(\\d+)\\.txt", replacement="\\1", x=sens.files.lin[i], perl=TRUE)   #get the ID (name) of the current taxon
+      all.growth.abund.lin$taxon[i] <- as.numeric(curr.taxon)
+      all.growth.abund.lin[i,2:dim(all.growth.abund.lin)[2]] <- curr.U.sens[which(abs(curr.U.sens$U-round(U.consensus.obs.lin,2)) == min(abs(curr.U.sens$U-round(U.consensus.obs.lin,2)))),]
+    }
+    summary(all.growth.abund.lin)
+
+
+
+
+
 
 
 
