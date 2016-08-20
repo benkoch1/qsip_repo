@@ -331,50 +331,50 @@
     #For OTUs 1-300:
       set.seed(100)
       system.time(all.comparisons.1.300 <- all.taxa.calcs(X.all=data.melted.1.300, comparisons=Tcompare, vars=c("taxon", "density.g.ml", "copies", "tube", "trt.code", "g.soil"), growth.model="exponential", v.frac=50, CI=0.90, draws=1000, tailed.test=1))
-      bootstrapped.filenames <- paste("qSIP_output/", c("bootstrapped_wad1.txt", "bootstrapped_wad2.txt", "bootstrapped_wad_diff.txt", "bootstrapped_ape.txt", "bootstrapped_r.txt", "bootstrapped_C_fluxes.txt"), sep="")
-      new.bootstrapped.filenames.1.300 <- paste("qSIP_output/", "BH_OTU_", c("bootstrapped_wad1", "bootstrapped_wad2", "bootstrapped_wad_diff", "bootstrapped_ape", "bootstrapped_r", "bootstrapped_C_fluxes"), "_1-300.txt", sep="")
+      bootstrapped.filenames <- paste("qSIP_output/", c("bootstrapped_wad1.txt", "bootstrapped_wad2.txt", "bootstrapped_wad_diff.txt", "bootstrapped_ape.txt"), sep="")
+      new.bootstrapped.filenames.1.300 <- paste("qSIP_output/", "BH_OTU_", c("bootstrapped_wad1", "bootstrapped_wad2", "bootstrapped_wad_diff", "bootstrapped_ape"), "_1-300.txt", sep="")
       file.rename(from=bootstrapped.filenames, to=new.bootstrapped.filenames.1.300)
       write.table(all.comparisons.1.300, "qSIP_output/BH_OTU_all_comparisons_1-300.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
 
     #For OTUs 301-600:
       set.seed(100)
       system.time(all.comparisons.301.600 <- all.taxa.calcs(X.all=data.melted.301.600, comparisons=Tcompare, vars=c("taxon", "density.g.ml", "copies", "tube", "trt.code", "g.soil"), growth.model="exponential", v.frac=50, CI=0.90, draws=1000, tailed.test=1))
-      new.bootstrapped.filenames.301.600 <- paste("qSIP_output/", "BH_OTU_", c("bootstrapped_wad1", "bootstrapped_wad2", "bootstrapped_wad_diff", "bootstrapped_ape", "bootstrapped_r", "bootstrapped_C_fluxes"), "_301-600.txt", sep="")
+      new.bootstrapped.filenames.301.600 <- paste("qSIP_output/", "BH_OTU_", c("bootstrapped_wad1", "bootstrapped_wad2", "bootstrapped_wad_diff", "bootstrapped_ape"), "_301-600.txt", sep="")
       file.rename(from=bootstrapped.filenames, to=new.bootstrapped.filenames.301.600)
       write.table(all.comparisons.301.600, "qSIP_output/BH_OTU_all_comparisons_301-600.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
 
     #For OTUs 601-900:
       set.seed(100)
       system.time(all.comparisons.601.900 <- all.taxa.calcs(X.all=data.melted.601.900, comparisons=Tcompare, vars=c("taxon", "density.g.ml", "copies", "tube", "trt.code", "g.soil"), growth.model="exponential", v.frac=50, CI=0.90, draws=1000, tailed.test=1))
-      new.bootstrapped.filenames.601.900 <- paste("qSIP_output/", "BH_OTU_", c("bootstrapped_wad1", "bootstrapped_wad2", "bootstrapped_wad_diff", "bootstrapped_ape", "bootstrapped_r", "bootstrapped_C_fluxes"), "_601-900.txt", sep="")
+      new.bootstrapped.filenames.601.900 <- paste("qSIP_output/", "BH_OTU_", c("bootstrapped_wad1", "bootstrapped_wad2", "bootstrapped_wad_diff", "bootstrapped_ape"), "_601-900.txt", sep="")
       file.rename(from=bootstrapped.filenames, to=new.bootstrapped.filenames.601.900)
       write.table(all.comparisons.601.900, "qSIP_output/BH_OTU_all_comparisons_601-900.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
 
     #For OTUs 901-1200:
       set.seed(100)
       system.time(all.comparisons.901.1200 <- all.taxa.calcs(X.all=data.melted.901.1200, comparisons=Tcompare, vars=c("taxon", "density.g.ml", "copies", "tube", "trt.code", "g.soil"), growth.model="exponential", v.frac=50, CI=0.90, draws=1000, tailed.test=1))
-      new.bootstrapped.filenames.901.1200 <- paste("qSIP_output/", "BH_OTU_", c("bootstrapped_wad1", "bootstrapped_wad2", "bootstrapped_wad_diff", "bootstrapped_ape", "bootstrapped_r", "bootstrapped_C_fluxes"), "_901-1200.txt", sep="")
+      new.bootstrapped.filenames.901.1200 <- paste("qSIP_output/", "BH_OTU_", c("bootstrapped_wad1", "bootstrapped_wad2", "bootstrapped_wad_diff", "bootstrapped_ape"), "_901-1200.txt", sep="")
       file.rename(from=bootstrapped.filenames, to=new.bootstrapped.filenames.901.1200)
       write.table(all.comparisons.901.1200, "qSIP_output/BH_OTU_all_comparisons_901-1200.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
 
     #For OTUs 1201-1500:
       set.seed(100)
       system.time(all.comparisons.1201.1500 <- all.taxa.calcs(X.all=data.melted.1201.1500, comparisons=Tcompare, vars=c("taxon", "density.g.ml", "copies", "tube", "trt.code", "g.soil"), growth.model="exponential", v.frac=50, CI=0.90, draws=1000, tailed.test=1))
-      new.bootstrapped.filenames.1201.1500 <- paste("qSIP_output/", "BH_OTU_", c("bootstrapped_wad1", "bootstrapped_wad2", "bootstrapped_wad_diff", "bootstrapped_ape", "bootstrapped_r", "bootstrapped_C_fluxes"), "_1201-1500.txt", sep="")
+      new.bootstrapped.filenames.1201.1500 <- paste("qSIP_output/", "BH_OTU_", c("bootstrapped_wad1", "bootstrapped_wad2", "bootstrapped_wad_diff", "bootstrapped_ape"), "_1201-1500.txt", sep="")
       file.rename(from=bootstrapped.filenames, to=new.bootstrapped.filenames.1201.1500)
       write.table(all.comparisons.1201.1500, "qSIP_output/BH_OTU_all_comparisons_1201-1500.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
 
     #For OTUs 1501-1800:
       set.seed(100)
       system.time(all.comparisons.1501.1800 <- all.taxa.calcs(X.all=data.melted.1501.1800, comparisons=Tcompare, vars=c("taxon", "density.g.ml", "copies", "tube", "trt.code", "g.soil"), growth.model="exponential", v.frac=50, CI=0.90, draws=1000, tailed.test=1))
-      new.bootstrapped.filenames.1501.1800 <- paste("qSIP_output/", "BH_OTU_", c("bootstrapped_wad1", "bootstrapped_wad2", "bootstrapped_wad_diff", "bootstrapped_ape", "bootstrapped_r", "bootstrapped_C_fluxes"), "_1501-1800.txt", sep="")
+      new.bootstrapped.filenames.1501.1800 <- paste("qSIP_output/", "BH_OTU_", c("bootstrapped_wad1", "bootstrapped_wad2", "bootstrapped_wad_diff", "bootstrapped_ape"), "_1501-1800.txt", sep="")
       file.rename(from=bootstrapped.filenames, to=new.bootstrapped.filenames.1501.1800)
       write.table(all.comparisons.1501.1800, "qSIP_output/BH_OTU_all_comparisons_1501-1800.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
 
     #For OTUs 1801-2100:
       set.seed(100)
       system.time(all.comparisons.1801.2100 <- all.taxa.calcs(X.all=data.melted.1801.2100, comparisons=Tcompare, vars=c("taxon", "density.g.ml", "copies", "tube", "trt.code", "g.soil"), growth.model="exponential", v.frac=50, CI=0.90, draws=1000, tailed.test=1))
-      new.bootstrapped.filenames.1801.2100 <- paste("qSIP_output/", "BH_OTU_", c("bootstrapped_wad1", "bootstrapped_wad2", "bootstrapped_wad_diff", "bootstrapped_ape", "bootstrapped_r", "bootstrapped_C_fluxes"), "_1801-2100.txt", sep="")
+      new.bootstrapped.filenames.1801.2100 <- paste("qSIP_output/", "BH_OTU_", c("bootstrapped_wad1", "bootstrapped_wad2", "bootstrapped_wad_diff", "bootstrapped_ape"), "_1801-2100.txt", sep="")
       file.rename(from=bootstrapped.filenames, to=new.bootstrapped.filenames.1801.2100)
       write.table(all.comparisons.1801.2100, "qSIP_output/BH_OTU_all_comparisons_1801-2100.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
 
@@ -391,8 +391,6 @@
   wad2.list <- c(new.bootstrapped.filenames.1.300[2], new.bootstrapped.filenames.301.600[2], new.bootstrapped.filenames.601.900[2], new.bootstrapped.filenames.901.1200[2], new.bootstrapped.filenames.1201.1500[2], new.bootstrapped.filenames.1501.1800[2], new.bootstrapped.filenames.1801.2100[2])
   wad_diff.list <- c(new.bootstrapped.filenames.1.300[3], new.bootstrapped.filenames.301.600[3], new.bootstrapped.filenames.601.900[3], new.bootstrapped.filenames.901.1200[3], new.bootstrapped.filenames.1201.1500[3], new.bootstrapped.filenames.1501.1800[3], new.bootstrapped.filenames.1801.2100[3])
   ape.list <- c(new.bootstrapped.filenames.1.300[4], new.bootstrapped.filenames.301.600[4], new.bootstrapped.filenames.601.900[4], new.bootstrapped.filenames.901.1200[4], new.bootstrapped.filenames.1201.1500[4], new.bootstrapped.filenames.1501.1800[4], new.bootstrapped.filenames.1801.2100[4])
-  r.list <- c(new.bootstrapped.filenames.1.300[5], new.bootstrapped.filenames.301.600[5], new.bootstrapped.filenames.601.900[5], new.bootstrapped.filenames.901.1200[5], new.bootstrapped.filenames.1201.1500[5], new.bootstrapped.filenames.1501.1800[5], new.bootstrapped.filenames.1801.2100[5])
-  C_fluxes.list <- c(new.bootstrapped.filenames.1.300[6], new.bootstrapped.filenames.301.600[6], new.bootstrapped.filenames.601.900[6], new.bootstrapped.filenames.901.1200[6], new.bootstrapped.filenames.1201.1500[6], new.bootstrapped.filenames.1501.1800[6], new.bootstrapped.filenames.1801.2100[6])
   
   for (i in 1:length(wad1.list)){
     if (!exists("wad1.boots")){
@@ -437,25 +435,3 @@
     }
   }
   write.table(ape.boots, "qSIP_output/BH_OTU_bootstrapped_ape.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
-
-  for (i in 1:length(r.list)){
-    if (!exists("r.boots")){
-      r.boots <- read.table(r.list[i], header=TRUE, sep="")
-    }
-    else if (exists("r.boots")){
-      r.temp <- read.table(r.list[i], header=TRUE, sep="")
-      r.boots <- rbind(r.boots, r.temp)
-    }
-  }
-  write.table(r.boots, "qSIP_output/BH_OTU_bootstrapped_r.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
-
-  for (i in 1:length(C_fluxes.list)){
-    if (!exists("C_fluxes.boots")){
-      C_fluxes.boots <- read.table(C_fluxes.list[i], header=TRUE, sep="")
-    }
-    else if (exists("C_fluxes.boots")){
-      C_fluxes.temp <- read.table(C_fluxes.list[i], header=TRUE, sep="")
-      C_fluxes.boots <- rbind(C_fluxes.boots, C_fluxes.temp)
-    }
-  }
-  write.table(C_fluxes.boots, "qSIP_output/BH_OTU_bootstrapped_C_fluxes.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)

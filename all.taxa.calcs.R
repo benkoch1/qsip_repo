@@ -1,5 +1,5 @@
 ### Given a data frame (of all treatments and all taxa), along with a data frame specifying treatment comparisons to make, 
-### For all taxa, calculate growth rates, carbon fluxes, excess atom fraction, and return statistics to assess whether the means of weighted average density (WAD) differ significantly between treatments
+### For all taxa, calculate growth rates, carbon fluxes, abundances, excess atom fraction, and return statistics to assess whether the means of weighted average density (WAD) differ significantly between treatments
 #
 #     output = all.taxa.calcs(X.all, comparisons, M.soil, vars=c("taxon", "density.g.ml", "copies", "tube", "trt.code", "g.soil"), growth.model="exponential", prop.O.from.water=0.50, v.frac=50, copies.cell=6, pgC.cell=0.1, CI=0.90, draws=1000, tailed.test=1)
 #
@@ -52,6 +52,21 @@
 #                     f.boot.median: median of the bootstrapped carbon flux values
 #                     f.boot.CI.L: lower confidence intervals of the bootstrapped carbon flux values
 #                     f.boot.CI.U: upper confidence intervals of the bootstrapped carbon flux values
+#                     N1.obs.mean: mean of observed abundances for each tube (rep) in treatment 1
+#                     N2.obs.mean: mean of observed abundances for each tube (rep) in treatment 2
+#                     N1.boot.mean: mean of bootstrapped abundances treatment 1
+#                     N1.boot.median: median of bootstrapped abundances treatment 1
+#                     N1.boot.CI.L: lower end of confidence interval of bootstrapped abundances for treatment 1
+#                     N1.boot.CI.U: upper end of confidence interval of bootstrapped abundances for treatment 1
+#                     N2.boot.mean: mean of bootstrapped abundances treatment 2
+#                     N2.boot.median: median of bootstrapped abundances treatment 2
+#                     N2.boot.CI.L: lower end of confidence interval of bootstrapped abundances for treatment 2
+#                     N2.boot.CI.U: upper end of confidence interval of bootstrapped abundances for treatment 2
+#                     N.obs.mean: mean of observed abundances for each tube (rep) in treatments 1 and 2
+#                     N.boot.mean: mean of bootstrapped abundances treatments 1 and 2
+#                     N.boot.median: median of bootstrapped abundances treatments 1 and 2
+#                     N.boot.CI.L: lower end of confidence interval of bootstrapped abundances for treatments 1 and 2
+#                     N.boot.CI.U: upper end of confidence interval of bootstrapped abundances for treatments 1 and 2
 #                     message: warning message listing replicates in either of the 2 treatments (does not include the reference group) that had no occurrences (i.e., all y values for a rep are 0); value for message is "none" when all replicates are present (single character value)
 #
 #     addtl output:   the following data frames written to individual text files in a directory named "qSIP_output":
@@ -61,6 +76,9 @@
 #                       bootstrapped_ape.txt
 #                       bootstrapped_r.txt
 #                       bootstrapped_C_fluxes.txt
+#                       bootstrapped_N1.txt
+#                       bootstrapped_N2.txt
+#                       bootstrapped_N.txt
 #                     for all the above data frames, values are the quantities specified in the name of the data frame,
 #                     columns are individual bootstrap samples (i.e., mean of resampled data for a single iteration)
 #                     rows correspond to different taxa and treatment comparisons
@@ -68,18 +86,19 @@
 #     notes:          requires the functions 'WAD.func', 'boot.TUBE.func', 'diff.wad.calc', 'MW.calc', 'ape.calc', 'r.calc', 'f.calc', & 'comparison.message'
 #                     not implemented yet: include an argument to specify which quantities the user wants calculated e.g., ('wad.diff', 'ape', 'f', 'r', 'all')
 #                     (not all inputs would be needed for certain quantities)
-#                     If M.soil is not provided, then only WAD and ape results are returned; if M.soil is provided then all results (WAD, ape, r, f) are returned
+#                     If M.soil is not provided, then only WAD and ape results are returned; if M.soil is provided then all results (WAD, ape, r, f, N) are returned
 #                     treatment code names cannot contain spaces
 #                     the treatments in the comparisons data frame (columns trt.code.1, trt.code.2, trt.refs) can be separated by semicolons, commas, or spaces (or a combination of semicolons and spaces or commas and spaces)
 #                     if the comparisons data frame is imported as a csv file, using commas to separate reference treatments may be problematic unless quoting is used (recommend using tab-delimited text files for import)
 #                     this function (along with ape, r, f) cannot handle comparing doubly-labeled treatments (yet)
 #                     'copies' is really 'copies.ul'
+#                     units of abundance (N) are in copies/unit medium, where the unit medium is specified by vars[6] (i.e., mass of soil: 'g.soil' by default)
 #     assumptions:    same as those in all the functions listed above
 #
 #     Written by Ben Koch & Natasja van Gestel
 
 all.taxa.calcs <- function(X.all, comparisons, M.soil=NULL, vars=c("taxon", "density.g.ml", "copies", "tube", "trt.code", "g.soil"), growth.model="exponential", prop.O.from.water=0.50, v.frac=50, copies.cell=6, pgC.cell=0.1, CI=0.90, draws=1000, tailed.test=1){
-  #If M.soil is unspecified, then create a sham M.soil data.frame for the sake of doing the calculations, but r and f results will not be included in output:
+  #If M.soil is unspecified, then create a sham M.soil data.frame for the sake of doing the calculations, but r, f, and N results will not be included in output:
   sham <- FALSE
   if (is.null(M.soil)){
     sham <- TRUE
@@ -88,10 +107,10 @@ all.taxa.calcs <- function(X.all, comparisons, M.soil=NULL, vars=c("taxon", "den
   }
 
   #Create an empty data frame for the output:
-  info <- data.frame(matrix(nrow=0, ncol=36))
+  info <- data.frame(matrix(nrow=0, ncol=51))
   
-  #Create empty data frames for the bootstrapped C flux and bootstrapped growth rate outputs, and also the bootstrapped ape, wad.diff, wad2, and wad1 values:
-  C.flux.boots <- r.boots <- ape.boots <- wad.diff.boots <- wad2.boots <- wad1.boots <- data.frame(matrix(nrow=0, ncol=draws+4))
+  #Create empty data frames for the bootstrapped abundance (N1, N2, N), C flux, and bootstrapped growth rate outputs, and also the bootstrapped ape, wad.diff, wad2, and wad1 values:
+  N.boots <- N2.boots <- N1.boots <- C.flux.boots <- r.boots <- ape.boots <- wad.diff.boots <- wad2.boots <- wad1.boots <- data.frame(matrix(nrow=0, ncol=draws+4))
   
   #Establish the number of comparisons and the number of taxa:
   N.comparisons <- length(levels(factor(comparisons$comparisonID)))
@@ -247,24 +266,30 @@ all.taxa.calcs <- function(X.all, comparisons, M.soil=NULL, vars=c("taxon", "den
         r.out <- r.calc(X.light=X.light, X.heavy=X.heavy, boot.out.light=boot.out.light, boot.out.heavy=boot.out.heavy, MW.out=MW.out, iso.compare=iso.compare, days=days, var=vars[5], growth.model=growth.model, prop.O.from.water=prop.O.from.water, CI=CI)
         f.out <- f.calc(X.light=X.light, X.heavy=X.heavy, boot.out.light=boot.out.light, boot.out.heavy=boot.out.heavy, MW.out=MW.out, iso.compare=iso.compare, days=days, var=vars[5], growth.model=growth.model, prop.O.from.water=prop.O.from.water, copies.cell=copies.cell, pgC.cell=pgC.cell, CI=CI)
 
-        #Write the vector of bootstrapped C fluxes and bootstrapped growth rates (and bootstrapped ape, wad.diff, wad2, & wad1) to output dataframes to enable downstream calculations (such as assemblage-level C flux):
-        f.to.add <- r.to.add <- ape.to.add <- wad.diff.to.add <- wad2.to.add <- wad1.to.add <- data.frame(matrix(nrow=1, ncol=draws+4))
-        f.to.add[1] <- r.to.add[1] <- ape.to.add[1] <- wad.diff.to.add[1] <- wad2.to.add[1] <- wad1.to.add[1] <- levels(X.all[,vars[1]])[i]
-        f.to.add[2] <- r.to.add[2] <- ape.to.add[2] <- wad.diff.to.add[2] <- wad2.to.add[2] <- wad1.to.add[2] <- as.character(comparisons$comparisonID[c])
-        f.to.add[3] <- r.to.add[3] <- ape.to.add[3] <- wad.diff.to.add[3] <- wad2.to.add[3] <- wad1.to.add[3] <- as.character(diff.wad.out$obs.wads.by.group$group[1])
-        f.to.add[4] <- r.to.add[4] <- ape.to.add[4] <- wad.diff.to.add[4] <- wad2.to.add[4] <- wad1.to.add[4] <- as.character(diff.wad.out$obs.wads.by.group$group[2])
+        #Write the vector of bootstrapped abundances (N1, N2, N), C fluxes, and bootstrapped growth rates (and bootstrapped ape, wad.diff, wad2, & wad1) to output dataframes to enable downstream calculations (such as assemblage-level C flux):
+        N.to.add <- N2.to.add <- N1.to.add <- f.to.add <- r.to.add <- ape.to.add <- wad.diff.to.add <- wad2.to.add <- wad1.to.add <- data.frame(matrix(nrow=1, ncol=draws+4))
+        N.to.add[1] <- N2.to.add[1] <- N1.to.add[1] <- f.to.add[1] <- r.to.add[1] <- ape.to.add[1] <- wad.diff.to.add[1] <- wad2.to.add[1] <- wad1.to.add[1] <- levels(X.all[,vars[1]])[i]
+        N.to.add[2] <- N2.to.add[2] <- N1.to.add[2] <- f.to.add[2] <- r.to.add[2] <- ape.to.add[2] <- wad.diff.to.add[2] <- wad2.to.add[2] <- wad1.to.add[2] <- as.character(comparisons$comparisonID[c])
+        N.to.add[3] <- N2.to.add[3] <- N1.to.add[3] <- f.to.add[3] <- r.to.add[3] <- ape.to.add[3] <- wad.diff.to.add[3] <- wad2.to.add[3] <- wad1.to.add[3] <- as.character(diff.wad.out$obs.wads.by.group$group[1])
+        N.to.add[4] <- N2.to.add[4] <- N1.to.add[4] <- f.to.add[4] <- r.to.add[4] <- ape.to.add[4] <- wad.diff.to.add[4] <- wad2.to.add[4] <- wad1.to.add[4] <- as.character(diff.wad.out$obs.wads.by.group$group[2])
         wad1.to.add[5:dim(wad1.to.add)[2]] <- diff.wad.out$boot.wads1
         wad2.to.add[5:dim(wad2.to.add)[2]] <- diff.wad.out$boot.wads2
         wad.diff.to.add[5:dim(wad.diff.to.add)[2]] <- diff.wad.out$boot.diffs
         ape.to.add[5:dim(ape.to.add)[2]] <- ape.out$boot.apes
         r.to.add[5:dim(r.to.add)[2]] <- r.out$boot.r
         f.to.add[5:dim(f.to.add)[2]] <- f.out$boot.f
+        N1.to.add[5:dim(N1.to.add)[2]] <- apply(boot.out.light$boot.tot.copies/boot.out.light$boot.g.soil, 1, mean, na.rm=T)
+        N2.to.add[5:dim(N2.to.add)[2]] <- apply(boot.out.heavy$boot.tot.copies/boot.out.heavy$boot.g.soil, 1, mean, na.rm=T)
+        N.to.add[5:dim(N.to.add)[2]] <- apply(cbind(boot.out.light$boot.tot.copies/boot.out.light$boot.g.soil, boot.out.heavy$boot.tot.copies/boot.out.heavy$boot.g.soil), 1, mean, na.rm=T)
         names(wad1.to.add) <- c("taxonID", "comparisonID", "trt.code.1", "trt.code.2", paste("wad1.", 1:draws, sep=""))
         names(wad2.to.add) <- c("taxonID", "comparisonID", "trt.code.1", "trt.code.2", paste("wad2.", 1:draws, sep=""))
         names(wad.diff.to.add) <- c("taxonID", "comparisonID", "trt.code.1", "trt.code.2", paste("wad.diff", 1:draws, sep=""))
         names(ape.to.add) <- c("taxonID", "comparisonID", "trt.code.1", "trt.code.2", paste("ape", 1:draws, sep=""))
         names(r.to.add) <- c("taxonID", "comparisonID", "trt.code.1", "trt.code.2", paste("r", 1:draws, sep=""))
         names(f.to.add) <- c("taxonID", "comparisonID", "trt.code.1", "trt.code.2", paste("f", 1:draws, sep=""))
+        names(N1.to.add) <- c("taxonID", "comparisonID", "trt.code.1", "trt.code.2", paste("N1.", 1:draws, sep=""))
+        names(N2.to.add) <- c("taxonID", "comparisonID", "trt.code.1", "trt.code.2", paste("N2.", 1:draws, sep=""))
+        names(N.to.add) <- c("taxonID", "comparisonID", "trt.code.1", "trt.code.2", paste("N.", 1:draws, sep=""))
         
         wad1.boots <- rbind(wad1.boots, wad1.to.add)
         wad2.boots <- rbind(wad2.boots, wad2.to.add)
@@ -272,6 +297,9 @@ all.taxa.calcs <- function(X.all, comparisons, M.soil=NULL, vars=c("taxon", "den
         ape.boots <- rbind(ape.boots, ape.to.add)
         r.boots <- rbind(r.boots, r.to.add)
         C.flux.boots <- rbind(C.flux.boots, f.to.add)
+        N1.boots <- rbind(N1.boots, N1.to.add)
+        N2.boots <- rbind(N2.boots, N2.to.add)
+        N.boots <- rbind(N.boots, N.to.add)
 
         #Write the appropriate output values for the current taxon-comparison to a data frame:
         info.to.add <- data.frame(
@@ -314,14 +342,30 @@ all.taxa.calcs <- function(X.all, comparisons, M.soil=NULL, vars=c("taxon", "den
                           f.boot.median=f.out$boot.f.median,
                           f.boot.CI.L=as.numeric(f.out$boot.f.CI[1]),
                           f.boot.CI.U=as.numeric(f.out$boot.f.CI[2]),
-                        
+
+                          N1.obs.mean=mean(boot.out.light$obs.wads$tot.copies/boot.out.light$obs.wads$g.soil, na.rm=T),
+                          N2.obs.mean=mean(boot.out.heavy$obs.wads$tot.copies/boot.out.heavy$obs.wads$g.soil, na.rm=T),
+                          N1.boot.mean=mean(apply(boot.out.light$boot.tot.copies/boot.out.light$boot.g.soil, 1, mean, na.rm=T)),
+                          N1.boot.median=median(apply(boot.out.light$boot.tot.copies/boot.out.light$boot.g.soil, 1, mean, na.rm=T)),
+                          N1.boot.CI.L=quantile(apply(boot.out.light$boot.tot.copies/boot.out.light$boot.g.soil, 1, mean, na.rm=T), probs=(1-CI)/2),
+                          N1.boot.CI.U=quantile(apply(boot.out.light$boot.tot.copies/boot.out.light$boot.g.soil, 1, mean, na.rm=T), probs=1-((1-CI)/2)),
+                          N2.boot.mean=mean(apply(boot.out.heavy$boot.tot.copies/boot.out.heavy$boot.g.soil, 1, mean, na.rm=T)),
+                          N2.boot.median=median(apply(boot.out.heavy$boot.tot.copies/boot.out.heavy$boot.g.soil, 1, mean, na.rm=T)),
+                          N2.boot.CI.L=quantile(apply(boot.out.heavy$boot.tot.copies/boot.out.heavy$boot.g.soil, 1, mean, na.rm=T), probs=(1-CI)/2),
+                          N2.boot.CI.U=quantile(apply(boot.out.heavy$boot.tot.copies/boot.out.heavy$boot.g.soil, 1, mean, na.rm=T), probs=1-((1-CI)/2)),
+                          N.obs.mean=mean(c(boot.out.light$obs.wads$tot.copies/boot.out.light$obs.wads$g.soil, boot.out.heavy$obs.wads$tot.copies/boot.out.heavy$obs.wads$g.soil), na.rm=T),
+                          N.boot.mean=mean(apply(cbind(boot.out.light$boot.tot.copies/boot.out.light$boot.g.soil, boot.out.heavy$boot.tot.copies/boot.out.heavy$boot.g.soil), 1, mean, na.rm=T)),
+                          N.boot.median=median(apply(cbind(boot.out.light$boot.tot.copies/boot.out.light$boot.g.soil, boot.out.heavy$boot.tot.copies/boot.out.heavy$boot.g.soil), 1, mean, na.rm=T)),
+                          N.boot.CI.L=quantile(apply(cbind(boot.out.light$boot.tot.copies/boot.out.light$boot.g.soil, boot.out.heavy$boot.tot.copies/boot.out.heavy$boot.g.soil), 1, mean, na.rm=T), probs=(1-CI)/2),
+                          N.boot.CI.U=quantile(apply(cbind(boot.out.light$boot.tot.copies/boot.out.light$boot.g.soil, boot.out.heavy$boot.tot.copies/boot.out.heavy$boot.g.soil), 1, mean, na.rm=T), probs=1-((1-CI)/2)),
+
                           message=diff.wad.out$message
         )
         info <- rbind(info, info.to.add)
       }
     }
   }
-  #Convert appropriate variables in 'C.flux.boots' and in 'r.boots' (and 'ape.boots', 'wad.diff.boots', 'wad2.boots', 'wad1.boots') to factors:
+  #Convert appropriate variables in 'N.boots', 'N2.boots', 'N1.boots', 'C.flux.boots', and 'r.boots' (and 'ape.boots', 'wad.diff.boots', 'wad2.boots', 'wad1.boots') to factors:
   wad1.boots$taxonID <- factor(wad1.boots$taxonID)
   wad1.boots$comparisonID <- factor(wad1.boots$comparisonID)
   wad1.boots$trt.code.1 <- factor(wad1.boots$trt.code.1)
@@ -346,7 +390,19 @@ all.taxa.calcs <- function(X.all, comparisons, M.soil=NULL, vars=c("taxon", "den
   C.flux.boots$comparisonID <- factor(C.flux.boots$comparisonID)
   C.flux.boots$trt.code.1 <- factor(C.flux.boots$trt.code.1)
   C.flux.boots$trt.code.2 <- factor(C.flux.boots$trt.code.2)
-  #Export the C flux bootstrapped estimates and growth rate bootstrapped estimates (and ape, wad.diff, wad2, & wad1 bootstrapped estimates) to a text file:
+  N1.boots$taxonID <- factor(N1.boots$taxonID)
+  N1.boots$comparisonID <- factor(N1.boots$comparisonID)
+  N1.boots$trt.code.1 <- factor(N1.boots$trt.code.1)
+  N1.boots$trt.code.2 <- factor(N1.boots$trt.code.2)
+  N2.boots$taxonID <- factor(N2.boots$taxonID)
+  N2.boots$comparisonID <- factor(N2.boots$comparisonID)
+  N2.boots$trt.code.1 <- factor(N2.boots$trt.code.1)
+  N2.boots$trt.code.2 <- factor(N2.boots$trt.code.2)
+  N.boots$taxonID <- factor(N.boots$taxonID)
+  N.boots$comparisonID <- factor(N.boots$comparisonID)
+  N.boots$trt.code.1 <- factor(N.boots$trt.code.1)
+  N.boots$trt.code.2 <- factor(N.boots$trt.code.2)
+  #Export the abundance bootstrapped estimates, C flux bootstrapped estimates, and growth rate bootstrapped estimates (and ape, wad.diff, wad2, & wad1 bootstrapped estimates) to a text file:
   dir.create(path=paste(getwd(), "/qSIP_output", sep=""), showWarnings=FALSE)
   write.table(wad1.boots, "qSIP_output/bootstrapped_wad1.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
   write.table(wad2.boots, "qSIP_output/bootstrapped_wad2.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
@@ -355,6 +411,9 @@ all.taxa.calcs <- function(X.all, comparisons, M.soil=NULL, vars=c("taxon", "den
   if (!sham){   #If M.soil was not a sham, then provide this output:
     write.table(r.boots, "qSIP_output/bootstrapped_r.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
     write.table(C.flux.boots, "qSIP_output/bootstrapped_C_fluxes.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
+    write.table(N1.boots, "qSIP_output/bootstrapped_N1.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)    
+    write.table(N2.boots, "qSIP_output/bootstrapped_N2.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)    
+    write.table(N.boots, "qSIP_output/bootstrapped_N.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)    
   }
   
   #Convert appropriate variables in 'info' to factors:
@@ -365,8 +424,8 @@ all.taxa.calcs <- function(X.all, comparisons, M.soil=NULL, vars=c("taxon", "den
   if (!sham){   #If M.soil was not a sham, then provide the complete output:
     return(info)
   }
-  else {        #If M.soil was a sham, then do not provide the r and f output:
-    cols.to.keep <- names(info)[!(names(info) %in% c("r.obs", "r.boot.mean", "r.boot.median", "r.boot.CI.L", "r.boot.CI.U", "f.obs", "f.boot.mean", "f.boot.median", "f.boot.CI.L", "f.boot.CI.U"))]
+  else {        #If M.soil was a sham, then do not provide the r, f, and N output:
+    cols.to.keep <- names(info)[!(names(info) %in% c("r.obs", "r.boot.mean", "r.boot.median", "r.boot.CI.L", "r.boot.CI.U", "f.obs", "f.boot.mean", "f.boot.median", "f.boot.CI.L", "f.boot.CI.U", "N1.obs.mean", "N2.obs.mean", "N1.boot.mean", "N1.boot.median", "N1.boot.CI.L", "N1.boot.CI.U", "N2.boot.mean", "N2.boot.median", "N2.boot.CI.L", "N2.boot.CI.U", "N.obs.mean", "N.boot.mean", "N.boot.median", "N.boot.CI.L", "N.boot.CI.U"))]
     info <- info[,cols.to.keep]
     return(info)
   }

@@ -38,8 +38,8 @@ graphics.off()	#close all graphics windows
   #       rename the bootstrapped output files so that they are not overwritten if 'all.taxa.calcs' is re-run
     set.seed(100)
     system.time(all.comparisons <- all.taxa.calcs(X.all=data.melted, comparisons=Tcompare, M.soil=Sdat, vars=c("taxon", "density.g.ml", "copies", "tube", "tmt", "g.soil"), growth.model="exponential", prop.O.from.water=U.consensus.obs.exp, v.frac=50, copies.cell=6, pgC.cell=0.1, CI=0.90, draws=1000, tailed.test=1))
-    bootstrapped.filenames <- paste("qSIP_output/", c("bootstrapped_wad1.txt", "bootstrapped_wad2.txt", "bootstrapped_wad_diff.txt", "bootstrapped_ape.txt", "bootstrapped_r.txt", "bootstrapped_C_fluxes.txt"), sep="")
-    new.bootstrapped.filenames <- paste("qSIP_output/", "TM_", c("bootstrapped_wad1.txt", "bootstrapped_wad2.txt", "bootstrapped_wad_diff.txt", "bootstrapped_ape.txt", "bootstrapped_r.txt", "bootstrapped_C_fluxes.txt"), sep="")
+    bootstrapped.filenames <- paste("qSIP_output/", c("bootstrapped_wad1.txt", "bootstrapped_wad2.txt", "bootstrapped_wad_diff.txt", "bootstrapped_ape.txt", "bootstrapped_r.txt", "bootstrapped_C_fluxes.txt", "bootstrapped_N1.txt", "bootstrapped_N2.txt", "bootstrapped_N.txt"), sep="")
+    new.bootstrapped.filenames <- paste("qSIP_output/", "TM_", c("bootstrapped_wad1.txt", "bootstrapped_wad2.txt", "bootstrapped_wad_diff.txt", "bootstrapped_ape.txt", "bootstrapped_r.txt", "bootstrapped_C_fluxes.txt", "bootstrapped_N1.txt", "bootstrapped_N2.txt", "bootstrapped_N.txt"), sep="")
     file.rename(from=bootstrapped.filenames, to=new.bootstrapped.filenames)
     summary(all.comparisons)
     dim(all.comparisons)
@@ -65,8 +65,8 @@ graphics.off()	#close all graphics windows
   #       rename the bootstrapped output files so that they are not overwritten if 'all.taxa.calcs' is re-run
     set.seed(100)
     system.time(all.comparisons.pop <- all.taxa.calcs.pop(X.all=ncopies.tube.melted, comparisons=TcompareTime0, M.soil=Sdat, vars=c("taxon", "copies", "tube", "tmt", "g.soil"), growth.model="exponential", vol=c(100, 50), copies.cell=6, pgC.cell=0.1, CI=0.90, draws=1000))
-    bootstrapped.filenames <- paste("qSIP_output/", c("bootstrapped_r_pop.txt", "bootstrapped_C_fluxes_pop.txt"), sep="")
-    new.bootstrapped.filenames <- paste("qSIP_output/", "TM_", c("bootstrapped_r_pop.txt", "bootstrapped_C_fluxes_pop.txt"), sep="")
+    bootstrapped.filenames <- paste("qSIP_output/", c("bootstrapped_r_pop.txt", "bootstrapped_C_fluxes_pop.txt", "bootstrapped_N_T0_pop.txt", "bootstrapped_N_Tt_pop.txt"), sep="")
+    new.bootstrapped.filenames <- paste("qSIP_output/", "TM_", c("bootstrapped_r_pop.txt", "bootstrapped_C_fluxes_pop.txt", "bootstrapped_N_T0_pop.txt", "bootstrapped_N_Tt_pop.txt"), sep="")
     file.rename(from=bootstrapped.filenames, to=new.bootstrapped.filenames)
     summary(all.comparisons.pop)
     dim(all.comparisons.pop)
@@ -299,6 +299,12 @@ graphics.off()	#close all graphics windows
   "light.copies.g.soil.tT.boot.median"
   "light.copies.g.soil.tT.boot.CI.L"
   "light.copies.g.soil.tT.boot.CI.U"
+  
+  also add these to all.rates from all.comparisons:
+  "ape.obs"
+  "ape.boot.median"
+  "ape.boot.CI.L"
+  "ape.boot.CI.U"
 
 ##########}__________________________________________________________________________________________________________
 
