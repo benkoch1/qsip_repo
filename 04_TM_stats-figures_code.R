@@ -14,138 +14,151 @@ graphics.off()	#close all graphics windows
 
 
 #Load libraries & scripts:
-  #(none to load here)
+  library(car)
 
 
-
-
-
-
-#THIS BLOCK NO LONGER NEEDED; USE 'all.growth.abund.exp' OR 'all.growth.abund.lin' INSTEAD OR BETTER TO USE REAL RATES OUTPUT FROM ALL.TAXA.CALCS & ALL.TAXA.CALCS.POP:
-#Get the observed total copies per gram of soil at time t for each taxon:______________________________________________________________________________________
-  #{
-    #Create a vector of the taxon-specific sensitivity file names to use in plotting:
-      all.sens.files <-list.files("qSIP_output/Sensitivity")
-      sens.files <- sort(all.sens.files[(length(levels(data.melted$taxon))+1):length(all.sens.files)])
-    #Create a data frame containing the number of total copies per gram of soil at Time t (observed) for all taxa:
-      all.abund.tT <- data.frame(matrix(NA, nrow=length(levels(data.melted$taxon)), ncol=2))
-      names(all.abund.tT) <- c("taxon", "tot.copies.g.soil.tT.obs")
-      for (i in 1:length(levels(data.melted$taxon))){
-        curr.U.sens <- read.table(paste("qSIP_output/Sensitivity/", sens.files[i], sep=""), header=TRUE, sep="\t", colClasses="numeric")
-        curr.taxon <- gsub(pattern=".+\\_(\\d+)\\.txt", replacement="\\1", x=sens.files[i], perl=TRUE)   #get the ID (name) of the current taxon
-        all.abund.tT$taxon[i] <- as.numeric(curr.taxon)
-        all.abund.tT$tot.copies.g.soil.tT.obs[i] <- unique(curr.U.sens$tot.copies.g.soil.tT.obs)
-      }
-      summary(all.abund.tT)
-  #}
-
-
-#MOVE TO FIGURES CODE & REWORK BASED ON REAL RATES OUTPUT FROM ALL.TAXA.CALCS & ALL.TAXA.CALCS.POP:
 #Plot rates vs. number of copies/g.soil for all 3 rates (r.net, b, d) at both levels of abundance (T0 & Tt):___________________________________________________
   #{
-    #Verify that taxa are in same order in each data.frame:
-      summary(U.sens.all.taxa)
-      summary(all.rates)
-      sum(all.rates$taxonID != U.sens.all.taxa$taxon)
-      sum(as.numeric(as.character(all.rates$taxonID)) != all.abund.tT$taxon)
-      sum(as.numeric(as.character(U.sens.all.taxa$taxon)) != all.abund.tT$taxon)
-    #Create the plots (with all rates on arithmetic axis):
-      par(mfrow=c(2,3))
-      plot(y=all.rates$d.boot.median, x=log10(U.sens.all.taxa$tot.copies.g.soil.t0.obs), bty="l", type="p", pch=21, col="black", bg="black", ylab="d.boot.median (day-1)", xlab="log10(tot.copies.T0.obs) (copies g soil-1)", ylim=c(-0.5, 0.5))
-      abline(lm(all.rates$d.boot.median~log10(U.sens.all.taxa$tot.copies.g.soil.t0.obs)), col="red", lwd=3)
-      plot(y=all.rates$b.boot.median, x=log10(U.sens.all.taxa$tot.copies.g.soil.t0.obs), bty="l", type="p", pch=21, col="black", bg="black", ylab="b.boot.median (day-1)", xlab="log10(tot.copies.T0.obs) (copies g soil-1)", ylim=c(-0.5, 0.5))
-      abline(lm(all.rates$b.boot.median~log10(U.sens.all.taxa$tot.copies.g.soil.t0.obs)), col="red", lwd=3)
-      plot(y=all.rates$r.net.boot.median, x=log10(U.sens.all.taxa$tot.copies.g.soil.t0.obs), bty="l", type="p", pch=21, col="black", bg="black", ylab="r.net.boot.median (day-1)", xlab="log10(tot.copies.T0.obs) (copies g soil-1)", ylim=c(-0.5, 0.5))
-      abline(lm(all.rates$r.net.boot.median~log10(U.sens.all.taxa$tot.copies.g.soil.t0.obs)), col="red", lwd=3)
-      plot(y=all.rates$d.boot.median, x=log10(all.abund.tT$tot.copies.g.soil.tT.obs), bty="l", type="p", pch=21, col="black", bg="black", ylab="d.boot.median (day-1)", xlab="log10(tot.copies.Tt.obs) (copies g soil-1)", ylim=c(-0.5, 0.5))
-      plot(y=all.rates$b.boot.median, x=log10(all.abund.tT$tot.copies.g.soil.tT.obs), bty="l", type="p", pch=21, col="black", bg="black", ylab="b.boot.median (day-1)", xlab="log10(tot.copies.Tt.obs) (copies g soil-1)", ylim=c(-0.5, 0.5))
-      plot(y=all.rates$r.net.boot.median, x=log10(all.abund.tT$tot.copies.g.soil.tT.obs), bty="l", type="p", pch=21, col="black", bg="black", ylab="r.net.boot.median (day-1)", xlab="log10(tot.copies.Tt.obs) (copies g soil-1)", ylim=c(-0.5, 0.5))
-      par(mfrow=c(1,1))
-    #Look at regressions:
-      # d vs copies.T0:
-        X.temp <- log10(U.sens.all.taxa$tot.copies.g.soil.t0.obs)
-        Y.temp <- all.rates$d.boot.median
-        summary(lm(Y.temp~X.temp))
-      # b vs copies.T0:
-        X.temp <- log10(U.sens.all.taxa$tot.copies.g.soil.t0.obs)
-        Y.temp <- all.rates$b.boot.median
-        summary(lm(Y.temp~X.temp))
-      # r.net vs copies.T0:
-        X.temp <- log10(U.sens.all.taxa$tot.copies.g.soil.t0.obs)
-        Y.temp <- all.rates$r.net.boot.median
-        summary(lm(Y.temp~X.temp))
-      # d vs copies.Tt:
-        X.temp <- log10(all.abund.tT$tot.copies.g.soil.tT.obs)
-        Y.temp <- all.rates$d.boot.median
-        summary(lm(Y.temp~X.temp))
-      # b vs copies.T0:
-        X.temp <- log10(all.abund.tT$tot.copies.g.soil.tT.obs)
-        Y.temp <- all.rates$b.boot.median
-        summary(lm(Y.temp~X.temp))
-      # r.net vs copies.T0:
-        X.temp <- log10(all.abund.tT$tot.copies.g.soil.tT.obs)
-        Y.temp <- all.rates$r.net.boot.median
-        summary(lm(Y.temp~X.temp))
+    #Check normality of variables in regressions:
+      #Histograms of rates:
+        graphics.off()
+        par(mfrow=c(3,3))
+        hist(all.rates$d.obs)
+        hist(all.rates$b.obs)
+        hist(all.rates$r.net.obs)
+        hist(log10(all.rates$d.obs+1))
+        hist(log10(all.rates$b.obs+1))
+        hist(log10(all.rates$r.net.obs+1))
+        hist(sqrt(all.rates$d.obs+1))
+        hist(sqrt(all.rates$b.obs+1))
+        hist(sqrt(all.rates$r.net.obs+1))
+        par(mfrow=c(1,1))
 
-      #Create the plots (with all b & d rates on log10 axis):
+      #QQ plots of rates:
+        dev.new()
+        par(mfrow=c(3,3))
+        qqnorm(all.rates$d.obs)
+        mtext(text="d.obs", side=3, line=0, cex=0.6)
+        qqnorm(all.rates$b.obs)
+        mtext(text="b.obs", side=3, line=0, cex=0.6)
+        qqnorm(all.rates$r.net.obs)
+        mtext(text="r.net.obs", side=3, line=0, cex=0.6)
+        qqnorm(log10(all.rates$d.obs+1))
+        mtext(text="log10(d.obs+1)", side=3, line=0, cex=0.6)
+        qqnorm(log10(all.rates$b.obs+1))
+        mtext(text="log10(b.obs+1)", side=3, line=0, cex=0.6)
+        qqnorm(log10(all.rates$r.net.obs+1))
+        mtext(text="log10(r.net.obs+1)", side=3, line=0, cex=0.6)
+        qqnorm(sqrt(all.rates$d.obs+1))
+        mtext(text="sqrt(d.obs+1)", side=3, line=0, cex=0.6)
+        qqnorm(sqrt(all.rates$b.obs+1))
+        mtext(text="sqrt(b.obs+1)", side=3, line=0, cex=0.6)
+        qqnorm(sqrt(all.rates$r.net.obs+1))
+        mtext(text="sqrt(r.net.obs+1)", side=3, line=0, cex=0.6)
+        par(mfrow=c(1,1))
+
+      #Histograms of abundances:
+        dev.new()
+        par(mfrow=c(2,2))
+        hist(all.rates$N.tot.T0.obs)
+        hist(all.rates$N.tot.Tt.obs)
+        hist(log10(all.rates$N.tot.T0.obs))
+        hist(log10(all.rates$N.tot.Tt.obs))
+        par(mfrow=c(1,1))
+      
+      #QQ plots of abundances:
+        dev.new()
+        par(mfrow=c(2,2))
+        qqnorm(all.rates$N.tot.T0.obs)
+        mtext(text="N.tot.T0.obs", side=3, line=0, cex=0.6)
+        qqnorm(all.rates$N.tot.Tt.obs)
+        mtext(text="N.tot.Tt.obs", side=3, line=0, cex=0.6)
+        qqnorm(log10(all.rates$N.tot.T0.obs))
+        mtext(text="log10(N.tot.T0.obs)", side=3, line=0, cex=0.6)
+        qqnorm(log10(all.rates$N.tot.Tt.obs))
+        mtext(text="log10(N.tot.Tt.obs)", side=3, line=0, cex=0.6)
+        par(mfrow=c(1,1))
+
+        graphics.off()
+
+    #Create the plots (only transform the abundances (log10)):
+      #Note that abundances are imperfect indices of abundance because the number of 16S copies per cell may not be equivalent for all taxa
+        graphics.off()
+        min(c(all.rates$d.obs, all.rates$b.obs, all.rates$r.net.obs))
+        max(c(all.rates$d.obs, all.rates$b.obs, all.rates$r.net.obs))
+        min(c(log10(all.rates$N.tot.T0.obs), log10(all.rates$N.tot.Tt.obs)))
+        max(c(log10(all.rates$N.tot.T0.obs), log10(all.rates$N.tot.Tt.obs)))      
         par(mfrow=c(2,3))
-        plot(y=log10(-all.rates$d.boot.median), x=log10(U.sens.all.taxa$tot.copies.g.soil.t0.obs), bty="l", type="p", pch=21, col="black", bg="black", ylab="log10(abs(d.boot.median)) (day-1)", xlab="log10(tot.copies.T0.obs) (copies g soil-1)")
-        abline(lm(log10(-all.rates$d.boot.median)~log10(U.sens.all.taxa$tot.copies.g.soil.t0.obs)), col="red", lwd=3)
-        plot(y=log10(all.rates$b.boot.median), x=log10(U.sens.all.taxa$tot.copies.g.soil.t0.obs), bty="l", type="p", pch=21, col="black", bg="black", ylab="log10(b.boot.median) (day-1)", xlab="log10(tot.copies.T0.obs) (copies g soil-1)")
-        plot(y=all.rates$r.net.boot.median, x=log10(U.sens.all.taxa$tot.copies.g.soil.t0.obs), bty="l", type="p", pch=21, col="black", bg="black", ylab="r.net.boot.median (day-1)", xlab="log10(tot.copies.T0.obs) (copies g soil-1)", ylim=c(-0.5, 0.5))
-        abline(lm(all.rates$r.net.boot.median~log10(U.sens.all.taxa$tot.copies.g.soil.t0.obs)), col="red", lwd=3)
-        plot(y=log10(-all.rates$d.boot.median), x=log10(all.abund.tT$tot.copies.g.soil.tT.obs), bty="l", type="p", pch=21, col="black", bg="black", ylab="log10(abs(d.boot.median)) (day-1)", xlab="log10(tot.copies.Tt.obs) (copies g soil-1)")
-        plot(y=log10(all.rates$b.boot.median), x=log10(all.abund.tT$tot.copies.g.soil.tT.obs), bty="l", type="p", pch=21, col="black", bg="black", ylab="log10(b.boot.median) (day-1)", xlab="log10(tot.copies.Tt.obs) (copies g soil-1)")
-        abline(lm(log10(all.rates$b.boot.median)~log10(all.abund.tT$tot.copies.g.soil.tT.obs)), col="red", lwd=3)
-        plot(y=all.rates$r.net.boot.median, x=log10(all.abund.tT$tot.copies.g.soil.tT.obs), bty="l", type="p", pch=21, col="black", bg="black", ylab="r.net.boot.median (day-1)", xlab="log10(tot.copies.Tt.obs) (copies g soil-1)", ylim=c(-0.5, 0.5))
+        plot(y=all.rates$d.obs, x=log10(all.rates$N.tot.T0.obs), bty="l", type="p", pch=21, col="black", bg="black", ylab="d (day-1)", xlab="log10(abundance) (copies g soil-1 at T0)", xlim=c(4,10), ylim=c(-0.5, 0.5))
+        regLine(lm(all.rates$d.obs~log10(all.rates$N.tot.T0.obs)), col="red", lwd=3)
+        plot(y=all.rates$b.obs, x=log10(all.rates$N.tot.T0.obs), bty="l", type="p", pch=21, col="black", bg="black", ylab="b (day-1)", xlab="log10(abundance) (copies g soil-1 at T0)", xlim=c(4,10), ylim=c(-0.5, 0.5))
+        plot(y=all.rates$r.net.obs, x=log10(all.rates$N.tot.T0.obs), bty="l", type="p", pch=21, col="black", bg="black", ylab="r.net (day-1)", xlab="log10(abundance) (copies g soil-1 at T0)", xlim=c(4,10), ylim=c(-0.5, 0.5))
+        regLine(lm(all.rates$r.net.obs~log10(all.rates$N.tot.T0.obs)), col="red", lwd=3)
+        plot(y=all.rates$d.obs, x=log10(all.rates$N.tot.Tt.obs), bty="l", type="p", pch=21, col="black", bg="black", ylab="d (day-1)", xlab="log10(abundance) (copies g soil-1 at Tt)", xlim=c(4,10), ylim=c(-0.5, 0.5))
+        plot(y=all.rates$b.obs, x=log10(all.rates$N.tot.Tt.obs), bty="l", type="p", pch=21, col="black", bg="black", ylab="b (day-1)", xlab="log10(abundance) (copies g soil-1 at Tt)", xlim=c(4,10), ylim=c(-0.5, 0.5))
+        regLine(lm(all.rates$b.obs~log10(all.rates$N.tot.Tt.obs)), col="gray60", lwd=3)
+        plot(y=all.rates$r.net.obs, x=log10(all.rates$N.tot.Tt.obs), bty="l", type="p", pch=21, col="black", bg="black", ylab="r (day-1)", xlab="log10(abundance) (copies g soil-1 at Tt)", xlim=c(4,10), ylim=c(-0.5, 0.5))
         par(mfrow=c(1,1))
       #Look at regressions:
         # d vs copies.T0:
-          X.temp <- log10(U.sens.all.taxa$tot.copies.g.soil.t0.obs)
-          Y.temp <- log10(-all.rates$d.boot.median)
-          summary(lm(Y.temp~X.temp))
+          X.temp <- log10(all.rates$N.tot.T0.obs)
+          Y.temp <- all.rates$d.obs
+          summary(lm(Y.temp~X.temp))  #significant: taxa with the highest death rates during rewetting tended to be those with the most 16S copies present at the start of the incubation (i.e., dominant taxa died rapidly)
         # b vs copies.T0:
-          X.temp <- log10(U.sens.all.taxa$tot.copies.g.soil.t0.obs)
-          Y.temp <- log10(all.rates$b.boot.median)
+          X.temp <- log10(all.rates$N.tot.T0.obs)
+          Y.temp <- all.rates$b.obs
           summary(lm(Y.temp~X.temp))
         # r.net vs copies.T0:
-          X.temp <- log10(U.sens.all.taxa$tot.copies.g.soil.t0.obs)
-          Y.temp <- all.rates$r.net.boot.median
-          summary(lm(Y.temp~X.temp))
+          X.temp <- log10(all.rates$N.tot.T0.obs)
+          Y.temp <- all.rates$r.net.obs
+          summary(lm(Y.temp~X.temp))  #significant: taxa with the greatest net rates of decline during rewetting tended to be those with the most 16S copies present at the start of the incubation (because these taxa also had the highest death rates)
         # d vs copies.Tt:
-          X.temp <- log10(all.abund.tT$tot.copies.g.soil.tT.obs)
-          Y.temp <- log10(-all.rates$d.boot.median)
+          X.temp <- log10(all.rates$N.tot.Tt.obs)
+          Y.temp <- all.rates$d.obs
           summary(lm(Y.temp~X.temp))
-        # b vs copies.T0:
-          X.temp <- log10(all.abund.tT$tot.copies.g.soil.tT.obs)
-          Y.temp <- log10(all.rates$b.boot.median)
-          summary(lm(Y.temp~X.temp))
-        # r.net vs copies.T0:
-          X.temp <- log10(all.abund.tT$tot.copies.g.soil.tT.obs)
-          Y.temp <- all.rates$r.net.boot.median
+        # b vs copies.Tt:
+          X.temp <- log10(all.rates$N.tot.Tt.obs)
+          Y.temp <- all.rates$b.obs
+          summary(lm(Y.temp~X.temp))  #marginally significant: taxa with the highest 'birth' rates during rewetting tended to have the most 16S copies present by the end of the incubation (i.e. rapid growers became more dominant)
+        # r.net vs copies.Tt:
+          X.temp <- log10(all.rates$N.tot.Tt.obs)
+          Y.temp <- all.rates$r.net.obs
           summary(lm(Y.temp~X.temp))
 
-      #Look at the relationship between birth rate and net growth rate:
-        plot(y=all.rates$r.net.boot.median, x=log10(all.rates$b.boot.median), bty="l", type="p", pch=21, col="black", bg="black", ylab="r.net.boot.median (day-1)", xlab="log10(b.boot.median) (day-1)")
-        abline(lm(all.rates$r.net.boot.median~log10(all.rates$b.boot.median)), col="red", lwd=3)
-        summary(lm(all.rates$r.net.boot.median~log10(all.rates$b.boot.median)))
-    
-        graphics.off()
+    #Look at the relationship between death rate and net growth rate:
+      graphics.off()
+      plot(y=all.rates$r.net.obs, x=all.rates$d.obs, bty="l", type="p", pch=21, col="black", bg="black", ylab="r.net (day-1)", xlab="d (day-1)")
+      regLine(lm(all.rates$r.net.obs~all.rates$d.obs), col="red", lwd=3)
+      summary(lm(all.rates$r.net.obs~all.rates$d.obs))
+      #death rates strongly drove net population growth
+  
+    #Look at the relationship between birth rate and net growth rate:
+      graphics.off()
+      plot(y=all.rates$r.net.obs, x=all.rates$b.obs, bty="l", type="p", pch=21, col="black", bg="black", ylab="r.net (day-1)", xlab="b (day-1)")
+      regLine(lm(all.rates$r.net.obs~all.rates$b.obs), col="red", lwd=3)
+      summary(lm(all.rates$r.net.obs~all.rates$b.obs))
+      #birth rates had only a weak influence on net population growth
+  
+    #Look at the relationship between birth rate and death rate:
+      graphics.off()
+      plot(y=all.rates$b.obs, x=all.rates$d.obs, bty="l", type="p", pch=21, col="black", bg="black", ylab="b (day-1)", xlab="d (day-1)")
+      summary(lm(all.rates$b.obs~all.rates$d.obs))
+      #there was no relationship between 'birth' rate and death rate
+
+      graphics.off()
   #}
 
 
-#MOVE TO FIGURES CODE & UPDATE AS NECESSARY:
 #Estimate assemblage-level turnover rates and compare to literature values using radiolabeled nucleotides/amino acids:_________________________________________
   #{
-    #Calculate assemblage-level turnover using death rates (convert death rates to positive values) and initial abundances:
+    #Calculate assemblage-level turnover using death rates and initial abundances (convert death rates to positive values):
       graphics.off()
-      assemblage.turnover.d <- sum(-all.rates$d.boot.median*U.sens.all.taxa$tot.copies.g.soil.t0.obs) / sum(U.sens.all.taxa$tot.copies.g.soil.t0.obs)
+      assemblage.turnover.d <- sum(-all.rates$d.boot.median*all.rates$N.tot.T0.obs) / sum(all.rates$N.tot.T0.obs)
       assemblage.turnover.d
     #Calculate assemblage-level turnover using birth rates and initial abundances:
-      assemblage.turnover.b <- sum(all.rates$b.boot.median*U.sens.all.taxa$tot.copies.g.soil.t0.obs) / sum(U.sens.all.taxa$tot.copies.g.soil.t0.obs)
+      assemblage.turnover.b <- sum(all.rates$b.boot.median*all.rates$N.tot.T0.obs) / sum(all.rates$N.tot.T0.obs)
       assemblage.turnover.b
-    #Import literature values for bacterial assemblage-level turnover from Rousk & Baath 2011 (Table 1):
-      Lit.turnover <- read.table("qSIP_data/Lit_turnover_for_R.txt", header=TRUE, sep="\t")
+    #Literature values for bacterial assemblage-level turnover from Rousk & Baath 2011 (Table 1) (literature data imported earlier):
       summary(Lit.turnover)
     #Graph literature turnover values to compare with those from these data (rough graph):
       x.values.lit <- (1:dim(Lit.turnover)[1])-1
@@ -153,10 +166,10 @@ graphics.off()	#close all graphics windows
       arrows(x0=x.values.lit, y0=Lit.turnover$min.turnover.rate.days, x1=x.values.lit, y1=Lit.turnover$max.turnover.rate.days, length=0, angle=90, code=3)
       points(x=15, y=assemblage.turnover.d, pch=21, col="black", bg="red")    #death rate is more reflective of true turnover than is birth rate
       points(x=15, y=assemblage.turnover.b, pch=21, col="black", bg="green")
+      legend(x=100, y=1.04*max(Lit.turnover[,4:6], na.rm=TRUE), legend=c("assemblage turnover (d)", "assemblage turnover (b)"), pch=c(21,21), col="black", pt.bg=c("red", "green"), bty="o", cex=1.0, xjust=1, yjust=1)
   #}
 
 
-#MOVE TO FIGURES CODE & UPDATE AS NECESSARY:
 #Graph the literature bacterial assemblage turnover rates in comparison to those estimated here - formatted for powerpoint):___________________________________
   #{
     #Turnover rates - in units of day-1:
@@ -187,7 +200,6 @@ graphics.off()	#close all graphics windows
   #}
 
 
-#MOVE TO FIGURES CODE & UPDATE AS NECESSARY:
 #Graph the literature bacterial assemblage turnover rates only - formatted for powerpoint):____________________________________________________________________
   #{
     #Turnover rates - in units of day-1:
@@ -1047,31 +1059,6 @@ graphics.off()	#close all graphics windows
       par(mfrow=c(1,1))
 
       dev.off()
-  #}
-
-
-#Examine the distributions of birth, death, and net growth rates:______________________________________________________________________________________________
-  #{
-    #Histograms:
-      par(mfrow=c(2,2))
-      hist(all.rates$r.net.obs)
-      hist(all.rates$r.net.boot.median)
-      hist(all.rates$b.boot.median)
-      hist(all.rates$d.boot.median)
-      par(mfrow=c(1,1))
-    #Histograms with log transformations:
-      par(mfrow=c(2,2))
-      hist(all.rates$r.net.obs)
-      hist(all.rates$r.net.boot.median)
-      hist(log10(all.rates$b.boot.median))    #excludes any negative birth rates
-      hist(log10(-all.rates$d.boot.median))   #multiply death rates by -1 before taking the log
-      par(mfrow=c(1,1))
-    #K-S tests:
-      ks.test(x=all.rates$r.net.obs, y=pnorm)
-      ks.test(x=all.rates$r.net.boot.median, y=pnorm)
-      ks.test(x=all.rates$b.boot.median, y=plnorm)
-      ks.test(x=all.rates$d.boot.median, y=pnorm)
-      ks.test(x=all.rates$d.boot.median, y=plnorm)
   #}
 
 
