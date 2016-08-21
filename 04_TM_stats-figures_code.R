@@ -17,222 +17,6 @@ graphics.off()	#close all graphics windows
   library(car)
 
 
-#Plot rates vs. number of copies/g.soil for all 3 rates (r.net, b, d) at both levels of abundance (T0 & Tt):___________________________________________________
-  #{
-    #Check normality of variables in regressions:
-      #Histograms of rates:
-        graphics.off()
-        par(mfrow=c(3,3))
-        hist(all.rates$d.obs)
-        hist(all.rates$b.obs)
-        hist(all.rates$r.net.obs)
-        hist(log10(all.rates$d.obs+1))
-        hist(log10(all.rates$b.obs+1))
-        hist(log10(all.rates$r.net.obs+1))
-        hist(sqrt(all.rates$d.obs+1))
-        hist(sqrt(all.rates$b.obs+1))
-        hist(sqrt(all.rates$r.net.obs+1))
-        par(mfrow=c(1,1))
-
-      #QQ plots of rates:
-        dev.new()
-        par(mfrow=c(3,3))
-        qqnorm(all.rates$d.obs)
-        mtext(text="d.obs", side=3, line=0, cex=0.6)
-        qqnorm(all.rates$b.obs)
-        mtext(text="b.obs", side=3, line=0, cex=0.6)
-        qqnorm(all.rates$r.net.obs)
-        mtext(text="r.net.obs", side=3, line=0, cex=0.6)
-        qqnorm(log10(all.rates$d.obs+1))
-        mtext(text="log10(d.obs+1)", side=3, line=0, cex=0.6)
-        qqnorm(log10(all.rates$b.obs+1))
-        mtext(text="log10(b.obs+1)", side=3, line=0, cex=0.6)
-        qqnorm(log10(all.rates$r.net.obs+1))
-        mtext(text="log10(r.net.obs+1)", side=3, line=0, cex=0.6)
-        qqnorm(sqrt(all.rates$d.obs+1))
-        mtext(text="sqrt(d.obs+1)", side=3, line=0, cex=0.6)
-        qqnorm(sqrt(all.rates$b.obs+1))
-        mtext(text="sqrt(b.obs+1)", side=3, line=0, cex=0.6)
-        qqnorm(sqrt(all.rates$r.net.obs+1))
-        mtext(text="sqrt(r.net.obs+1)", side=3, line=0, cex=0.6)
-        par(mfrow=c(1,1))
-
-      #Histograms of abundances:
-        dev.new()
-        par(mfrow=c(2,2))
-        hist(all.rates$N.tot.T0.obs)
-        hist(all.rates$N.tot.Tt.obs)
-        hist(log10(all.rates$N.tot.T0.obs))
-        hist(log10(all.rates$N.tot.Tt.obs))
-        par(mfrow=c(1,1))
-      
-      #QQ plots of abundances:
-        dev.new()
-        par(mfrow=c(2,2))
-        qqnorm(all.rates$N.tot.T0.obs)
-        mtext(text="N.tot.T0.obs", side=3, line=0, cex=0.6)
-        qqnorm(all.rates$N.tot.Tt.obs)
-        mtext(text="N.tot.Tt.obs", side=3, line=0, cex=0.6)
-        qqnorm(log10(all.rates$N.tot.T0.obs))
-        mtext(text="log10(N.tot.T0.obs)", side=3, line=0, cex=0.6)
-        qqnorm(log10(all.rates$N.tot.Tt.obs))
-        mtext(text="log10(N.tot.Tt.obs)", side=3, line=0, cex=0.6)
-        par(mfrow=c(1,1))
-
-        graphics.off()
-
-    #Create the plots (only transform the abundances (log10)):
-      #Note that abundances are imperfect indices of abundance because the number of 16S copies per cell may not be equivalent for all taxa
-        graphics.off()
-        min(c(all.rates$d.obs, all.rates$b.obs, all.rates$r.net.obs))
-        max(c(all.rates$d.obs, all.rates$b.obs, all.rates$r.net.obs))
-        min(c(log10(all.rates$N.tot.T0.obs), log10(all.rates$N.tot.Tt.obs)))
-        max(c(log10(all.rates$N.tot.T0.obs), log10(all.rates$N.tot.Tt.obs)))      
-        par(mfrow=c(2,3))
-        plot(y=all.rates$d.obs, x=log10(all.rates$N.tot.T0.obs), bty="l", type="p", pch=21, col="black", bg="black", ylab="d (day-1)", xlab="log10(abundance) (copies g soil-1 at T0)", xlim=c(4,10), ylim=c(-0.5, 0.5))
-        regLine(lm(all.rates$d.obs~log10(all.rates$N.tot.T0.obs)), col="red", lwd=3)
-        plot(y=all.rates$b.obs, x=log10(all.rates$N.tot.T0.obs), bty="l", type="p", pch=21, col="black", bg="black", ylab="b (day-1)", xlab="log10(abundance) (copies g soil-1 at T0)", xlim=c(4,10), ylim=c(-0.5, 0.5))
-        plot(y=all.rates$r.net.obs, x=log10(all.rates$N.tot.T0.obs), bty="l", type="p", pch=21, col="black", bg="black", ylab="r.net (day-1)", xlab="log10(abundance) (copies g soil-1 at T0)", xlim=c(4,10), ylim=c(-0.5, 0.5))
-        regLine(lm(all.rates$r.net.obs~log10(all.rates$N.tot.T0.obs)), col="red", lwd=3)
-        plot(y=all.rates$d.obs, x=log10(all.rates$N.tot.Tt.obs), bty="l", type="p", pch=21, col="black", bg="black", ylab="d (day-1)", xlab="log10(abundance) (copies g soil-1 at Tt)", xlim=c(4,10), ylim=c(-0.5, 0.5))
-        plot(y=all.rates$b.obs, x=log10(all.rates$N.tot.Tt.obs), bty="l", type="p", pch=21, col="black", bg="black", ylab="b (day-1)", xlab="log10(abundance) (copies g soil-1 at Tt)", xlim=c(4,10), ylim=c(-0.5, 0.5))
-        regLine(lm(all.rates$b.obs~log10(all.rates$N.tot.Tt.obs)), col="gray60", lwd=3)
-        plot(y=all.rates$r.net.obs, x=log10(all.rates$N.tot.Tt.obs), bty="l", type="p", pch=21, col="black", bg="black", ylab="r (day-1)", xlab="log10(abundance) (copies g soil-1 at Tt)", xlim=c(4,10), ylim=c(-0.5, 0.5))
-        par(mfrow=c(1,1))
-      #Look at regressions:
-        # d vs copies.T0:
-          X.temp <- log10(all.rates$N.tot.T0.obs)
-          Y.temp <- all.rates$d.obs
-          summary(lm(Y.temp~X.temp))  #significant: taxa with the highest death rates during rewetting tended to be those with the most 16S copies present at the start of the incubation (i.e., dominant taxa died rapidly)
-        # b vs copies.T0:
-          X.temp <- log10(all.rates$N.tot.T0.obs)
-          Y.temp <- all.rates$b.obs
-          summary(lm(Y.temp~X.temp))
-        # r.net vs copies.T0:
-          X.temp <- log10(all.rates$N.tot.T0.obs)
-          Y.temp <- all.rates$r.net.obs
-          summary(lm(Y.temp~X.temp))  #significant: taxa with the greatest net rates of decline during rewetting tended to be those with the most 16S copies present at the start of the incubation (because these taxa also had the highest death rates)
-        # d vs copies.Tt:
-          X.temp <- log10(all.rates$N.tot.Tt.obs)
-          Y.temp <- all.rates$d.obs
-          summary(lm(Y.temp~X.temp))
-        # b vs copies.Tt:
-          X.temp <- log10(all.rates$N.tot.Tt.obs)
-          Y.temp <- all.rates$b.obs
-          summary(lm(Y.temp~X.temp))  #marginally significant: taxa with the highest 'birth' rates during rewetting tended to have the most 16S copies present by the end of the incubation (i.e. rapid growers became more dominant)
-        # r.net vs copies.Tt:
-          X.temp <- log10(all.rates$N.tot.Tt.obs)
-          Y.temp <- all.rates$r.net.obs
-          summary(lm(Y.temp~X.temp))
-
-    #Look at the relationship between death rate and net growth rate:
-      graphics.off()
-      plot(y=all.rates$r.net.obs, x=all.rates$d.obs, bty="l", type="p", pch=21, col="black", bg="black", ylab="r.net (day-1)", xlab="d (day-1)")
-      regLine(lm(all.rates$r.net.obs~all.rates$d.obs), col="red", lwd=3)
-      summary(lm(all.rates$r.net.obs~all.rates$d.obs))
-      #death rates strongly drove net population growth
-  
-    #Look at the relationship between birth rate and net growth rate:
-      graphics.off()
-      plot(y=all.rates$r.net.obs, x=all.rates$b.obs, bty="l", type="p", pch=21, col="black", bg="black", ylab="r.net (day-1)", xlab="b (day-1)")
-      regLine(lm(all.rates$r.net.obs~all.rates$b.obs), col="red", lwd=3)
-      summary(lm(all.rates$r.net.obs~all.rates$b.obs))
-      #birth rates had only a weak influence on net population growth
-  
-    #Look at the relationship between birth rate and death rate:
-      graphics.off()
-      plot(y=all.rates$b.obs, x=all.rates$d.obs, bty="l", type="p", pch=21, col="black", bg="black", ylab="b (day-1)", xlab="d (day-1)")
-      summary(lm(all.rates$b.obs~all.rates$d.obs))
-      #there was no relationship between 'birth' rate and death rate
-
-      graphics.off()
-  #}
-
-
-#Estimate assemblage-level turnover rates and compare to literature values using radiolabeled nucleotides/amino acids:_________________________________________
-  #{
-    #Calculate assemblage-level turnover using death rates and initial abundances (convert death rates to positive values):
-      graphics.off()
-      assemblage.turnover.d <- sum(-all.rates$d.boot.median*all.rates$N.tot.T0.obs) / sum(all.rates$N.tot.T0.obs)
-      assemblage.turnover.d
-    #Calculate assemblage-level turnover using birth rates and initial abundances:
-      assemblage.turnover.b <- sum(all.rates$b.boot.median*all.rates$N.tot.T0.obs) / sum(all.rates$N.tot.T0.obs)
-      assemblage.turnover.b
-    #Literature values for bacterial assemblage-level turnover from Rousk & Baath 2011 (Table 1) (literature data imported earlier):
-      summary(Lit.turnover)
-    #Graph literature turnover values to compare with those from these data (rough graph):
-      x.values.lit <- (1:dim(Lit.turnover)[1])-1
-      plot(y=Lit.turnover$mean.turnover.rate.days, x=x.values.lit, bty="l", type="p", pch=21, col="black", bg="black", xlim=c(0,100), ylim=c(0,max(Lit.turnover[,4:6], na.rm=TRUE)))
-      arrows(x0=x.values.lit, y0=Lit.turnover$min.turnover.rate.days, x1=x.values.lit, y1=Lit.turnover$max.turnover.rate.days, length=0, angle=90, code=3)
-      points(x=15, y=assemblage.turnover.d, pch=21, col="black", bg="red")    #death rate is more reflective of true turnover than is birth rate
-      points(x=15, y=assemblage.turnover.b, pch=21, col="black", bg="green")
-      legend(x=100, y=1.04*max(Lit.turnover[,4:6], na.rm=TRUE), legend=c("assemblage turnover (d)", "assemblage turnover (b)"), pch=c(21,21), col="black", pt.bg=c("red", "green"), bty="o", cex=1.0, xjust=1, yjust=1)
-  #}
-
-
-#Graph the literature bacterial assemblage turnover rates in comparison to those estimated here - formatted for powerpoint):___________________________________
-  #{
-    #Turnover rates - in units of day-1:
-      graphics.off()
-      # dev.new(width=3.5, height=5)
-      pdf(file="qSIP_output/Figures/TM_assemblage_turnover_comparison_slide.pdf", width=3.5, height=5)
-      par(mai=c(0.49,0.80,0.03,0.03), cex=1, mex=0.75)				#set the margins (bottom, left, top, right) in inches
-      phyla.cols <- cols.for.phyla$col
-      y.mins <- c(0, as.numeric(unlist(Lit.turnover[,4:6])), assemblage.turnover.d, assemblage.turnover.b)
-      y.maxs <- c(0, as.numeric(unlist(Lit.turnover[,4:6])), assemblage.turnover.d, assemblage.turnover.b)
-      y.min <- min(y.mins[y.mins != -Inf], na.rm=TRUE)
-      y.max <- max(y.maxs[y.maxs != Inf], na.rm=TRUE)
-      x.values.lit <- (1:dim(Lit.turnover)[1])-1
-
-      plot(y=c(1,1), x=c(0,15), type="n", bty="l", xlab="", ylab="", xaxt="n", yaxt="n", ylim=c(y.min, y.max), main="")
-      arrows(x0=x.values.lit, y0=Lit.turnover$min.turnover.rate.days, x1=x.values.lit, y1=Lit.turnover$max.turnover.rate.days, length=0, angle=90, code=3, col="black", lwd=1.5)
-      points(x=x.values.lit, y=Lit.turnover$mean.turnover.rate.days, pch=21, cex=1.5, col="black", bg="black")
-      points(x=13.5, y=assemblage.turnover.d, pch=21, cex=1.5, col="black", bg="red")    #death rate is more reflective of true turnover than is birth rate
-
-      par(mgp=c(3,0,0))			#set spacing for the x-axis labels (the second value)
-      axis(side=1, at=0:15, labels=NA, tck=0, las=1, cex.axis=1.0)
-      mtext("Literature values", side=1, line=1.4, at=5.5, cex=1.6)
-      par(mgp=c(3,0.45,0))				  #set spacing for the y-axis labels (the second value)
-      axis(side=2, tck=-0.010, las=1, cex.axis=1.0)
-      mtext(expression(paste("Assemblage turnover rate (day"^-1, ")", sep="")), side=2, line=2.6, cex=1.6)
-
-      dev.off()
-  #}
-
-
-#Graph the literature bacterial assemblage turnover rates only - formatted for powerpoint):____________________________________________________________________
-  #{
-    #Turnover rates - in units of day-1:
-      graphics.off()
-      # dev.new(width=3.5, height=5)
-      pdf(file="qSIP_output/Figures/TM_assemblage_turnover_literature_only_slide.pdf", width=3.5, height=5)
-      par(mai=c(0.49,0.80,0.03,0.03), cex=1, mex=0.75)				#set the margins (bottom, left, top, right) in inches
-      phyla.cols <- cols.for.phyla$col
-      y.mins <- c(0, as.numeric(unlist(Lit.turnover[,4:6])), assemblage.turnover.d, assemblage.turnover.b)
-      y.maxs <- c(0, as.numeric(unlist(Lit.turnover[,4:6])), assemblage.turnover.d, assemblage.turnover.b)
-      y.min <- min(y.mins[y.mins != -Inf], na.rm=TRUE)
-      y.max <- max(y.maxs[y.maxs != Inf], na.rm=TRUE)
-      x.values.lit <- (1:dim(Lit.turnover)[1])-1
-
-      plot(y=c(1,1), x=c(0,15), type="n", bty="l", xlab="", ylab="", xaxt="n", yaxt="n", ylim=c(y.min, y.max), main="")
-      arrows(x0=x.values.lit, y0=Lit.turnover$min.turnover.rate.days, x1=x.values.lit, y1=Lit.turnover$max.turnover.rate.days, length=0, angle=90, code=3, col="black", lwd=1.5)
-      points(x=x.values.lit, y=Lit.turnover$mean.turnover.rate.days, pch=21, cex=1.5, col="black", bg="black")
-
-      par(mgp=c(3,0,0))			#set spacing for the x-axis labels (the second value)
-      axis(side=1, at=0:15, labels=NA, tck=0, las=1, cex.axis=1.0)
-      mtext("Literature values", side=1, line=1.4, at=5.5, cex=1.6)
-      par(mgp=c(3,0.45,0))				  #set spacing for the y-axis labels (the second value)
-      axis(side=2, tck=-0.010, las=1, cex.axis=1.0)
-      mtext(expression(paste("Assemblage turnover rate (day"^-1, ")", sep="")), side=2, line=2.6, cex=1.6)
-
-      dev.off()
-  #}
-
-
-
-
-
-
 #Graph the bootstrapped birth, death, and net growth and flux rates:___________________________________________________________________________________________
   #{
     #Growth & C flux rates - in units of r and C flux:
@@ -294,7 +78,7 @@ graphics.off()	#close all graphics windows
         abline(v=0, col="black")
         par(mgp=c(3,0,0))				  #set spacing for the x-axis labels (the second value)
         axis(side=1, tck=-0.015, las=1, cex.axis=0.6)
-        mtext(expression(paste("r (day"^-1, ")", sep="")), side=1, line=1.4, cex=0.75)
+        mtext(expression(paste(italic("r")~" (day"^-1, ")", sep="")), side=1, line=1.4, cex=0.75)
         par(mgp=c(3,0.45,0))			#set spacing for the y-axis labels (the second value)
         axis(side=2, at=1:dim(DATA)[1], labels=rep(NA, 103), tck=-0.015, las=1, cex.axis=0.6)
         mtext("Taxon", side=2, line=1.35, cex=0.75)
@@ -437,7 +221,7 @@ graphics.off()	#close all graphics windows
         abline(v=0, col="black")
         par(mgp=c(3,0,0))				  #set spacing for the x-axis labels (the second value)
         axis(side=1, tck=-0.015, las=1, cex.axis=0.6)
-        mtext(expression(paste("r (day"^-1, ")", sep="")), side=1, line=1.4, cex=0.75)
+        mtext(expression(paste(italic("r")~" (day"^-1, ")", sep="")), side=1, line=1.4, cex=0.75)
         par(mgp=c(3,0.45,0))			#set spacing for the y-axis labels (the second value)
         axis(side=2, at=1:dim(DATA)[1], labels=rep(NA, 103), tck=-0.015, las=1, cex.axis=0.6)
         mtext("Taxon", side=2, line=1.35, cex=0.75)
@@ -571,7 +355,7 @@ graphics.off()	#close all graphics windows
         abline(v=0, col="black")
         par(mgp=c(3,0,0))				  #set spacing for the x-axis labels (the second value)
         axis(side=1, tck=-0.015, las=1, cex.axis=0.6)
-        mtext(expression(paste("r (day"^-1, ")", sep="")), side=1, line=1.4, cex=0.75)
+        mtext(expression(paste(italic("r")~" (day"^-1, ")", sep="")), side=1, line=1.4, cex=0.75)
         par(mgp=c(3,0.45,0))			#set spacing for the y-axis labels (the second value)
         axis(side=2, at=1:dim(DATA)[1], labels=rep(NA, 103), tck=-0.015, las=1, cex.axis=0.6)
         mtext("Taxon", side=2, line=1.35, cex=0.75)
@@ -637,7 +421,7 @@ graphics.off()	#close all graphics windows
         abline(v=0, col="black")
         par(mgp=c(3,0,0))				  #set spacing for the x-axis labels (the second value)
         axis(side=1, tck=-0.015, las=1, cex.axis=0.6)
-        mtext(expression(paste("r (day"^-1, ")", sep="")), side=1, line=1.4, cex=0.75)
+        mtext(expression(paste(italic("r")~" (day"^-1, ")", sep="")), side=1, line=1.4, cex=0.75)
         par(mgp=c(3,0.45,0))			#set spacing for the y-axis labels (the second value)
         axis(side=2, at=1:dim(DATA)[1], labels=rep(NA, 103), tck=-0.015, las=1, cex.axis=0.6)
         mtext("Taxon", side=2, line=1.35, cex=0.75)
@@ -717,7 +501,7 @@ graphics.off()	#close all graphics windows
         mtext("Taxon", side=1, line=0.4, cex=0.75)
         par(mgp=c(3,0.45,0))				  #set spacing for the y-axis labels (the second value)
         axis(side=2, tck=-0.015, las=1, cex.axis=0.6)
-        mtext(expression(paste("r (day"^-1, ")", sep="")), side=2, line=1.7, at=0, cex=0.75)
+        mtext(expression(paste(italic("r")~" (day"^-1, ")", sep="")), side=2, line=1.7, at=0, cex=0.75)
       }
 
       r.add.panel(DATA=all.rates)
@@ -798,7 +582,7 @@ graphics.off()	#close all graphics windows
         mtext("Taxon", side=1, line=1.4, cex=1.6)
         par(mgp=c(3,0.45,0))				  #set spacing for the y-axis labels (the second value)
         axis(side=2, tck=-0.010, las=1, cex.axis=1.0)
-        mtext(expression(paste("r (day"^-1, ")", sep="")), side=2, line=2.6, at=0, cex=1.6)
+        mtext(expression(paste(italic("r")~" (day"^-1, ")", sep="")), side=2, line=2.6, at=0, cex=1.6)
       }
 
       r.add.panel(DATA=all.rates)
@@ -850,7 +634,7 @@ graphics.off()	#close all graphics windows
         mtext("Ranked taxon", side=1, line=0.4, cex=0.75)
         par(mgp=c(3,0.45,0))				  #set spacing for the y-axis labels (the second value)
         axis(side=2, tck=-0.015, las=1, cex.axis=0.6)
-        mtext(expression(paste("r (day"^-1, ")", sep="")), side=2, line=1.7, at=0, cex=0.75)
+        mtext(expression(paste(italic("r")~" (day"^-1, ")", sep="")), side=2, line=1.7, at=0, cex=0.75)
       }
 
       r.add.panel(DATA=all.rates)
@@ -867,7 +651,7 @@ graphics.off()	#close all graphics windows
       graphics.off()
       # dev.new(width=10, height=5)
       pdf(file="qSIP_output/Figures/TM_Taxa_growth_horizontal_slide.pdf", width=10, height=5)
-      par(mai=c(0.49,0.80,0.03,0.03), cex=1, mex=0.75)				#set the margins (bottom, left, top, right) in inches
+      par(mai=c(0.49,0.80,0.06,0.03), cex=1, mex=0.75)				#set the margins (bottom, left, top, right) in inches
       phyla.cols <- cols.for.phyla$col
       ranks <- order(all.rates$r.net.boot.median, decreasing=TRUE)
       tax.order <- data.frame(axis.loc=seq(1, dim(all.rates)[1]), ranks)
@@ -904,7 +688,7 @@ graphics.off()	#close all graphics windows
         mtext("Ranked taxon", side=1, line=1.4, cex=1.6)
         par(mgp=c(3,0.45,0))				  #set spacing for the y-axis labels (the second value)
         axis(side=2, tck=-0.010, las=1, cex.axis=1.0)
-        mtext(expression(paste("r (day"^-1, ")", sep="")), side=2, line=2.6, at=0, cex=1.6)
+        mtext(expression(paste(italic("r")~" (day"^-1, ")", sep="")), side=2, line=2.6, at=0, cex=1.6)
       }
 
       r.add.panel(DATA=all.rates)
@@ -921,7 +705,7 @@ graphics.off()	#close all graphics windows
       graphics.off()
       # dev.new(width=10, height=5)
       pdf(file="qSIP_output/Figures/TM_Taxa_birth_horizontal_slide.pdf", width=10, height=5)
-      par(mai=c(0.49,0.80,0.03,0.03), cex=1, mex=0.75)				#set the margins (bottom, left, top, right) in inches
+      par(mai=c(0.49,0.80,0.06,0.03), cex=1, mex=0.75)				#set the margins (bottom, left, top, right) in inches
       phyla.cols <- cols.for.phyla$col
       ranks <- order(all.rates$b.boot.median, decreasing=TRUE)
       tax.order <- data.frame(axis.loc=seq(1, dim(all.rates)[1]), ranks)
@@ -970,7 +754,7 @@ graphics.off()	#close all graphics windows
       graphics.off()
       # dev.new(width=10, height=5)
       pdf(file="qSIP_output/Figures/TM_Taxa_death_horizontal_slide.pdf", width=10, height=5)
-      par(mai=c(0.49,0.80,0.03,0.03), cex=1, mex=0.75)				#set the margins (bottom, left, top, right) in inches
+      par(mai=c(0.49,0.80,0.06,0.03), cex=1, mex=0.75)				#set the margins (bottom, left, top, right) in inches
       phyla.cols <- cols.for.phyla$col
       ranks <- order(all.rates$d.boot.median, decreasing=TRUE)
       tax.order <- data.frame(axis.loc=seq(1, dim(all.rates)[1]), ranks)
@@ -1019,7 +803,7 @@ graphics.off()	#close all graphics windows
       graphics.off()
       # dev.new(width=10, height=5)
       pdf(file="qSIP_output/Figures/TM_Taxa_net_growth_horizontal_slide.pdf", width=10, height=5)
-      par(mai=c(0.49,0.80,0.03,0.03), cex=1, mex=0.75)				#set the margins (bottom, left, top, right) in inches
+      par(mai=c(0.49,0.80,0.06,0.03), cex=1, mex=0.75)				#set the margins (bottom, left, top, right) in inches
       phyla.cols <- cols.for.phyla$col
       ranks <- order(all.rates$r.net.boot.median, decreasing=TRUE)
       tax.order <- data.frame(axis.loc=seq(1, dim(all.rates)[1]), ranks)
@@ -1051,12 +835,224 @@ graphics.off()	#close all graphics windows
         mtext("Ranked taxon", side=1, line=1.4, cex=1.6)
         par(mgp=c(3,0.45,0))				  #set spacing for the y-axis labels (the second value)
         axis(side=2, tck=-0.010, las=1, cex.axis=1.0)
-        mtext(expression(paste("r (day"^-1, ")", sep="")), side=2, line=2.6, at=0, cex=1.6)
+        mtext(expression(paste(italic("r")~" (day"^-1, ")", sep="")), side=2, line=2.6, at=0, cex=1.6)
       }
 
       r.add.panel(DATA=all.rates)
       rm(r.add.panel)
       par(mfrow=c(1,1))
+
+      dev.off()
+  #}
+
+
+#Plot rates vs. number of copies/g.soil for all 3 rates (r.net, b, d) at both levels of abundance (T0 & Tt):___________________________________________________
+  #{
+    #Check normality of variables in regressions:
+      #Histograms of rates:
+        graphics.off()
+        par(mfrow=c(3,3))
+        hist(all.rates$d.obs)
+        hist(all.rates$b.obs)
+        hist(all.rates$r.net.obs)
+        hist(log10(all.rates$d.obs+1))
+        hist(log10(all.rates$b.obs+1))
+        hist(log10(all.rates$r.net.obs+1))
+        hist(sqrt(all.rates$d.obs+1))
+        hist(sqrt(all.rates$b.obs+1))
+        hist(sqrt(all.rates$r.net.obs+1))
+        par(mfrow=c(1,1))
+
+      #QQ plots of rates:
+        dev.new()
+        par(mfrow=c(3,3))
+        qqnorm(all.rates$d.obs)
+        mtext(text="d.obs", side=3, line=0, cex=0.6)
+        qqnorm(all.rates$b.obs)
+        mtext(text="b.obs", side=3, line=0, cex=0.6)
+        qqnorm(all.rates$r.net.obs)
+        mtext(text="r.net.obs", side=3, line=0, cex=0.6)
+        qqnorm(log10(all.rates$d.obs+1))
+        mtext(text="log10(d.obs+1)", side=3, line=0, cex=0.6)
+        qqnorm(log10(all.rates$b.obs+1))
+        mtext(text="log10(b.obs+1)", side=3, line=0, cex=0.6)
+        qqnorm(log10(all.rates$r.net.obs+1))
+        mtext(text="log10(r.net.obs+1)", side=3, line=0, cex=0.6)
+        qqnorm(sqrt(all.rates$d.obs+1))
+        mtext(text="sqrt(d.obs+1)", side=3, line=0, cex=0.6)
+        qqnorm(sqrt(all.rates$b.obs+1))
+        mtext(text="sqrt(b.obs+1)", side=3, line=0, cex=0.6)
+        qqnorm(sqrt(all.rates$r.net.obs+1))
+        mtext(text="sqrt(r.net.obs+1)", side=3, line=0, cex=0.6)
+        par(mfrow=c(1,1))
+
+      #Histograms of abundances:
+        dev.new()
+        par(mfrow=c(2,2))
+        hist(all.rates$N.tot.T0.obs)
+        hist(all.rates$N.tot.Tt.obs)
+        hist(log10(all.rates$N.tot.T0.obs))
+        hist(log10(all.rates$N.tot.Tt.obs))
+        par(mfrow=c(1,1))
+    
+      #QQ plots of abundances:
+        dev.new()
+        par(mfrow=c(2,2))
+        qqnorm(all.rates$N.tot.T0.obs)
+        mtext(text="N.tot.T0.obs", side=3, line=0, cex=0.6)
+        qqnorm(all.rates$N.tot.Tt.obs)
+        mtext(text="N.tot.Tt.obs", side=3, line=0, cex=0.6)
+        qqnorm(log10(all.rates$N.tot.T0.obs))
+        mtext(text="log10(N.tot.T0.obs)", side=3, line=0, cex=0.6)
+        qqnorm(log10(all.rates$N.tot.Tt.obs))
+        mtext(text="log10(N.tot.Tt.obs)", side=3, line=0, cex=0.6)
+        par(mfrow=c(1,1))
+
+        graphics.off()
+
+    #Create the plots (only transform the abundances (log10)):
+      #Note that abundances are imperfect indices of abundance because the number of 16S copies per cell may not be equivalent for all taxa
+        graphics.off()
+        min(c(all.rates$d.obs, all.rates$b.obs, all.rates$r.net.obs))
+        max(c(all.rates$d.obs, all.rates$b.obs, all.rates$r.net.obs))
+        min(c(log10(all.rates$N.tot.T0.obs), log10(all.rates$N.tot.Tt.obs)))
+        max(c(log10(all.rates$N.tot.T0.obs), log10(all.rates$N.tot.Tt.obs)))      
+        par(mfrow=c(2,3))
+        plot(y=all.rates$d.obs, x=log10(all.rates$N.tot.T0.obs), bty="l", type="p", pch=21, col="black", bg="black", ylab="d (day-1)", xlab="log10(abundance) (copies g soil-1 at T0)", xlim=c(4,10), ylim=c(-0.5, 0.5))
+        regLine(lm(all.rates$d.obs~log10(all.rates$N.tot.T0.obs)), col="red", lwd=3)
+        plot(y=all.rates$b.obs, x=log10(all.rates$N.tot.T0.obs), bty="l", type="p", pch=21, col="black", bg="black", ylab="b (day-1)", xlab="log10(abundance) (copies g soil-1 at T0)", xlim=c(4,10), ylim=c(-0.5, 0.5))
+        plot(y=all.rates$r.net.obs, x=log10(all.rates$N.tot.T0.obs), bty="l", type="p", pch=21, col="black", bg="black", ylab="r.net (day-1)", xlab="log10(abundance) (copies g soil-1 at T0)", xlim=c(4,10), ylim=c(-0.5, 0.5))
+        regLine(lm(all.rates$r.net.obs~log10(all.rates$N.tot.T0.obs)), col="red", lwd=3)
+        plot(y=all.rates$d.obs, x=log10(all.rates$N.tot.Tt.obs), bty="l", type="p", pch=21, col="black", bg="black", ylab="d (day-1)", xlab="log10(abundance) (copies g soil-1 at Tt)", xlim=c(4,10), ylim=c(-0.5, 0.5))
+        plot(y=all.rates$b.obs, x=log10(all.rates$N.tot.Tt.obs), bty="l", type="p", pch=21, col="black", bg="black", ylab="b (day-1)", xlab="log10(abundance) (copies g soil-1 at Tt)", xlim=c(4,10), ylim=c(-0.5, 0.5))
+        regLine(lm(all.rates$b.obs~log10(all.rates$N.tot.Tt.obs)), col="gray60", lwd=3)
+        plot(y=all.rates$r.net.obs, x=log10(all.rates$N.tot.Tt.obs), bty="l", type="p", pch=21, col="black", bg="black", ylab="r (day-1)", xlab="log10(abundance) (copies g soil-1 at Tt)", xlim=c(4,10), ylim=c(-0.5, 0.5))
+        par(mfrow=c(1,1))
+      #Look at regressions:
+        # d vs copies.T0:
+          X.temp <- log10(all.rates$N.tot.T0.obs)
+          Y.temp <- all.rates$d.obs
+          summary(lm(Y.temp~X.temp))  #significant: taxa with the highest death rates during rewetting tended to be those with the most 16S copies present at the start of the incubation (i.e., dominant taxa died rapidly)
+        # b vs copies.T0:
+          X.temp <- log10(all.rates$N.tot.T0.obs)
+          Y.temp <- all.rates$b.obs
+          summary(lm(Y.temp~X.temp))
+        # r.net vs copies.T0:
+          X.temp <- log10(all.rates$N.tot.T0.obs)
+          Y.temp <- all.rates$r.net.obs
+          summary(lm(Y.temp~X.temp))  #significant: taxa with the greatest net rates of decline during rewetting tended to be those with the most 16S copies present at the start of the incubation (because these taxa also had the highest death rates)
+        # d vs copies.Tt:
+          X.temp <- log10(all.rates$N.tot.Tt.obs)
+          Y.temp <- all.rates$d.obs
+          summary(lm(Y.temp~X.temp))
+        # b vs copies.Tt:
+          X.temp <- log10(all.rates$N.tot.Tt.obs)
+          Y.temp <- all.rates$b.obs
+          summary(lm(Y.temp~X.temp))  #marginally significant: taxa with the highest 'birth' rates during rewetting tended to have the most 16S copies present by the end of the incubation (i.e. rapid growers became more dominant)
+        # r.net vs copies.Tt:
+          X.temp <- log10(all.rates$N.tot.Tt.obs)
+          Y.temp <- all.rates$r.net.obs
+          summary(lm(Y.temp~X.temp))
+
+    #Look at the relationship between death rate and net growth rate:
+      graphics.off()
+      plot(y=all.rates$r.net.obs, x=all.rates$d.obs, bty="l", type="p", pch=21, col="black", bg="black", ylab="r.net (day-1)", xlab="d (day-1)")
+      regLine(lm(all.rates$r.net.obs~all.rates$d.obs), col="red", lwd=3)
+      summary(lm(all.rates$r.net.obs~all.rates$d.obs))
+      #death rates strongly drove net population growth
+
+    #Look at the relationship between birth rate and net growth rate:
+      graphics.off()
+      plot(y=all.rates$r.net.obs, x=all.rates$b.obs, bty="l", type="p", pch=21, col="black", bg="black", ylab="r.net (day-1)", xlab="b (day-1)")
+      regLine(lm(all.rates$r.net.obs~all.rates$b.obs), col="red", lwd=3)
+      summary(lm(all.rates$r.net.obs~all.rates$b.obs))
+      #birth rates had only a weak influence on net population growth
+
+    #Look at the relationship between birth rate and death rate:
+      graphics.off()
+      plot(y=all.rates$b.obs, x=all.rates$d.obs, bty="l", type="p", pch=21, col="black", bg="black", ylab="b (day-1)", xlab="d (day-1)")
+      summary(lm(all.rates$b.obs~all.rates$d.obs))
+      #there was no relationship between 'birth' rate and death rate
+
+      graphics.off()
+  #}
+
+
+#Estimate assemblage-level turnover rates and compare to literature values using radiolabeled nucleotides/amino acids:_________________________________________
+  #{
+    #Calculate assemblage-level turnover using death rates and initial abundances (convert death rates to positive values):
+      graphics.off()
+      assemblage.turnover.d <- sum(-all.rates$d.boot.median*all.rates$N.tot.T0.obs) / sum(all.rates$N.tot.T0.obs)
+      assemblage.turnover.d
+    #Calculate assemblage-level turnover using birth rates and initial abundances:
+      assemblage.turnover.b <- sum(all.rates$b.boot.median*all.rates$N.tot.T0.obs) / sum(all.rates$N.tot.T0.obs)
+      assemblage.turnover.b
+    #Literature values for bacterial assemblage-level turnover from Rousk & Baath 2011 (Table 1) (literature data imported earlier):
+      summary(Lit.turnover)
+    #Graph literature turnover values to compare with those from these data (rough graph):
+      x.values.lit <- (1:dim(Lit.turnover)[1])-1
+      plot(y=Lit.turnover$mean.turnover.rate.days, x=x.values.lit, bty="l", type="p", pch=21, col="black", bg="black", xlim=c(0,100), ylim=c(0,max(Lit.turnover[,4:6], na.rm=TRUE)))
+      arrows(x0=x.values.lit, y0=Lit.turnover$min.turnover.rate.days, x1=x.values.lit, y1=Lit.turnover$max.turnover.rate.days, length=0, angle=90, code=3)
+      points(x=15, y=assemblage.turnover.d, pch=21, col="black", bg="red")    #death rate is more reflective of true turnover than is birth rate
+      points(x=15, y=assemblage.turnover.b, pch=21, col="black", bg="green")
+      legend(x=100, y=1.04*max(Lit.turnover[,4:6], na.rm=TRUE), legend=c("assemblage turnover (d)", "assemblage turnover (b)"), pch=c(21,21), col="black", pt.bg=c("red", "green"), bty="o", cex=1.0, xjust=1, yjust=1)
+  #}
+
+
+#Graph the literature bacterial assemblage turnover rates in comparison to those estimated here - formatted for powerpoint):___________________________________
+  #{
+    #Turnover rates - in units of day-1:
+      graphics.off()
+      # dev.new(width=3.5, height=5)
+      pdf(file="qSIP_output/Figures/TM_assemblage_turnover_comparison_slide.pdf", width=3.5, height=5)
+      par(mai=c(0.49,0.80,0.03,0.03), cex=1, mex=0.75)				#set the margins (bottom, left, top, right) in inches
+      phyla.cols <- cols.for.phyla$col
+      y.mins <- c(0, as.numeric(unlist(Lit.turnover[,4:6])), assemblage.turnover.d, assemblage.turnover.b)
+      y.maxs <- c(0, as.numeric(unlist(Lit.turnover[,4:6])), assemblage.turnover.d, assemblage.turnover.b)
+      y.min <- min(y.mins[y.mins != -Inf], na.rm=TRUE)
+      y.max <- max(y.maxs[y.maxs != Inf], na.rm=TRUE)
+      x.values.lit <- (1:dim(Lit.turnover)[1])-1
+
+      plot(y=c(1,1), x=c(0,15), type="n", bty="l", xlab="", ylab="", xaxt="n", yaxt="n", ylim=c(y.min, y.max), main="")
+      arrows(x0=x.values.lit, y0=Lit.turnover$min.turnover.rate.days, x1=x.values.lit, y1=Lit.turnover$max.turnover.rate.days, length=0, angle=90, code=3, col="black", lwd=1.5)
+      points(x=x.values.lit, y=Lit.turnover$mean.turnover.rate.days, pch=21, cex=1.5, col="black", bg="black")
+      points(x=13.5, y=assemblage.turnover.d, pch=21, cex=1.5, col="black", bg="red")    #death rate is more reflective of true turnover than is birth rate
+
+      par(mgp=c(3,0,0))			#set spacing for the x-axis labels (the second value)
+      axis(side=1, at=0:15, labels=NA, tck=0, las=1, cex.axis=1.0)
+      mtext("Literature values", side=1, line=1.4, at=5.5, cex=1.6)
+      par(mgp=c(3,0.45,0))				  #set spacing for the y-axis labels (the second value)
+      axis(side=2, tck=-0.010, las=1, cex.axis=1.0)
+      mtext(expression(paste("Assemblage turnover rate (day"^-1, ")", sep="")), side=2, line=2.6, cex=1.6)
+
+      dev.off()
+  #}
+
+
+#Graph the literature bacterial assemblage turnover rates only - formatted for powerpoint):____________________________________________________________________
+  #{
+    #Turnover rates - in units of day-1:
+      graphics.off()
+      # dev.new(width=3.5, height=5)
+      pdf(file="qSIP_output/Figures/TM_assemblage_turnover_literature_only_slide.pdf", width=3.5, height=5)
+      par(mai=c(0.49,0.80,0.03,0.03), cex=1, mex=0.75)				#set the margins (bottom, left, top, right) in inches
+      phyla.cols <- cols.for.phyla$col
+      y.mins <- c(0, as.numeric(unlist(Lit.turnover[,4:6])), assemblage.turnover.d, assemblage.turnover.b)
+      y.maxs <- c(0, as.numeric(unlist(Lit.turnover[,4:6])), assemblage.turnover.d, assemblage.turnover.b)
+      y.min <- min(y.mins[y.mins != -Inf], na.rm=TRUE)
+      y.max <- max(y.maxs[y.maxs != Inf], na.rm=TRUE)
+      x.values.lit <- (1:dim(Lit.turnover)[1])-1
+
+      plot(y=c(1,1), x=c(0,15), type="n", bty="l", xlab="", ylab="", xaxt="n", yaxt="n", ylim=c(y.min, y.max), main="")
+      arrows(x0=x.values.lit, y0=Lit.turnover$min.turnover.rate.days, x1=x.values.lit, y1=Lit.turnover$max.turnover.rate.days, length=0, angle=90, code=3, col="black", lwd=1.5)
+      points(x=x.values.lit, y=Lit.turnover$mean.turnover.rate.days, pch=21, cex=1.5, col="black", bg="black")
+
+      par(mgp=c(3,0,0))			#set spacing for the x-axis labels (the second value)
+      axis(side=1, at=0:15, labels=NA, tck=0, las=1, cex.axis=1.0)
+      mtext("Literature values", side=1, line=1.4, at=5.5, cex=1.6)
+      par(mgp=c(3,0.45,0))				  #set spacing for the y-axis labels (the second value)
+      axis(side=2, tck=-0.010, las=1, cex.axis=1.0)
+      mtext(expression(paste("Assemblage turnover rate (day"^-1, ")", sep="")), side=2, line=2.6, cex=1.6)
 
       dev.off()
   #}
