@@ -90,6 +90,73 @@ graphics.off()	#close all graphics windows
   #}
 
 
+#Graph the bootstrapped excess atom fraction of 18O (horizontal layout, publication width):____________________________________________________________________
+  #{
+    #Growth rates - in units of r:
+      graphics.off()
+      # dev.new(width=6, height=4)
+      pdf(file="qSIP_output/Figures/TM_Taxa_PhylumGroups_eaf18O_horizontal_pub_width.pdf", width=6, height=4)
+      par(mai=c(0.29,0.47,0.60,0.04), cex=1, mex=0.75)				#set the margins (bottom, left, top, right) in inches
+      phyla <- levels(data.melted$phylum)
+      phyla.cols <- cols.for.phyla$col
+      ranks <- order(all.rates$ape.boot.median, decreasing=TRUE)
+      tax.order <- data.frame(axis.loc=seq(1, dim(all.rates)[1]), ranks)
+      y.mins.r <- c(all.rates$ape.boot.median, all.rates$ape.boot.CI.L)
+      y.maxs.r <- c(all.rates$ape.boot.median, all.rates$ape.boot.CI.U)
+      y.min.r <- min(y.mins.r[y.mins.r != -Inf], na.rm=TRUE)
+      y.max.r <- max(y.maxs.r[y.maxs.r != Inf], na.rm=TRUE)
+
+      eaf.add.panel <- function(DATA){
+        plot(y=DATA$ape.boot.median[tax.order$ranks], x=1:dim(DATA)[1], type="n", bty="l", xlab="", ylab="", xaxt="n", yaxt="n", ylim=c(y.min.r, y.max.r), main="")
+        counter <- 1
+        for (p in 1:length(phyla)){
+          curr.comp.ranked <- DATA[tax.order$ranks,]
+          mids <- curr.comp.ranked$ape.boot.median[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
+          lowers <- curr.comp.ranked$ape.boot.CI.L[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
+          uppers <- curr.comp.ranked$ape.boot.CI.U[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
+          tax.nums <- counter:(counter+length(mids)-1)
+          counter <- counter+length(mids)
+          arrows(x0=tax.nums, y0=lowers, x1=tax.nums, y1=uppers, length=0, angle=90, code=3, col=as.character(phyla.cols[p]))
+          # points(x=tax.nums, y=mids, pch=21, cex=0.6, col=as.character(phyla.cols[p]), bg=as.character(phyla.cols[p]))
+          points(x=tax.nums, y=mids, pch=21, cex=0.6, col="gray30", bg=as.character(phyla.cols[p]))
+          par(xpd=NA)
+          if(!is.element(p, c(3,4,5,6,8,9,10,11,13,14,16,17,18,21,22))){
+            text(x=mean(tax.nums), y=y.max.r, labels=phyla[p], adj=c(0,0.5), pos=3, offset=1.5, cex=0.6, col=as.character(phyla.cols)[p])
+          }
+          else if (is.element(p, c(5,8,13,21))){
+            text(x=mean(tax.nums), y=y.max.r, labels=phyla[p], adj=c(0,0.5), pos=3, offset=2.0, cex=0.6, col=as.character(phyla.cols)[p])
+          }
+          else if (is.element(p, c(4,9,14,22))){
+            text(x=mean(tax.nums), y=y.max.r, labels=phyla[p], adj=c(0,0.5), pos=3, offset=1.0, cex=0.6, col=as.character(phyla.cols)[p])
+          }
+          else if (is.element(p, c(3,10,16))){
+            text(x=mean(tax.nums), y=y.max.r, labels=phyla[p], adj=c(0,0.5), pos=3, offset=2.5, cex=0.6, col=as.character(phyla.cols)[p])
+          }
+          else if (is.element(p, c(6,11,17))){
+            text(x=mean(tax.nums), y=y.max.r, labels=phyla[p], adj=c(0,0.5), pos=3, offset=0.5, cex=0.6, col=as.character(phyla.cols)[p])
+          }
+          else if (is.element(p, c(18))){
+            text(x=mean(tax.nums), y=y.max.r, labels=phyla[p], adj=c(0,0.5), pos=3, offset=3.0, cex=0.6, col=as.character(phyla.cols)[p])
+          }
+          par(xpd=FALSE)
+        }
+        abline(h=0, col="black", lty=2)
+        par(mgp=c(3,0,0))			        #set spacing for the x-axis labels (the second value)
+        axis(side=1, at=1:dim(DATA)[1], labels=rep(NA, 103), tck=-0.015, las=1, cex.axis=0.6)
+        mtext("Genus", side=1, line=0.4, cex=0.75)
+        par(mgp=c(3,0.45,0))				  #set spacing for the y-axis labels (the second value)
+        axis(side=2, tck=-0.015, las=1, cex.axis=0.6)
+        mtext(expression(paste("Excess atom fraction "^18, "O", sep="")), side=2, line=1.7, at=NA, cex=0.75)
+      }
+
+      eaf.add.panel(DATA=all.rates)
+      rm(eaf.add.panel)
+      par(mfrow=c(1,1))
+
+      dev.off()
+  #}
+
+
 #Graph the bootstrapped birth, death, and net growth and flux rates:___________________________________________________________________________________________
   #{
     #Growth & C flux rates - in units of r and C flux:
@@ -718,12 +785,104 @@ graphics.off()	#close all graphics windows
   #}
 
 
+#Graph the bootstrapped birth, death, and net growth rates only, without phyla (horizontal layout, publication width):_________________________________________
+  #{
+    #Growth rates - in units of r:
+      graphics.off()
+      # dev.new(width=6.0, height=3.5)
+      pdf(file="qSIP_output/Figures/TM_Taxa_growth_horizontal_pub_width.pdf", width=6.0, height=3.5)
+      par(mai=c(0.29,0.47,0.10,0.04), cex=1, mex=0.75)				#set the margins (bottom, left, top, right) in inches
+      phyla.cols <- cols.for.phyla$col
+      ranks <- order(all.rates$r.net.boot.median, decreasing=TRUE)
+      tax.order <- data.frame(axis.loc=seq(1, dim(all.rates)[1]), ranks)
+      y.mins.r <- c(all.rates$r.net.boot.median, all.rates$r.net.boot.CI.L, all.rates$b.boot.CI.L, all.rates$d.boot.CI.L)
+      y.maxs.r <- c(all.rates$r.net.boot.median, all.rates$r.net.boot.CI.U, all.rates$b.boot.CI.U, all.rates$d.boot.CI.U)
+      y.min.r <- min(y.mins.r[y.mins.r != -Inf], na.rm=TRUE)
+      y.max.r <- max(y.maxs.r[y.maxs.r != Inf], na.rm=TRUE)
+
+      r.add.panel <- function(DATA){
+        plot(y=DATA$r.net.boot.median[tax.order$ranks], x=1:dim(DATA)[1], type="n", bty="l", xlab="", ylab="", xaxt="n", yaxt="n", ylim=c(y.min.r, y.max.r), main="")
+        curr.comp.ranked <- DATA[tax.order$ranks,]
+        mids.net <- curr.comp.ranked$r.net.boot.median
+        lowers.net <- curr.comp.ranked$r.net.boot.CI.L
+        uppers.net <- curr.comp.ranked$r.net.boot.CI.U
+        tax.nums <- 1:length(mids.net)
+        points(x=tax.nums, y=mids.net, pch=21, cex=0.6, col=phyla.cols[7], bg=phyla.cols[7])
+        arrows(x0=tax.nums, y0=lowers.net, x1=tax.nums, y1=uppers.net, length=0, angle=90, code=3, col=phyla.cols[7])
+        mids.b <- curr.comp.ranked$b.boot.median
+        lowers.b <- curr.comp.ranked$b.boot.CI.L
+        uppers.b <- curr.comp.ranked$b.boot.CI.U
+        arrows(x0=tax.nums, y0=lowers.b, x1=tax.nums, y1=uppers.b, length=0, angle=90, code=3, col="black", lwd=0.5)
+        points(x=tax.nums, y=mids.b, pch=21, cex=0.6, col="black", bg="white")
+        mids.d <- curr.comp.ranked$d.boot.median
+        lowers.d <- curr.comp.ranked$d.boot.CI.L
+        uppers.d <- curr.comp.ranked$d.boot.CI.U
+        arrows(x0=tax.nums, y0=lowers.d, x1=tax.nums, y1=uppers.d, length=0, angle=90, code=3, col="black", lwd=0.5)
+        points(x=tax.nums, y=mids.d, pch=21, cex=0.6, col="black", bg="black")
+        legend(x=dim(DATA)[1]+(0.02*(dim(DATA)[1]-1)), y=y.max.r+(0.02*(y.max.r-y.min.r)), legend=c("gross", "net", "death"), pch=21, col=c("black", phyla.cols[7], "black"), pt.bg=c("white", phyla.cols[7], "black"), bty="o", cex=0.6, xjust=1, yjust=1, xpd=NA)
+        abline(h=0, col="red", lty=2)
+        par(mgp=c(3,0,0))			#set spacing for the x-axis labels (the second value)
+        axis(side=1, at=1:dim(DATA)[1], labels=rep(NA, 103), tck=-0.015, las=1, cex.axis=0.6)
+        mtext("Ranked taxon", side=1, line=0.4, cex=0.75)
+        par(mgp=c(3,0.45,0))				  #set spacing for the y-axis labels (the second value)
+        axis(side=2, tck=-0.015, las=1, cex.axis=0.6)
+        mtext(expression(paste(italic("r")~" (day"^-1, ")", sep="")), side=2, line=1.7, at=0, cex=0.75)
+      }
+
+      r.add.panel(DATA=all.rates)
+      rm(r.add.panel)
+      par(mfrow=c(1,1))
+
+      dev.off()
+  #}
+
+
 #Graph the bootstrapped abundance at Time t, without phyla (horizontal layout):________________________________________________________________________________
   #{
     #Growth rates - in units of r:
       graphics.off()
       # dev.new(width=7.5, height=3.5)
       pdf(file="qSIP_output/Figures/TM_Taxa_abundance_horizontal.pdf", width=7.5, height=3.5)
+      par(mai=c(0.29,0.47,0.10,0.03), cex=1, mex=0.75)				#set the margins (bottom, left, top, right) in inches
+      phyla.cols <- cols.for.phyla$col
+      ranks <- order(all.rates$N.tot.Tt.boot.median, decreasing=TRUE)
+      tax.order <- data.frame(axis.loc=seq(1, dim(all.rates)[1]), ranks)
+      y.mins.r <- c(all.rates$N.tot.Tt.boot.median, all.rates$N.tot.Tt.boot.CI.L)/(10^6)
+      y.maxs.r <- c(all.rates$N.tot.Tt.boot.median, all.rates$N.tot.Tt.boot.CI.U)/(10^6)
+      y.min.r <- min(y.mins.r[y.mins.r != -Inf], na.rm=TRUE)
+      y.max.r <- max(y.maxs.r[y.maxs.r != Inf], na.rm=TRUE)
+
+      N.add.panel <- function(DATA){
+        plot(y=DATA$N.tot.Tt.boot.median[tax.order$ranks]/(10^6), x=1:dim(DATA)[1], type="n", bty="l", xlab="", ylab="", xaxt="n", yaxt="n", ylim=c(y.min.r, y.max.r), main="")
+        curr.comp.ranked <- DATA[tax.order$ranks,]
+        mids <- curr.comp.ranked$N.tot.Tt.boot.median/(10^6)
+        lowers <- curr.comp.ranked$N.tot.Tt.boot.CI.L/(10^6)
+        uppers <- curr.comp.ranked$N.tot.Tt.boot.CI.U/(10^6)
+        tax.nums <- 1:length(mids)
+        arrows(x0=tax.nums, y0=lowers, x1=tax.nums, y1=uppers, length=0, angle=90, code=3, col=as.character(phyla.cols[2]))
+        points(x=tax.nums, y=mids, pch=21, cex=0.6, col=as.character(phyla.cols[2]), bg=as.character(phyla.cols[2]))
+        par(mgp=c(3,0,0))			        #set spacing for the x-axis labels (the second value)
+        axis(side=1, at=1:dim(DATA)[1], labels=rep(NA, 103), tck=-0.015, las=1, cex.axis=0.6)
+        mtext("Ranked genus", side=1, line=0.4, cex=0.75)
+        par(mgp=c(3,0.45,0))				  #set spacing for the y-axis labels (the second value)
+        axis(side=2, tck=-0.015, las=1, cex.axis=0.6)
+        mtext(expression(paste("Abundance (10"^6, " 16S copies g soil"^-1, ")", sep="")), side=2, line=1.7, at=NA, cex=0.75)
+      }
+
+      N.add.panel(DATA=all.rates)
+      rm(N.add.panel)
+      par(mfrow=c(1,1))
+
+      dev.off()
+  #}
+
+
+#Graph the bootstrapped abundance at Time t, without phyla (horizontal layout, publication width):_____________________________________________________________
+  #{
+    #Growth rates - in units of r:
+      graphics.off()
+      # dev.new(width=6.0, height=3.5)
+      pdf(file="qSIP_output/Figures/TM_Taxa_abundance_horizontal_pub_width.pdf", width=6.0, height=3.5)
       par(mai=c(0.29,0.47,0.10,0.03), cex=1, mex=0.75)				#set the margins (bottom, left, top, right) in inches
       phyla.cols <- cols.for.phyla$col
       ranks <- order(all.rates$N.tot.Tt.boot.median, decreasing=TRUE)
@@ -767,6 +926,91 @@ graphics.off()	#close all graphics windows
       par(mfrow=c(2,1))
       #Abundance panel (Time t):
         par(mai=c(0.29,0.47,0.10,0.03), cex=1, mex=0.75)				#set the margins (bottom, left, top, right) in inches
+        phyla.cols <- cols.for.phyla$col
+        ranks <- order(all.rates$N.tot.Tt.boot.median, decreasing=TRUE)
+        tax.order <- data.frame(axis.loc=seq(1, dim(all.rates)[1]), ranks)
+        y.mins.N <- c(all.rates$N.tot.Tt.boot.median, all.rates$N.tot.Tt.boot.CI.L)/(10^6)
+        y.maxs.N <- c(all.rates$N.tot.Tt.boot.median, all.rates$N.tot.Tt.boot.CI.U)/(10^6)
+        y.min.N <- min(y.mins.N[y.mins.N != -Inf], na.rm=TRUE)
+        y.max.N <- max(y.maxs.N[y.maxs.N != Inf], na.rm=TRUE)
+
+        N.add.panel <- function(DATA){
+          plot(y=DATA$N.tot.Tt.boot.median[tax.order$ranks]/(10^6), x=1:dim(DATA)[1], type="n", bty="l", xlab="", ylab="", xaxt="n", yaxt="n", ylim=c(y.min.N, y.max.N), main="")
+          curr.comp.ranked <- DATA[tax.order$ranks,]
+          mids <- curr.comp.ranked$N.tot.Tt.boot.median/(10^6)
+          lowers <- curr.comp.ranked$N.tot.Tt.boot.CI.L/(10^6)
+          uppers <- curr.comp.ranked$N.tot.Tt.boot.CI.U/(10^6)
+          tax.nums <- 1:length(mids)
+          arrows(x0=tax.nums, y0=lowers, x1=tax.nums, y1=uppers, length=0, angle=90, code=3, col=as.character(phyla.cols[2]))
+          points(x=tax.nums, y=mids, pch=21, cex=0.6, col=as.character(phyla.cols[2]), bg=as.character(phyla.cols[2]))
+          par(mgp=c(3,0,0))			        #set spacing for the x-axis labels (the second value)
+          axis(side=1, at=1:dim(DATA)[1], labels=rep(NA, 103), tck=-0.015, las=1, cex.axis=0.6)
+          mtext("Ranked genus", side=1, line=0.4, cex=0.75)
+          par(mgp=c(3,0.45,0))				  #set spacing for the y-axis labels (the second value)
+          axis(side=2, tck=-0.015, las=1, cex.axis=0.6)
+          mtext(expression(paste("Abundance (10"^6, " 16S copies g soil"^-1, ")", sep="")), side=2, line=1.7, at=NA, cex=0.75)
+          text(x=(min(1:dim(DATA)[1])+(((max(1:dim(DATA)[1])-min(1:dim(DATA)[1]))))*1.03), y=y.max.N*1.03, "A", adj=c(1,1), cex=0.75)
+        }
+
+        N.add.panel(DATA=all.rates)
+
+      #Growth panel:
+        par(mai=c(0.29,0.47,0.10,0.03), cex=1, mex=0.75)				#set the margins (bottom, left, top, right) in inches
+        phyla.cols <- cols.for.phyla$col
+        ranks <- order(all.rates$r.net.boot.median, decreasing=TRUE)
+        tax.order <- data.frame(axis.loc=seq(1, dim(all.rates)[1]), ranks)
+        y.mins.r <- c(all.rates$r.net.boot.median, all.rates$r.net.boot.CI.L, all.rates$b.boot.CI.L, all.rates$d.boot.CI.L)
+        y.maxs.r <- c(all.rates$r.net.boot.median, all.rates$r.net.boot.CI.U, all.rates$b.boot.CI.U, all.rates$d.boot.CI.U)
+        y.min.r <- min(y.mins.r[y.mins.r != -Inf], na.rm=TRUE)
+        y.max.r <- max(y.maxs.r[y.maxs.r != Inf], na.rm=TRUE)
+
+        r.add.panel <- function(DATA){
+          plot(y=DATA$r.net.boot.median[tax.order$ranks], x=1:dim(DATA)[1], type="n", bty="l", xlab="", ylab="", xaxt="n", yaxt="n", ylim=c(y.min.r, y.max.r), main="")
+          curr.comp.ranked <- DATA[tax.order$ranks,]
+          mids.net <- curr.comp.ranked$r.net.boot.median
+          lowers.net <- curr.comp.ranked$r.net.boot.CI.L
+          uppers.net <- curr.comp.ranked$r.net.boot.CI.U
+          tax.nums <- 1:length(mids.net)
+          points(x=tax.nums, y=mids.net, pch=21, cex=0.6, col=phyla.cols[7], bg=phyla.cols[7])
+          arrows(x0=tax.nums, y0=lowers.net, x1=tax.nums, y1=uppers.net, length=0, angle=90, code=3, col=phyla.cols[7])
+          mids.b <- curr.comp.ranked$b.boot.median
+          lowers.b <- curr.comp.ranked$b.boot.CI.L
+          uppers.b <- curr.comp.ranked$b.boot.CI.U
+          arrows(x0=tax.nums, y0=lowers.b, x1=tax.nums, y1=uppers.b, length=0, angle=90, code=3, col="black", lwd=0.5)
+          points(x=tax.nums, y=mids.b, pch=21, cex=0.6, col="black", bg="white")
+          mids.d <- curr.comp.ranked$d.boot.median
+          lowers.d <- curr.comp.ranked$d.boot.CI.L
+          uppers.d <- curr.comp.ranked$d.boot.CI.U
+          arrows(x0=tax.nums, y0=lowers.d, x1=tax.nums, y1=uppers.d, length=0, angle=90, code=3, col="black", lwd=0.5)
+          points(x=tax.nums, y=mids.d, pch=21, cex=0.6, col="black", bg="black")
+          legend(x=1-(0.02*(dim(DATA)[1]-1)), y=y.min.r, legend=c("gross", "net", "death"), pch=21, col=c("black", phyla.cols[7], "black"), pt.bg=c("white", phyla.cols[7], "black"), bty="o", cex=0.6, xjust=0, yjust=0, xpd=NA)
+          abline(h=0, col="red", lty=2)
+          par(mgp=c(3,0,0))			#set spacing for the x-axis labels (the second value)
+          axis(side=1, at=1:dim(DATA)[1], labels=rep(NA, 103), tck=-0.015, las=1, cex.axis=0.6)
+          mtext("Ranked genus", side=1, line=0.4, cex=0.75)
+          par(mgp=c(3,0.45,0))				  #set spacing for the y-axis labels (the second value)
+          axis(side=2, tck=-0.015, las=1, cex.axis=0.6)
+          mtext(expression(paste(italic("r")~" (day"^-1, ")", sep="")), side=2, line=1.7, at=0, cex=0.75)
+          text(x=(min(1:dim(DATA)[1])+(((max(1:dim(DATA)[1])-min(1:dim(DATA)[1]))))*1.03), y=y.max.r*1.03, "B", adj=c(1,1), cex=0.75)
+        }
+
+      r.add.panel(DATA=all.rates)
+      rm(N.add.panel, r.add.panel)
+      par(mfrow=c(1,1))
+
+      dev.off()
+  #}
+
+
+#Create a two-paneled graph of the bootstrapped abundances (Tt) & growth rates, without phyla (horizontal layout, publication width):__________________________
+  #{
+    #Abundances & growth rates - in units of copies/g soil and r (day-1):
+      graphics.off()
+      # dev.new(width=6.0, height=7.0)
+      pdf(file="qSIP_output/Figures/TM_Taxa_abundance&growth_horizontal_pub_width.pdf", width=6.0, height=7.0)
+      par(mfrow=c(2,1))
+      #Abundance panel (Time t):
+        par(mai=c(0.29,0.47,0.10,0.04), cex=1, mex=0.75)				#set the margins (bottom, left, top, right) in inches
         phyla.cols <- cols.for.phyla$col
         ranks <- order(all.rates$N.tot.Tt.boot.median, decreasing=TRUE)
         tax.order <- data.frame(axis.loc=seq(1, dim(all.rates)[1]), ranks)
@@ -1255,19 +1499,28 @@ graphics.off()	#close all graphics windows
   #{
     #Calculate assemblage-level turnover using death rates and initial abundances (convert death rates to positive values):
       graphics.off()
-      assemblage.turnover.d <- sum(-all.rates$d.boot.median*all.rates$N.tot.T0.obs) / sum(all.rates$N.tot.T0.obs)
-      assemblage.turnover.d
-    #Calculate assemblage-level turnover using birth rates and initial abundances:
-      assemblage.turnover.b <- sum(all.rates$b.boot.median*all.rates$N.tot.T0.obs) / sum(all.rates$N.tot.T0.obs)
-      assemblage.turnover.b
+      assemblage.turnover.d.obs <- sum(-all.rates$d.obs * all.rates$N.tot.T0.obs) / sum(all.rates$N.tot.T0.obs)
+      assemblage.turnover.d.boots <- apply(-d.boots.only * N.T0.boots.only, 2, sum) / apply(N.T0.boots.only, 2, sum)
+      assemblage.turnover.d.median <- median(assemblage.turnover.d.boots, na.rm=TRUE)
+      assemblage.turnover.d.CI.L <- quantile(assemblage.turnover.d.boots, probs=0.05, na.rm=TRUE)
+      assemblage.turnover.d.CI.U <- quantile(assemblage.turnover.d.boots, probs=0.95, na.rm=TRUE)
+    #Calculate assemblage-level turnover using birth rates and initial abundances (may be better to use time t abundances; but death rate is more appropriate anyway):
+      assemblage.turnover.b.obs <- sum(all.rates$b.obs * all.rates$N.tot.T0.obs) / sum(all.rates$N.tot.T0.obs)
+      assemblage.turnover.b.boots <- apply(b.boots.only * N.T0.boots.only, 2, sum) / apply(N.T0.boots.only, 2, sum)
+      assemblage.turnover.b.median <- median(assemblage.turnover.b.boots, na.rm=TRUE)
+      assemblage.turnover.b.CI.L <- quantile(assemblage.turnover.b.boots, probs=0.05, na.rm=TRUE)
+      assemblage.turnover.b.CI.U <- quantile(assemblage.turnover.b.boots, probs=0.95, na.rm=TRUE)
+
     #Literature values for bacterial assemblage-level turnover from Rousk & Baath 2011 (Table 1) (literature data imported earlier):
       summary(Lit.turnover)
     #Graph literature turnover values to compare with those from these data (rough graph):
       x.values.lit <- (1:dim(Lit.turnover)[1])-1
       plot(y=Lit.turnover$mean.turnover.rate.days, x=x.values.lit, bty="l", type="p", pch=21, col="black", bg="black", xlim=c(0,100), ylim=c(0,max(Lit.turnover[,4:6], na.rm=TRUE)))
       arrows(x0=x.values.lit, y0=Lit.turnover$min.turnover.rate.days, x1=x.values.lit, y1=Lit.turnover$max.turnover.rate.days, length=0, angle=90, code=3)
-      points(x=15, y=assemblage.turnover.d, pch=21, col="black", bg="red")    #death rate is more reflective of true turnover than is birth rate
-      points(x=15, y=assemblage.turnover.b, pch=21, col="black", bg="green")
+      arrows(x0=15, y0=assemblage.turnover.d.CI.L, x1=15, y1=assemblage.turnover.d.CI.U, length=0, angle=90, code=3, col="red")
+      points(x=15, y=assemblage.turnover.d.median, pch=21, col="black", bg="red")    #death rate is more reflective of true turnover than is birth rate
+      arrows(x0=16, y0=assemblage.turnover.b.CI.L, x1=16, y1=assemblage.turnover.b.CI.U, length=0, angle=90, code=3, col="green")
+      points(x=16, y=assemblage.turnover.b.median, pch=21, col="black", bg="green")
       legend(x=100, y=1.04*max(Lit.turnover[,4:6], na.rm=TRUE), legend=c("assemblage turnover (d)", "assemblage turnover (b)"), pch=c(21,21), col="black", pt.bg=c("red", "green"), bty="o", cex=1.0, xjust=1, yjust=1)
   #}
 
@@ -1279,16 +1532,17 @@ graphics.off()	#close all graphics windows
       # dev.new(width=3.0, height=3.0)
       pdf(file="qSIP_output/Figures/TM_assemblage_turnover_comparison.pdf", width=3.0, height=3.0)
       par(mai=c(0.29,0.47,0.02,0.02), cex=1, mex=0.75)				#set the margins (bottom, left, top, right) in inches
-      y.mins <- c(0, as.numeric(unlist(Lit.turnover[,4:6])), assemblage.turnover.d, assemblage.turnover.b)
-      y.maxs <- c(0, as.numeric(unlist(Lit.turnover[,4:6])), assemblage.turnover.d, assemblage.turnover.b)
+      y.mins <- c(0, as.numeric(unlist(Lit.turnover[,4:6])), assemblage.turnover.d.CI.L)
+      y.maxs <- c(0, as.numeric(unlist(Lit.turnover[,4:6])), assemblage.turnover.d.CI.U)
       y.min <- min(y.mins[y.mins != -Inf], na.rm=TRUE)
       y.max <- max(y.maxs[y.maxs != Inf], na.rm=TRUE)
       x.values.lit <- (1:dim(Lit.turnover)[1])-1
 
       plot(y=c(1,1), x=c(0,15), type="n", bty="l", xlab="", ylab="", xaxt="n", yaxt="n", ylim=c(y.min, y.max), main="")
       arrows(x0=x.values.lit, y0=Lit.turnover$min.turnover.rate.days, x1=x.values.lit, y1=Lit.turnover$max.turnover.rate.days, length=0, angle=90, code=3, col="black", lwd=1.5)
-      points(x=x.values.lit, y=Lit.turnover$mean.turnover.rate.days, pch=21, cex=1.0, col="black", bg="black")
-      points(x=13.3, y=assemblage.turnover.d, pch=21, cex=1.0, col="black", bg="white")    #death rate is more reflective of true turnover than is birth rate
+      points(x=x.values.lit, y=Lit.turnover$mean.turnover.rate.days, pch=21, cex=1.0, col="black", bg="black", lwd=1.5)
+      arrows(x0=13.3, y0=assemblage.turnover.d.CI.L, x1=13.3, y1=assemblage.turnover.d.CI.U, length=0, angle=90, code=3, col="black", lwd=1.5)
+      points(x=13.3, y=assemblage.turnover.d.median, pch=21, cex=1.0, col="black", bg="white", lwd=1.5)    #death rate is more reflective of true turnover than is birth rate
 
       par(mgp=c(3,0,0))			#set spacing for the x-axis labels (the second value)
       axis(side=1, at=0:15, labels=NA, tck=0, las=1, cex.axis=1.0)
@@ -1302,17 +1556,6 @@ graphics.off()	#close all graphics windows
   #}
 
 
-
-
-  1) 18O figure: plot eaf 18O by ranked taxon with phyla shown
-  2) then do two-panel abundance vs ranked taxon and r, b, d ve ranked taxon (without phyla) ... ADD 'A', 'B'
-  3) then do b vs Tt abundance (or 6 panel d, b, r vs T0, Tt abundance) 2-panel figure d vs T0, b vs Tt
-  4) then do literature comparison assemblage-level turnover - do bootstrap vector so can show 90% CI ... fix assemblage level turnover calcs to do vector of bootstrapped values
-  5) (then possibly do C flux figure (gross bacterial production)
-
-
-
-
 #Graph the literature bacterial assemblage turnover rates in comparison to those estimated here - formatted for powerpoint):___________________________________
   #{
     #Turnover rates - in units of day-1:
@@ -1320,16 +1563,17 @@ graphics.off()	#close all graphics windows
       # dev.new(width=3.5, height=5)
       pdf(file="qSIP_output/Figures/TM_assemblage_turnover_comparison_slide.pdf", width=3.5, height=5)
       par(mai=c(0.49,0.80,0.03,0.03), cex=1, mex=0.75)				#set the margins (bottom, left, top, right) in inches
-      y.mins <- c(0, as.numeric(unlist(Lit.turnover[,4:6])), assemblage.turnover.d, assemblage.turnover.b)
-      y.maxs <- c(0, as.numeric(unlist(Lit.turnover[,4:6])), assemblage.turnover.d, assemblage.turnover.b)
+      y.mins <- c(0, as.numeric(unlist(Lit.turnover[,4:6])), assemblage.turnover.d.CI.L)
+      y.maxs <- c(0, as.numeric(unlist(Lit.turnover[,4:6])), assemblage.turnover.d.CI.U)
       y.min <- min(y.mins[y.mins != -Inf], na.rm=TRUE)
       y.max <- max(y.maxs[y.maxs != Inf], na.rm=TRUE)
       x.values.lit <- (1:dim(Lit.turnover)[1])-1
 
       plot(y=c(1,1), x=c(0,15), type="n", bty="l", xlab="", ylab="", xaxt="n", yaxt="n", ylim=c(y.min, y.max), main="")
-      arrows(x0=x.values.lit, y0=Lit.turnover$min.turnover.rate.days, x1=x.values.lit, y1=Lit.turnover$max.turnover.rate.days, length=0, angle=90, code=3, col="black", lwd=1.5)
-      points(x=x.values.lit, y=Lit.turnover$mean.turnover.rate.days, pch=21, cex=1.5, col="black", bg="black")
-      points(x=13.5, y=assemblage.turnover.d, pch=21, cex=1.5, col="black", bg="red")    #death rate is more reflective of true turnover than is birth rate
+      arrows(x0=x.values.lit, y0=Lit.turnover$min.turnover.rate.days, x1=x.values.lit, y1=Lit.turnover$max.turnover.rate.days, length=0, angle=90, code=3, col="black", lwd=2)
+      points(x=x.values.lit, y=Lit.turnover$mean.turnover.rate.days, pch=21, cex=1.5, col="black", bg="black", lwd=1.5)
+      arrows(x0=13.3, y0=assemblage.turnover.d.CI.L, x1=13.3, y1=assemblage.turnover.d.CI.U, length=0, angle=90, code=3, col="red", lwd=2)
+      points(x=13.3, y=assemblage.turnover.d.median, pch=21, cex=1.5, col="black", bg="red", lwd=1.5)    #death rate is more reflective of true turnover than is birth rate
 
       par(mgp=c(3,0,0))			#set spacing for the x-axis labels (the second value)
       axis(side=1, at=0:15, labels=NA, tck=0, las=1, cex.axis=1.0)
@@ -1349,15 +1593,15 @@ graphics.off()	#close all graphics windows
       # dev.new(width=3.5, height=5)
       pdf(file="qSIP_output/Figures/TM_assemblage_turnover_literature_only_slide.pdf", width=3.5, height=5)
       par(mai=c(0.49,0.80,0.03,0.03), cex=1, mex=0.75)				#set the margins (bottom, left, top, right) in inches
-      y.mins <- c(0, as.numeric(unlist(Lit.turnover[,4:6])), assemblage.turnover.d, assemblage.turnover.b)
-      y.maxs <- c(0, as.numeric(unlist(Lit.turnover[,4:6])), assemblage.turnover.d, assemblage.turnover.b)
+      y.mins <- c(0, as.numeric(unlist(Lit.turnover[,4:6])), assemblage.turnover.d.CI.L)
+      y.maxs <- c(0, as.numeric(unlist(Lit.turnover[,4:6])), assemblage.turnover.d.CI.U)
       y.min <- min(y.mins[y.mins != -Inf], na.rm=TRUE)
       y.max <- max(y.maxs[y.maxs != Inf], na.rm=TRUE)
       x.values.lit <- (1:dim(Lit.turnover)[1])-1
 
       plot(y=c(1,1), x=c(0,15), type="n", bty="l", xlab="", ylab="", xaxt="n", yaxt="n", ylim=c(y.min, y.max), main="")
-      arrows(x0=x.values.lit, y0=Lit.turnover$min.turnover.rate.days, x1=x.values.lit, y1=Lit.turnover$max.turnover.rate.days, length=0, angle=90, code=3, col="black", lwd=1.5)
-      points(x=x.values.lit, y=Lit.turnover$mean.turnover.rate.days, pch=21, cex=1.5, col="black", bg="black")
+      arrows(x0=x.values.lit, y0=Lit.turnover$min.turnover.rate.days, x1=x.values.lit, y1=Lit.turnover$max.turnover.rate.days, length=0, angle=90, code=3, col="black", lwd=2)
+      points(x=x.values.lit, y=Lit.turnover$mean.turnover.rate.days, pch=21, cex=1.5, col="black", bg="black", lwd=1.5)
 
       par(mgp=c(3,0,0))			#set spacing for the x-axis labels (the second value)
       axis(side=1, at=0:15, labels=NA, tck=0, las=1, cex.axis=1.0)

@@ -87,6 +87,7 @@ graphics.off()	#close all graphics windows
     r.net.boots <- read.table("qSIP_output/TM_bootstrapped_r_pop.txt", header=TRUE, sep="")
     f.net.boots <- read.table("qSIP_output/TM_bootstrapped_C_fluxes_pop.txt", header=TRUE, sep="")
     N.Tt.boots <- read.table("qSIP_output/TM_bootstrapped_N_Tt_pop.txt", header=TRUE, sep="")
+    N.T0.boots <- read.table("qSIP_output/TM_bootstrapped_N_T0_pop.txt", header=TRUE, sep="")
 
   #Verify that they are all of the same dimension:
     dim(r.gross.boots)
@@ -94,6 +95,7 @@ graphics.off()	#close all graphics windows
     dim(r.net.boots)
     dim(f.net.boots)
     dim(N.Tt.boots)
+    dim(N.T0.boots)
 
   #Get indices for the comparisons of interest (there is only one comparison for this dataset)
     inds1 <- r.gross.boots$comparisonID == 1            #growth with added water
@@ -105,6 +107,7 @@ graphics.off()	#close all graphics windows
     sum(r.gross.boots$taxonID[inds1] != r.net.boots$taxonID[inds1])
     sum(r.gross.boots$taxonID[inds1] != f.net.boots$taxonID[inds1])
     sum(r.gross.boots$taxonID[inds1] != N.Tt.boots$taxonID[inds1])
+    sum(r.gross.boots$taxonID[inds1] != N.T0.boots$taxonID[inds1])
 
   #Set desired CI:
     CI <- 0.90
@@ -152,7 +155,7 @@ graphics.off()	#close all graphics windows
             #Calculate death rate as d = r - b (convention is that death rates are negative)...bootstrapped:
               r.net.boots.only <- r.net.boots[inds1, 5:dim(r.net.boots)[2]]
               b.boots.only <- r.gross.boots[inds1, 5:dim(r.gross.boots)[2]]
-              d.boots.only <- r.net.boots[inds1, 5:dim(r.net.boots)[2]] - r.gross.boots[inds1, 5:dim(r.gross.boots)[2]]
+              d.boots.only <- r.net.boots.only - b.boots.only
           all.rates$d.boot.median <- as.numeric(apply(d.boots.only, 1, median, na.rm=TRUE))
           all.rates$d.boot.CI.L <- as.numeric(apply(d.boots.only, 1, quantile, probs=(1-CI)/2, na.rm=TRUE))
           all.rates$d.boot.CI.U <- as.numeric(apply(d.boots.only, 1, quantile, probs=1-((1-CI)/2), na.rm=TRUE))
@@ -172,7 +175,7 @@ graphics.off()	#close all graphics windows
             #Calculate C flux into dead cells as f.death = f.net - f.gross (convention is that the flux into dead cells is negative)...bootstrapped:
               f.net.boots.only <- f.net.boots[inds1, 5:dim(f.net.boots)[2]]
               f.gross.boots.only <- f.gross.boots[inds1, 5:dim(f.gross.boots)[2]]
-              f.death.boots.only <- f.net.boots[inds1, 5:dim(f.net.boots)[2]] - f.gross.boots[inds1, 5:dim(f.gross.boots)[2]]
+              f.death.boots.only <- f.net.boots.only - f.gross.boots.only
           all.rates$f.death.boot.median <- as.numeric(apply(f.death.boots.only, 1, median, na.rm=TRUE))
           all.rates$f.death.boot.CI.L <- as.numeric(apply(f.death.boots.only, 1, quantile, probs=(1-CI)/2, na.rm=TRUE))
           all.rates$f.death.boot.CI.U <- as.numeric(apply(f.death.boots.only, 1, quantile, probs=1-((1-CI)/2), na.rm=TRUE))
@@ -189,6 +192,7 @@ graphics.off()	#close all graphics windows
       #Abundance of light copies at time t (light copies/g soil):
         #Calculate abundance of light copies at time t according to the growth model used:
           N.Tt.boots.only <- N.Tt.boots[inds1, 5:dim(N.Tt.boots)[2]]
+          N.T0.boots.only <- N.T0.boots[inds1, 5:dim(N.T0.boots)[2]]
           if (growth.model == "exponential"){
             all.rates$N.light.Tt.obs <- all.comparisons.pop$N.Tt.obs.mean[inds1] / (exp(all.comparisons$r.obs[inds1]*days))
             N.light.Tt.boots.only <- N.Tt.boots.only / (exp(b.boots.only*days))

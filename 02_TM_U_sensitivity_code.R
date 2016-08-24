@@ -864,17 +864,21 @@ graphics.off()	#close all graphics windows
   #{
     #EXPONENTIAL GROWTH MODEL:
       #Calculate assemblage-level turnover using death rates (convert death rates to positive values) and initial abundances:
+      #note: this is an approximate estimate of assemblage-level turnover; strictly speaking, the calculation should be done with complete bootstrap vectors (this is done later in the code)
         assemblage.turnover.d.exp <- sum(-all.growth.abund.exp$d.boot.median * all.growth.abund.exp$tot.copies.g.soil.t0.boot.median) / sum(all.growth.abund.exp$tot.copies.g.soil.t0.boot.median)
         assemblage.turnover.d.exp
-      #Calculate assemblage-level turnover using birth rates and initial abundances:
+      #Calculate assemblage-level turnover using birth rates and initial abundances (may be better to use time t abundances; but death rate is more appropriate anyway):
+      #note: this is an approximate estimate of assemblage-level turnover; strictly speaking, the calculation should be done with complete bootstrap vectors (this is done later in the code)
         assemblage.turnover.b.exp <- sum(all.growth.abund.exp$r.gross.boot.median * all.growth.abund.exp$tot.copies.g.soil.t0.boot.median) / sum(all.growth.abund.exp$tot.copies.g.soil.t0.boot.median)
         assemblage.turnover.b.exp
 
     #LINEAR GROWTH MODEL:
       #Calculate assemblage-level turnover using death rates (convert death rates to positive values) and initial abundances:
+      #note: this is an approximate estimate of assemblage-level turnover; strictly speaking, the calculation should be done with complete bootstrap vectors (this is done later in the code)
         assemblage.turnover.d.lin <- sum(-all.growth.abund.lin$d.boot.median) / sum(all.growth.abund.lin$tot.copies.g.soil.t0.boot.median)
         assemblage.turnover.d.lin
       #Calculate assemblage-level turnover using birth rates and initial abundances:
+      #note: this is an approximate estimate of assemblage-level turnover; strictly speaking, the calculation should be done with complete bootstrap vectors (this is done later in the code)
         assemblage.turnover.b.lin <- sum(all.growth.abund.lin$r.gross.boot.median) / sum(all.growth.abund.lin$tot.copies.g.soil.t0.boot.median)
         assemblage.turnover.b.lin
 
