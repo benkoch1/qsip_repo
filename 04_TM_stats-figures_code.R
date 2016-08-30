@@ -30,6 +30,9 @@ graphics.off()	#close all graphics windows
       # dev.new(width=7.5, height=4)
       pdf(file="qSIP_output/Figures/TM_Taxa_PhylumGroups_eaf18O_horizontal.pdf", width=7.5, height=4)
       par(mai=c(0.29,0.47,0.60,0.03), cex=1, mex=0.75)				#set the margins (bottom, left, top, right) in inches
+      #Re-code NA's in the taxa.id data.frame as "Other" so that taxa with a phylum of 'NA' is included in the phylum-specific plot:
+        taxa.id.temp <- taxa.id
+        taxa.id.temp[is.na(taxa.id.temp)] <- "Other"
       phyla <- levels(data.melted$phylum)
       phyla.cols <- cols.for.phyla$col
       ranks <- order(all.rates$ape.boot.median, decreasing=TRUE)
@@ -44,9 +47,9 @@ graphics.off()	#close all graphics windows
         counter <- 1
         for (p in 1:length(phyla)){
           curr.comp.ranked <- DATA[tax.order$ranks,]
-          mids <- curr.comp.ranked$ape.boot.median[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
-          lowers <- curr.comp.ranked$ape.boot.CI.L[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
-          uppers <- curr.comp.ranked$ape.boot.CI.U[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
+          mids <- curr.comp.ranked$ape.boot.median[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id.temp$taxon[taxa.id.temp$phylum == phyla[p]])]
+          lowers <- curr.comp.ranked$ape.boot.CI.L[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id.temp$taxon[taxa.id.temp$phylum == phyla[p]])]
+          uppers <- curr.comp.ranked$ape.boot.CI.U[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id.temp$taxon[taxa.id.temp$phylum == phyla[p]])]
           tax.nums <- counter:(counter+length(mids)-1)
           counter <- counter+length(mids)
           arrows(x0=tax.nums, y0=lowers, x1=tax.nums, y1=uppers, length=0, angle=90, code=3, col=as.character(phyla.cols[p]))
@@ -83,10 +86,14 @@ graphics.off()	#close all graphics windows
       }
 
       eaf.add.panel(DATA=all.rates)
-      rm(eaf.add.panel)
+      rm(eaf.add.panel, taxa.id.temp)
       par(mfrow=c(1,1))
 
       dev.off()
+      
+      #Phyla represented in the data ('NA' is included in 'Other' in the graph):
+      phyla
+      length(phyla)
   #}
 
 
@@ -96,7 +103,10 @@ graphics.off()	#close all graphics windows
       graphics.off()
       # dev.new(width=6, height=4)
       pdf(file="qSIP_output/Figures/TM_Taxa_PhylumGroups_eaf18O_horizontal_pub_width.pdf", width=6, height=4)
-      par(mai=c(0.29,0.47,0.60,0.04), cex=1, mex=0.75)				#set the margins (bottom, left, top, right) in inches
+      par(mai=c(0.29,0.47,0.60,0.03), cex=1, mex=0.75)				#set the margins (bottom, left, top, right) in inches
+      #Re-code NA's in the taxa.id data.frame as "Other" so that taxa with a phylum of 'NA' is included in the phylum-specific plot:
+        taxa.id.temp <- taxa.id
+        taxa.id.temp[is.na(taxa.id.temp)] <- "Other"
       phyla <- levels(data.melted$phylum)
       phyla.cols <- cols.for.phyla$col
       ranks <- order(all.rates$ape.boot.median, decreasing=TRUE)
@@ -111,9 +121,9 @@ graphics.off()	#close all graphics windows
         counter <- 1
         for (p in 1:length(phyla)){
           curr.comp.ranked <- DATA[tax.order$ranks,]
-          mids <- curr.comp.ranked$ape.boot.median[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
-          lowers <- curr.comp.ranked$ape.boot.CI.L[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
-          uppers <- curr.comp.ranked$ape.boot.CI.U[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
+          mids <- curr.comp.ranked$ape.boot.median[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id.temp$taxon[taxa.id.temp$phylum == phyla[p]])]
+          lowers <- curr.comp.ranked$ape.boot.CI.L[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id.temp$taxon[taxa.id.temp$phylum == phyla[p]])]
+          uppers <- curr.comp.ranked$ape.boot.CI.U[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id.temp$taxon[taxa.id.temp$phylum == phyla[p]])]
           tax.nums <- counter:(counter+length(mids)-1)
           counter <- counter+length(mids)
           arrows(x0=tax.nums, y0=lowers, x1=tax.nums, y1=uppers, length=0, angle=90, code=3, col=as.character(phyla.cols[p]))
@@ -123,8 +133,11 @@ graphics.off()	#close all graphics windows
           if(!is.element(p, c(3,4,5,6,8,9,10,11,13,14,16,17,18,21,22))){
             text(x=mean(tax.nums), y=y.max.r, labels=phyla[p], adj=c(0,0.5), pos=3, offset=1.5, cex=0.6, col=as.character(phyla.cols)[p])
           }
-          else if (is.element(p, c(5,8,13,21))){
+          else if (is.element(p, c(5,8,13))){
             text(x=mean(tax.nums), y=y.max.r, labels=phyla[p], adj=c(0,0.5), pos=3, offset=2.0, cex=0.6, col=as.character(phyla.cols)[p])
+          }
+          else if (is.element(p, c(21))){     #shift taxon 21 to the left so as to fit on the page:
+            text(x=mean(tax.nums)-2, y=y.max.r, labels=phyla[p], adj=c(0,0.5), pos=3, offset=2.0, cex=0.6, col=as.character(phyla.cols)[p])
           }
           else if (is.element(p, c(4,9,14,22))){
             text(x=mean(tax.nums), y=y.max.r, labels=phyla[p], adj=c(0,0.5), pos=3, offset=1.0, cex=0.6, col=as.character(phyla.cols)[p])
@@ -150,10 +163,14 @@ graphics.off()	#close all graphics windows
       }
 
       eaf.add.panel(DATA=all.rates)
-      rm(eaf.add.panel)
+      rm(eaf.add.panel, taxa.id.temp)
       par(mfrow=c(1,1))
 
       dev.off()
+      
+      #Phyla represented in the data ('NA' is included in 'Other' in the graph):
+      phyla
+      length(phyla)
   #}
 
 
@@ -165,6 +182,9 @@ graphics.off()	#close all graphics windows
       pdf(file="qSIP_output/Figures/TM_Taxa_same_order_PhylumGroups_growth&flux.pdf", width=7.5, height=7.5)
       par(mfcol=c(1,2))
       par(mai=c(0.44,0.42,0.2,0.05), cex=1, mex=0.75)				#set the margins (bottom, left, top, right) in inches
+      #Re-code NA's in the taxa.id data.frame as "Other" so that taxa with a phylum of 'NA' is included in the phylum-specific plot:
+        taxa.id.temp <- taxa.id
+        taxa.id.temp[is.na(taxa.id.temp)] <- "Other"
       phyla <- levels(data.melted$phylum)
       phyla.cols <- cols.for.phyla$col
       ranks <- order(all.rates$r.net.boot.median)
@@ -183,9 +203,9 @@ graphics.off()	#close all graphics windows
         counter <- 1
         for (p in 1:length(phyla)){
           curr.comp.ranked <- DATA[tax.order$ranks,]
-          mids.net <- curr.comp.ranked$r.net.boot.median[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
-          lowers.net <- curr.comp.ranked$r.net.boot.CI.L[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
-          uppers.net <- curr.comp.ranked$r.net.boot.CI.U[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
+          mids.net <- curr.comp.ranked$r.net.boot.median[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id.temp$taxon[taxa.id.temp$phylum == phyla[p]])]
+          lowers.net <- curr.comp.ranked$r.net.boot.CI.L[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id.temp$taxon[taxa.id.temp$phylum == phyla[p]])]
+          uppers.net <- curr.comp.ranked$r.net.boot.CI.U[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id.temp$taxon[taxa.id.temp$phylum == phyla[p]])]
           tax.nums <- counter:(counter+length(mids.net)-1)
           counter <- counter+length(mids.net)
           points(x=mids.net, y=tax.nums, pch=21, cex=0.6, col=as.character(phyla.cols[p]), bg=as.character(phyla.cols[p]))
@@ -204,14 +224,14 @@ graphics.off()	#close all graphics windows
             text(x=x.max.r, y=mean(tax.nums), labels=phyla[p], adj=c(0,0.5), pos=4, offset=3, cex=0.6, col=as.character(phyla.cols)[p])
           }
           par(xpd=FALSE)
-          mids.b <- curr.comp.ranked$b.boot.median[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
-          lowers.b <- curr.comp.ranked$b.boot.CI.L[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
-          uppers.b <- curr.comp.ranked$b.boot.CI.U[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
+          mids.b <- curr.comp.ranked$b.boot.median[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id.temp$taxon[taxa.id.temp$phylum == phyla[p]])]
+          lowers.b <- curr.comp.ranked$b.boot.CI.L[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id.temp$taxon[taxa.id.temp$phylum == phyla[p]])]
+          uppers.b <- curr.comp.ranked$b.boot.CI.U[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id.temp$taxon[taxa.id.temp$phylum == phyla[p]])]
           arrows(x0=lowers.b, y0=tax.nums, x1=uppers.b, y1=tax.nums, length=0, angle=90, code=3, col=as.character(phyla.cols[p]), lwd=0.5)
           points(x=mids.b, y=tax.nums, pch=21, cex=0.6, col=as.character(phyla.cols[p]), bg="white")
-          mids.d <- curr.comp.ranked$d.boot.median[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
-          lowers.d <- curr.comp.ranked$d.boot.CI.L[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
-          uppers.d <- curr.comp.ranked$d.boot.CI.U[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
+          mids.d <- curr.comp.ranked$d.boot.median[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id.temp$taxon[taxa.id.temp$phylum == phyla[p]])]
+          lowers.d <- curr.comp.ranked$d.boot.CI.L[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id.temp$taxon[taxa.id.temp$phylum == phyla[p]])]
+          uppers.d <- curr.comp.ranked$d.boot.CI.U[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id.temp$taxon[taxa.id.temp$phylum == phyla[p]])]
           arrows(x0=lowers.d, y0=tax.nums, x1=uppers.d, y1=tax.nums, length=0, angle=90, code=3, col=as.character(phyla.cols[p]), lwd=0.5)
           points(x=mids.d, y=tax.nums, pch=21, cex=0.6, col="gray30", bg=as.character(phyla.cols[p]))
         }
@@ -230,21 +250,21 @@ graphics.off()	#close all graphics windows
           counter <- 1
           for (p in 1:length(phyla)){
             curr.comp.ranked <- DATA[tax.order$ranks,]
-            mids <- curr.comp.ranked$f.net.boot.median[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
-            lowers <- curr.comp.ranked$f.net.boot.CI.L[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
-            uppers <- curr.comp.ranked$f.net.boot.CI.U[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
+            mids <- curr.comp.ranked$f.net.boot.median[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id.temp$taxon[taxa.id.temp$phylum == phyla[p]])]
+            lowers <- curr.comp.ranked$f.net.boot.CI.L[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id.temp$taxon[taxa.id.temp$phylum == phyla[p]])]
+            uppers <- curr.comp.ranked$f.net.boot.CI.U[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id.temp$taxon[taxa.id.temp$phylum == phyla[p]])]
             tax.nums <- counter:(counter+length(mids)-1)
             counter <- counter+length(mids)
             points(x=mids/1000, y=tax.nums, pch=21, cex=0.6, col=as.character(phyla.cols[p]), bg=as.character(phyla.cols[p]))
             arrows(x0=lowers/1000, y0=tax.nums, x1=uppers/1000, y1=tax.nums, length=0, angle=90, code=3, col=as.character(phyla.cols[p]))
-            mids.gross <- curr.comp.ranked$f.gross.boot.median[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
-            lowers.gross <- curr.comp.ranked$f.gross.boot.CI.L[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
-            uppers.gross <- curr.comp.ranked$f.gross.boot.CI.U[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
+            mids.gross <- curr.comp.ranked$f.gross.boot.median[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id.temp$taxon[taxa.id.temp$phylum == phyla[p]])]
+            lowers.gross <- curr.comp.ranked$f.gross.boot.CI.L[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id.temp$taxon[taxa.id.temp$phylum == phyla[p]])]
+            uppers.gross <- curr.comp.ranked$f.gross.boot.CI.U[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id.temp$taxon[taxa.id.temp$phylum == phyla[p]])]
             arrows(x0=lowers.gross/1000, y0=tax.nums, x1=uppers.gross/1000, y1=tax.nums, length=0, angle=90, code=3, col=as.character(phyla.cols[p]), lwd=0.5)
             points(x=mids.gross/1000, y=tax.nums, pch=21, cex=0.6, col=as.character(phyla.cols[p]), bg="white")
-            mids.death <- curr.comp.ranked$f.death.boot.median[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
-            lowers.death <- curr.comp.ranked$f.death.boot.CI.L[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
-            uppers.death <- curr.comp.ranked$f.death.boot.CI.U[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
+            mids.death <- curr.comp.ranked$f.death.boot.median[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id.temp$taxon[taxa.id.temp$phylum == phyla[p]])]
+            lowers.death <- curr.comp.ranked$f.death.boot.CI.L[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id.temp$taxon[taxa.id.temp$phylum == phyla[p]])]
+            uppers.death <- curr.comp.ranked$f.death.boot.CI.U[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id.temp$taxon[taxa.id.temp$phylum == phyla[p]])]
             arrows(x0=lowers.death/1000, y0=tax.nums, x1=uppers.death/1000, y1=tax.nums, length=0, angle=90, code=3, col=as.character(phyla.cols[p]), lwd=0.5)
             points(x=mids.death/1000, y=tax.nums, pch=21, cex=0.6, col="gray30", bg=as.character(phyla.cols[p]))
           }
@@ -264,21 +284,21 @@ graphics.off()	#close all graphics windows
           counter <- 1
           for (p in 1:length(phyla)){
             curr.comp.ranked <- DATA[tax.order$ranks,]
-            mids <- curr.comp.ranked$f.net.boot.median[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
-            lowers <- curr.comp.ranked$f.net.boot.CI.L[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
-            uppers <- curr.comp.ranked$f.net.boot.CI.U[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
+            mids <- curr.comp.ranked$f.net.boot.median[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id.temp$taxon[taxa.id.temp$phylum == phyla[p]])]
+            lowers <- curr.comp.ranked$f.net.boot.CI.L[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id.temp$taxon[taxa.id.temp$phylum == phyla[p]])]
+            uppers <- curr.comp.ranked$f.net.boot.CI.U[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id.temp$taxon[taxa.id.temp$phylum == phyla[p]])]
             tax.nums <- counter:(counter+length(mids)-1)
             counter <- counter+length(mids)
             points(x=log10((mids/1000)+100000), y=tax.nums, pch=21, cex=0.6, col=as.character(phyla.cols[p]), bg=as.character(phyla.cols[p]))
             arrows(x0=log10((lowers/1000)+100000), y0=tax.nums, x1=log10((uppers/1000)+100000), y1=tax.nums, length=0, angle=90, code=3, col=as.character(phyla.cols[p]))
-            mids.gross <- curr.comp.ranked$f.gross.boot.median[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
-            lowers.gross <- curr.comp.ranked$f.gross.boot.CI.L[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
-            uppers.gross <- curr.comp.ranked$f.gross.boot.CI.U[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
+            mids.gross <- curr.comp.ranked$f.gross.boot.median[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id.temp$taxon[taxa.id.temp$phylum == phyla[p]])]
+            lowers.gross <- curr.comp.ranked$f.gross.boot.CI.L[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id.temp$taxon[taxa.id.temp$phylum == phyla[p]])]
+            uppers.gross <- curr.comp.ranked$f.gross.boot.CI.U[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id.temp$taxon[taxa.id.temp$phylum == phyla[p]])]
             arrows(x0=log10((lowers.gross/1000)+100000), y0=tax.nums, x1=log10((uppers.gross/1000)+100000), y1=tax.nums, length=0, angle=90, code=3, col=as.character(phyla.cols[p]), lwd=0.5)
             points(x=log10((mids.gross/1000)+100000), y=tax.nums, pch=21, cex=0.6, col=as.character(phyla.cols[p]), bg="white")
-            mids.death <- curr.comp.ranked$f.death.boot.median[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
-            lowers.death <- curr.comp.ranked$f.death.boot.CI.L[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
-            uppers.death <- curr.comp.ranked$f.death.boot.CI.U[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
+            mids.death <- curr.comp.ranked$f.death.boot.median[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id.temp$taxon[taxa.id.temp$phylum == phyla[p]])]
+            lowers.death <- curr.comp.ranked$f.death.boot.CI.L[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id.temp$taxon[taxa.id.temp$phylum == phyla[p]])]
+            uppers.death <- curr.comp.ranked$f.death.boot.CI.U[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id.temp$taxon[taxa.id.temp$phylum == phyla[p]])]
             arrows(x0=log10((lowers.death/1000)+100000), y0=tax.nums, x1=log10((uppers.death/1000)+100000), y1=tax.nums, length=0, angle=90, code=3, col=as.character(phyla.cols[p]), lwd=0.5)
             points(x=log10((mids.death/1000)+100000), y=tax.nums, pch=21, cex=0.6, col="gray30", bg=as.character(phyla.cols[p]))
           }
@@ -298,8 +318,7 @@ graphics.off()	#close all graphics windows
       r.add.panel(DATA=all.rates)
       # legend(x=0.5*x.max.r, y=0.6*dim(all.rates)[1], legend=phyla, bty="n", text.col=as.character(phyla.cols), cex=0.6)
       f.add.panel(DATA=all.rates, log=FALSE)
-      rm(r.add.panel)
-      rm(f.add.panel)
+      rm(r.add.panel, f.add.panel, taxa.id.temp)
       par(mfrow=c(1,1))
 
       dev.off()
@@ -314,6 +333,9 @@ graphics.off()	#close all graphics windows
       pdf(file="qSIP_output/Figures/TM_Taxa_same_order_PhylumGroups_growth&flux_observed.pdf", width=7.5, height=7.5)
       par(mfcol=c(1,2))
       par(mai=c(0.44,0.42,0.2,0.05), cex=1, mex=0.75)				#set the margins (bottom, left, top, right) in inches
+      #Re-code NA's in the taxa.id data.frame as "Other" so that taxa with a phylum of 'NA' is included in the phylum-specific plot:
+        taxa.id.temp <- taxa.id
+        taxa.id.temp[is.na(taxa.id.temp)] <- "Other"
       phyla <- levels(data.melted$phylum)
       phyla.cols <- cols.for.phyla$col
       ranks <- order(all.rates$r.net.boot.median)
@@ -332,9 +354,9 @@ graphics.off()	#close all graphics windows
         counter <- 1
         for (p in 1:length(phyla)){
           curr.comp.ranked <- DATA[tax.order$ranks,]
-          mids.net <- curr.comp.ranked$r.net.boot.median[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
-          lowers.net <- curr.comp.ranked$r.net.boot.CI.L[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
-          uppers.net <- curr.comp.ranked$r.net.boot.CI.U[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
+          mids.net <- curr.comp.ranked$r.net.boot.median[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id.temp$taxon[taxa.id.temp$phylum == phyla[p]])]
+          lowers.net <- curr.comp.ranked$r.net.boot.CI.L[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id.temp$taxon[taxa.id.temp$phylum == phyla[p]])]
+          uppers.net <- curr.comp.ranked$r.net.boot.CI.U[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id.temp$taxon[taxa.id.temp$phylum == phyla[p]])]
           tax.nums <- counter:(counter+length(mids.net)-1)
           counter <- counter+length(mids.net)
           points(x=mids.net, y=tax.nums, pch=21, cex=0.6, col=as.character(phyla.cols[p]), bg=as.character(phyla.cols[p]))
@@ -353,9 +375,9 @@ graphics.off()	#close all graphics windows
             text(x=x.max.r, y=mean(tax.nums), labels=phyla[p], adj=c(0,0.5), pos=4, offset=3, cex=0.6, col=as.character(phyla.cols)[p])
           }
           par(xpd=FALSE)
-          mids.b <- curr.comp.ranked$b.obs[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
+          mids.b <- curr.comp.ranked$b.obs[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id.temp$taxon[taxa.id.temp$phylum == phyla[p]])]
           points(x=mids.b, y=tax.nums, pch=21, cex=0.6, col=as.character(phyla.cols[p]), bg="white")
-          mids.d <- curr.comp.ranked$d.obs[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
+          mids.d <- curr.comp.ranked$d.obs[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id.temp$taxon[taxa.id.temp$phylum == phyla[p]])]
           points(x=mids.d, y=tax.nums, pch=21, cex=0.6, col="gray30", bg=as.character(phyla.cols[p]))
         }
         abline(v=0, col="black")
@@ -373,16 +395,16 @@ graphics.off()	#close all graphics windows
           counter <- 1
           for (p in 1:length(phyla)){
             curr.comp.ranked <- DATA[tax.order$ranks,]
-            mids <- curr.comp.ranked$f.net.boot.median[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
-            lowers <- curr.comp.ranked$f.net.boot.CI.L[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
-            uppers <- curr.comp.ranked$f.net.boot.CI.U[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
+            mids <- curr.comp.ranked$f.net.boot.median[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id.temp$taxon[taxa.id.temp$phylum == phyla[p]])]
+            lowers <- curr.comp.ranked$f.net.boot.CI.L[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id.temp$taxon[taxa.id.temp$phylum == phyla[p]])]
+            uppers <- curr.comp.ranked$f.net.boot.CI.U[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id.temp$taxon[taxa.id.temp$phylum == phyla[p]])]
             tax.nums <- counter:(counter+length(mids)-1)
             counter <- counter+length(mids)
             points(x=mids/1000, y=tax.nums, pch=21, cex=0.6, col=as.character(phyla.cols[p]), bg=as.character(phyla.cols[p]))
             arrows(x0=lowers/1000, y0=tax.nums, x1=uppers/1000, y1=tax.nums, length=0, angle=90, code=3, col=as.character(phyla.cols[p]))
-            mids.gross <- curr.comp.ranked$f.gross.obs[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
+            mids.gross <- curr.comp.ranked$f.gross.obs[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id.temp$taxon[taxa.id.temp$phylum == phyla[p]])]
             points(x=mids.gross/1000, y=tax.nums, pch=21, cex=0.6, col=as.character(phyla.cols[p]), bg="white")
-            mids.death <- curr.comp.ranked$f.death.obs[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
+            mids.death <- curr.comp.ranked$f.death.obs[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id.temp$taxon[taxa.id.temp$phylum == phyla[p]])]
             points(x=mids.death/1000, y=tax.nums, pch=21, cex=0.6, col="gray30", bg=as.character(phyla.cols[p]))
           }
           legend(x=x.max.f, y=dim(DATA)[1], legend=c("net", "gross", "death"), pch=21, col=c(as.character(phyla.cols[12]), as.character(phyla.cols[12]), "gray30"), pt.bg=c(as.character(phyla.cols[12]), "white", as.character(phyla.cols[12])), bty="o", cex=0.6, xjust=1, yjust=1)
@@ -401,16 +423,16 @@ graphics.off()	#close all graphics windows
           counter <- 1
           for (p in 1:length(phyla)){
             curr.comp.ranked <- DATA[tax.order$ranks,]
-            mids <- curr.comp.ranked$f.net.boot.median[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
-            lowers <- curr.comp.ranked$f.net.boot.CI.L[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
-            uppers <- curr.comp.ranked$f.net.boot.CI.U[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
+            mids <- curr.comp.ranked$f.net.boot.median[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id.temp$taxon[taxa.id.temp$phylum == phyla[p]])]
+            lowers <- curr.comp.ranked$f.net.boot.CI.L[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id.temp$taxon[taxa.id.temp$phylum == phyla[p]])]
+            uppers <- curr.comp.ranked$f.net.boot.CI.U[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id.temp$taxon[taxa.id.temp$phylum == phyla[p]])]
             tax.nums <- counter:(counter+length(mids)-1)
             counter <- counter+length(mids)
             points(x=log10((mids/1000)+100000), y=tax.nums, pch=21, cex=0.6, col=as.character(phyla.cols[p]), bg=as.character(phyla.cols[p]))
             arrows(x0=log10((lowers/1000)+100000), y0=tax.nums, x1=log10((uppers/1000)+100000), y1=tax.nums, length=0, angle=90, code=3, col=as.character(phyla.cols[p]))
-            mids.gross <- curr.comp.ranked$f.gross.obs[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
+            mids.gross <- curr.comp.ranked$f.gross.obs[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id.temp$taxon[taxa.id.temp$phylum == phyla[p]])]
             points(x=log10((mids.gross/1000)+100000), y=tax.nums, pch=21, cex=0.6, col=as.character(phyla.cols[p]), bg="white")
-            mids.death <- curr.comp.ranked$f.death.obs[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
+            mids.death <- curr.comp.ranked$f.death.obs[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id.temp$taxon[taxa.id.temp$phylum == phyla[p]])]
             points(x=log10((mids.death/1000)+100000), y=tax.nums, pch=21, cex=0.6, col="gray30", bg=as.character(phyla.cols[p]))
           }
           legend(x=log10(x.max.f+100000), y=dim(DATA)[1], legend=c("net", "gross", "death"), pch=21, col=c(as.character(phyla.cols[12]), as.character(phyla.cols[12]), "gray30"), pt.bg=c(as.character(phyla.cols[12]), "white", as.character(phyla.cols[12])), bty="o", cex=0.6, xjust=1, yjust=1)
@@ -429,8 +451,7 @@ graphics.off()	#close all graphics windows
       r.add.panel(DATA=all.rates)
       # legend(x=0.5*x.max.r, y=0.6*dim(all.rates)[1], legend=phyla, bty="n", text.col=as.character(phyla.cols), cex=0.6)
       f.add.panel(DATA=all.rates, log=FALSE)
-      rm(r.add.panel)
-      rm(f.add.panel)
+      rm(r.add.panel, f.add.panel, taxa.id.temp)
       par(mfrow=c(1,1))
 
       dev.off()
@@ -445,6 +466,9 @@ graphics.off()	#close all graphics windows
       pdf(file="qSIP_output/Figures/TM_Taxa_PhylumGroups_growth.pdf", width=7.5, height=7.5)
       par(mfcol=c(1,2))
       par(mai=c(0.44,0.42,0.2,0.05), cex=1, mex=0.75)				#set the margins (bottom, left, top, right) in inches
+      #Re-code NA's in the taxa.id data.frame as "Other" so that taxa with a phylum of 'NA' is included in the phylum-specific plot:
+        taxa.id.temp <- taxa.id
+        taxa.id.temp[is.na(taxa.id.temp)] <- "Other"
       phyla <- levels(data.melted$phylum)
       phyla.cols <- cols.for.phyla$col
       ranks <- order(all.rates$r.net.boot.median)
@@ -459,9 +483,9 @@ graphics.off()	#close all graphics windows
         counter <- 1
         for (p in 1:length(phyla)){
           curr.comp.ranked <- DATA[tax.order$ranks,]
-          mids.net <- curr.comp.ranked$r.net.boot.median[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
-          lowers.net <- curr.comp.ranked$r.net.boot.CI.L[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
-          uppers.net <- curr.comp.ranked$r.net.boot.CI.U[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
+          mids.net <- curr.comp.ranked$r.net.boot.median[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id.temp$taxon[taxa.id.temp$phylum == phyla[p]])]
+          lowers.net <- curr.comp.ranked$r.net.boot.CI.L[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id.temp$taxon[taxa.id.temp$phylum == phyla[p]])]
+          uppers.net <- curr.comp.ranked$r.net.boot.CI.U[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id.temp$taxon[taxa.id.temp$phylum == phyla[p]])]
           tax.nums <- counter:(counter+length(mids.net)-1)
           counter <- counter+length(mids.net)
           points(x=mids.net, y=tax.nums, pch=21, cex=0.6, col=as.character(phyla.cols[p]), bg=as.character(phyla.cols[p]))
@@ -480,14 +504,14 @@ graphics.off()	#close all graphics windows
             text(x=x.max.r, y=mean(tax.nums), labels=phyla[p], adj=c(0,0.5), pos=4, offset=3, cex=0.6, col=as.character(phyla.cols)[p])
           }
           par(xpd=FALSE)
-          mids.b <- curr.comp.ranked$b.boot.median[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
-          lowers.b <- curr.comp.ranked$b.boot.CI.L[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
-          uppers.b <- curr.comp.ranked$b.boot.CI.U[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
+          mids.b <- curr.comp.ranked$b.boot.median[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id.temp$taxon[taxa.id.temp$phylum == phyla[p]])]
+          lowers.b <- curr.comp.ranked$b.boot.CI.L[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id.temp$taxon[taxa.id.temp$phylum == phyla[p]])]
+          uppers.b <- curr.comp.ranked$b.boot.CI.U[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id.temp$taxon[taxa.id.temp$phylum == phyla[p]])]
           arrows(x0=lowers.b, y0=tax.nums, x1=uppers.b, y1=tax.nums, length=0, angle=90, code=3, col=as.character(phyla.cols[p]), lwd=0.5)
           points(x=mids.b, y=tax.nums, pch=21, cex=0.6, col=as.character(phyla.cols[p]), bg="white")
-          mids.d <- curr.comp.ranked$d.boot.median[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
-          lowers.d <- curr.comp.ranked$d.boot.CI.L[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
-          uppers.d <- curr.comp.ranked$d.boot.CI.U[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
+          mids.d <- curr.comp.ranked$d.boot.median[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id.temp$taxon[taxa.id.temp$phylum == phyla[p]])]
+          lowers.d <- curr.comp.ranked$d.boot.CI.L[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id.temp$taxon[taxa.id.temp$phylum == phyla[p]])]
+          uppers.d <- curr.comp.ranked$d.boot.CI.U[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id.temp$taxon[taxa.id.temp$phylum == phyla[p]])]
           arrows(x0=lowers.d, y0=tax.nums, x1=uppers.d, y1=tax.nums, length=0, angle=90, code=3, col=as.character(phyla.cols[p]), lwd=0.5)
           points(x=mids.d, y=tax.nums, pch=21, cex=0.6, col="gray30", bg=as.character(phyla.cols[p]))
         }
@@ -502,7 +526,7 @@ graphics.off()	#close all graphics windows
       }
 
       r.add.panel(DATA=all.rates)
-      rm(r.add.panel)
+      rm(r.add.panel, taxa.id.temp)
       par(mfrow=c(1,1))
 
       dev.off()
@@ -517,6 +541,9 @@ graphics.off()	#close all graphics windows
       pdf(file="qSIP_output/Figures/TM_Taxa_PhylumGroups_growth_observed.pdf", width=7.5, height=7.5)
       par(mfcol=c(1,2))
       par(mai=c(0.44,0.42,0.2,0.05), cex=1, mex=0.75)				#set the margins (bottom, left, top, right) in inches
+      #Re-code NA's in the taxa.id data.frame as "Other" so that taxa with a phylum of 'NA' is included in the phylum-specific plot:
+        taxa.id.temp <- taxa.id
+        taxa.id.temp[is.na(taxa.id.temp)] <- "Other"
       phyla <- levels(data.melted$phylum)
       phyla.cols <- cols.for.phyla$col
       ranks <- order(all.rates$r.net.boot.median)
@@ -531,9 +558,9 @@ graphics.off()	#close all graphics windows
         counter <- 1
         for (p in 1:length(phyla)){
           curr.comp.ranked <- DATA[tax.order$ranks,]
-          mids.net <- curr.comp.ranked$r.net.boot.median[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
-          lowers.net <- curr.comp.ranked$r.net.boot.CI.L[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
-          uppers.net <- curr.comp.ranked$r.net.boot.CI.U[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
+          mids.net <- curr.comp.ranked$r.net.boot.median[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id.temp$taxon[taxa.id.temp$phylum == phyla[p]])]
+          lowers.net <- curr.comp.ranked$r.net.boot.CI.L[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id.temp$taxon[taxa.id.temp$phylum == phyla[p]])]
+          uppers.net <- curr.comp.ranked$r.net.boot.CI.U[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id.temp$taxon[taxa.id.temp$phylum == phyla[p]])]
           tax.nums <- counter:(counter+length(mids.net)-1)
           counter <- counter+length(mids.net)
           points(x=mids.net, y=tax.nums, pch=21, cex=0.6, col=as.character(phyla.cols[p]), bg=as.character(phyla.cols[p]))
@@ -552,9 +579,9 @@ graphics.off()	#close all graphics windows
             text(x=x.max.r, y=mean(tax.nums), labels=phyla[p], adj=c(0,0.5), pos=4, offset=3, cex=0.6, col=as.character(phyla.cols)[p])
           }
           par(xpd=FALSE)
-          mids.b <- curr.comp.ranked$b.obs[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
+          mids.b <- curr.comp.ranked$b.obs[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id.temp$taxon[taxa.id.temp$phylum == phyla[p]])]
           points(x=mids.b, y=tax.nums, pch=21, cex=0.6, col=as.character(phyla.cols[p]), bg="white")
-          mids.d <- curr.comp.ranked$d.obs[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
+          mids.d <- curr.comp.ranked$d.obs[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id.temp$taxon[taxa.id.temp$phylum == phyla[p]])]
           points(x=mids.d, y=tax.nums, pch=21, cex=0.6, col="gray30", bg=as.character(phyla.cols[p]))
         }
         legend(x=1.04*x.min.r, y=1.04*(dim(DATA)[1]-1), legend=c("net", "gross", "death"), pch=21, col=c(as.character(phyla.cols[12]), as.character(phyla.cols[12]), "gray30"), pt.bg=c(as.character(phyla.cols[12]), "white", as.character(phyla.cols[12])), bty="o", cex=0.6, xjust=0, yjust=1, xpd=NA)
@@ -568,7 +595,7 @@ graphics.off()	#close all graphics windows
       }
 
       r.add.panel(DATA=all.rates)
-      rm(r.add.panel)
+      rm(r.add.panel, taxa.id.temp)
       par(mfrow=c(1,1))
 
       dev.off()
@@ -582,6 +609,9 @@ graphics.off()	#close all graphics windows
       # dev.new(width=7.5, height=4)
       pdf(file="qSIP_output/Figures/TM_Taxa_PhylumGroups_growth_horizontal.pdf", width=7.5, height=4)
       par(mai=c(0.29,0.47,0.60,0.03), cex=1, mex=0.75)				#set the margins (bottom, left, top, right) in inches
+      #Re-code NA's in the taxa.id data.frame as "Other" so that taxa with a phylum of 'NA' is included in the phylum-specific plot:
+        taxa.id.temp <- taxa.id
+        taxa.id.temp[is.na(taxa.id.temp)] <- "Other"
       phyla <- levels(data.melted$phylum)
       phyla.cols <- cols.for.phyla$col
       ranks <- order(all.rates$r.net.boot.median, decreasing=TRUE)
@@ -596,9 +626,9 @@ graphics.off()	#close all graphics windows
         counter <- 1
         for (p in 1:length(phyla)){
           curr.comp.ranked <- DATA[tax.order$ranks,]
-          mids.net <- curr.comp.ranked$r.net.boot.median[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
-          lowers.net <- curr.comp.ranked$r.net.boot.CI.L[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
-          uppers.net <- curr.comp.ranked$r.net.boot.CI.U[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
+          mids.net <- curr.comp.ranked$r.net.boot.median[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id.temp$taxon[taxa.id.temp$phylum == phyla[p]])]
+          lowers.net <- curr.comp.ranked$r.net.boot.CI.L[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id.temp$taxon[taxa.id.temp$phylum == phyla[p]])]
+          uppers.net <- curr.comp.ranked$r.net.boot.CI.U[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id.temp$taxon[taxa.id.temp$phylum == phyla[p]])]
           tax.nums <- counter:(counter+length(mids.net)-1)
           counter <- counter+length(mids.net)
           points(x=tax.nums, y=mids.net, pch=21, cex=0.6, col=as.character(phyla.cols[p]), bg=as.character(phyla.cols[p]))
@@ -623,14 +653,14 @@ graphics.off()	#close all graphics windows
             text(x=mean(tax.nums), y=y.max.r, labels=phyla[p], adj=c(0,0.5), pos=3, offset=3.0, cex=0.6, col=as.character(phyla.cols)[p])
           }
           par(xpd=FALSE)
-          mids.b <- curr.comp.ranked$b.boot.median[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
-          lowers.b <- curr.comp.ranked$b.boot.CI.L[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
-          uppers.b <- curr.comp.ranked$b.boot.CI.U[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
+          mids.b <- curr.comp.ranked$b.boot.median[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id.temp$taxon[taxa.id.temp$phylum == phyla[p]])]
+          lowers.b <- curr.comp.ranked$b.boot.CI.L[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id.temp$taxon[taxa.id.temp$phylum == phyla[p]])]
+          uppers.b <- curr.comp.ranked$b.boot.CI.U[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id.temp$taxon[taxa.id.temp$phylum == phyla[p]])]
           arrows(x0=tax.nums, y0=lowers.b, x1=tax.nums, y1=uppers.b, length=0, angle=90, code=3, col=as.character(phyla.cols[p]), lwd=0.5)
           points(x=tax.nums, y=mids.b, pch=21, cex=0.6, col=as.character(phyla.cols[p]), bg="white")
-          mids.d <- curr.comp.ranked$d.boot.median[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
-          lowers.d <- curr.comp.ranked$d.boot.CI.L[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
-          uppers.d <- curr.comp.ranked$d.boot.CI.U[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
+          mids.d <- curr.comp.ranked$d.boot.median[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id.temp$taxon[taxa.id.temp$phylum == phyla[p]])]
+          lowers.d <- curr.comp.ranked$d.boot.CI.L[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id.temp$taxon[taxa.id.temp$phylum == phyla[p]])]
+          uppers.d <- curr.comp.ranked$d.boot.CI.U[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id.temp$taxon[taxa.id.temp$phylum == phyla[p]])]
           arrows(x0=tax.nums, y0=lowers.d, x1=tax.nums, y1=uppers.d, length=0, angle=90, code=3, col=as.character(phyla.cols[p]), lwd=0.5)
           points(x=tax.nums, y=mids.d, pch=21, cex=0.6, col="gray30", bg=as.character(phyla.cols[p]))
         }
@@ -645,7 +675,7 @@ graphics.off()	#close all graphics windows
       }
 
       r.add.panel(DATA=all.rates)
-      rm(r.add.panel)
+      rm(r.add.panel, taxa.id.temp)
       par(mfrow=c(1,1))
 
       dev.off()
@@ -659,6 +689,9 @@ graphics.off()	#close all graphics windows
       # dev.new(width=10, height=6)
       pdf(file="qSIP_output/Figures/TM_Taxa_PhylumGroups_growth_horizontal_slide.pdf", width=10, height=6)
       par(mai=c(0.49,0.80,1.03,0.03), cex=1, mex=0.75)				#set the margins (bottom, left, top, right) in inches
+      #Re-code NA's in the taxa.id data.frame as "Other" so that taxa with a phylum of 'NA' is included in the phylum-specific plot:
+        taxa.id.temp <- taxa.id
+        taxa.id.temp[is.na(taxa.id.temp)] <- "Other"
       phyla <- levels(data.melted$phylum)
       phyla.cols <- cols.for.phyla$col
       ranks <- order(all.rates$r.net.boot.median, decreasing=TRUE)
@@ -673,9 +706,9 @@ graphics.off()	#close all graphics windows
         counter <- 1
         for (p in 1:length(phyla)){
           curr.comp.ranked <- DATA[tax.order$ranks,]
-          mids.net <- curr.comp.ranked$r.net.boot.median[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
-          lowers.net <- curr.comp.ranked$r.net.boot.CI.L[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
-          uppers.net <- curr.comp.ranked$r.net.boot.CI.U[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
+          mids.net <- curr.comp.ranked$r.net.boot.median[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id.temp$taxon[taxa.id.temp$phylum == phyla[p]])]
+          lowers.net <- curr.comp.ranked$r.net.boot.CI.L[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id.temp$taxon[taxa.id.temp$phylum == phyla[p]])]
+          uppers.net <- curr.comp.ranked$r.net.boot.CI.U[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id.temp$taxon[taxa.id.temp$phylum == phyla[p]])]
           tax.nums <- counter:(counter+length(mids.net)-1)
           counter <- counter+length(mids.net)
           par(xpd=NA)
@@ -701,12 +734,12 @@ graphics.off()	#close all graphics windows
             text(x=mean(tax.nums), y=y.max.r, labels=phyla[p], adj=c(0,0.5), pos=3, offset=4.50, cex=1.1, col=as.character(phyla.cols)[p])
           }
           par(xpd=FALSE)
-          mids.b <- curr.comp.ranked$b.boot.median[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
-          lowers.b <- curr.comp.ranked$b.boot.CI.L[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
-          uppers.b <- curr.comp.ranked$b.boot.CI.U[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
-          mids.d <- curr.comp.ranked$d.boot.median[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
-          lowers.d <- curr.comp.ranked$d.boot.CI.L[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
-          uppers.d <- curr.comp.ranked$d.boot.CI.U[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id$taxon[taxa.id$phylum == phyla[p]])]
+          mids.b <- curr.comp.ranked$b.boot.median[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id.temp$taxon[taxa.id.temp$phylum == phyla[p]])]
+          lowers.b <- curr.comp.ranked$b.boot.CI.L[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id.temp$taxon[taxa.id.temp$phylum == phyla[p]])]
+          uppers.b <- curr.comp.ranked$b.boot.CI.U[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id.temp$taxon[taxa.id.temp$phylum == phyla[p]])]
+          mids.d <- curr.comp.ranked$d.boot.median[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id.temp$taxon[taxa.id.temp$phylum == phyla[p]])]
+          lowers.d <- curr.comp.ranked$d.boot.CI.L[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id.temp$taxon[taxa.id.temp$phylum == phyla[p]])]
+          uppers.d <- curr.comp.ranked$d.boot.CI.U[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id.temp$taxon[taxa.id.temp$phylum == phyla[p]])]
 
           arrows(x0=tax.nums, y0=lowers.b, x1=tax.nums, y1=uppers.b, length=0, angle=90, code=3, col=as.character(phyla.cols[p]), lwd=1.5)
           arrows(x0=tax.nums, y0=lowers.d, x1=tax.nums, y1=uppers.d, length=0, angle=90, code=3, col=as.character(phyla.cols[p]), lwd=1.5)
@@ -726,7 +759,7 @@ graphics.off()	#close all graphics windows
       }
 
       r.add.panel(DATA=all.rates)
-      rm(r.add.panel)
+      rm(r.add.panel, taxa.id.temp)
       par(mfrow=c(1,1))
 
       dev.off()
@@ -791,7 +824,7 @@ graphics.off()	#close all graphics windows
       graphics.off()
       # dev.new(width=6.0, height=3.5)
       pdf(file="qSIP_output/Figures/TM_Taxa_growth_horizontal_pub_width.pdf", width=6.0, height=3.5)
-      par(mai=c(0.29,0.47,0.10,0.04), cex=1, mex=0.75)				#set the margins (bottom, left, top, right) in inches
+      par(mai=c(0.29,0.47,0.10,0.03), cex=1, mex=0.75)				#set the margins (bottom, left, top, right) in inches
       phyla.cols <- cols.for.phyla$col
       ranks <- order(all.rates$r.net.boot.median, decreasing=TRUE)
       tax.order <- data.frame(axis.loc=seq(1, dim(all.rates)[1]), ranks)
@@ -1010,7 +1043,7 @@ graphics.off()	#close all graphics windows
       pdf(file="qSIP_output/Figures/TM_Taxa_abundance&growth_horizontal_pub_width.pdf", width=6.0, height=7.0)
       par(mfrow=c(2,1))
       #Abundance panel (Time t):
-        par(mai=c(0.29,0.47,0.10,0.04), cex=1, mex=0.75)				#set the margins (bottom, left, top, right) in inches
+        par(mai=c(0.29,0.47,0.10,0.03), cex=1, mex=0.75)				#set the margins (bottom, left, top, right) in inches
         phyla.cols <- cols.for.phyla$col
         ranks <- order(all.rates$N.tot.Tt.boot.median, decreasing=TRUE)
         tax.order <- data.frame(axis.loc=seq(1, dim(all.rates)[1]), ranks)
@@ -1522,6 +1555,8 @@ graphics.off()	#close all graphics windows
       arrows(x0=16, y0=assemblage.turnover.b.CI.L, x1=16, y1=assemblage.turnover.b.CI.U, length=0, angle=90, code=3, col="green")
       points(x=16, y=assemblage.turnover.b.median, pch=21, col="black", bg="green")
       legend(x=100, y=1.04*max(Lit.turnover[,4:6], na.rm=TRUE), legend=c("assemblage turnover (d)", "assemblage turnover (b)"), pch=c(21,21), col="black", pt.bg=c("red", "green"), bty="o", cex=1.0, xjust=1, yjust=1)
+
+      graphics.off()
   #}
 
 
