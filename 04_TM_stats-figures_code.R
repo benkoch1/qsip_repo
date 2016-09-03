@@ -17,9 +17,237 @@ graphics.off()	#close all graphics windows
   library(car)
 
 
-#Graph the relationship between birth rates (new growth) and excess atom fracion 18O:__________________________________________________________________________
+#Calculate assemblage-wide 16S abundance (copies g soil^-1) at the beginning and end of the incubation:________________________________________________________
+  #{
+    #Bootstrapped adundance at Time 0:
+      quantile(as.numeric(apply(N.T0.boots.only, 2, sum)), probs=c(0.05, 0.50, 0.95))
+    #Bootstrapped abundance at Time 0 (scientific notation):
+      quantile(as.numeric(apply(N.T0.boots.only, 2, sum)), probs=c(0.05, 0.50, 0.95))/(10^10)
+    #Bootstrapped adundance at Time t:
+      quantile(as.numeric(apply(N.Tt.boots.only, 2, sum)), probs=c(0.05, 0.50, 0.95))
+    #Bootstrapped abundance at Time t (scientific notation):
+      quantile(as.numeric(apply(N.Tt.boots.only, 2, sum)), probs=c(0.05, 0.50, 0.95))/(10^9)
+  #}
+
+
+#Calculate the proportion of genera that did & did not become enriched in 18O at the level of 90%CIs:__________________________________________________________
+  #{
+    #Taxa that became enriched in 18O (lower CI of ape greater than zero):
+      all.rates$taxonID[all.rates$ape.boot.CI.L > 0]
+      length(all.rates$taxonID[all.rates$ape.boot.CI.L > 0])
+      length(all.rates$taxonID[all.rates$ape.boot.CI.L > 0])/dim(all.rates)[1]    #as a proportion of all genera
+    #Taxa that did not become enriched in 18O (CI of ape overlaps zero):
+      all.rates$taxonID[all.rates$ape.boot.CI.U >= 0 & all.rates$ape.boot.CI.L <= 0]
+      length(all.rates$taxonID[all.rates$ape.boot.CI.U >= 0 & all.rates$ape.boot.CI.L <= 0])
+      length(all.rates$taxonID[all.rates$ape.boot.CI.U >= 0 & all.rates$ape.boot.CI.L <= 0])/dim(all.rates)[1]    #as a proportion of all genera
+    #Taxa showing 'negative' enrichment in 18O (upper CI of ape less than zero):
+      all.rates$taxonID[all.rates$ape.boot.CI.U < 0]
+      length(all.rates$taxonID[all.rates$ape.boot.CI.U < 0])
+      length(all.rates$taxonID[all.rates$ape.boot.CI.U < 0])/dim(all.rates)[1]    #as a proportion of all genera
+  #}
+
+
+#Calculate the proportion of genera with positive and negative rates of net population growth:_________________________________________________________________
+  #{
+    #Taxa with negative rates of net population growth (upper CI of r.net less than zero):
+      all.rates$taxonID[all.rates$r.net.boot.CI.U < 0]
+      length(all.rates$taxonID[all.rates$r.net.boot.CI.U < 0])
+      length(all.rates$taxonID[all.rates$r.net.boot.CI.U < 0])/dim(all.rates)[1]    #as a proportion of all genera
+    #Taxa with rates of net population growth no different than zero (CI of r.net overlaps zero):
+      all.rates$taxonID[all.rates$r.net.boot.CI.U >= 0 & all.rates$r.net.boot.CI.L <= 0]
+      length(all.rates$taxonID[all.rates$r.net.boot.CI.U >= 0 & all.rates$r.net.boot.CI.L <= 0])
+      length(all.rates$taxonID[all.rates$r.net.boot.CI.U >= 0 & all.rates$r.net.boot.CI.L <= 0])/dim(all.rates)[1]    #as a proportion of all genera
+    #Taxa with positive rates of net population growth (lower CI of r.net greater than zero):
+      all.rates$taxonID[all.rates$r.net.boot.CI.L > 0]
+      length(all.rates$taxonID[all.rates$r.net.boot.CI.L > 0])
+      length(all.rates$taxonID[all.rates$r.net.boot.CI.L > 0])/dim(all.rates)[1]    #as a proportion of all genera
+      taxa.id[taxa.id$taxon == all.rates$taxonID[all.rates$r.net.boot.CI.L > 0],]   #phylogenetic information for this taxon
+  #}
+
+
+#Calculate the proportion of genera with positive and negative rates of gross population growth (birth):_______________________________________________________
+  #{
+    #Taxa with negative rates of gross population growth (birth) (upper CI of b less than zero):
+      all.rates$taxonID[all.rates$b.boot.CI.U < 0]
+      length(all.rates$taxonID[all.rates$b.boot.CI.U < 0])
+      length(all.rates$taxonID[all.rates$b.boot.CI.U < 0])/dim(all.rates)[1]    #as a proportion of all genera
+    #Taxa with rates of gross population growth (birth) no different than zero (CI of b overlaps zero):
+      all.rates$taxonID[all.rates$b.boot.CI.U >= 0 & all.rates$b.boot.CI.L <= 0]
+      length(all.rates$taxonID[all.rates$b.boot.CI.U >= 0 & all.rates$b.boot.CI.L <= 0])
+      length(all.rates$taxonID[all.rates$b.boot.CI.U >= 0 & all.rates$b.boot.CI.L <= 0])/dim(all.rates)[1]    #as a proportion of all genera
+    #Taxa with positive rates of gross population growth (birth) (lower CI of b greater than zero):
+      all.rates$taxonID[all.rates$b.boot.CI.L > 0]
+      length(all.rates$taxonID[all.rates$b.boot.CI.L > 0])
+      length(all.rates$taxonID[all.rates$b.boot.CI.L > 0])/dim(all.rates)[1]    #as a proportion of all genera
+  #}
+
+
+#Calculate the proportion of genera with positive and negative rates of mortality (death):_____________________________________________________________________
+  #{
+    #Taxa with negative rates of mortality (i.e., high mortality) (upper CI of d less than zero):
+      all.rates$taxonID[all.rates$d.boot.CI.U < 0]
+      length(all.rates$taxonID[all.rates$d.boot.CI.U < 0])
+      length(all.rates$taxonID[all.rates$d.boot.CI.U < 0])/dim(all.rates)[1]    #as a proportion of all genera
+    #Taxa with rates of mortality no different than zero (CI of d overlaps zero):
+      all.rates$taxonID[all.rates$d.boot.CI.U >= 0 & all.rates$d.boot.CI.L <= 0]
+      length(all.rates$taxonID[all.rates$d.boot.CI.U >= 0 & all.rates$d.boot.CI.L <= 0])
+      length(all.rates$taxonID[all.rates$d.boot.CI.U >= 0 & all.rates$d.boot.CI.L <= 0])/dim(all.rates)[1]    #as a proportion of all genera
+    #Taxa with positive rates of mortality (i.e., mortality rate is inverted to 'produce' cells) (lower CI of d greater than zero):
+      all.rates$taxonID[all.rates$d.boot.CI.L > 0]
+      length(all.rates$taxonID[all.rates$d.boot.CI.L > 0])
+      length(all.rates$taxonID[all.rates$d.boot.CI.L > 0])/dim(all.rates)[1]    #as a proportion of all genera
+  #}
+
+
+#Calculate various carbon flux estimates for the assemblage and particular taxa:_______________________________________________________________________________
+  #{
+    #Calculate assemblage-level production (C flux) in micrograms C (originally was in picograms C):
+      assemblage.f.gross.boots <- apply(f.gross.boots.only, 2, sum)/1000000
+      assemblage.f.gross.median <- median(assemblage.f.gross.boots, na.rm=TRUE)
+      assemblage.f.gross.CI.L <- quantile(assemblage.f.gross.boots, probs=0.05, na.rm=TRUE)
+      assemblage.f.gross.CI.U <- quantile(assemblage.f.gross.boots, probs=0.95, na.rm=TRUE)
+      assemblage.f.gross.median
+      c(assemblage.f.gross.CI.L, assemblage.f.gross.CI.U)
+    #Calculate assemblage-level loss of C to cell death in micrograms C (originally was in picograms C):
+      assemblage.f.death.boots <- apply(f.death.boots.only, 2, sum)/1000000
+      assemblage.f.death.median <- median(assemblage.f.death.boots, na.rm=TRUE)
+      assemblage.f.death.CI.L <- quantile(assemblage.f.death.boots, probs=0.05, na.rm=TRUE)
+      assemblage.f.death.CI.U <- quantile(assemblage.f.death.boots, probs=0.95, na.rm=TRUE)
+      assemblage.f.death.median
+      c(assemblage.f.death.CI.L, assemblage.f.death.CI.U)      
+    #Assemblage-level loss of C to cell death was X times higher than asemblage-level prokaryotic production:
+      -assemblage.f.death.median/assemblage.f.gross.median
+    #Taxon with the highest production:
+      #Production of that taxon:
+        max(all.rates$f.gross.boot.median, na.rm=TRUE)
+      #Identification of that taxon:
+        all.rates$taxonID[all.rates$f.gross.boot.median == max(all.rates$f.gross.boot.median, na.rm=TRUE)]
+        taxa.id[taxa.id$taxon == all.rates$taxonID[all.rates$f.gross.boot.median == max(all.rates$f.gross.boot.median, na.rm=TRUE)],]
+      #Abundance (Tt) of that taxon:
+        all.rates$N.tot.Tt.boot.median[all.rates$f.gross.boot.median == max(all.rates$f.gross.boot.median, na.rm=TRUE)]
+      #Abundance (T0) of that taxon:
+        all.rates$N.tot.T0.boot.median[all.rates$f.gross.boot.median == max(all.rates$f.gross.boot.median, na.rm=TRUE)]
+      #Birth rate (b) of that taxon:
+        all.rates$b.boot.median[all.rates$f.gross.boot.median == max(all.rates$f.gross.boot.median, na.rm=TRUE)]
+      #Visualize how this taxon ranks in terms of production, abundance, and birth rate:
+        graphics.off()
+        par(mfrow=c(2,2))
+        hist(all.rates$f.gross.boot.median, xlab="Production (pg C g soil-1 day-1)", main="")
+        abline(v=max(all.rates$f.gross.boot.median, na.rm=TRUE), col="red", lwd=3)
+        hist(all.rates$N.tot.Tt.boot.median, xlab="Day 10 abundance (16S copies g soil-1)", main="")
+        abline(v=all.rates$N.tot.Tt.boot.median[all.rates$f.gross.boot.median == max(all.rates$f.gross.boot.median, na.rm=TRUE)], col="red", lwd=3)
+        hist(all.rates$N.tot.T0.boot.median, xlab="Day 0 abundance (16S copies g soil-1)", main="")
+        abline(v=all.rates$N.tot.T0.boot.median[all.rates$f.gross.boot.median == max(all.rates$f.gross.boot.median, na.rm=TRUE)], col="red", lwd=3)
+        hist(all.rates$b.boot.median, xlab="b (day-1)", main="")
+        abline(v=all.rates$b.boot.median[all.rates$f.gross.boot.median == max(all.rates$f.gross.boot.median, na.rm=TRUE)], col="red", lwd=3)
+        par(mfrow=c(1,1))
+
+        graphics.off()
+
+    #A taxon with high production and high growth rate:
+      #First identify those taxa with the hishest production:
+        top.productive.taxa <- all.rates$taxonID[all.rates$f.gross.boot.median >= quantile(all.rates$f.gross.boot.median, probs=0.95, na.rm=TRUE)]
+      #Birth rates (b) of those taxa:
+        all.rates$b.boot.median[all.rates$taxonID %in% top.productive.taxa]
+      #Abundances (Tt) of those taxa:
+        all.rates$N.tot.Tt.boot.median[all.rates$taxonID %in% top.productive.taxa]
+      #Table of all this info together:
+        all.rates[all.rates$taxonID %in% top.productive.taxa, c(1,17,41)]
+      #Visualizing how those taxa rank in terms of abundance, and birth rate:
+        graphics.off()
+        par(mfrow=c(2,2))
+        plot(x=all.rates$N.tot.Tt.boot.median[all.rates$taxonID %in% top.productive.taxa], y=all.rates$b.boot.median[all.rates$taxonID %in% top.productive.taxa], bty="l", type="p", pch=21, col="black", bg="black", xlab="Day 10 abundance (16S copies g soil-1)", ylab="b (day-1)")
+        text(x=all.rates$N.tot.Tt.boot.median[all.rates$taxonID %in% top.productive.taxa], y=all.rates$b.boot.median[all.rates$taxonID %in% top.productive.taxa], labels=top.productive.taxa, pos=4, cex=0.4)
+        hist(all.rates$N.tot.Tt.boot.median, xlab="Day 10 abundance (16S copies g soil-1)", main="")
+        abline(v=all.rates$N.tot.Tt.boot.median[all.rates$taxonID %in% top.productive.taxa], col="blue", lwd=1)
+        par(xpd=NA)
+        text(x=all.rates$N.tot.Tt.boot.median[all.rates$taxonID %in% top.productive.taxa], y=max(hist(all.rates$N.tot.Tt.boot.median, plot=FALSE)$counts), labels=top.productive.taxa, pos=3, cex=0.4)
+        par(xpd=FALSE)
+        hist(log10(all.rates$N.tot.Tt.boot.median), xlab="log10 day 10 abundance (16S copies g soil-1)", main="")
+        abline(v=log10(all.rates$N.tot.Tt.boot.median[all.rates$taxonID %in% top.productive.taxa]), col="blue", lwd=1)
+        par(xpd=NA)
+        text(x=log10(all.rates$N.tot.Tt.boot.median[all.rates$taxonID %in% top.productive.taxa]), y=max(hist(log10(all.rates$N.tot.Tt.boot.median), plot=FALSE)$counts), labels=top.productive.taxa, pos=3, cex=0.4)
+        par(xpd=FALSE)
+        hist(all.rates$b.boot.median, xlab="b (day-1)", main="")
+        abline(v=all.rates$b.boot.median[all.rates$taxonID %in% top.productive.taxa], col="blue", lwd=1)
+        par(xpd=NA)
+        text(x=all.rates$b.boot.median[all.rates$taxonID %in% top.productive.taxa], y=max(hist(all.rates$b.boot.median, plot=FALSE)$counts), labels=top.productive.taxa, pos=3, cex=0.4)
+        par(mfrow=c(1,1))
+        par(xpd=FALSE)
+        par(mfrow=c(1,1))
+
+      #Select taxon 120, according to the above plots:
+        #Identification of that taxon:
+          taxa.id[taxa.id$taxon == 120,]
+        #Abundance (Tt) of that taxon:
+          all.rates$N.tot.Tt.boot.median[all.rates$taxonID == 120]
+        #Abundance (T0) of that taxon:
+          all.rates$N.tot.T0.boot.median[all.rates$taxonID == 120]
+        #Birth rate (b) of that taxon:
+          all.rates$b.boot.median[all.rates$taxonID == 120]
+
+    graphics.off()
+  #}
+
+
+#Look at birth rates of the phylum Firmicutes:_________________________________________________________________________________________________________________
+  #{
+    all.rates[all.rates$taxonID %in% taxa.id$taxon[taxa.id$phylum == "Firmicutes"], c(1,18)]
+    taxa.id[taxa.id$phylum == "Firmicutes" & !is.na(taxa.id$phylum), c(1,3:8)]
+  #}
+
+
+#Look at the 'precision' of the birth rate estimates:__________________________________________________________________________________________________________
+  #{
+    apply(b.boots.only, 1, function(x) sd(x, na.rm=TRUE)/mean(x, na.rm=TRUE))
+    hist(apply(b.boots.only, 1, function(x) sd(x, na.rm=TRUE)/mean(x, na.rm=TRUE)))
+    abline(v=median(apply(b.boots.only, 1, function(x) sd(x, na.rm=TRUE)/mean(x, na.rm=TRUE))), col="blue")
+    abline(v=mean(apply(b.boots.only, 1, function(x) sd(x, na.rm=TRUE)/mean(x, na.rm=TRUE))), col="red")
+    median(apply(b.boots.only, 1, function(x) sd(x, na.rm=TRUE)/mean(x, na.rm=TRUE)))
+    mean(apply(b.boots.only, 1, function(x) sd(x, na.rm=TRUE)/mean(x, na.rm=TRUE)))
+  #}
+
+
+#Graph the relationships between birth rates (new growth), death rates, net growth, and excess atom fracion 18O (rough graphs):________________________________
   #{
     plot(y=all.rates$b.obs, x=all.rates$ape.obs, , type="p", bty="l")
+    dev.new()
+    plot(y=all.rates$d.obs, x=all.rates$ape.obs, , type="p", bty="l")
+    dev.new()
+    plot(y=all.rates$r.net.obs, x=all.rates$ape.obs, , type="p", bty="l")
+    
+    graphics.off()
+  #}
+
+
+#Graph the relationship between birth rates (new growth) and excess atom fracion 18O:__________________________________________________________________________
+  #{
+    graphics.off()
+    # dev.new(width=3.0, height=3.0)
+    pdf(file="qSIP_output/Figures/TM_Taxa_birth_vs_eaf18O.pdf", width=3.0, height=3.0)
+    #Birth vs. EAF 18O:
+      par(mai=c(0.42,0.47,0.02,0.02), cex=1, mex=0.75)				#set the margins (bottom, left, top, right) in inches
+      x.min <- min(all.rates$ape.obs[all.rates$ape.obs != -Inf], na.rm=TRUE)
+      x.max <- max(all.rates$ape.obs[all.rates$ape.obs != Inf], na.rm=TRUE)
+      y.min <- min(all.rates$b.obs[all.rates$b.obs != -Inf], na.rm=TRUE)
+      y.max <- max(all.rates$b.obs[all.rates$b.obs != Inf], na.rm=TRUE)
+
+      b.add.panel <- function(DATA){
+        plot(y=DATA$b.obs, x=DATA$ape.obs, type="n", bty="l", xlab="", ylab="", xaxt="n", yaxt="n", xlim=c(x.min, x.max), ylim=c(y.min, y.max), main="")
+        points(x=DATA$ape.obs, y=DATA$b.obs, pch=21, cex=0.6, col="black", bg="black")
+        par(mgp=c(3,0,0))			        #set spacing for the x-axis labels (the second value)
+        axis(side=1, tck=-0.015, las=1, cex.axis=0.6)
+        mtext(expression(paste("Excess atom fraction "^18, "O", sep="")), side=1, line=1.4, cex=0.75)
+        par(mgp=c(3,0.45,0))				  #set spacing for the y-axis labels (the second value)
+        axis(side=2, tck=-0.015, las=1, cex.axis=0.6)
+        mtext(expression(paste(italic("b")~" (day"^-1, ")", sep="")), side=2, line=1.7, at=NA, cex=0.75)
+      }
+
+      b.add.panel(DATA=all.rates)
+
+    rm(b.add.panel)
+
+    dev.off()
   #}
 
 
@@ -1524,7 +1752,11 @@ graphics.off()	#close all graphics windows
   
     #Statistics for the regressions:
     summary(lm(all.rates$b.obs~log10(all.rates$N.tot.Tt.obs)))
+      length(all.rates$b.obs[!is.na(all.rates$b.obs)])                                #number of y observations
+      length(log10(all.rates$N.tot.Tt.obs)[!is.na(log10(all.rates$N.tot.Tt.obs))])    #number of x observations
     summary(lm(all.rates$d.obs~log10(all.rates$N.tot.T0.obs)))
+      length(all.rates$d.obs[!is.na(all.rates$d.obs)])                                #number of y observations
+      length(log10(all.rates$N.tot.T0.obs)[!is.na(log10(all.rates$N.tot.T0.obs))])    #number of x observations
   #}
 
 
@@ -1556,7 +1788,18 @@ graphics.off()	#close all graphics windows
       points(x=16, y=assemblage.turnover.b.median, pch=21, col="black", bg="green")
       legend(x=100, y=1.04*max(Lit.turnover[,4:6], na.rm=TRUE), legend=c("assemblage turnover (d)", "assemblage turnover (b)"), pch=c(21,21), col="black", pt.bg=c("red", "green"), bty="o", cex=1.0, xjust=1, yjust=1)
 
-      graphics.off()
+    #Turnover values to report in the text:
+      #This study (qSIP):
+        assemblage.turnover.d.median
+        assemblage.turnover.d.CI.L
+        assemblage.turnover.d.CI.U
+      #Literature values (bulk radiolabeling of the bacterial assemblage):
+        mean(Lit.turnover$mean.turnover.rate.days, na.rm=TRUE)
+        median(Lit.turnover$mean.turnover.rate.days, na.rm=TRUE)
+        min(Lit.turnover$min.turnover.rate.days, na.rm=TRUE)
+        max(Lit.turnover$max.turnover.rate.days, na.rm=TRUE)
+
+    graphics.off()
   #}
 
 
