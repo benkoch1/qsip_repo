@@ -1676,6 +1676,8 @@ graphics.off()	#close all graphics windows
       graphics.off()
       plot(y=all.rates$b.obs, x=all.rates$d.obs, bty="l", type="p", pch=21, col="black", bg="black", ylab="b (day-1)", xlab="d (day-1)")
       summary(lm(all.rates$b.obs~all.rates$d.obs))
+      length(all.rates$b.obs[!is.na(all.rates$b.obs)])      #number of y observations
+      length(all.rates$d.obs[!is.na(all.rates$d.obs)])      #number of x observations
       #there was no relationship between 'birth' rate and death rate
 
       graphics.off()
