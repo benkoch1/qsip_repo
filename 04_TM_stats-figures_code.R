@@ -251,6 +251,37 @@ graphics.off()	#close all graphics windows
   #}
 
 
+#Graph the relationship between birth rates (new growth) and excess atom fracion 18O - formatted for powerpoint:_______________________________________________
+  #{
+    graphics.off()
+    # dev.new(width=5.0, height=5.0)
+    pdf(file="qSIP_output/Figures/TM_Taxa_birth_vs_eaf18O_slide.pdf", width=5.0, height=5.0)
+    #Birth vs. EAF 18O:
+      par(mai=c(0.58,0.80,0.03,0.03), cex=1, mex=0.75)				#set the margins (bottom, left, top, right) in inches
+      x.min <- min(all.rates$ape.obs[all.rates$ape.obs != -Inf], na.rm=TRUE)
+      x.max <- max(all.rates$ape.obs[all.rates$ape.obs != Inf], na.rm=TRUE)
+      y.min <- min(all.rates$b.obs[all.rates$b.obs != -Inf], na.rm=TRUE)
+      y.max <- max(all.rates$b.obs[all.rates$b.obs != Inf], na.rm=TRUE)
+
+      b.add.panel <- function(DATA){
+        plot(y=DATA$b.obs, x=DATA$ape.obs, type="n", bty="l", xlab="", ylab="", xaxt="n", yaxt="n", xlim=c(x.min, x.max), ylim=c(y.min, y.max), main="")
+        points(x=DATA$ape.obs, y=DATA$b.obs, pch=21, cex=1.5, col="black", bg="black", lwd=1.5)
+        par(mgp=c(3,0.2,0))			        #set spacing for the x-axis labels (the second value)
+        axis(side=1, tck=-0.010, las=1, cex.axis=1.0)
+        mtext(expression(paste("Excess atom fraction "^18, "O", sep="")), side=1, line=2.6, cex=1.6)
+        par(mgp=c(3,0.45,0))				  #set spacing for the y-axis labels (the second value)
+        axis(side=2, tck=-0.010, las=1, cex.axis=1.0)
+        mtext(expression(paste(italic("b")~" (day"^-1, ")", sep="")), side=2, line=2.8, at=NA, cex=1.6)
+      }
+
+      b.add.panel(DATA=all.rates)
+
+    rm(b.add.panel)
+
+    dev.off()
+  #}
+
+
 #Graph the bootstrapped excess atom fraction of 18O (horizontal layout):_______________________________________________________________________________________
   #{
     #Growth rates - in units of r:
@@ -319,6 +350,83 @@ graphics.off()	#close all graphics windows
 
       dev.off()
       
+      #Phyla represented in the data ('NA' is included in 'Other' in the graph):
+      phyla
+      length(phyla)
+  #}
+
+
+#Graph the bootstrapped excess atom fraction of 18O (horizontal layout - formatted for powerpoint):____________________________________________________________
+  #{
+    #Growth rates - in units of r:
+      graphics.off()
+      # dev.new(width=10, height=6)
+      pdf(file="qSIP_output/Figures/TM_Taxa_PhylumGroups_eaf18O_horizontal_slide.pdf", width=10, height=6)
+      par(mai=c(0.49,0.80,1.03,0.03), cex=1, mex=0.75)				#set the margins (bottom, left, top, right) in inches
+      #Re-code NA's in the taxa.id data.frame as "Other" so that taxa with a phylum of 'NA' is included in the phylum-specific plot:
+        taxa.id.temp <- taxa.id
+        taxa.id.temp[is.na(taxa.id.temp)] <- "Other"
+      phyla <- levels(data.melted$phylum)
+      phyla.cols <- cols.for.phyla$col
+      ranks <- order(all.rates$ape.boot.median, decreasing=TRUE)
+      tax.order <- data.frame(axis.loc=seq(1, dim(all.rates)[1]), ranks)
+      y.mins.r <- c(all.rates$ape.boot.median, all.rates$ape.boot.CI.L)
+      y.maxs.r <- c(all.rates$ape.boot.median, all.rates$ape.boot.CI.U)
+      y.min.r <- min(y.mins.r[y.mins.r != -Inf], na.rm=TRUE)
+      y.max.r <- max(y.maxs.r[y.maxs.r != Inf], na.rm=TRUE)
+
+      eaf.add.panel <- function(DATA){
+        plot(y=DATA$ape.boot.median[tax.order$ranks], x=1:dim(DATA)[1], type="n", bty="l", xlab="", ylab="", xaxt="n", yaxt="n", ylim=c(y.min.r, y.max.r), main="")
+        counter <- 1
+        for (p in 1:length(phyla)){
+          curr.comp.ranked <- DATA[tax.order$ranks,]
+          mids <- curr.comp.ranked$ape.boot.median[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id.temp$taxon[taxa.id.temp$phylum == phyla[p]])]
+          lowers <- curr.comp.ranked$ape.boot.CI.L[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id.temp$taxon[taxa.id.temp$phylum == phyla[p]])]
+          uppers <- curr.comp.ranked$ape.boot.CI.U[as.character(curr.comp.ranked$taxonID) %in% as.character(taxa.id.temp$taxon[taxa.id.temp$phylum == phyla[p]])]
+          tax.nums <- counter:(counter+length(mids)-1)
+          counter <- counter+length(mids)
+          arrows(x0=tax.nums, y0=lowers, x1=tax.nums, y1=uppers, length=0, angle=90, code=3, col=as.character(phyla.cols[p]), lwd=1.5)
+          # points(x=tax.nums, y=mids, pch=21, cex=1.5, col=as.character(phyla.cols[p]), bg=as.character(phyla.cols[p]))
+          points(x=tax.nums, y=mids, pch=21, cex=1.5, col="gray30", bg=as.character(phyla.cols[p]))
+          par(xpd=NA)
+          if(!is.element(p, c(2,3,5,6,7,8,10,11,12,13,14,16,17,18,21,22))){
+            text(x=mean(tax.nums), y=y.max.r, labels=phyla[p], adj=c(0,0.5), pos=3, offset=2.10, cex=1.1, col=as.character(phyla.cols)[p])
+          }
+          else if (is.element(p, c(3,7,13,22))){
+            text(x=mean(tax.nums), y=y.max.r, labels=phyla[p], adj=c(0,0.5), pos=3, offset=2.90, cex=1.1, col=as.character(phyla.cols)[p])
+          }
+          else if (is.element(p, c(2,5,11,14))){
+            text(x=mean(tax.nums), y=y.max.r, labels=phyla[p], adj=c(0,0.5), pos=3, offset=1.30, cex=1.1, col=as.character(phyla.cols)[p])
+          }
+          else if (is.element(p, c(21))){
+            text(x=mean(tax.nums)-5, y=y.max.r, labels=phyla[p], adj=c(0,0.5), pos=3, offset=1.30, cex=1.1, col=as.character(phyla.cols)[p])
+          }
+          else if (is.element(p, c(8,16))){
+            text(x=mean(tax.nums), y=y.max.r, labels=phyla[p], adj=c(0,0.5), pos=3, offset=3.70, cex=1.1, col=as.character(phyla.cols)[p])
+          }
+          else if (is.element(p, c(6,12,17))){
+            text(x=mean(tax.nums), y=y.max.r, labels=phyla[p], adj=c(0,0.5), pos=3, offset=0.50, cex=1.1, col=as.character(phyla.cols)[p])
+          }
+          else if (is.element(p, c(10,18))){
+            text(x=mean(tax.nums), y=y.max.r, labels=phyla[p], adj=c(0,0.5), pos=3, offset=4.50, cex=1.1, col=as.character(phyla.cols)[p])
+          }
+          par(xpd=FALSE)
+        }
+        abline(h=0, col="black", lty=2, lwd=1.5)
+        par(mgp=c(3,0,0))			        #set spacing for the x-axis labels (the second value)
+        axis(side=1, at=1:dim(DATA)[1], labels=rep(NA, 103), tck=-0.010, las=1, cex.axis=1.0)
+        mtext("Genus", side=1, line=1.4, cex=1.6)
+        par(mgp=c(3,0.45,0))				  #set spacing for the y-axis labels (the second value)
+        axis(side=2, tck=-0.010, las=1, cex.axis=1.0)
+        mtext(expression(paste("Excess atom fraction "^18, "O", sep="")), side=2, line=2.6, at=NA, cex=1.6)
+      }
+
+      eaf.add.panel(DATA=all.rates)
+      rm(eaf.add.panel, taxa.id.temp)
+      par(mfrow=c(1,1))
+
+      dev.off()
+    
       #Phyla represented in the data ('NA' is included in 'Other' in the graph):
       phyla
       length(phyla)
@@ -1032,7 +1140,7 @@ graphics.off()	#close all graphics windows
         abline(h=0, col="red", lty=2)
         par(mgp=c(3,0,0))			#set spacing for the x-axis labels (the second value)
         axis(side=1, at=1:dim(DATA)[1], labels=rep(NA, 103), tck=-0.015, las=1, cex.axis=0.6)
-        mtext("Ranked taxon", side=1, line=0.4, cex=0.75)
+        mtext("Ranked genus", side=1, line=0.4, cex=0.75)
         par(mgp=c(3,0.45,0))				  #set spacing for the y-axis labels (the second value)
         axis(side=2, tck=-0.015, las=1, cex.axis=0.6)
         mtext(expression(paste(italic("r")~" (day"^-1, ")", sep="")), side=2, line=1.7, at=0, cex=0.75)
@@ -1084,7 +1192,7 @@ graphics.off()	#close all graphics windows
         abline(h=0, col="red", lty=2)
         par(mgp=c(3,0,0))			#set spacing for the x-axis labels (the second value)
         axis(side=1, at=1:dim(DATA)[1], labels=rep(NA, 103), tck=-0.015, las=1, cex.axis=0.6)
-        mtext("Ranked taxon", side=1, line=0.4, cex=0.75)
+        mtext("Ranked genus", side=1, line=0.4, cex=0.75)
         par(mgp=c(3,0.45,0))				  #set spacing for the y-axis labels (the second value)
         axis(side=2, tck=-0.015, las=1, cex.axis=0.6)
         mtext(expression(paste(italic("r")~" (day"^-1, ")", sep="")), side=2, line=1.7, at=0, cex=0.75)
@@ -1128,6 +1236,46 @@ graphics.off()	#close all graphics windows
         par(mgp=c(3,0.45,0))				  #set spacing for the y-axis labels (the second value)
         axis(side=2, tck=-0.015, las=1, cex.axis=0.6)
         mtext(expression(paste("Abundance (10"^6, " 16S copies g soil"^-1, ")", sep="")), side=2, line=1.7, at=NA, cex=0.75)
+      }
+
+      N.add.panel(DATA=all.rates)
+      rm(N.add.panel)
+      par(mfrow=c(1,1))
+
+      dev.off()
+  #}
+
+
+#Graph the bootstrapped abundance at Time t, without phyla (horizontal layout - formatted for powerpoint):_____________________________________________________
+  #{
+    #Growth rates - in units of r:
+      graphics.off()
+      # dev.new(width=10, height=5)
+      pdf(file="qSIP_output/Figures/TM_Taxa_abundance_horizontal_slide.pdf", width=10, height=5)
+      par(mai=c(0.49,0.80,0.06,0.03), cex=1, mex=0.75)				#set the margins (bottom, left, top, right) in inches
+      phyla.cols <- cols.for.phyla$col
+      ranks <- order(all.rates$N.tot.Tt.boot.median, decreasing=TRUE)
+      tax.order <- data.frame(axis.loc=seq(1, dim(all.rates)[1]), ranks)
+      y.mins.r <- c(all.rates$N.tot.Tt.boot.median, all.rates$N.tot.Tt.boot.CI.L)/(10^6)
+      y.maxs.r <- c(all.rates$N.tot.Tt.boot.median, all.rates$N.tot.Tt.boot.CI.U)/(10^6)
+      y.min.r <- min(y.mins.r[y.mins.r != -Inf], na.rm=TRUE)
+      y.max.r <- max(y.maxs.r[y.maxs.r != Inf], na.rm=TRUE)
+
+      N.add.panel <- function(DATA){
+        plot(y=DATA$N.tot.Tt.boot.median[tax.order$ranks]/(10^6), x=1:dim(DATA)[1], type="n", bty="l", xlab="", ylab="", xaxt="n", yaxt="n", ylim=c(y.min.r, y.max.r), main="")
+        curr.comp.ranked <- DATA[tax.order$ranks,]
+        mids <- curr.comp.ranked$N.tot.Tt.boot.median/(10^6)
+        lowers <- curr.comp.ranked$N.tot.Tt.boot.CI.L/(10^6)
+        uppers <- curr.comp.ranked$N.tot.Tt.boot.CI.U/(10^6)
+        tax.nums <- 1:length(mids)
+        arrows(x0=tax.nums, y0=lowers, x1=tax.nums, y1=uppers, length=0, angle=90, code=3, col=as.character(phyla.cols[2]), lwd=1.5)
+        points(x=tax.nums, y=mids, pch=21, cex=1.5, col=as.character(phyla.cols[2]), bg=as.character(phyla.cols[2]))
+        par(mgp=c(3,0,0))			        #set spacing for the x-axis labels (the second value)
+        axis(side=1, at=1:dim(DATA)[1], labels=rep(NA, 103), tck=-0.010, las=1, cex.axis=1.0)
+        mtext("Ranked genus", side=1, line=1.4, cex=1.6)
+        par(mgp=c(3,0.45,0))				  #set spacing for the y-axis labels (the second value)
+        axis(side=2, tck=-0.010, las=1, cex.axis=1.0)
+        mtext(expression(paste("Abundance (10"^6, " 16S copies g soil"^-1, ")", sep="")), side=2, line=2.6, at=NA, cex=1.6)
       }
 
       N.add.panel(DATA=all.rates)
@@ -1388,7 +1536,7 @@ graphics.off()	#close all graphics windows
         abline(h=0, col=as.character(phyla.cols[2]), lty=1, lwd=1.5)
         par(mgp=c(3,0,0))			#set spacing for the x-axis labels (the second value)
         axis(side=1, at=1:dim(DATA)[1], labels=rep(NA, 103), tck=-0.010, las=1, cex.axis=1.0)
-        mtext("Ranked taxon", side=1, line=1.4, cex=1.6)
+        mtext("Ranked genus", side=1, line=1.4, cex=1.6)
         par(mgp=c(3,0.45,0))				  #set spacing for the y-axis labels (the second value)
         axis(side=2, tck=-0.010, las=1, cex.axis=1.0)
         mtext(expression(paste(italic("r")~" (day"^-1, ")", sep="")), side=2, line=2.6, at=0, cex=1.6)
@@ -1437,7 +1585,7 @@ graphics.off()	#close all graphics windows
         abline(h=0, col=as.character(phyla.cols[2]), lty=1, lwd=1.5)
         par(mgp=c(3,0,0))			#set spacing for the x-axis labels (the second value)
         axis(side=1, at=1:dim(DATA)[1], labels=rep(NA, 103), tck=-0.010, las=1, cex.axis=1.0)
-        mtext("Ranked taxon", side=1, line=1.4, cex=1.6)
+        mtext("Ranked genus", side=1, line=1.4, cex=1.6)
         par(mgp=c(3,0.45,0))				  #set spacing for the y-axis labels (the second value)
         axis(side=2, tck=-0.010, las=1, cex.axis=1.0)
         mtext(expression(paste("reproduction (day"^-1, ")", sep="")), side=2, line=2.6, at=0, cex=1.6)
@@ -1486,7 +1634,7 @@ graphics.off()	#close all graphics windows
         abline(h=0, col=as.character(phyla.cols[2]), lty=1, lwd=1.5)
         par(mgp=c(3,0,0))			#set spacing for the x-axis labels (the second value)
         axis(side=1, at=1:dim(DATA)[1], labels=rep(NA, 103), tck=-0.010, las=1, cex.axis=1.0)
-        mtext("Ranked taxon", side=1, line=1.4, cex=1.6)
+        mtext("Ranked genus", side=1, line=1.4, cex=1.6)
         par(mgp=c(3,0.45,0))				  #set spacing for the y-axis labels (the second value)
         axis(side=2, tck=-0.010, las=1, cex.axis=1.0)
         mtext(expression(paste("mortality (day"^-1, ")", sep="")), side=2, line=2.6, at=0, cex=1.6)
@@ -1535,7 +1683,7 @@ graphics.off()	#close all graphics windows
         abline(h=0, col=as.character(phyla.cols[2]), lty=1, lwd=1.5)
         par(mgp=c(3,0,0))			#set spacing for the x-axis labels (the second value)
         axis(side=1, at=1:dim(DATA)[1], labels=rep(NA, 103), tck=-0.010, las=1, cex.axis=1.0)
-        mtext("Ranked taxon", side=1, line=1.4, cex=1.6)
+        mtext("Ranked genus", side=1, line=1.4, cex=1.6)
         par(mgp=c(3,0.45,0))				  #set spacing for the y-axis labels (the second value)
         axis(side=2, tck=-0.010, las=1, cex.axis=1.0)
         mtext(expression(paste(italic("r")~" (day"^-1, ")", sep="")), side=2, line=2.6, at=0, cex=1.6)
@@ -1759,6 +1907,118 @@ graphics.off()	#close all graphics windows
     summary(lm(all.rates$d.obs~log10(all.rates$N.tot.T0.obs)))
       length(all.rates$d.obs[!is.na(all.rates$d.obs)])                                #number of y observations
       length(log10(all.rates$N.tot.T0.obs)[!is.na(log10(all.rates$N.tot.T0.obs))])    #number of x observations
+  #}
+
+
+#Plot 2-paneled graph of rates vs. number of copies/g.soil (b vs N.Tt & d vs N.T0) - formatted for powerpoint:_________________________________________________
+  #{
+    graphics.off()
+    # dev.new(width=10.0, height=5.0)
+    pdf(file="qSIP_output/Figures/TM_Taxa_birth&death_vs_abundance_slide.pdf", width=10.0, height=5.0)
+    par(mfrow=c(1,2))
+    #Birth vs. abundance panel (Time t):
+      par(mai=c(0.58,0.80,0.03,0.03), cex=1, mex=0.75)				#set the margins (bottom, left, top, right) in inches
+      x.mins.N <- log10(c(all.rates$N.tot.T0.obs, all.rates$N.tot.Tt.obs))
+      x.maxs.N <- log10(c(all.rates$N.tot.T0.obs, all.rates$N.tot.Tt.obs))
+      x.min.N <- min(x.mins.N[x.mins.N != -Inf], na.rm=TRUE)
+      x.max.N <- max(x.maxs.N[x.maxs.N != Inf], na.rm=TRUE)
+      y.mins.b <- all.rates$b.obs
+      y.maxs.b <- all.rates$b.obs
+      y.min.b <- min(y.mins.b[y.mins.b != -Inf], na.rm=TRUE)
+      y.max.b <- max(y.maxs.b[y.maxs.b != Inf], na.rm=TRUE)
+      AT <- seq(5, 9, length.out=5)
+      AT.minor <- log10(c(seq(0.01,0.1,0.01), seq(0.1,1,0.1), seq(1,10,1), seq(10,100,10), seq(100,1000,100), seq(1000,10000,1000))*10^6)
+
+      b.add.panel <- function(DATA){
+        plot(y=DATA$b.obs, x=log10(DATA$N.tot.Tt.obs), type="n", bty="l", xlab="", ylab="", xaxt="n", yaxt="n", xlim=c(x.min.N, x.max.N), ylim=c(y.min.b, y.max.b), main="")
+        # regLine(lm(DATA$b.obs~log10(DATA$N.tot.Tt.obs)), col="gray60", lwd=5)
+        points(x=log10(DATA$N.tot.Tt.obs), y=DATA$b.obs, pch=21, cex=1.5, col="black", bg="black")
+        par(mgp=c(3,0.2,0))			        #set spacing for the x-axis labels (the second value)
+        axis(side=1, at=AT, labels=(10^AT)/(10^6), tck=-0.010, las=1, cex.axis=1.0)
+        axis(side=1, at=AT.minor, labels=NA, tck=-0.005, las=1, cex.axis=1.0)
+        mtext(expression(paste("10"^6, " 16S copies g soil"^-1, " (day 10)", sep="")), side=1, line=2.6, cex=1.6)
+        par(mgp=c(3,0.45,0))				  #set spacing for the y-axis labels (the second value)
+        axis(side=2, tck=-0.010, las=1, cex.axis=1.0)
+        mtext(expression(paste(italic("b")~" (day"^-1, ")", sep="")), side=2, line=2.8, at=NA, cex=1.6)
+      }
+
+      b.add.panel(DATA=all.rates)
+
+    #Death vs. abundance panel (Time 0):
+      par(mai=c(0.58,0.80,0.03,0.03), cex=1, mex=0.75)				#set the margins (bottom, left, top, right) in inches
+      x.mins.N <- log10(c(all.rates$N.tot.T0.obs, all.rates$N.tot.Tt.obs))
+      x.maxs.N <- log10(c(all.rates$N.tot.T0.obs, all.rates$N.tot.Tt.obs))
+      x.min.N <- min(x.mins.N[x.mins.N != -Inf], na.rm=TRUE)
+      x.max.N <- max(x.maxs.N[x.maxs.N != Inf], na.rm=TRUE)
+      y.mins.d <- all.rates$d.obs
+      y.maxs.d <- all.rates$d.obs
+      y.min.d <- min(y.mins.d[y.mins.d != -Inf], na.rm=TRUE)
+      y.max.d <- max(y.maxs.d[y.maxs.d != Inf], na.rm=TRUE)
+      AT <- seq(5, 9, length.out=5)
+      AT.minor <- log10(c(seq(0.01,0.1,0.01), seq(0.1,1,0.1), seq(1,10,1), seq(10,100,10), seq(100,1000,100), seq(1000,10000,1000))*10^6)
+
+      d.add.panel <- function(DATA){
+        plot(y=DATA$d.obs, x=log10(DATA$N.tot.T0.obs), type="n", bty="l", xlab="", ylab="", xaxt="n", yaxt="n", xlim=c(x.min.N, x.max.N), ylim=c(y.min.d, y.max.d), main="")
+        regLine(lm(DATA$d.obs~log10(DATA$N.tot.T0.obs)), col="gray60", lwd=5)
+        points(x=log10(DATA$N.tot.T0.obs), y=DATA$d.obs, pch=21, cex=1.5, col="black", bg="black")
+        par(mgp=c(3,0.2,0))			        #set spacing for the x-axis labels (the second value)
+        axis(side=1, at=AT, labels=(10^AT)/(10^6), tck=-0.010, las=1, cex.axis=1.0)
+        axis(side=1, at=AT.minor, labels=NA, tck=-0.005, las=1, cex.axis=1.0)
+        mtext(expression(paste("10"^6, " 16S copies g soil"^-1, " (day 0)", sep="")), side=1, line=2.6, cex=1.6)
+        par(mgp=c(3,0.45,0))				  #set spacing for the y-axis labels (the second value)
+        axis(side=2, tck=-0.010, las=1, cex.axis=1.0)
+        mtext(expression(paste(italic("d")~" (day"^-1, ")", sep="")), side=2, line=2.8, at=NA, cex=1.6)
+      }
+
+    d.add.panel(DATA=all.rates)
+    rm(b.add.panel, d.add.panel)
+    par(mfrow=c(1,1))
+
+    dev.off()
+
+    #Statistics for the regressions:
+    summary(lm(all.rates$b.obs~log10(all.rates$N.tot.Tt.obs)))
+      length(all.rates$b.obs[!is.na(all.rates$b.obs)])                                #number of y observations
+      length(log10(all.rates$N.tot.Tt.obs)[!is.na(log10(all.rates$N.tot.Tt.obs))])    #number of x observations
+    summary(lm(all.rates$d.obs~log10(all.rates$N.tot.T0.obs)))
+      length(all.rates$d.obs[!is.na(all.rates$d.obs)])                                #number of y observations
+      length(log10(all.rates$N.tot.T0.obs)[!is.na(log10(all.rates$N.tot.T0.obs))])    #number of x observations
+  #}
+
+
+#Plot graph of birth rate vs. death rate (b vs d) - formatted for powerpoint:__________________________________________________________________________________
+  #{
+    graphics.off()
+    # dev.new(width=5.02, height=5.0)
+    pdf(file="qSIP_output/Figures/TM_Taxa_birth_vs_death_slide.pdf", width=5.02, height=5.0)
+    #Birth vs. death panel:
+      par(mai=c(0.58,0.80,0.03,0.05), cex=1, mex=0.75)				#set the margins (bottom, left, top, right) in inches
+      x.min <- min(all.rates$d.obs[all.rates$d.obs != -Inf], na.rm=TRUE)
+      x.max <- max(all.rates$d.obs[all.rates$d.obs != Inf], na.rm=TRUE)
+      y.min <- min(all.rates$b.obs[all.rates$b.obs != -Inf], na.rm=TRUE)
+      y.max <- max(all.rates$b.obs[all.rates$b.obs != Inf], na.rm=TRUE)
+
+      bd.add.panel <- function(DATA){
+        plot(y=DATA$b.obs, x=DATA$d.obs, type="n", bty="l", xlab="", ylab="", xaxt="n", yaxt="n", xlim=c(x.min, x.max), ylim=c(y.min, y.max), main="")
+        # regLine(lm(DATA$b.obs~DATA$d.obs), col="gray60", lwd=5)
+        points(x=DATA$d.obs, y=DATA$b.obs, pch=21, cex=1.5, col="black", bg="black")
+        par(mgp=c(3,0.2,0))			        #set spacing for the x-axis labels (the second value)
+        axis(side=1, tck=-0.010, las=1, cex.axis=1.0)
+        mtext(expression(paste(italic("d")~" (day"^-1, ")", sep="")), side=1, line=2.6, cex=1.6)
+        par(mgp=c(3,0.45,0))				  #set spacing for the y-axis labels (the second value)
+        axis(side=2, tck=-0.010, las=1, cex.axis=1.0)
+        mtext(expression(paste(italic("b")~" (day"^-1, ")", sep="")), side=2, line=2.8, at=NA, cex=1.6)
+      }
+
+    bd.add.panel(DATA=all.rates)
+    rm(bd.add.panel)
+
+    dev.off()
+
+    #Statistics for the regressions:
+    summary(lm(all.rates$b.obs~all.rates$d.obs))
+      length(all.rates$b.obs[!is.na(all.rates$b.obs)])    #number of y observations
+      length(all.rates$d.obs[!is.na(all.rates$d.obs)])    #number of x observations
   #}
 
 
