@@ -1,6 +1,6 @@
 #Define a function to plot graphs of relevant variables across a range of values for U, given the appropriate data for a soecific taxon:
 
-U.sens.plot.func <- function(LIST, taxonID, U, selected.Us=seq(0.1,1,length.out=10)){
+U.sens.plot.func <- function(LIST, taxonID, U, growth.model="exponential", selected.Us=seq(0.1,1,length.out=10)){
   U.sens <- LIST[[1]]
   U.sens.MW <- LIST[[2]]
   layout( rbind(c(1,1,1,1,1,2,2,2,2,2),
@@ -40,7 +40,12 @@ U.sens.plot.func <- function(LIST, taxonID, U, selected.Us=seq(0.1,1,length.out=
     mtext("U", side=1, line=1.35, cex=0.75)
     par(mgp=c(3,0.45,0))			#set spacing for the y-axis labels (the second value)
     axis(side=2, tck=-0.015, las=1, cex.axis=0.6)
-    mtext(expression(paste("day"^-1, sep="")), side=2, line=2.4, cex=0.75)
+    if (growth.model == "exponential"){
+      mtext(expression(paste("day"^-1, sep="")), side=2, line=2.4, cex=0.75)
+    }
+    if (growth.model == "linear"){
+      mtext(expression(paste("copies g soil"^-1, " day"^-1, sep="")), side=2, line=2.4, cex=0.75)
+    }
     par(xpd=NA)
     legend(x=1, y=y.max+(0.09*(y.max-y.min)), legend=c("net r (obs)", "net r (boot)", "gross r (obs)", "gross r (boot)", "death (obs)", "death (boot)"), col=c("black","white","black","white","black","white"), pt.bg=c("yellow","white","limegreen","white","dodgerblue","white"), pch=c(NA,21,NA,21,NA,21), pt.cex=0, lwd=c(2.5,0,2.5,0,2.5,0), bty="o", cex=0.6, xjust=1, yjust=1)
     legend(x=1, y=y.max+(0.09*(y.max-y.min)), legend=c("net r (obs)", "net r (boot)", "gross r (obs)", "gross r (boot)", "death (obs)", "death (boot)"), col=c("yellow","white","limegreen","white","dodgerblue","white"), pt.bg=c("yellow","white","limegreen","white","dodgerblue","white"), pch=c(NA,21,NA,21,NA,21), pt.cex=0, lwd=c(2,0,2,0,2,0), bty="o", cex=0.6, xjust=1, yjust=1)

@@ -1,10 +1,10 @@
 
 all.taxa.calcs.pop <- function(X.all, comparisons, M.soil, vars=c("taxon", "copies", "tube", "trt.code", "g.soil"), growth.model="exponential", vol=c(100, 50), copies.cell=6, pgC.cell=0.1, CI=0.90, draws=1000){
   #Create an empty data frame for the output:
-  info <- data.frame(matrix(nrow=0, ncol=15))
+  info <- data.frame(matrix(nrow=0, ncol=25))
 
-  #Create empty data frames for the bootstrapped net C flux and bootstrapped net growth rate outputs:
-  net.C.flux.boots <- net.r.boots <- data.frame(matrix(nrow=0, ncol=draws+4))
+  #Create empty data frames for the bootstrapped abundances (T0 & Tt), bootstrapped net C flux, and bootstrapped net growth rate outputs:
+  N.Tt.boots <- N.T0.boots <- net.C.flux.boots <- net.r.boots <- data.frame(matrix(nrow=0, ncol=draws+4))
 
   #Establish the the number of comparisons and the number of taxa:
   N.comparisons <- length(levels(factor(comparisons$comparisonID)))
@@ -143,19 +143,25 @@ all.taxa.calcs.pop <- function(X.all, comparisons, M.soil, vars=c("taxon", "copi
       r.out <- r.calc.pop(T0=T0, Tt=Tt, boot.out.T0=boot.out.T0, boot.out.Tt=boot.out.Tt, days=days, var=vars[4], growth.model=growth.model, CI=CI)
       f.out <- f.calc.pop(T0=T0, Tt=Tt, boot.out.T0=boot.out.T0, boot.out.Tt=boot.out.Tt, days=days, var=vars[4], growth.model=growth.model, copies.cell=copies.cell, pgC.cell=pgC.cell, CI=CI)
 
-      #Write the vector of bootstrapped net C fluxes and bootstrapped net growth rates to output dataframes to enable downstream calculations:
-      net.f.to.add <- net.r.to.add <- data.frame(matrix(nrow=1, ncol=draws+4))
-      net.f.to.add[1] <- net.r.to.add[1] <- levels(X.all[,vars[1]])[i]
-      net.f.to.add[2] <- net.r.to.add[2] <- as.character(comparisons$comparisonID[c])
-      net.f.to.add[3] <- net.r.to.add[3] <- as.character(GROUPID$group.code[GROUPID[,3+c] == "T0" & !is.na(GROUPID[,3+c])])
-      net.f.to.add[4] <- net.r.to.add[4] <- as.character(GROUPID$group.code[GROUPID[,3+c] == "Tt" & !is.na(GROUPID[,3+c])])
+      #Write the vector of bootstrapped abundances (T0 & Tt), bootstrapped net C fluxes, and bootstrapped net growth rates to output dataframes to enable downstream calculations:
+      N.Tt.to.add <- N.T0.to.add <- net.f.to.add <- net.r.to.add <- data.frame(matrix(nrow=1, ncol=draws+4))
+      N.Tt.to.add[1] <- N.T0.to.add[1] <- net.f.to.add[1] <- net.r.to.add[1] <- levels(X.all[,vars[1]])[i]
+      N.Tt.to.add[2] <- N.T0.to.add[2] <- net.f.to.add[2] <- net.r.to.add[2] <- as.character(comparisons$comparisonID[c])
+      N.Tt.to.add[3] <- N.T0.to.add[3] <- net.f.to.add[3] <- net.r.to.add[3] <- as.character(GROUPID$group.code[GROUPID[,3+c] == "T0" & !is.na(GROUPID[,3+c])])
+      N.Tt.to.add[4] <- N.T0.to.add[4] <- net.f.to.add[4] <- net.r.to.add[4] <- as.character(GROUPID$group.code[GROUPID[,3+c] == "Tt" & !is.na(GROUPID[,3+c])])
       net.r.to.add[5:dim(net.r.to.add)[2]] <- r.out$boot.r
       net.f.to.add[5:dim(net.f.to.add)[2]] <- f.out$boot.f
+      N.T0.to.add[5:dim(N.T0.to.add)[2]] <- apply(boot.out.T0$boot.tot.copies/boot.out.T0$boot.g.soil, 1, mean, na.rm=TRUE)
+      N.Tt.to.add[5:dim(N.Tt.to.add)[2]] <- apply(boot.out.Tt$boot.tot.copies/boot.out.Tt$boot.g.soil, 1, mean, na.rm=TRUE)
       names(net.r.to.add) <- c("taxonID", "comparisonID", "group.code.0", "group.code.t", paste("net.r", 1:draws, sep=""))
       names(net.f.to.add) <- c("taxonID", "comparisonID", "group.code.0", "group.code.t", paste("net.f", 1:draws, sep=""))
+      names(N.T0.to.add) <- c("taxonID", "comparisonID", "group.code.0", "group.code.t", paste("N.T0.", 1:draws, sep=""))
+      names(N.Tt.to.add) <- c("taxonID", "comparisonID", "group.code.0", "group.code.t", paste("N.Tt.", 1:draws, sep=""))
     
       net.r.boots <- rbind(net.r.boots, net.r.to.add)
       net.C.flux.boots <- rbind(net.C.flux.boots, net.f.to.add)
+      N.T0.boots <- rbind(N.T0.boots, N.T0.to.add)
+      N.Tt.boots <- rbind(N.Tt.boots, N.Tt.to.add)
 
       #Write the appropriate output values for the current taxon-comparison to a data frame:
       info.to.add <- data.frame(
@@ -163,7 +169,7 @@ all.taxa.calcs.pop <- function(X.all, comparisons, M.soil, vars=c("taxon", "copi
                         comparisonID=as.character(comparisons$comparisonID[c]),
                         group.code.0=as.character(GROUPID$group.code[GROUPID[,3+c] == "T0" & !is.na(GROUPID[,3+c])]),
                         group.code.t=as.character(GROUPID$group.code[GROUPID[,3+c] == "Tt" & !is.na(GROUPID[,3+c])]),
-          
+
                         net.r.obs=r.out$obs.r,
                         net.r.boot.mean=r.out$boot.r.mean,
                         net.r.boot.median=r.out$boot.r.median,
@@ -175,13 +181,25 @@ all.taxa.calcs.pop <- function(X.all, comparisons, M.soil, vars=c("taxon", "copi
                         net.f.boot.median=f.out$boot.f.median,
                         net.f.boot.CI.L=as.numeric(f.out$boot.f.CI[1]),
                         net.f.boot.CI.U=as.numeric(f.out$boot.f.CI[2]),
-                      
+
+                        N.T0.obs.mean=mean(boot.out.T0$obs.N$tot.copies/boot.out.T0$obs.N$g.soil, na.rm=TRUE),
+                        N.T0.boot.mean=mean(apply(boot.out.T0$boot.tot.copies/boot.out.T0$boot.g.soil, 1, mean, na.rm=TRUE)),
+                        N.T0.boot.median=median(apply(boot.out.T0$boot.tot.copies/boot.out.T0$boot.g.soil, 1, mean, na.rm=TRUE)),
+                        N.T0.boot.CI.L=quantile(apply(boot.out.T0$boot.tot.copies/boot.out.T0$boot.g.soil, 1, mean, na.rm=TRUE), probs=(1-CI)/2),
+                        N.T0.boot.CI.U=quantile(apply(boot.out.T0$boot.tot.copies/boot.out.T0$boot.g.soil, 1, mean, na.rm=TRUE), probs=1-((1-CI)/2)),
+
+                        N.Tt.obs.mean=mean(boot.out.Tt$obs.N$tot.copies/boot.out.Tt$obs.N$g.soil, na.rm=TRUE),
+                        N.Tt.boot.mean=mean(apply(boot.out.Tt$boot.tot.copies/boot.out.Tt$boot.g.soil, 1, mean, na.rm=TRUE)),
+                        N.Tt.boot.median=median(apply(boot.out.Tt$boot.tot.copies/boot.out.Tt$boot.g.soil, 1, mean, na.rm=TRUE)),
+                        N.Tt.boot.CI.L=quantile(apply(boot.out.Tt$boot.tot.copies/boot.out.Tt$boot.g.soil, 1, mean, na.rm=TRUE), probs=(1-CI)/2),
+                        N.Tt.boot.CI.U=quantile(apply(boot.out.Tt$boot.tot.copies/boot.out.Tt$boot.g.soil, 1, mean, na.rm=TRUE), probs=1-((1-CI)/2)),
+
                         message=r.out$message
       )
       info <- rbind(info, info.to.add)
     }
   }
-  #Convert appropriate variables in 'net.C.flux.boots' and in 'net.r.boots' to factors:
+  #Convert appropriate variables in 'N.Tt.boots', 'N.T0.boots', 'net.C.flux.boots', and 'net.r.boots' to factors:
   net.r.boots$taxonID <- factor(net.r.boots$taxonID)
   net.r.boots$comparisonID <- factor(net.r.boots$comparisonID)
   net.r.boots$group.code.0 <- factor(net.r.boots$group.code.0)
@@ -190,10 +208,20 @@ all.taxa.calcs.pop <- function(X.all, comparisons, M.soil, vars=c("taxon", "copi
   net.C.flux.boots$comparisonID <- factor(net.C.flux.boots$comparisonID)
   net.C.flux.boots$group.code.0 <- factor(net.C.flux.boots$group.code.0)
   net.C.flux.boots$group.code.t <- factor(net.C.flux.boots$group.code.t)
-  #Export the net C flux bootstrapped estimates and net growth rate bootstrapped estimates to a text file:
+  N.T0.boots$taxonID <- factor(N.T0.boots$taxonID)
+  N.T0.boots$comparisonID <- factor(N.T0.boots$comparisonID)
+  N.T0.boots$group.code.0 <- factor(N.T0.boots$group.code.0)
+  N.T0.boots$group.code.t <- factor(N.T0.boots$group.code.t)
+  N.Tt.boots$taxonID <- factor(N.Tt.boots$taxonID)
+  N.Tt.boots$comparisonID <- factor(N.Tt.boots$comparisonID)
+  N.Tt.boots$group.code.0 <- factor(N.Tt.boots$group.code.0)
+  N.Tt.boots$group.code.t <- factor(N.Tt.boots$group.code.t)
+  #Export the abundance (T0 & Tt) bootstrapped estimates, the net C flux bootstrapped estimates, and the net growth rate bootstrapped estimates to a text file:
   dir.create(path=paste(getwd(), "/qSIP_output", sep=""), showWarnings=FALSE)
   write.table(net.r.boots, "qSIP_output/bootstrapped_r_pop.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
   write.table(net.C.flux.boots, "qSIP_output/bootstrapped_C_fluxes_pop.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
+  write.table(N.T0.boots, "qSIP_output/bootstrapped_N_T0_pop.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
+  write.table(N.Tt.boots, "qSIP_output/bootstrapped_N_Tt_pop.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
 
   #Convert appropriate variables in 'info' to factors:
   info$taxonID <- factor(info$taxonID)

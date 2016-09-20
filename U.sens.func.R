@@ -42,12 +42,20 @@ U.sens.func <- function(DATA, DATA.POP, taxonID, time0, tmt1, tmt2, M.soil, iso.
     U.sens.MW.TAXON$MW.heavy[i] <- TAXONref.MW.out$MW + (TAXONref.MW.out$Oatoms*2*U.sens.TAXON$U[i])
     U.sens.MW.TAXON[i,5:(draws+4)] <- TAXONref.MW.out$MW * (TAXONT2.boot.out$boot.wads/TAXONT1.boot.out$boot.wads)
     TAXONT1v2.r.out <- boot.diff.r(X.light=TAXONT1, X.heavy=TAXONT2, X.reference=TAXONref, M.soil=M.soil, iso.compare=iso.compare, days=days, vars=vars[2:6], growth.model=growth.model, prop.O.from.water=U.sens.TAXON$U[i], v.frac=vol[2], CI=CI, draws=draws)
-    U.sens.TAXON$light.copies.g.soil.tT.obs[i] <- U.sens.TAXON$tot.copies.g.soil.tT.obs[i] * (1 / exp(TAXONT1v2.r.out$obs.r * days))
     U.sens.TAXON$r.gross.obs[i] <- TAXONT1v2.r.out$obs.r
     U.sens.TAXON$d.obs[i] <- TAXONT0v12.r.out$obs.r - TAXONT1v2.r.out$obs.r
-    U.sens.TAXON$light.copies.g.soil.tT.boot.median[i] <- median(U.sens.TAXON$tot.copies.g.soil.tT.obs[i] * (1 / exp(TAXONT1v2.r.out$boot.r * days)), na.rm=TRUE)
-    U.sens.TAXON$light.copies.g.soil.tT.boot.CI.L[i] <- quantile(U.sens.TAXON$tot.copies.g.soil.tT.obs[i] * (1 / exp(TAXONT1v2.r.out$boot.r * days)), probs=(1-CI)/2, na.rm=TRUE)
-    U.sens.TAXON$light.copies.g.soil.tT.boot.CI.U[i] <- quantile(U.sens.TAXON$tot.copies.g.soil.tT.obs[i] * (1 / exp(TAXONT1v2.r.out$boot.r * days)), probs=1-((1-CI)/2), na.rm=TRUE)
+    if (growth.model == "exponential"){
+      U.sens.TAXON$light.copies.g.soil.tT.obs[i] <- U.sens.TAXON$tot.copies.g.soil.tT.obs[i] * (1 / exp(TAXONT1v2.r.out$obs.r * days))
+      U.sens.TAXON$light.copies.g.soil.tT.boot.median[i] <- median(U.sens.TAXON$tot.copies.g.soil.tT.obs[i] * (1 / exp(TAXONT1v2.r.out$boot.r * days)), na.rm=TRUE)
+      U.sens.TAXON$light.copies.g.soil.tT.boot.CI.L[i] <- quantile(U.sens.TAXON$tot.copies.g.soil.tT.obs[i] * (1 / exp(TAXONT1v2.r.out$boot.r * days)), probs=(1-CI)/2, na.rm=TRUE)
+      U.sens.TAXON$light.copies.g.soil.tT.boot.CI.U[i] <- quantile(U.sens.TAXON$tot.copies.g.soil.tT.obs[i] * (1 / exp(TAXONT1v2.r.out$boot.r * days)), probs=1-((1-CI)/2), na.rm=TRUE)
+    }
+    if (growth.model == "linear"){
+      U.sens.TAXON$light.copies.g.soil.tT.obs[i] <- U.sens.TAXON$tot.copies.g.soil.tT.obs[i] - (TAXONT1v2.r.out$obs.r * days)
+      U.sens.TAXON$light.copies.g.soil.tT.boot.median[i] <- median(U.sens.TAXON$tot.copies.g.soil.tT.obs[i] - (TAXONT1v2.r.out$boot.r * days), na.rm=TRUE)
+      U.sens.TAXON$light.copies.g.soil.tT.boot.CI.L[i] <- quantile(U.sens.TAXON$tot.copies.g.soil.tT.obs[i] - (TAXONT1v2.r.out$boot.r * days), probs=(1-CI)/2, na.rm=TRUE)
+      U.sens.TAXON$light.copies.g.soil.tT.boot.CI.U[i] <- quantile(U.sens.TAXON$tot.copies.g.soil.tT.obs[i] - (TAXONT1v2.r.out$boot.r * days), probs=1-((1-CI)/2), na.rm=TRUE)
+    }
     U.sens.TAXON$r.gross.boot.median[i] <- TAXONT1v2.r.out$boot.r.median
     U.sens.TAXON$r.gross.boot.CI.L[i] <- TAXONT1v2.r.out$boot.r.CI[1]
     U.sens.TAXON$r.gross.boot.CI.U[i] <- TAXONT1v2.r.out$boot.r.CI[2]
