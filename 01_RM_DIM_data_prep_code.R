@@ -450,7 +450,7 @@ fit.norm.func <-	function(x, z, CI){
   WADs.unlabeled.GL.norm.fit.all
 
 
-#Sorted graph of WADs -- taxon numbers are the same across tubes -- (only 18O replicates: 3 trts * 3 reps/trt = 9 tubes):
+#Sorted graph of WADs -- taxon numbers are the same across tubes -- (only 16O replicates: 3 trts * 3 reps/trt = 9 tubes):
 #White line = mean of unlabeled data
 #Green line = normal cdf fit to the mean of all unlabeled data
 #####{
@@ -627,60 +627,209 @@ mtext("Taxon", side=2, line=2.4, cex=0.75)
 dev.off()   #(run graph code through this line only if creating a pdf version of the plot)
   
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-#Loess fit:
-
 graphics.off()
-dev.new(width=6, height=7.74)
-# pdf(file="qSIP_output/WAD_by_taxon_tube_plots.pdf", width=6, height=11)
+
+
+#Fit a normal cdf to the data (arranged according to mean WAD across reps) within each tube (12 tubes) plus the global unlabeled mean:
+WAD.GL.norm.fit.parms <- data.frame(matrix(NA, nrow=dim(curr.data)[2], ncol=7))
+names(WAD.GL.norm.fit.parms) <- c("trt", "tube", "rep", "tcode", "mean", "stdev", "NLL")
+  #Global mean of all unlabeled tubes (normal cdf fit to the taxon-means of all unlabeled data):
+  WAD.GL.norm.fit.parms$trt[1] <- "unlabeled"
+  WAD.GL.norm.fit.parms$tube[1] <- "global"
+  WAD.GL.norm.fit.parms$rep[1] <- "G"
+  WAD.GL.norm.fit.parms$tcode[1] <- "G.unlab"
+  WAD.GL.norm.fit.parms$mean[1] <- WADs.unlabeled.GL.norm.fit$mean
+  WAD.GL.norm.fit.parms$stdev[1] <- WADs.unlabeled.GL.norm.fit$stdev
+  WAD.GL.norm.fit.parms$NLL[1] <- WADs.unlabeled.GL.norm.fit$NLL
+  #Calculate parameters for each tube:
+  new.order <- order(curr.data.orders$mean.WAD.order)
+  for (i in 2:dim(curr.data)[2]){
+    trt.name <- as.character(reps.by.trt[apply(reps.by.trt[,2:dim(reps.by.trt)[2]] == as.character(names(curr.data)[i]), 1, sum) == 1, 1])
+    rep.name <- as.character(names(reps.by.trt[2:dim(reps.by.trt)[2]])[apply(reps.by.trt[,2:dim(reps.by.trt)[2]] == as.character(names(curr.data)[i]), 2, sum) == 1])
+    WADs.GL.norm.fit.temp <- fit.norm.func(x=eval(parse(text=paste("curr.data.orders$", rep.name, ".", trt.name, sep="")))[new.order], z=curr.data.orders$mean.WAD.order[new.order]/max(curr.data.orders$mean.WAD.order), CI=0.90)
+    WAD.GL.norm.fit.parms$trt[i] <- trt.name
+    WAD.GL.norm.fit.parms$tube[i] <- reps.by.trt[as.character(reps.by.trt[,1]) == trt.name, names(reps.by.trt) == rep.name]
+    WAD.GL.norm.fit.parms$rep[i] <- rep.name
+    WAD.GL.norm.fit.parms$tcode[i] <- paste(rep.name, trt.name, sep=".")
+    WAD.GL.norm.fit.parms$mean[i] <- WADs.GL.norm.fit.temp$mean
+    WAD.GL.norm.fit.parms$stdev[i] <- WADs.GL.norm.fit.temp$stdev
+    WAD.GL.norm.fit.parms$NLL[i] <- WADs.GL.norm.fit.temp$NLL
+    rm(rep.name, trt.name, WADs.GL.norm.fit.temp)
+  }
+WAD.GL.norm.fit.parms
+
+
+#For each unlabeled tube, calculate the shift from the global unlabeled mean and apply that shift to get the "corrected mean":
+WAD.GL.norm.fit.parms$shift.mean[WAD.GL.norm.fit.parms$trt != "18O.GL"] <- WAD.GL.norm.fit.parms$mean[WAD.GL.norm.fit.parms$tcode == "G.unlab"] - WAD.GL.norm.fit.parms$mean[WAD.GL.norm.fit.parms$trt != "18O.GL"]
+WAD.GL.norm.fit.parms$corr.mean[WAD.GL.norm.fit.parms$trt != "18O.GL"] <- WAD.GL.norm.fit.parms$shift.mean[WAD.GL.norm.fit.parms$trt != "18O.GL"] + WAD.GL.norm.fit.parms$mean[WAD.GL.norm.fit.parms$trt != "18O.GL"]
+WAD.GL.norm.fit.parms
+
+
+#Apply the shift to 'correct' the unlabeled data:
+WAD.GL.norm.fit.parms.unlab <- WAD.GL.norm.fit.parms[WAD.GL.norm.fit.parms$shift.mean != 0 & !is.na(WAD.GL.norm.fit.parms$shift.mean),]
+row.names(WAD.GL.norm.fit.parms.unlab) <- 1:dim(WAD.GL.norm.fit.parms.unlab)[1]
+unlab.corr <- data.frame(matrix(NA, nrow=dim(curr.data.orders)[1], ncol=dim(WAD.GL.norm.fit.parms.unlab)[1]))
+for (i in 1:dim(WAD.GL.norm.fit.parms.unlab)[1]){
+  names(unlab.corr)[i] <- paste(WAD.GL.norm.fit.parms.unlab$tcode[i], "corr", sep=".")
+  unlab.corr[,i] <- curr.data.orders[, names(curr.data.orders) == WAD.GL.norm.fit.parms.unlab$tcode[i]] + WAD.GL.norm.fit.parms.unlab$shift.mean[i]
+}
+curr.data.corr <- data.frame(curr.data.orders, unlab.corr)
+rm(unlab.corr)
+curr.data.corr
+
+
+#Sorted graph of "corrected" unlabeled WADs -- taxon numbers are the same across tubes -- (only 16O replicates: 3 trts * 3 reps/trt = 9 tubes):
+#White line = mean of unlabeled data
+#Green line = normal cdf fit to the mean of all unlabeled data
+#####{
+graphics.off()
+# dev.new(width=6, height=7.74)
+pdf(file="qSIP_output/Figures/RM_DIM_GL_WAD_by_taxon_corrected_unlabeled_tube_plots.pdf", width=6, height=7.74)
 par(mai=c(0.44,0.57,0.22,1.60), cex=1, mex=0.75)				#set the margins (bottom, left, top, right) in inches
-  x.min <- min(curr.data[,2:dim(curr.data)[2]], na.rm=TRUE)
-  x.max <- max(curr.data[,2:dim(curr.data)[2]], na.rm=TRUE)
+  x.min <- min(curr.data.corr[,27:dim(curr.data.corr)[2]], na.rm=TRUE)
+  x.max <- max(curr.data.corr[,27:dim(curr.data.corr)[2]], na.rm=TRUE)
   AT.y <- seq(0, max(as.numeric(as.character(obs.wads.by.taxon$taxon))), 50)
-plot(x=curr.data.orders$R1.16O.GL, y=curr.data.orders$R1.16O.GL.order, type="n", xlab="", ylab="", xaxt="n", yaxt="n", xlim=c(x.min, x.max))
+plot(x=curr.data.corr$R1.16O.GL.corr, y=curr.data.corr$R1.16O.GL.order, type="n", xlab="", ylab="", xaxt="n", yaxt="n", xlim=c(x.min, x.max))
 par(mgp=c(3,0,0))				  #set spacing for the x-axis labels (the second value)
 axis(side=1, tck=-0.015, las=1, cex.axis=0.6)
-mtext("Observed WAD", side=1, line=1.35, cex=0.75)
+mtext("Corrected WAD", side=1, line=1.35, cex=0.75)
 par(mgp=c(3,0.45,0))			#set spacing for the y-axis labels (the second value)
 axis(side=2, at=AT.y, labels=AT.y, tck=-0.015, las=1, cex.axis=0.6)
+mtext("Taxon", side=2, line=2.4, cex=0.75)
 #16O.GL
-  points(x=curr.data.orders$R1.16O.GL, y=curr.data.orders$mean.WAD.order, pch=21, cex=0.7, col="black", bg="green")
+  points(x=curr.data.corr$R1.16O.GL.corr, y=curr.data.corr$mean.WAD.order, pch=21, cex=0.7, col="black", bg="green")
+  points(x=curr.data.corr$R2.16O.GL.corr, y=curr.data.corr$mean.WAD.order, pch=21, cex=0.7, col="black", bg="red")
+  points(x=curr.data.corr$R3.16O.GL.corr, y=curr.data.corr$mean.WAD.order, pch=21, cex=0.7, col="black", bg="yellow")
+  # new.order <- order(curr.data.corr$mean.WAD.order)
+  # lines(x=curr.data.corr$R1.16O.GL.corr[new.order], y=curr.data.corr$mean.WAD.order[new.order], lwd=2, col="green")
+  # lines(x=curr.data.corr$R2.16O.GL.corr[new.order], y=curr.data.corr$mean.WAD.order[new.order], lwd=2, col="red")
+  # lines(x=curr.data.corr$R3.16O.GL.corr[new.order], y=curr.data.corr$mean.WAD.order[new.order], lwd=2, col="black")
+  # lines(x=curr.data.corr$R3.16O.GL.corr[new.order], y=curr.data.corr$mean.WAD.order[new.order], lwd=1.5, col="yellow")
+#12C.GL
+  points(x=curr.data.corr$R1.12C.GL.corr, y=curr.data.corr$mean.WAD.order, pch=21, cex=0.7, col="black", bg="purple")
+  points(x=curr.data.corr$R2.12C.GL.corr, y=curr.data.corr$mean.WAD.order, pch=21, cex=0.7, col="black", bg="blue")
+  points(x=curr.data.corr$R3.12C.GL.corr, y=curr.data.corr$mean.WAD.order, pch=21, cex=0.7, col="black", bg="orange")
+  # new.order <- order(curr.data.corr$mean.WAD.order)
+  # lines(x=curr.data.corr$R1.12C.GL.corr[new.order], y=curr.data.corr$mean.WAD.order[new.order], lwd=2, col="purple")
+  # lines(x=curr.data.corr$R2.12C.GL.corr[new.order], y=curr.data.corr$mean.WAD.order[new.order], lwd=2, col="blue")
+  # lines(x=curr.data.corr$R3.12C.GL.corr[new.order], y=curr.data.corr$mean.WAD.order[new.order], lwd=2, col="orange")
+#12C_N.GL
+  points(x=curr.data.corr$R1.12C_N.GL.corr, y=curr.data.corr$mean.WAD.order, pch=21, cex=0.7, col="black", bg="cyan")
+  points(x=curr.data.corr$R2.12C_N.GL.corr, y=curr.data.corr$mean.WAD.order, pch=21, cex=0.7, col="black", bg="magenta")
+  points(x=curr.data.corr$R3.12C_N.GL.corr, y=curr.data.corr$mean.WAD.order, pch=21, cex=0.7, col="black", bg="wheat")
+  # new.order <- order(curr.data.corr$mean.WAD.order)
+  # lines(x=curr.data.corr$R1.12C_N.GL.corr[new.order], y=curr.data.corr$mean.WAD.order[new.order], lwd=2, col="cyan")
+  # lines(x=curr.data.corr$R2.12C_N.GL.corr[new.order], y=curr.data.corr$mean.WAD.order[new.order], lwd=2, col="magenta")
+  # lines(x=curr.data.corr$R3.12C_N.GL.corr[new.order], y=curr.data.corr$mean.WAD.order[new.order], lwd=2, col="wheat")
+#Unlabeled average:
+  # points(x=apply(WADs.unlabeled.GL, 1, mean, na.rm=TRUE), y=curr.data.corr$mean.WAD.order, pch=21, cex=0.35, col="black", bg="black")
+  new.order <- order(curr.data.corr$mean.WAD.order)
+  lines(x=apply(WADs.unlabeled.GL, 1, mean, na.rm=TRUE)[new.order], y=curr.data.corr$mean.WAD.order[new.order], lwd=3, col="black")
+  lines(x=apply(WADs.unlabeled.GL, 1, mean, na.rm=TRUE)[new.order], y=curr.data.corr$mean.WAD.order[new.order], lwd=2, col="white")
+#Normal cdf fit to the mean of all unlabeled data:
+  x <- seq(min(WADs.unlabeled.GL), max(WADs.unlabeled.GL), 0.000001)
+  y <- pnorm(q=x, mean=WADs.unlabeled.GL.norm.fit$mean, sd=WADs.unlabeled.GL.norm.fit$stdev)*max(curr.data.corr$mean.WAD.order)
+  lines(x, y, lwd=3, col="black")
+  lines(x, y, lwd=2, col="lawngreen")
+#####}
+dev.off()   #(run graph code through this line only if creating a pdf version of the plot)
 
-new.order <- order(curr.data.orders$mean.WAD.order)
-R1.16O.GL.lo <- loess(R1.16O.GL~mean.WAD.order, data=curr.data.orders[new.order,], span=0.45, degree=2)
-predict(R1.16O.GL.lo)
-lines(x=predict(R1.16O.GL.lo), y=curr.data.orders$mean.WAD.order[new.order][!is.na(curr.data.orders$R1.16O.GL[new.order])], lwd=2, col="blue")
 
-ks.test(curr.data.orders$R1.16O.GL[new.order], curr.data.orders$R2.16O.GL[new.order], alternative="two.sided")
-ks.test(curr.data.orders$R1.16O.GL[new.order], apply(WADs.unlabeled.GL, 1, mean, na.rm=TRUE)[new.order], alternative="two.sided")
-ks.test(apply(WADs.unlabeled.GL, 1, mean, na.rm=TRUE)[new.order], pnorm, mean=WADs.unlabeled.GL.norm.fit$mean, sd=WADs.unlabeled.GL.norm.fit$stdev, alternative="two.sided")
-ks.test(as.numeric(unlist(WADs.unlabeled.GL)), pnorm, mean=WADs.unlabeled.GL.norm.fit.all$mean, sd=WADs.unlabeled.GL.norm.fit.all$stdev, alternative="two.sided")
+#For the labeled tubes, calculate the taxon-secific shift in WAD versus the unlabeled global mean for each taxon:
+unlab.corr.names <- c("R1.16O.GL.corr", "R1.12C_N.GL.corr", "R2.12C_N.GL.corr", "R3.12C_N.GL.corr", "R2.16O.GL.corr", "R3.16O.GL.corr", "R1.12C.GL.corr", "R2.12C.GL.corr", "R3.12C.GL.corr")
+lab.names <- c("R1.18O.GL", "R2.18O.GL", "R3.18O.GL")
+curr.data.lab <- curr.data.corr[, lab.names]
+curr.data.lab.shift <- curr.data.lab
+curr.data.lab.shift[!is.na(curr.data.lab.shift)] <- NA
+names(curr.data.lab.shift) <- paste(lab.names, "shift", sep=".")
+for (i in 1:dim(curr.data.lab)[2]){
+  curr.data.lab.shift[,i] <- apply(curr.data.corr[, unlab.corr.names], 1, mean) - curr.data.lab[i]
+}
+curr.data.lab.shift
+
+
+#Plot histograms of shift in WAD for each labeled tube:
+graphics.off()
+dev.new(width=6, height=7.74)
+par(mfrow=c(3,1))
+for (i in 1:dim(curr.data.lab.shift)[2]){
+  hist(curr.data.lab.shift[,i], breaks=seq(-0.05, 0.05, 0.0025), xlim=c(min(curr.data.lab.shift), max(curr.data.lab.shift)), main=names(curr.data.lab)[i])
+}
+par(mfrow=c(1,1))
+
+
+graphics.off()
+
+
+
+
+# NEXT:
+# 1) remove some of the taxa in the 'positive tail' of the distribution of WAD-shifts in a labeled tube (i.e., remove putative growing taxa)
+# 2) fit a normal distribution to the remaining taxa
+# 3a) from this fitted distribution, calculate the mean (and offset relative to the global unlabeled mean), stdev, NLL (or some other measure of goodness of fit that accounts for smaller sample size)
+# 3b) as more and more taxa are removed, the mean WAD may start to shift to the left (i.e., get smaller); in this case we may want to try and use only the 'negative' or 'left' half of the distribution to calculate the stdev and NLL/goodnes of fit
+# 4) compare these metrics to those of the corrected, unlabeled tubes (see the dataframes above: 'WAD.GL.norm.fit.parms' OR 'WAD.GL.norm.fit.parms.unlab')
+# 5) repeat 1-4 until the best fit is found
+# 6) apply the best-fit offset from #5 to ALL the data in the labeled tube
+# 7) Bonus: also try plotting the shift in WAD vs. taxon-specific stddev in WAD for each taxon
 
 
 
 
 
-# BRUCE - 3 steps:
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+#Scratch code:________________________________________________________________________________________________________________________________________________________________________
+
+
+
+# NEXT:
+# 1) remove some of the taxa in the 'positive tail' of the distribution of WAD-shifts in a labeled tube (i.e., remove putative growing taxa)
+# 2) calculate the offset of the remaining taxa in the labeled tube relative to the global unlabeled mean (above) by fitting a normal distribution & calculating the difference in the mean parameters
+# 3) apply the offset to the remaining taxa
+# 4) fit a normal distribution to the remaining taxa that now have 'corrected WADS'
+# 5) from this fitted distribution, calculate the mean, stdev, NLL (or some other measure of goodness of fit that accounts for smaller sample size)
+# 6) compare these metrics to those of the corrected, unlabeled tubes (see the dataframes above: 'WAD.GL.norm.fit.parms' OR 'WAD.GL.norm.fit.parms.unlab')
+# 7) repeat 1-7 until the best fit is found
+# 8) apply the best-fit
+
+
+
+
+
+
+
+# 3 steps:
 # 1) error/noise filtering
 # 2) distribution fitting
 # 3) offset correction
