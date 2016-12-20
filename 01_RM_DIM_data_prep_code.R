@@ -161,28 +161,32 @@
 
 
 
-#Example of assigning new taxon ID's according to sorted WADs:
-  set.seed(100)
-  d <- sample(101:110, 10)
-  o <- order(d)
-  r <- d[o]
-  d
-  o
-  r
-  s <- order(r)
-  s
-  r[order(o)]
-  s[order(o)]
-  dat <- data.frame(new=s[order(o)], d=r[order(o)])
-  dat
-  dat[order(dat$new),]
+            # #Example of assigning new taxon ID's according to sorted WADs:
+            #   set.seed(100)
+            #   d <- sample(101:110, 10)
+            #   o <- order(d)
+            #   r <- d[o]
+            #   d
+            #   o
+            #   r
+            #   s <- order(r)
+            #   s
+            #   r[order(o)]
+            #   s[order(o)]
+            #   dat <- data.frame(new=s[order(o)], d=r[order(o)])
+            #   dat
+            #   dat[order(dat$new),]
 
 
 
 
+
+
+
+
+#Select the data for the tube-offset correction analysis:
 LIST=WAD.by.taxon.GL
 treatments=c("16O.GL", "12C.GL", "12C_N.GL", "18O.GL")
-
 
 obs.wads.by.taxon <- LIST[[1]]
 reps.by.trt <- LIST[[2]]
@@ -196,21 +200,15 @@ reps.by.trt <- reps.by.trt[reps.by.trt$iso.treat.eco %in% treatments,]
 curr.data <- cbind(taxon=obs.wads.by.taxon[,1], obs.wads.by.taxon[,names(obs.wads.by.taxon) %in% as.character(unlist(reps.by.trt[,2:4]))])
 
 
-
-
 #Remove any taxon that does not occur in all 12 tubes:
 curr.data <- curr.data[apply(is.na(curr.data[2:dim(curr.data)[2]]), 1, sum) == 0, ]
 curr.data$taxon <- factor(curr.data$taxon)
 
 
-
-
+#Unsorted line graph of WADs -- taxon numbers are the same across tubes -- (all replicates: 4 trts * 3 reps/trt = 12 tubes):
 #####{
-
-#Unsorted line graph (all replicates):
 graphics.off()
 dev.new(width=6, height=7.74)
-# pdf(file="qSIP_output/WAD_by_taxon_tube_plots.pdf", width=6, height=11)
 par(mai=c(0.44,0.57,0.22,1.60), cex=1, mex=0.75)				#set the margins (bottom, left, top, right) in inches
   x.min <- min(curr.data[,2:dim(curr.data)[2]], na.rm=TRUE)
   x.max <- max(curr.data[,2:dim(curr.data)[2]], na.rm=TRUE)
@@ -222,40 +220,41 @@ mtext("Observed WAD", side=1, line=1.35, cex=0.75)
 par(mgp=c(3,0.45,0))			#set spacing for the y-axis labels (the second value)
 axis(side=2, at=AT.y, labels=AT.y, tck=-0.015, las=1, cex.axis=0.6)
 #16O.GL
-  # points(x=curr.data[,2], y=as.numeric(as.character(curr.data$taxon)), pch=21, cex=0.7, col="black", bg="green")
-  # points(x=curr.data[,9], y=as.numeric(as.character(curr.data$taxon)), pch=21, cex=0.7, col="black", bg="yellow")
-  # points(x=curr.data[,10], y=as.numeric(as.character(curr.data$taxon)), pch=21, cex=0.7, col="black", bg="red")
+  # points(x=curr.data[,2], y=as.numeric(as.character(curr.data$taxon)), pch=21, cex=0.7, col="black", bg="green")           #R1
+  # points(x=curr.data[,9], y=as.numeric(as.character(curr.data$taxon)), pch=21, cex=0.7, col="black", bg="red")             #R2
+  # points(x=curr.data[,10], y=as.numeric(as.character(curr.data$taxon)), pch=21, cex=0.7, col="black", bg="yellow")         #R3
   lines(x=curr.data[,2], y=as.numeric(as.character(curr.data$taxon)), col="green")
-  lines(x=curr.data[,9], y=as.numeric(as.character(curr.data$taxon)), col="yellow")
-  lines(x=curr.data[,10], y=as.numeric(as.character(curr.data$taxon)), col="red")
+  lines(x=curr.data[,9], y=as.numeric(as.character(curr.data$taxon)), col="red")
+  lines(x=curr.data[,10], y=as.numeric(as.character(curr.data$taxon)), col="yellow")
 #12C.GL
-  # points(x=curr.data[,11], y=as.numeric(as.character(curr.data$taxon)), pch=21, cex=0.7, col="black", bg="purple")
-  # points(x=curr.data[,12], y=as.numeric(as.character(curr.data$taxon)), pch=21, cex=0.7, col="black", bg="blue")
-  # points(x=curr.data[,13], y=as.numeric(as.character(curr.data$taxon)), pch=21, cex=0.7, col="black", bg="pink")
+  # points(x=curr.data[,11], y=as.numeric(as.character(curr.data$taxon)), pch=21, cex=0.7, col="black", bg="purple")         #R1
+  # points(x=curr.data[,12], y=as.numeric(as.character(curr.data$taxon)), pch=21, cex=0.7, col="black", bg="blue")           #R2
+  # points(x=curr.data[,13], y=as.numeric(as.character(curr.data$taxon)), pch=21, cex=0.7, col="black", bg="orange")         #R3
   lines(x=curr.data[,11], y=as.numeric(as.character(curr.data$taxon)), col="purple")
   lines(x=curr.data[,12], y=as.numeric(as.character(curr.data$taxon)), col="blue")
-  lines(x=curr.data[,13], y=as.numeric(as.character(curr.data$taxon)), col="pink")
+  lines(x=curr.data[,13], y=as.numeric(as.character(curr.data$taxon)), col="orange")
 #12C_N.GL
-  # points(x=curr.data[,3], y=as.numeric(as.character(curr.data$taxon)), pch=21, cex=0.7, col="black", bg="grey")
-  # points(x=curr.data[,4], y=as.numeric(as.character(curr.data$taxon)), pch=21, cex=0.7, col="black", bg="grey50")
-  # points(x=curr.data[,5], y=as.numeric(as.character(curr.data$taxon)), pch=21, cex=0.7, col="black", bg="black")
-  lines(x=curr.data[,3], y=as.numeric(as.character(curr.data$taxon)), col="grey")
-  lines(x=curr.data[,4], y=as.numeric(as.character(curr.data$taxon)), col="grey50")
-  lines(x=curr.data[,5], y=as.numeric(as.character(curr.data$taxon)), col="black")
+  # points(x=curr.data[,3], y=as.numeric(as.character(curr.data$taxon)), pch=21, cex=0.7, col="black", bg="cyan")            #R1
+  # points(x=curr.data[,4], y=as.numeric(as.character(curr.data$taxon)), pch=21, cex=0.7, col="black", bg="magenta")         #R2
+  # points(x=curr.data[,5], y=as.numeric(as.character(curr.data$taxon)), pch=21, cex=0.7, col="black", bg="wheat")           #R3
+  lines(x=curr.data[,3], y=as.numeric(as.character(curr.data$taxon)), col="cyan")
+  lines(x=curr.data[,4], y=as.numeric(as.character(curr.data$taxon)), col="magenta")
+  lines(x=curr.data[,5], y=as.numeric(as.character(curr.data$taxon)), col="wheat")
 #18O.GL
-  # points(x=curr.data[,6], y=as.numeric(as.character(curr.data$taxon)), pch=24, cex=0.7, col="black", bg="magenta")
-  # points(x=curr.data[,7], y=as.numeric(as.character(curr.data$taxon)), pch=24, cex=0.7, col="black", bg="cyan")
-  # points(x=curr.data[,8], y=as.numeric(as.character(curr.data$taxon)), pch=24, cex=0.7, col="black", bg="orange")
-  lines(x=curr.data[,6], y=as.numeric(as.character(curr.data$taxon)), col="magenta")
-  lines(x=curr.data[,7], y=as.numeric(as.character(curr.data$taxon)), col="cyan")
-  lines(x=curr.data[,8], y=as.numeric(as.character(curr.data$taxon)), col="orange")
+  # points(x=curr.data[,6], y=as.numeric(as.character(curr.data$taxon)), pch=24, cex=0.7, col="black", bg="gray")            #R1
+  # points(x=curr.data[,7], y=as.numeric(as.character(curr.data$taxon)), pch=24, cex=0.7, col="black", bg="brown")           #R2
+  # points(x=curr.data[,8], y=as.numeric(as.character(curr.data$taxon)), pch=24, cex=0.7, col="black", bg="darkgoldenrod2")  #R3
+  lines(x=curr.data[,6], y=as.numeric(as.character(curr.data$taxon)), col="gray")
+  lines(x=curr.data[,7], y=as.numeric(as.character(curr.data$taxon)), col="brown")
+  lines(x=curr.data[,8], y=as.numeric(as.character(curr.data$taxon)), col="darkgoldenrod2")
+#####}
 
 
-
-#Unsorted line graph (only 16O and 18O replicates):
+#Unsorted line graph of WADs -- taxon numbers are the same across tubes -- (only 16O & 18O replicates: 2 trts * 3 reps/trt = 6 tubes):
+#(note: 16O reps are all black in this plot)
+#####{
 graphics.off()
 dev.new(width=6, height=7.74)
-# pdf(file="qSIP_output/WAD_by_taxon_tube_plots.pdf", width=6, height=11)
 par(mai=c(0.44,0.57,0.22,1.60), cex=1, mex=0.75)				#set the margins (bottom, left, top, right) in inches
   x.min <- min(curr.data[,2:dim(curr.data)[2]], na.rm=TRUE)
   x.max <- max(curr.data[,2:dim(curr.data)[2]], na.rm=TRUE)
@@ -267,23 +266,26 @@ mtext("Observed WAD", side=1, line=1.35, cex=0.75)
 par(mgp=c(3,0.45,0))			#set spacing for the y-axis labels (the second value)
 axis(side=2, at=AT.y, labels=AT.y, tck=-0.015, las=1, cex.axis=0.6)
 #16O.GL
-  # points(x=curr.data[,2], y=as.numeric(as.character(curr.data$taxon)), pch=21, cex=0.7, col="black", bg="green")
-  # points(x=curr.data[,9], y=as.numeric(as.character(curr.data$taxon)), pch=21, cex=0.7, col="black", bg="yellow")
-  # points(x=curr.data[,10], y=as.numeric(as.character(curr.data$taxon)), pch=21, cex=0.7, col="black", bg="red")
+  # points(x=curr.data[,2], y=as.numeric(as.character(curr.data$taxon)), pch=21, cex=0.7, col="black", bg="black")         #R1
+  # points(x=curr.data[,9], y=as.numeric(as.character(curr.data$taxon)), pch=21, cex=0.7, col="black", bg="black")         #R2
+  # points(x=curr.data[,10], y=as.numeric(as.character(curr.data$taxon)), pch=21, cex=0.7, col="black", bg="black")        #R3
   lines(x=curr.data[,2], y=as.numeric(as.character(curr.data$taxon)), col="black")
   lines(x=curr.data[,9], y=as.numeric(as.character(curr.data$taxon)), col="black")
   lines(x=curr.data[,10], y=as.numeric(as.character(curr.data$taxon)), col="black")
 #18O.GL
-  # points(x=curr.data[,6], y=as.numeric(as.character(curr.data$taxon)), pch=24, cex=0.7, col="black", bg="magenta")
-  # points(x=curr.data[,7], y=as.numeric(as.character(curr.data$taxon)), pch=24, cex=0.7, col="black", bg="cyan")
-  # points(x=curr.data[,8], y=as.numeric(as.character(curr.data$taxon)), pch=24, cex=0.7, col="black", bg="orange")
-  lines(x=curr.data[,6], y=as.numeric(as.character(curr.data$taxon)), col="red")
-  lines(x=curr.data[,7], y=as.numeric(as.character(curr.data$taxon)), col="pink")
-  lines(x=curr.data[,8], y=as.numeric(as.character(curr.data$taxon)), col="orange")
-
+# points(x=curr.data[,6], y=as.numeric(as.character(curr.data$taxon)), pch=24, cex=0.7, col="black", bg="gray")            #R1
+# points(x=curr.data[,7], y=as.numeric(as.character(curr.data$taxon)), pch=24, cex=0.7, col="black", bg="brown")           #R2
+# points(x=curr.data[,8], y=as.numeric(as.character(curr.data$taxon)), pch=24, cex=0.7, col="black", bg="darkgoldenrod2")  #R3
+lines(x=curr.data[,6], y=as.numeric(as.character(curr.data$taxon)), col="gray")
+lines(x=curr.data[,7], y=as.numeric(as.character(curr.data$taxon)), col="brown")
+lines(x=curr.data[,8], y=as.numeric(as.character(curr.data$taxon)), col="darkgoldenrod2")
 #####}
+
+
 graphics.off()
 
+
+#Find the rank-order of taxa in each tube (ranked by WAD) & add this info to the dataframe of WADs by tube (creates a new dataframe with WADs & ranks):
 curr.num.reps <- dim(reps.by.trt)[1] * (dim(reps.by.trt)[2]-1)
 rep.orders <- data.frame(matrix(NA, nrow=dim(curr.data)[1], ncol=curr.num.reps))
 counter <- 1
@@ -298,7 +300,6 @@ for (i in 1:length(treatments)){
     counter <- counter+1
   }
 }
-
 curr.data.orders <- data.frame(rep.orders, curr.data)
 names(curr.data.orders) <- c(names(rep.orders), names(curr.data))
 for (i in 2:dim(curr.data)[2]){
@@ -306,48 +307,73 @@ for (i in 2:dim(curr.data)[2]){
   tmt.name <- as.character(reps.by.trt[apply(reps.by.trt[,2:dim(reps.by.trt)[2]] == as.character(names(curr.data)[i]), 1, sum) == 1, 1])
   names(curr.data.orders)[curr.num.reps+i] <- paste(rep.name, tmt.name, sep=".")
 }
+head(curr.data.orders)
 
 
-
-
+#Select the (unlabeled) treatments to include in a global average:
 tmts.to.average <- c("16O.GL", "12C.GL", "12C_N.GL")
 
-# reps.by.trt.char <- reps.by.trt
-# for (q in 1:dim(reps.by.trt)[2]){
-#   reps.by.trt.char[,q] <- as.character(reps.by.trt.char[,q])
-# }
-#
-# as.character(names(curr.data)) %in% reps.by.trt.char[reps.by.trt.char[,1] %in% "12C_N.GL", 2:dim(reps.by.trt.char)[2]]
 
-#Get taxon order for mean WADs across reps:
-  d <- curr.data[, as.character(names(curr.data)) %in% as.character(unlist(reps.by.trt[reps.by.trt[,1] %in% tmts.to.average, 2:dim(reps.by.trt)[2]]))]
-  m <- apply(d, 1, mean, na.rm=TRUE)
-  o <- order(m)
-  r <- m[o]
-  s <- order(r)
-  mean.order <- s[order(o)]
-  assign(x=paste("mean", "WAD", "order", sep="."), value=mean.order)
-
-  curr.data.orders <- data.frame(mean.WAD.order, curr.data.orders)
+#Get the rank-order of taxa according to mean WAD across reps & add this to the dataframe:
+d <- curr.data[, as.character(names(curr.data)) %in% as.character(unlist(reps.by.trt[reps.by.trt[,1] %in% tmts.to.average, 2:dim(reps.by.trt)[2]]))]
+m <- apply(d, 1, mean, na.rm=TRUE)
+o <- order(m)
+r <- m[o]
+s <- order(r)
+mean.order <- s[order(o)]
+assign(x=paste("mean", "WAD", "order", sep="."), value=mean.order)
+curr.data.orders <- data.frame(mean.WAD.order, curr.data.orders)
+head(curr.data.orders)
 
 
+#Verify that there are no longer any missing taxa from tubes in the full dataset:
 apply(is.na(curr.data[2:dim(curr.data)[2]]), 1, sum)   #The number of replicates in curr.data for which a given taxon does not occur
 sort(apply(is.na(curr.data[2:dim(curr.data)[2]]), 1, sum))   #The number of replicates in curr.data for which a given taxon does not occur
 curr.data$taxon[apply(is.na(curr.data[2:dim(curr.data)[2]]), 1, sum) == dim(curr.data)[2]-1]   #Those taxa that do not occur in any of the replicates of curr.data
 
-WADs.unlabeled.GL <- curr.data.orders[, names(curr.data.orders) %in% c("R1.16O.GL", "R2.16O.GL", "R3.16O.GL")]
-sort(apply(WADs.unlabeled.GL, 1, function(x) sum(is.na(x))))
 
+#Verify that there are no longer any missing taxa from tubes in only the subset of unlabeled treatments:
 tmts.to.average.col.names <- c(paste("R1", tmts.to.average, sep="."), paste("R2", tmts.to.average, sep="."), paste("R3", tmts.to.average, sep="."))
-
 WADs.unlabeled.GL <- curr.data.orders[, names(curr.data.orders) %in% tmts.to.average.col.names]
 sort(apply(WADs.unlabeled.GL, 1, function(x) sum(is.na(x))))
 
 
+#Resorted graph of WADs -- taxon numbers are NOT the same across tubes -- (all replicates: 4 trts * 3 reps/trt = 12 tubes):
+#####{
+graphics.off()
+dev.new(width=6, height=7.74)
+# pdf(file="qSIP_output/WAD_by_taxon_resorted_tube_plots.pdf", width=6, height=11)
+par(mai=c(0.44,0.57,0.22,1.60), cex=1, mex=0.75)				#set the margins (bottom, left, top, right) in inches
+  x.min <- min(curr.data[,2:dim(curr.data)[2]], na.rm=TRUE)
+  x.max <- max(curr.data[,2:dim(curr.data)[2]], na.rm=TRUE)
+  AT.y <- seq(0, max(as.numeric(as.character(obs.wads.by.taxon$taxon))), 50)
+plot(x=curr.data.orders$R1.16O.GL, y=curr.data.orders$R1.16O.GL.order, type="n", xlab="", ylab="", xaxt="n", yaxt="n", xlim=c(x.min, x.max))
+par(mgp=c(3,0,0))				  #set spacing for the x-axis labels (the second value)
+axis(side=1, tck=-0.015, las=1, cex.axis=0.6)
+mtext("Observed WAD", side=1, line=1.35, cex=0.75)
+par(mgp=c(3,0.45,0))			#set spacing for the y-axis labels (the second value)
+axis(side=2, at=AT.y, labels=AT.y, tck=-0.015, las=1, cex.axis=0.6)
+#16O.GL
+  points(x=curr.data.orders$R1.16O.GL, y=curr.data.orders$R1.16O.GL.order, pch=21, cex=0.7, col="black", bg="green")
+  points(x=curr.data.orders$R2.16O.GL, y=curr.data.orders$R2.16O.GL.order, pch=21, cex=0.7, col="black", bg="red")
+  points(x=curr.data.orders$R3.16O.GL, y=curr.data.orders$R3.16O.GL.order, pch=21, cex=0.7, col="black", bg="yellow")
+#12C.GL
+  points(x=curr.data.orders$R1.12C.GL, y=curr.data.orders$R1.12C.GL.order, pch=21, cex=0.7, col="black", bg="purple")
+  points(x=curr.data.orders$R2.12C.GL, y=curr.data.orders$R2.12C.GL.order, pch=21, cex=0.7, col="black", bg="blue")
+  points(x=curr.data.orders$R3.12C.GL, y=curr.data.orders$R3.12C.GL.order, pch=21, cex=0.7, col="black", bg="orange")
+#12C_N.GL
+  points(x=curr.data.orders$R1.12C_N.GL, y=curr.data.orders$R1.12C_N.GL.order, pch=21, cex=0.7, col="black", bg="cyan")
+  points(x=curr.data.orders$R2.12C_N.GL, y=curr.data.orders$R2.12C_N.GL.order, pch=21, cex=0.7, col="black", bg="magenta")
+  points(x=curr.data.orders$R3.12C_N.GL, y=curr.data.orders$R3.12C_N.GL.order, pch=21, cex=0.7, col="black", bg="wheat")
+#18.O.GL
+  points(x=curr.data.orders$R1.18O.GL, y=curr.data.orders$R1.18O.GL.order, pch=21, cex=0.7, col="black", bg="gray")
+  points(x=curr.data.orders$R2.18O.GL, y=curr.data.orders$R2.18O.GL.order, pch=21, cex=0.7, col="black", bg="brown")
+  points(x=curr.data.orders$R3.18O.GL, y=curr.data.orders$R3.18O.GL.order, pch=21, cex=0.7, col="black", bg="darkgoldenrod2")
+#####}
 
 
-
-
+#Define a new function to fit a normal distribution to a cdf:
+##### NOTE: 'cum.y.func' here wrongly uses the cumulative sum of y-values to generate the cdf; it should instead do so using cumulative areas under the curve:
 #####{
 ### Given an x (e.g. dna density) and a y (e.g. abundance), fit a normal distribution
 # and return stats.
@@ -442,20 +468,131 @@ fit.norm.func <-	function(x, z, CI){
 #####}
 
 
-
-#Normal cdf fit to the mean of all unlabeled data:
+#Fit a normal cdf to all unlabeled WADs arranged according to mean WAD across reps:
+#There are two possible ways of doing this; the second one yields crazy-high variance:
+  # (1) Normal cdf fit to the mean of all unlabeled data (takes a few minutes to compute):
   new.order <- order(curr.data.orders$mean.WAD.order)
   WADs.unlabeled.GL.norm.fit <- fit.norm.func(x=apply(WADs.unlabeled.GL, 1, mean, na.rm=TRUE)[new.order], z=curr.data.orders$mean.WAD.order[new.order]/max(curr.data.orders$mean.WAD.order), CI=0.90)
   WADs.unlabeled.GL.norm.fit
-
-#Normal cdf fit to all unlabeled data points:
+  # (2) Normal cdf fit to all unlabeled data points (takes a few minutes to compute):
   WADs.unlabeled.GL.norm.fit.all <- fit.norm.func(x=as.numeric(unlist(WADs.unlabeled.GL)), z=rep(curr.data.orders$mean.WAD.order[new.order], 9)/max(curr.data.orders$mean.WAD.order), CI=0.90)
   WADs.unlabeled.GL.norm.fit.all
 
 
+#Sorted graph of WADs -- taxon numbers are the same across tubes -- (only 18O replicates: 3 trts * 3 reps/trt = 9 tubes):
+#White line = mean of unlabeled data
+#Green line = normal cdf fit to the mean of all unlabeled data
+#####{
 graphics.off()
 # dev.new(width=6, height=7.74)
-pdf(file="qSIP_output/Figures/RM_DIM_GL_WAD_by_taxon_tube_plots.pdf", width=6, height=7.74)
+pdf(file="qSIP_output/Figures/RM_DIM_GL_WAD_by_taxon_unlabeled_tube_plots.pdf", width=6, height=7.74)
+par(mai=c(0.44,0.57,0.22,1.60), cex=1, mex=0.75)				#set the margins (bottom, left, top, right) in inches
+  x.min <- min(curr.data[,2:dim(curr.data)[2]], na.rm=TRUE)
+  x.max <- max(curr.data[,2:dim(curr.data)[2]], na.rm=TRUE)
+  AT.y <- seq(0, max(as.numeric(as.character(obs.wads.by.taxon$taxon))), 50)
+plot(x=curr.data.orders$R1.16O.GL, y=curr.data.orders$R1.16O.GL.order, type="n", xlab="", ylab="", xaxt="n", yaxt="n", xlim=c(x.min, x.max))
+par(mgp=c(3,0,0))				  #set spacing for the x-axis labels (the second value)
+axis(side=1, tck=-0.015, las=1, cex.axis=0.6)
+mtext("Observed WAD", side=1, line=1.35, cex=0.75)
+par(mgp=c(3,0.45,0))			#set spacing for the y-axis labels (the second value)
+axis(side=2, at=AT.y, labels=AT.y, tck=-0.015, las=1, cex.axis=0.6)
+mtext("Taxon", side=2, line=2.4, cex=0.75)
+#16O.GL
+  points(x=curr.data.orders$R1.16O.GL, y=curr.data.orders$mean.WAD.order, pch=21, cex=0.7, col="black", bg="green")
+  points(x=curr.data.orders$R2.16O.GL, y=curr.data.orders$mean.WAD.order, pch=21, cex=0.7, col="black", bg="red")
+  points(x=curr.data.orders$R3.16O.GL, y=curr.data.orders$mean.WAD.order, pch=21, cex=0.7, col="black", bg="yellow")
+  # new.order <- order(curr.data.orders$mean.WAD.order)
+  # lines(x=curr.data.orders$R1.16O.GL[new.order], y=curr.data.orders$mean.WAD.order[new.order], lwd=2, col="green")
+  # lines(x=curr.data.orders$R2.16O.GL[new.order], y=curr.data.orders$mean.WAD.order[new.order], lwd=2, col="red")
+  # lines(x=curr.data.orders$R3.16O.GL[new.order], y=curr.data.orders$mean.WAD.order[new.order], lwd=2, col="black")
+  # lines(x=curr.data.orders$R3.16O.GL[new.order], y=curr.data.orders$mean.WAD.order[new.order], lwd=1.5, col="yellow")
+#12C.GL
+  points(x=curr.data.orders$R1.12C.GL, y=curr.data.orders$mean.WAD.order, pch=21, cex=0.7, col="black", bg="purple")
+  points(x=curr.data.orders$R2.12C.GL, y=curr.data.orders$mean.WAD.order, pch=21, cex=0.7, col="black", bg="blue")
+  points(x=curr.data.orders$R3.12C.GL, y=curr.data.orders$mean.WAD.order, pch=21, cex=0.7, col="black", bg="orange")
+  # new.order <- order(curr.data.orders$mean.WAD.order)
+  # lines(x=curr.data.orders$R1.12C.GL[new.order], y=curr.data.orders$mean.WAD.order[new.order], lwd=2, col="purple")
+  # lines(x=curr.data.orders$R2.12C.GL[new.order], y=curr.data.orders$mean.WAD.order[new.order], lwd=2, col="blue")
+  # lines(x=curr.data.orders$R3.12C.GL[new.order], y=curr.data.orders$mean.WAD.order[new.order], lwd=2, col="orange")
+#12C_N.GL
+  points(x=curr.data.orders$R1.12C_N.GL, y=curr.data.orders$mean.WAD.order, pch=21, cex=0.7, col="black", bg="cyan")
+  points(x=curr.data.orders$R2.12C_N.GL, y=curr.data.orders$mean.WAD.order, pch=21, cex=0.7, col="black", bg="magenta")
+  points(x=curr.data.orders$R3.12C_N.GL, y=curr.data.orders$mean.WAD.order, pch=21, cex=0.7, col="black", bg="wheat")
+  # new.order <- order(curr.data.orders$mean.WAD.order)
+  # lines(x=curr.data.orders$R1.12C_N.GL[new.order], y=curr.data.orders$mean.WAD.order[new.order], lwd=2, col="cyan")
+  # lines(x=curr.data.orders$R2.12C_N.GL[new.order], y=curr.data.orders$mean.WAD.order[new.order], lwd=2, col="magenta")
+  # lines(x=curr.data.orders$R3.12C_N.GL[new.order], y=curr.data.orders$mean.WAD.order[new.order], lwd=2, col="wheat")
+#Unlabeled average:
+  # points(x=apply(WADs.unlabeled.GL, 1, mean, na.rm=TRUE), y=curr.data.orders$mean.WAD.order, pch=21, cex=0.35, col="black", bg="black")
+  new.order <- order(curr.data.orders$mean.WAD.order)
+  lines(x=apply(WADs.unlabeled.GL, 1, mean, na.rm=TRUE)[new.order], y=curr.data.orders$mean.WAD.order[new.order], lwd=3, col="black")
+  lines(x=apply(WADs.unlabeled.GL, 1, mean, na.rm=TRUE)[new.order], y=curr.data.orders$mean.WAD.order[new.order], lwd=2, col="white")
+#Normal cdf fit to the mean of all unlabeled data:
+  x <- seq(min(WADs.unlabeled.GL), max(WADs.unlabeled.GL), 0.000001)
+  y <- pnorm(q=x, mean=WADs.unlabeled.GL.norm.fit$mean, sd=WADs.unlabeled.GL.norm.fit$stdev)*max(curr.data.orders$mean.WAD.order)
+  lines(x, y, lwd=3, col="black")
+  lines(x, y, lwd=2, col="lawngreen")
+# #Normal cdf fit to all unlabeled data points (with crazy-high variance):
+#   x <- seq(min(WADs.unlabeled.GL), max(WADs.unlabeled.GL), 0.000001)
+#   y <- pnorm(q=x, mean=WADs.unlabeled.GL.norm.fit.all$mean, sd=WADs.unlabeled.GL.norm.fit.all$stdev)*max(curr.data.orders$mean.WAD.order)
+#   lines(x, y, lwd=3, col="black")
+#   lines(x, y, lwd=2, col="skyblue1")
+#####}
+dev.off()   #(run graph code through this line only if creating a pdf version of the plot)
+  
+
+#Sorted graph of WADs -- taxon numbers are the same across tubes -- (only 18O replicates: 1 trt * 3 reps/trt = 3 tubes):
+#White line = mean of unlabeled data
+#Green line = normal cdf fit to the mean of all unlabeled data
+#####{
+graphics.off()
+# dev.new(width=6, height=7.74)
+pdf(file="qSIP_output/Figures/RM_DIM_GL_WAD_by_taxon_labeled_tube_plots.pdf", width=6, height=7.74)
+par(mai=c(0.44,0.57,0.22,1.60), cex=1, mex=0.75)				#set the margins (bottom, left, top, right) in inches
+  x.min <- min(curr.data[,2:dim(curr.data)[2]], na.rm=TRUE)
+  x.max <- max(curr.data[,2:dim(curr.data)[2]], na.rm=TRUE)
+  AT.y <- seq(0, max(as.numeric(as.character(obs.wads.by.taxon$taxon))), 50)
+plot(x=curr.data.orders$R1.16O.GL, y=curr.data.orders$R1.16O.GL.order, type="n", xlab="", ylab="", xaxt="n", yaxt="n", xlim=c(x.min, x.max))
+par(mgp=c(3,0,0))				  #set spacing for the x-axis labels (the second value)
+axis(side=1, tck=-0.015, las=1, cex.axis=0.6)
+mtext("Observed WAD", side=1, line=1.35, cex=0.75)
+par(mgp=c(3,0.45,0))			#set spacing for the y-axis labels (the second value)
+axis(side=2, at=AT.y, labels=AT.y, tck=-0.015, las=1, cex.axis=0.6)
+mtext("Taxon", side=2, line=2.4, cex=0.75)
+#18.O.GL
+  points(x=curr.data.orders$R1.18O.GL, y=curr.data.orders$mean.WAD.order, pch=21, cex=0.7, col="black", bg="gray")
+  points(x=curr.data.orders$R2.18O.GL, y=curr.data.orders$mean.WAD.order, pch=21, cex=0.7, col="black", bg="brown")
+  points(x=curr.data.orders$R3.18O.GL, y=curr.data.orders$mean.WAD.order, pch=21, cex=0.7, col="black", bg="darkgoldenrod2")
+  # new.order <- order(curr.data.orders$mean.WAD.order)
+  # lines(x=curr.data.orders$R1.18O.GL[new.order], y=curr.data.orders$mean.WAD.order[new.order], lwd=2, col="gray")
+  # lines(x=curr.data.orders$R2.18O.GL[new.order], y=curr.data.orders$mean.WAD.order[new.order], lwd=2, col="brown")
+  # lines(x=curr.data.orders$R3.18O.GL[new.order], y=curr.data.orders$mean.WAD.order[new.order], lwd=2, col="darkgoldenrod2")
+#Unlabeled average:
+  # points(x=apply(WADs.unlabeled.GL, 1, mean, na.rm=TRUE), y=curr.data.orders$mean.WAD.order, pch=21, cex=0.35, col="black", bg="black")
+  new.order <- order(curr.data.orders$mean.WAD.order)
+  lines(x=apply(WADs.unlabeled.GL, 1, mean, na.rm=TRUE)[new.order], y=curr.data.orders$mean.WAD.order[new.order], lwd=3, col="black")
+  lines(x=apply(WADs.unlabeled.GL, 1, mean, na.rm=TRUE)[new.order], y=curr.data.orders$mean.WAD.order[new.order], lwd=2, col="white")
+#Normal cdf fit to the mean of all unlabeled data:
+  x <- seq(min(WADs.unlabeled.GL), max(WADs.unlabeled.GL), 0.000001)
+  y <- pnorm(q=x, mean=WADs.unlabeled.GL.norm.fit$mean, sd=WADs.unlabeled.GL.norm.fit$stdev)*max(curr.data.orders$mean.WAD.order)
+  lines(x, y, lwd=3, col="black")
+  lines(x, y, lwd=2, col="lawngreen")
+# #Normal cdf fit to all unlabeled data points (with crazy-high variance):
+#   x <- seq(min(WADs.unlabeled.GL), max(WADs.unlabeled.GL), 0.000001)
+#   y <- pnorm(q=x, mean=WADs.unlabeled.GL.norm.fit.all$mean, sd=WADs.unlabeled.GL.norm.fit.all$stdev)*max(curr.data.orders$mean.WAD.order)
+#   lines(x, y, lwd=3, col="black")
+#   lines(x, y, lwd=2, col="skyblue1")
+#####}
+dev.off()   #(run graph code through this line only if creating a pdf version of the plot)
+
+
+#Sorted graph of WADs -- taxon numbers are the same across tubes -- (16O & 18O replicates: 4 trts * 3 reps/trt = 12 tubes):
+#White line = mean of unlabeled data
+#Green line = normal cdf fit to the mean of all unlabeled data
+#####{
+graphics.off()
+# dev.new(width=6, height=7.74)
+pdf(file="qSIP_output/Figures/RM_DIM_GL_WAD_by_taxon_all_tube_plots.pdf", width=6, height=7.74)
 par(mai=c(0.44,0.57,0.22,1.60), cex=1, mex=0.75)				#set the margins (bottom, left, top, right) in inches
   x.min <- min(curr.data[,2:dim(curr.data)[2]], na.rm=TRUE)
   x.max <- max(curr.data[,2:dim(curr.data)[2]], na.rm=TRUE)
@@ -493,34 +630,54 @@ mtext("Taxon", side=2, line=2.4, cex=0.75)
   # lines(x=curr.data.orders$R2.12C_N.GL[new.order], y=curr.data.orders$mean.WAD.order[new.order], lwd=2, col="magenta")
   # lines(x=curr.data.orders$R3.12C_N.GL[new.order], y=curr.data.orders$mean.WAD.order[new.order], lwd=2, col="wheat")
 #18.O.GL
-  # points(x=curr.data.orders$R1.18O.GL, y=curr.data.orders$mean.WAD.order, pch=21, cex=0.7, col="black", bg="gray")
-  # points(x=curr.data.orders$R2.18O.GL, y=curr.data.orders$mean.WAD.order, pch=21, cex=0.7, col="black", bg="brown")
-  # points(x=curr.data.orders$R3.18O.GL, y=curr.data.orders$mean.WAD.order, pch=21, cex=0.7, col="black", bg="darkgoldenrod2")
+  points(x=curr.data.orders$R1.18O.GL, y=curr.data.orders$mean.WAD.order, pch=21, cex=0.7, col="black", bg="gray")
+  points(x=curr.data.orders$R2.18O.GL, y=curr.data.orders$mean.WAD.order, pch=21, cex=0.7, col="black", bg="brown")
+  points(x=curr.data.orders$R3.18O.GL, y=curr.data.orders$mean.WAD.order, pch=21, cex=0.7, col="black", bg="darkgoldenrod2")
   # new.order <- order(curr.data.orders$mean.WAD.order)
   # lines(x=curr.data.orders$R1.18O.GL[new.order], y=curr.data.orders$mean.WAD.order[new.order], lwd=2, col="gray")
   # lines(x=curr.data.orders$R2.18O.GL[new.order], y=curr.data.orders$mean.WAD.order[new.order], lwd=2, col="brown")
   # lines(x=curr.data.orders$R3.18O.GL[new.order], y=curr.data.orders$mean.WAD.order[new.order], lwd=2, col="darkgoldenrod2")
-#unlabeled average:
+#Unlabeled average:
   # points(x=apply(WADs.unlabeled.GL, 1, mean, na.rm=TRUE), y=curr.data.orders$mean.WAD.order, pch=21, cex=0.35, col="black", bg="black")
   new.order <- order(curr.data.orders$mean.WAD.order)
   lines(x=apply(WADs.unlabeled.GL, 1, mean, na.rm=TRUE)[new.order], y=curr.data.orders$mean.WAD.order[new.order], lwd=3, col="black")
   lines(x=apply(WADs.unlabeled.GL, 1, mean, na.rm=TRUE)[new.order], y=curr.data.orders$mean.WAD.order[new.order], lwd=2, col="white")
-#Normal cdf fit to the mean all unlabeled data:
+#Normal cdf fit to the mean of all unlabeled data:
   x <- seq(min(WADs.unlabeled.GL), max(WADs.unlabeled.GL), 0.000001)
   y <- pnorm(q=x, mean=WADs.unlabeled.GL.norm.fit$mean, sd=WADs.unlabeled.GL.norm.fit$stdev)*max(curr.data.orders$mean.WAD.order)
   lines(x, y, lwd=3, col="black")
   lines(x, y, lwd=2, col="lawngreen")
-
-# #Normal cdf fit to all unlabeled data points:
+# #Normal cdf fit to all unlabeled data points (with crazy-high variance):
 #   x <- seq(min(WADs.unlabeled.GL), max(WADs.unlabeled.GL), 0.000001)
 #   y <- pnorm(q=x, mean=WADs.unlabeled.GL.norm.fit.all$mean, sd=WADs.unlabeled.GL.norm.fit.all$stdev)*max(curr.data.orders$mean.WAD.order)
 #   lines(x, y, lwd=3, col="black")
 #   lines(x, y, lwd=2, col="skyblue1")
+#####}
+dev.off()   #(run graph code through this line only if creating a pdf version of the plot)
+  
 
 
-dev.off()
-  
-  
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+#Loess fit:
 
 graphics.off()
 dev.new(width=6, height=7.74)
@@ -562,36 +719,6 @@ ks.test(as.numeric(unlist(WADs.unlabeled.GL)), pnorm, mean=WADs.unlabeled.GL.nor
 
 
 # Subset, correct, fit, assess 'error', repeat
-
-
-
-
-graphics.off()
-dev.new(width=6, height=7.74)
-# pdf(file="qSIP_output/WAD_by_taxon_tube_plots.pdf", width=6, height=11)
-par(mai=c(0.44,0.57,0.22,1.60), cex=1, mex=0.75)				#set the margins (bottom, left, top, right) in inches
-  x.min <- min(curr.data[,2:dim(curr.data)[2]], na.rm=TRUE)
-  x.max <- max(curr.data[,2:dim(curr.data)[2]], na.rm=TRUE)
-  AT.y <- seq(0, max(as.numeric(as.character(obs.wads.by.taxon$taxon))), 50)
-plot(x=curr.data.orders$R1.16O.GL, y=curr.data.orders$R1.16O.GL.order, type="n", xlab="", ylab="", xaxt="n", yaxt="n", xlim=c(x.min, x.max))
-par(mgp=c(3,0,0))				  #set spacing for the x-axis labels (the second value)
-axis(side=1, tck=-0.015, las=1, cex.axis=0.6)
-mtext("Observed WAD", side=1, line=1.35, cex=0.75)
-par(mgp=c(3,0.45,0))			#set spacing for the y-axis labels (the second value)
-axis(side=2, at=AT.y, labels=AT.y, tck=-0.015, las=1, cex.axis=0.6)
-#16O.GL
-  points(x=curr.data.orders$R1.16O.GL, y=curr.data.orders$R1.16O.GL.order, pch=21, cex=0.7, col="black", bg="green")
-  points(x=curr.data.orders$R2.16O.GL, y=curr.data.orders$R2.16O.GL.order, pch=21, cex=0.7, col="black", bg="red")
-  points(x=curr.data.orders$R3.16O.GL, y=curr.data.orders$R3.16O.GL.order, pch=21, cex=0.7, col="black", bg="yellow")
-#18O.GL
-  points(x=curr.data.orders$R1.18O.GL, y=curr.data.orders$R1.18O.GL.order, pch=21, cex=0.7, col="black", bg="gray")
-  points(x=curr.data.orders$R2.18O.GL, y=curr.data.orders$R2.18O.GL.order, pch=21, cex=0.7, col="black", bg="brown")
-  points(x=curr.data.orders$R3.18O.GL, y=curr.data.orders$R3.18O.GL.order, pch=21, cex=0.7, col="black", bg="darkgoldenrod2")
-
-
-
-
-
 
 
 
