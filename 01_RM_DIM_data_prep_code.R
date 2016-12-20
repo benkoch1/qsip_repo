@@ -155,35 +155,6 @@
   sum(as.numeric(apply(WAD.by.taxon.GL$obs.wads[,c(2,13,19)], 1, function(x) sd(x)/sqrt(sum(!is.na(x))))) != WAD.SE.by.taxon.GL[,8], na.rm=TRUE)
 
 
-
-
-
-
-
-
-            # #Example of assigning new taxon ID's according to sorted WADs:
-            #   set.seed(100)
-            #   d <- sample(101:110, 10)
-            #   o <- order(d)
-            #   r <- d[o]
-            #   d
-            #   o
-            #   r
-            #   s <- order(r)
-            #   s
-            #   r[order(o)]
-            #   s[order(o)]
-            #   dat <- data.frame(new=s[order(o)], d=r[order(o)])
-            #   dat
-            #   dat[order(dat$new),]
-
-
-
-
-
-
-
-
 #Select the data for the tube-offset correction analysis:
 LIST=WAD.by.taxon.GL
 treatments=c("16O.GL", "12C.GL", "12C_N.GL", "18O.GL")
