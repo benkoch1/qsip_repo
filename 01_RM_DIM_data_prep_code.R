@@ -918,7 +918,6 @@ for (j in 1:dim(putative.nongrower.metrics)[1]){
     XLIM <- YLIM <- c(min(c(X.plot, Y.plot)), max(c(X.plot, Y.plot)))
   }
   plot(x=X.plot, y=Y.plot, xlim=XLIM, ylim=YLIM, cex=0.5, pch=21, col="black", bg="black", xlab="", ylab="", xaxt="n", yaxt="n")
-  # plot(x=X.plot, y=Y.plot, xlim=c(min(c(X.plot, Y.plot)), max(c(X.plot, Y.plot))), ylim=c(min(c(X.plot, Y.plot)), max(c(X.plot, Y.plot))), cex=0.5, pch=21, col="black", bg="black", xlab="", ylab="", xaxt="n", yaxt="n")
   par(mgp=c(3,0,0))				  #set spacing for the x-axis labels (the second value)
   axis(side=1, tck=-0.015, las=1, cex.axis=0.6)
   mtext("Unlabeled mean WAD", side=1, line=1.35, cex=0.75)
@@ -934,21 +933,112 @@ for (j in 1:dim(putative.nongrower.metrics)[1]){
 dev.off()   #(run graph code through this line only if creating a pdf version of the plot)
 
 
+head(putative.nongrower.metrics)
+
+#N vs row:
+plot(x=1:dim(putative.nongrower.metrics)[1], y=putative.nongrower.metrics$N, xlab="Row", ylab="N")
+
+#Correlation vs row:
+plot(x=1:dim(putative.nongrower.metrics)[1], y=putative.nongrower.metrics$fixed.correl, xlab="Row", ylab="Correlation coefficient")
+points(x=1:dim(putative.nongrower.metrics)[1], y=putative.nongrower.metrics$corr.free.correl, pch=21, col="black", bg="green")
+# fixed.correl is the same as corr.free.correl
+
+#R2 vs row:
+plot(x=1:dim(putative.nongrower.metrics)[1], y=putative.nongrower.metrics$fixed.r2, xlab="Row", ylab="R2")
+points(x=1:dim(putative.nongrower.metrics)[1], y=putative.nongrower.metrics$corr.free.r2, pch=21, col="black", bg="green")
+
+#Adjusted R2 vs row:
+plot(x=1:dim(putative.nongrower.metrics)[1], y=putative.nongrower.metrics$fixed.r2.adj, xlab="Row", ylab="Adjusted R2")
+points(x=1:dim(putative.nongrower.metrics)[1], y=putative.nongrower.metrics$corr.free.r2.adj, pch=21, col="black", bg="green")
+
+#Slope vs row:
+YLIM <- c(min(c(putative.nongrower.metrics$fixed.slope, putative.nongrower.metrics$corr.free.slope)), max(c(putative.nongrower.metrics$fixed.slope, putative.nongrower.metrics$corr.free.slope)))
+plot(x=0, y=0, type="n", xlim=c(1, dim(putative.nongrower.metrics)[1]), ylim=YLIM, xlab="Row", ylab="Slope")
+abline(h=1)
+points(x=1:dim(putative.nongrower.metrics)[1], y=putative.nongrower.metrics$fixed.slope, pch=21, col="black", bg="white")
+points(x=1:dim(putative.nongrower.metrics)[1], y=putative.nongrower.metrics$corr.free.slope, pch=21, col="black", bg="green")
+
+#Intercept vs row:
+YLIM <- c(min(c(putative.nongrower.metrics$fixed.intercept, putative.nongrower.metrics$corr.free.intercept)), max(c(putative.nongrower.metrics$fixed.intercept, putative.nongrower.metrics$corr.free.intercept)))
+plot(x=0, y=0, type="n", xlim=c(1, dim(putative.nongrower.metrics)[1]), ylim=YLIM, xlab="Row", ylab="Intercept")
+abline(h=0)
+points(x=1:dim(putative.nongrower.metrics)[1], y=putative.nongrower.metrics$fixed.intercept, pch=21, col="black", bg="white")
+points(x=1:dim(putative.nongrower.metrics)[1], y=putative.nongrower.metrics$corr.free.intercept, pch=21, col="black", bg="green")
+
+#Difference in slope (corrected-free - fixed) vs row:
+YLIM <- c(min(putative.nongrower.metrics$corr.free.slope - putative.nongrower.metrics$fixed.slope), max(putative.nongrower.metrics$corr.free.slope - putative.nongrower.metrics$fixed.slope))
+plot(x=0, y=0, type="n", xlim=c(1, dim(putative.nongrower.metrics)[1]), ylim=YLIM, xlab="Row", ylab="Difference in slope")
+abline(h=0)
+points(x=1:dim(putative.nongrower.metrics)[1], y=putative.nongrower.metrics$corr.free.slope - putative.nongrower.metrics$fixed.slope, pch=21, col="black", bg="skyblue")
+
+#Difference in intercept (corrected-free - fixed) vs row:
+YLIM <- c(min(putative.nongrower.metrics$corr.free.intercept - putative.nongrower.metrics$fixed.intercept), max(putative.nongrower.metrics$corr.free.intercept - putative.nongrower.metrics$fixed.intercept))
+plot(x=0, y=0, type="n", xlim=c(1, dim(putative.nongrower.metrics)[1]), ylim=YLIM, xlab="Row", ylab="Difference in intercept")
+abline(h=0)
+points(x=1:dim(putative.nongrower.metrics)[1], y=putative.nongrower.metrics$corr.free.intercept - putative.nongrower.metrics$fixed.intercept, pch=21, col="black", bg="skyblue")
+
+#Slope vs intercept:
+XLIM <- c(min(c(putative.nongrower.metrics$fixed.intercept, putative.nongrower.metrics$corr.free.intercept)), max(c(putative.nongrower.metrics$fixed.intercept, putative.nongrower.metrics$corr.free.intercept)))
+YLIM <- c(min(c(putative.nongrower.metrics$fixed.slope, putative.nongrower.metrics$corr.free.slope)), max(c(putative.nongrower.metrics$fixed.slope, putative.nongrower.metrics$corr.free.slope)))
+plot(x=0, y=1, pch=3, col="red", xlim=XLIM, ylim=YLIM, xlab="Intercept", ylab="Slope")
+points(x=putative.nongrower.metrics$fixed.intercept, y=putative.nongrower.metrics$fixed.slope, pch=21, col="black", bg="white")
+points(x=putative.nongrower.metrics$corr.free.intercept, y=putative.nongrower.metrics$corr.free.slope, pch=21, col="black", bg="green")
+
+#Slope vs intercept (zoomed in):
+plot(x=0, y=1, pch=3, col="red", xlim=c(-0.02, 0.02), ylim=c(0.99, 1.01), xlab="Intercept", ylab="Slope")
+points(x=putative.nongrower.metrics$fixed.intercept, y=putative.nongrower.metrics$fixed.slope, pch=21, col="black", bg="white")
+points(x=putative.nongrower.metrics$corr.free.intercept, y=putative.nongrower.metrics$corr.free.slope, pch=21, col="black", bg="green")
+
+#Empirical SD vs mean (uncorrected x = unlabeled; uncorrected fixed y = labeled; corrected free y = labeled):
+XLIM <- c(min(c(putative.nongrower.metrics$mean.X, putative.nongrower.metrics$fixed.mean.Y, putative.nongrower.metrics$corr.free.mean.Y)), max(c(putative.nongrower.metrics$mean.X, putative.nongrower.metrics$fixed.mean.Y, putative.nongrower.metrics$corr.free.mean.Y)))
+YLIM <- c(min(c(putative.nongrower.metrics$sd.X, putative.nongrower.metrics$fixed.sd.Y, putative.nongrower.metrics$corr.free.sd.Y)), max(c(putative.nongrower.metrics$sd.X, putative.nongrower.metrics$fixed.sd.Y, putative.nongrower.metrics$corr.free.sd.Y)))
+plot(x=0, y=0, type="n", xlim=XLIM, ylim=YLIM, xlab="Mean", ylab="SD")
+points(x=putative.nongrower.metrics$mean.X, y=putative.nongrower.metrics$sd.X, pch=21, col="black", bg="white")
+points(x=putative.nongrower.metrics$fixed.mean.Y, y=putative.nongrower.metrics$fixed.sd.Y, pch=21, col="black", bg="yellow")
+points(x=putative.nongrower.metrics$corr.free.mean.Y, y=putative.nongrower.metrics$corr.free.sd.Y, pch=21, col="black", bg="green")
+
+#Empirical SD vs mean (uncorrected x = unlabeled; corrected free y = labeled):
+XLIM <- c(min(c(putative.nongrower.metrics$mean.X, putative.nongrower.metrics$corr.free.mean.Y)), max(c(putative.nongrower.metrics$mean.X, putative.nongrower.metrics$corr.free.mean.Y)))
+YLIM <- c(min(c(putative.nongrower.metrics$sd.X, putative.nongrower.metrics$corr.free.sd.Y)), max(c(putative.nongrower.metrics$sd.X, putative.nongrower.metrics$corr.free.sd.Y)))
+plot(x=0, y=0, type="n", xlim=XLIM, ylim=YLIM, xlab="Mean", ylab="SD")
+points(x=putative.nongrower.metrics$mean.X, y=putative.nongrower.metrics$sd.X, pch=21, col="black", bg="white")
+arrows(x0=putative.nongrower.metrics$mean.X[1:(dim(putative.nongrower.metrics)[1]-1)], y0=putative.nongrower.metrics$sd.X[1:(dim(putative.nongrower.metrics)[1]-1)], x1=putative.nongrower.metrics$mean.X[2:dim(putative.nongrower.metrics)[1]], y1=putative.nongrower.metrics$sd.X[2:dim(putative.nongrower.metrics)[1]], lwd=1, length=0.05, angle=30, code=2, col="black")
+points(x=putative.nongrower.metrics$corr.free.mean.Y, y=putative.nongrower.metrics$corr.free.sd.Y, pch=21, col="black", bg="green")
+arrows(x0=putative.nongrower.metrics$corr.free.mean.Y[1:(dim(putative.nongrower.metrics)[1]-1)], y0=putative.nongrower.metrics$corr.free.sd.Y[1:(dim(putative.nongrower.metrics)[1]-1)], x1=putative.nongrower.metrics$corr.free.mean.Y[2:dim(putative.nongrower.metrics)[1]], y1=putative.nongrower.metrics$corr.free.sd.Y[2:dim(putative.nongrower.metrics)[1]], lwd=1, length=0.05, angle=30, code=2, col="blue")
+
+#Means vs row:
+YLIM <- c(min(c(putative.nongrower.metrics$mean.X, putative.nongrower.metrics$corr.free.mean.Y)), max(c(putative.nongrower.metrics$mean.X, putative.nongrower.metrics$corr.free.mean.Y)))
+plot(x=0, y=1, type="n", xlim=c(1, dim(putative.nongrower.metrics)[1]), ylim=YLIM, xlab="Row", ylab="Mean")
+points(x=1:dim(putative.nongrower.metrics)[1], y=putative.nongrower.metrics$mean.X, pch=21, col="black", bg="white")
+points(x=1:dim(putative.nongrower.metrics)[1], y=putative.nongrower.metrics$corr.free.mean.Y, pch=21, col="black", bg="green")
+# mean.X is the same as corr.free.mean.Y
+
+#Empirical SD vs row:
+YLIM <- c(min(c(putative.nongrower.metrics$sd.X, putative.nongrower.metrics$corr.free.sd.Y)), max(c(putative.nongrower.metrics$sd.X, putative.nongrower.metrics$corr.free.sd.Y)))
+plot(x=0, y=1, type="n", xlim=c(1, dim(putative.nongrower.metrics)[1]), ylim=YLIM, xlab="Row", ylab="SD")
+points(x=1:dim(putative.nongrower.metrics)[1], y=putative.nongrower.metrics$sd.X, pch=21, col="black", bg="white")
+points(x=1:dim(putative.nongrower.metrics)[1], y=putative.nongrower.metrics$corr.free.sd.Y, pch=21, col="black", bg="green")
+
+#Diff in empirical SD (labeled - unlabeled) vs row:
+YLIM <- c(min(putative.nongrower.metrics$corr.free.sd.Y - putative.nongrower.metrics$sd.X), max(putative.nongrower.metrics$corr.free.sd.Y - putative.nongrower.metrics$sd.X))
+plot(x=0, y=1, type="n", xlim=c(1, dim(putative.nongrower.metrics)[1]), ylim=YLIM, xlab="Row", ylab="Difference in SD")
+points(x=1:dim(putative.nongrower.metrics)[1], y=putative.nongrower.metrics$corr.free.sd.Y-putative.nongrower.metrics$sd.X, pch=21, col="black", bg="skyblue")
+abline(h=0)
 
 
 
+# empirical mean & sd vs fitted normal mean & sd?
+
+plot(ecdf(X))
+plot(density(X))
+
+X.df <- data.frame(X=X, order=order(X))
+X.df <- X.df[order(X.df$X),]
+
+plot(x=sort(X), y=(1:length(X))/length(X))
 
 
-
-
-
-
-
-
-
-
-
-
+fit.norm.func(x=sort(X), z=(1:length(X))/length(X), CI=0.90)
 
 
 
