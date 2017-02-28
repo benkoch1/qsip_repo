@@ -776,6 +776,178 @@ graphics.off()
 
 
 
+#NEW IDEAS WITH BRUCE  2/14/2017:
+
+# plot labeled tube vs unlabeled mean values (or a resampling of unlabeled values)
+# find max absolute residual
+# delete that value
+# go through and pull another (1, then 2, then 3, ....)
+# tablate average offset and r2 value
+# when do you stop? - go through all data until had to keep 10
+
+
+
+#for now one labeled tube at a time (largest average residual across all tubes -shoot for that)
+#Do what BH did (apply 50% high taxa), but pull out same taxon from unlabeled and labeled
+
+# RECORDED BELOW BH did largest abs value of residual, could abs value of resid /  Sd of that taxon to id ones to pull out ; could also do random ; could also focus on positive residuals only
+# DONE how to compare distributions: calculate offset (via slope=1 regression), apply offset, calculate SD of entire remaining distrobition, mean of the distribtion, corr (as BH did), sample size
+
+# apply 50% high taxa, then start with lowest positive residual (or lowest delta WAD the absulte lowest), start with 10 taxa and build up adding next lowest until magic happens
+# then do set intersection of bottom up and top-down
+
+
+# DONE TABLE:
+# DONE Taxon, cntrl WAD, labeled WAD, N, corr, offset, global mean , SD
+
+
+
+# DONE -SD threshold of labeled
+#
+# -Plot variance or residuals with each iteration
+#
+# DONE -Check constant ylim and xlim in iterative plots
+#
+# -Plot ave labeled vs ave unlabeled?
+#
+# -exclude HIPs in unlabeled tube vs unlabeled mean plot and/or in labeled tube vs unlabeled mean plot?
+#
+# -largest abs value of residual
+#
+# -abs value of resid /  Sd of that taxon to id ones to pull out
+#
+# -could also do random
+#
+# DONE -label each plot with next taxon excluded
+#
+# fitted norm mean & SD
+
+
+
+#Set a percentile for determining the threshold SD for excluding taxa with relatively high variability in unlabeled WAD:
+unlab.SD.percentile <- 0.5
+
+#Set a percentile for determining the threshold SD for excluding taxa with relatively high variability in labeled WAD:
+lab.SD.percentile <- 0.5
+
+#Set the minimum number of taxa that can remain after excluding putative growers:
+min.num.nongrowers <- 10
+
+#Calculate the mean and SD of WAD for each taxon across all unlabeled tubes:
+curr.data.corr$unlab.mean <- apply(curr.data.corr[, names(curr.data.corr) %in% unlab.corr.names], 1, mean)
+curr.data.corr$unlab.SD <- apply(curr.data.corr[, names(curr.data.corr) %in% unlab.corr.names], 1, sd)
+
+#Calculate the mean and SD of WAD for each taxon across all labeled (18O) tubes:
+curr.data.corr$lab.mean <- apply(curr.data.corr[, names(curr.data.corr) %in% lab.names], 1, mean)
+curr.data.corr$lab.SD <- apply(curr.data.corr[, names(curr.data.corr) %in% lab.names], 1, sd)
+
+#Apply the specified unlabeled percentile to set the threshold SD:
+unlab.SD.threshold <- quantile(curr.data.corr$unlab.SD, unlab.SD.percentile)
+
+#Exclude all taxa that have SD for WADs across all unlabeled tubes that exceeds the threshold SD (i.e., keep only taxa with relatively low variability in WAD):
+curr.data.lowSD <- curr.data.corr[curr.data.corr$unlab.SD <= unlab.SD.threshold,]
+
+#Apply the specified labeled percentile to set the threshold SD:
+lab.SD.threshold <- quantile(curr.data.corr$lab.SD, lab.SD.percentile)
+
+#Exclude all taxa that have SD for WADs across all labeled tubes that exceeds the threshold SD (i.e., keep only taxa with relatively low variability in WAD):
+curr.data.lowSD <- curr.data.lowSD[curr.data.lowSD$lab.SD <= lab.SD.threshold,]
+
+
+graphics.off()
+
+#Create a data frame of metrics associated with different subsets of putative nongrowing taxa in the labeled treatment for use in assessing a 'match' with unlabeled taxa:
+putative.nongrower.metrics <- data.frame(matrix(NA, 1 + dim(curr.data.lowSD)[1] - min.num.nongrowers, 18))
+names(putative.nongrower.metrics) <- c("next.taxon.dropped", "N", "mean.X", "sd.X", "fixed.intercept", "fixed.slope", "fixed.correl", "fixed.r2", "fixed.r2.adj", "fixed.mean.Y", "fixed.sd.Y", "corr.free.intercept", "corr.free.slope", "corr.free.correl", "corr.free.r2", "corr.free.r2.adj", "corr.free.mean.Y", "corr.free.sd.Y")
+X <- curr.data.lowSD$unlab.mean
+Y <- curr.data.lowSD$R1.18O.GL
+TAX <- curr.data.lowSD$taxon
+mod1 <- lm(I(Y-1*X)~1)         #fixed slope of 1; note that the function "I()" is used to inhibit the interpretation of operators such as "+", "-", "*" and "^" as formula operators, so they are instead used as arithmetical operators.
+for (j in 0:(dim(curr.data.lowSD)[1] - min.num.nongrowers)){
+  if (j == 0){
+    nxt.index.to.drop <- 0
+    indices.to.keep <- 1:length(Y)
+    putative.nongrower.metrics$next.taxon.dropped[j+1] <- "none"
+  } else if (j != 0){
+    nxt.index.to.drop <- which(as.numeric(resid(mod1)) == max(as.numeric(resid(mod1))))
+    indices.to.keep <- which(as.numeric(resid(mod1)) < max(as.numeric(resid(mod1))))
+    putative.nongrower.metrics$next.taxon.dropped[j+1] <- as.character(TAX[nxt.index.to.drop])
+  }
+  X <- X[indices.to.keep]
+  Y <- Y[indices.to.keep]
+  TAX <- TAX[indices.to.keep]
+  mod1 <- lm(I(Y-1*X)~1)                                            #fixed slope of 1; note that the function "I()" is used to inhibit the interpretation of operators such as "+", "-", "*" and "^" as formula operators, so they are instead used as arithmetical operators.
+  Y.corr <- Y - as.numeric(coef(mod1))
+  mod2 <- lm(Y.corr~X)                                              #free intercept and slope of 'corrected' data
+  putative.nongrower.metrics$N[j+1] <- length(Y)
+  putative.nongrower.metrics$mean.X[j+1] <- mean(X)                 #empirical mean
+  putative.nongrower.metrics$sd.X[j+1] <- sd(X)                     #empirical sd
+  putative.nongrower.metrics$fixed.intercept[j+1] <- as.numeric(coef(mod1))
+  putative.nongrower.metrics$fixed.slope[j+1] <- 1
+  putative.nongrower.metrics$fixed.correl[j+1] <- cor(X, Y)
+  Y.hats <- X+as.numeric(coef(mod1))
+  fixed.r2 <- 1-(sum((Y-Y.hats)^2)/sum((Y-mean(Y))^2))
+  putative.nongrower.metrics$fixed.r2[j+1] <- fixed.r2
+  putative.nongrower.metrics$fixed.r2.adj[j+1] <- 1-(((1-fixed.r2)*(length(Y)-1))/(length(Y)-length(coef(mod1))-1))
+  putative.nongrower.metrics$fixed.mean.Y[j+1] <- mean(Y)           #empirical mean
+  putative.nongrower.metrics$fixed.sd.Y[j+1] <- sd(Y)               #empirical sd
+  putative.nongrower.metrics$corr.free.intercept[j+1] <- as.numeric(coef(mod2))[1]
+  putative.nongrower.metrics$corr.free.slope[j+1] <- as.numeric(coef(mod2))[2]
+  putative.nongrower.metrics$corr.free.correl[j+1] <- cor(X, Y.corr)
+  putative.nongrower.metrics$corr.free.r2[j+1] <- summary(mod2)$r.squared
+  putative.nongrower.metrics$corr.free.r2.adj[j+1] <- summary(mod2)$adj.r.squared
+  putative.nongrower.metrics$corr.free.mean.Y[j+1] <- mean(Y.corr)  #empirical mean
+  putative.nongrower.metrics$corr.free.sd.Y[j+1] <- sd(Y.corr)      #empirical sd
+}
+
+
+#Plots of labeled WAD from one tube vs. unlabeled mean WAD; from L to R and top to bottom: one taxon with the highest positive residula is removed at a time:
+#Black line = regression line with a fixed slope of 1 and a fitted intercept term
+#Blue line = 1:1 line (the expected relationship after correcting for the offset - i.e., the intercept term in the fixed slope=1 regression above - assuming all growers have been removed from the dataset)
+#Red dotted line = regression line (with fitted intercept and slope terms) of the offset-corrected data
+#####{
+graphics.off()
+# dev.new(width=24, height=18.5)
+pdf(file="qSIP_output/Figures/RM_DIM_GL_putative_nongrower_testplot.pdf", width=24, height=18.5)
+par(mfrow=c(10, 12))
+par(mai=c(0.44,0.57,0.22,0.11), cex=1, mex=0.75)				#set the margins (bottom, left, top, right) in inches
+for (j in 1:dim(putative.nongrower.metrics)[1]){
+  X.plot <- curr.data.lowSD$unlab.mean[!(curr.data.lowSD$taxon %in% putative.nongrower.metrics$next.taxon.dropped[1:j])]
+  Y.plot <- curr.data.lowSD$R1.18O.GL[!(curr.data.lowSD$taxon %in% putative.nongrower.metrics$next.taxon.dropped[1:j])]
+  if (j == 1){
+    XLIM <- YLIM <- c(min(c(X.plot, Y.plot)), max(c(X.plot, Y.plot)))
+  }
+  plot(x=X.plot, y=Y.plot, xlim=XLIM, ylim=YLIM, cex=0.5, pch=21, col="black", bg="black", xlab="", ylab="", xaxt="n", yaxt="n")
+  # plot(x=X.plot, y=Y.plot, xlim=c(min(c(X.plot, Y.plot)), max(c(X.plot, Y.plot))), ylim=c(min(c(X.plot, Y.plot)), max(c(X.plot, Y.plot))), cex=0.5, pch=21, col="black", bg="black", xlab="", ylab="", xaxt="n", yaxt="n")
+  par(mgp=c(3,0,0))				  #set spacing for the x-axis labels (the second value)
+  axis(side=1, tck=-0.015, las=1, cex.axis=0.6)
+  mtext("Unlabeled mean WAD", side=1, line=1.35, cex=0.75)
+  par(mgp=c(3,0.45,0))			#set spacing for the y-axis labels (the second value)
+  axis(side=2, tck=-0.015, las=1, cex.axis=0.6)
+  mtext("Labeled WAD", side=2, line=2.4, cex=0.75)
+  mtext(paste("row ", j, "; taxon ", putative.nongrower.metrics$next.taxon.dropped[j], sep=""), side=3, line=0.1, cex=0.75)
+  abline(a=0, b=1, col="blue", lwd=2)
+  abline(a=putative.nongrower.metrics$fixed.intercept[j], b=putative.nongrower.metrics$fixed.slope[j], col="black", lwd=2)
+  abline(a=putative.nongrower.metrics$corr.free.intercept[j], b=putative.nongrower.metrics$corr.free.slope[j], col="red", lwd=2, lty=3)
+}
+#####}
+dev.off()   #(run graph code through this line only if creating a pdf version of the plot)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
