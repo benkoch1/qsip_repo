@@ -901,7 +901,8 @@ for (j in 0:(dim(curr.data.lowSD)[1] - min.num.nongrowers)){
   } else if (j != 0){
     nxt.index.to.drop <- which(as.numeric(resid(mod1)) == max(as.numeric(resid(mod1))))
     indices.to.keep <- which(as.numeric(resid(mod1)) < max(as.numeric(resid(mod1))))
-    putative.nongrower.metrics$next.taxon.dropped[j+1] <- names(taxa.out)[j+1] <- names(taxa.in)[j+1] <- paste("taxon.", as.character(TAX[nxt.index.to.drop]), sep="")
+    putative.nongrower.metrics$next.taxon.dropped[j+1] <- as.character(TAX[nxt.index.to.drop])
+    names(taxa.out)[j+1] <- names(taxa.in)[j+1] <- paste("taxon.", as.character(TAX[nxt.index.to.drop]), sep="")
     taxa.out[j+1,(j+1):dim(taxa.out)[2]] <- rep(as.character(TAX[nxt.index.to.drop]), dim(taxa.out)[2]-j)
     X <- X[indices.to.keep]
     Y <- Y[indices.to.keep]
@@ -1228,9 +1229,11 @@ curr.data.lowSD <- curr.data.lowSD[curr.data.lowSD$lab.SD <= lab.SD.threshold,]
 graphics.off()
 
 #Create a data frame of metrics associated with different subsets of putative nongrowing taxa in the labeled treatment for use in assessing a 'match' with unlabeled taxa:
+#And simultaneously create two more data frames: one that lists the taxa included and one the taxa excluded for each iteration
 #Note: the three 'fit.norm.func' function calls slow this down a lot (i.e., from <1min to ~10min with ~60 taxa)
 putative.nongrower.metrics2 <- data.frame(matrix(NA, 1 + dim(curr.data.lowSD)[1] - min.num.nongrowers, 29))
 names(putative.nongrower.metrics2) <- c("next.taxon.added", "N", "mean.X", "sd.X", "norm.mean.X", "norm.sd.X", "norm.NLL.X", "fixed.intercept", "fixed.slope", "fixed.correl", "fixed.r2", "fixed.r2.adj", "fixed.resid.intercept", "fixed.resid.slope", "fixed.mean.Y", "fixed.sd.Y", "fixed.norm.mean.Y", "fixed.norm.sd.Y", "fixed.norm.NLL.Y", "corr.free.intercept", "corr.free.slope", "corr.free.correl", "corr.free.r2", "corr.free.r2.adj", "corr.free.mean.Y", "corr.free.sd.Y", "corr.free.norm.mean.Y", "corr.free.norm.sd.Y", "corr.free.norm.NLL.Y")
+taxa.in2 <- taxa.out2 <- data.frame(matrix(NA, dim(curr.data.lowSD)[1], 1 + dim(curr.data.lowSD)[1] - min.num.nongrowers))
 X.all <- curr.data.lowSD$unlab.mean
 Y.all <- curr.data.lowSD$R1.18O.GL
 TAX.all <- curr.data.lowSD$taxon
@@ -1243,18 +1246,32 @@ for (j in 0:(dim(curr.data.lowSD)[1] - min.num.nongrowers)){
   if (j == 0){
     nxt.index.to.add <- 0
     indices.to.keep <- which(Y.all %in% Y)
-    putative.nongrower.metrics2$next.taxon.added[j+1] <- "none"
+    putative.nongrower.metrics2$next.taxon.added[j+1] <- names(taxa.out2)[j+1] <- names(taxa.in2)[j+1] <- "none"
+    X <- X.all[indices.to.keep]
+    Y <- Y.all[indices.to.keep]
+    TAX <- TAX.all[indices.to.keep]
+    taxa.in2[1:length(TAX),j+1] <- as.character(TAX)
+    taxa.out2[1:(dim(taxa.out2)[1]-min.num.nongrowers-j),j+1] <- as.character(TAX.all[which(!(Y.all %in% Y))])
+    taxa.in2[,j+1] <- factor(as.character(taxa.in2[,j+1]))
+    taxa.out2[,j+1] <- factor(as.character(taxa.out2[,j+1]))
   } else if (j != 0){
     Y.hats.all <- X.all + as.numeric(coef(mod3))
     Y.resids.all <- Y.all - Y.hats.all
     nxt.index.to.add <- which(abs(Y.resids.all) == min(abs(Y.resids.all[!(Y.all %in% Y)])))   #get the index of the taxon having an absolute value residual that matches the smallest absolute value residual of the taxa not already in the included taxa
     indices.to.keep <- sort(c(which(Y.all %in% Y), nxt.index.to.add))
     putative.nongrower.metrics2$next.taxon.added[j+1] <- as.character(TAX.all[nxt.index.to.add])
+    names(taxa.out2)[j+1] <- names(taxa.in2)[j+1] <- paste("taxon.", as.character(TAX.all[nxt.index.to.add]), sep="")
+    X <- X.all[indices.to.keep]
+    Y <- Y.all[indices.to.keep]
+    TAX <- TAX.all[indices.to.keep]
+    taxa.in2[1:length(TAX),j+1] <- as.character(TAX)
+    if (length(TAX.all[which(!(Y.all %in% Y))]) != 0){   #if there are still taxa left out, write them; if there are no taxa still left out, don't write anything (leave the column full of NAs)
+      taxa.out2[1:(dim(taxa.out2)[1]-min.num.nongrowers-j),j+1] <- as.character(TAX.all[which(!(Y.all %in% Y))])
+    }
+    taxa.in2[,j+1] <- factor(as.character(taxa.in2[,j+1]))
+    taxa.out2[,j+1] <- factor(as.character(taxa.out2[,j+1]))
   }
-  X <- X.all[indices.to.keep]
-  Y <- Y.all[indices.to.keep]
-  TAX <- TAX.all[indices.to.keep]
-  #(algorithm differs from previous above this point -- apart from putative.nongrower.metrics vs putative.nongrower.metrics2 & mod1 vs mod3 & mod2 vs mod4)
+  #(algorithm differs from previous above this point -- apart from putative.nongrower.metrics vs putative.nongrower.metrics2 & taxa.in vs taxa.in2 & taxa.out vs taxa.out2 & mod1 vs mod3 & mod2 vs mod4)
   mod3 <- lm(I(Y-1*X)~1)                                            #fixed slope of 1; note that the function "I()" is used to inhibit the interpretation of operators such as "+", "-", "*" and "^" as formula operators, so they are instead used as arithmetical operators.
   Y.corr <- Y - as.numeric(coef(mod3))
   mod3.resid <- lm(as.numeric(resid(mod3))~X)                       #regression of residuals on x-values
@@ -1533,15 +1550,18 @@ points(x=1:dim(putative.nongrower.metrics2)[1], y=AICc.Y, pch=21, col="black", b
 
 
 
+graphics.off()
 
 
 
+intersect(taxa.in[,44][!is.na(taxa.in[,44])], taxa.in2[,15][!is.na(taxa.in2[,15])]) == overlap.test$a3
 
 library(VennDiagram)
 
-
-
-
+overlap.test <- calculate.overlap(x=list("top.down"=taxa.in[,44][!is.na(taxa.in[,44])], "bottom.up"=taxa.in2[,15][!is.na(taxa.in2[,15])]))
+overlap.test
+graphics.off()
+draw.pairwise.venn(area1=length(overlap.test$a1), area2=length(overlap.test$a2), cross.area=length(overlap.test$a3))
 
 
 
