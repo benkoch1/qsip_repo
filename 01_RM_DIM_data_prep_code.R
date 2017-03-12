@@ -824,7 +824,7 @@ graphics.off()
 #
 # -get subsets of taxa kept & tossed & maybes at the sweet spots (venn diagrams)
 #
-# -do shift-corrections of unlabeled tubes (above) in same way as labeled tubes (below)?
+# DONE -do shift-corrections of unlabeled tubes (above) in same way as labeled tubes (below)?  (using fitted-normal mean)
 #
 # -using the mean of unlabeled WADs is okay (don't need to do single tubes) ... I think (BH thinks this is okay, anyway)
 #
@@ -911,13 +911,14 @@ for (j in 0:(dim(curr.data.lowSD)[1] - min.num.nongrowers)){
     taxa.in[,j+1] <- factor(as.character(taxa.in[,j+1]))
     taxa.out[,j+1] <- factor(as.character(taxa.out[,j+1]))
   }
-  mod1 <- lm(I(Y-1*X)~1)                                            #fixed slope of 1; note that the function "I()" is used to inhibit the interpretation of operators such as "+", "-", "*" and "^" as formula operators, so they are instead used as arithmetical operators.
-  Y.corr <- Y - as.numeric(coef(mod1))
-  mod1.resid <- lm(as.numeric(resid(mod1))~X)                       #regression of residuals on x-values
-  mod2 <- lm(Y.corr~X)                                                                              #free intercept and slope of 'corrected' data
   norm.fit.X <- fit.norm.func(x=sort(X), z=(1:length(X))/length(X), CI=0.90)                        #fit normal cdf
   norm.fit.Y <- fit.norm.func(x=sort(Y), z=(1:length(Y))/length(Y), CI=0.90)                        #fit normal cdf
+  mod1 <- lm(I(Y-1*X)~1)                                                                            #fixed slope of 1; note that the function "I()" is used to inhibit the interpretation of operators such as "+", "-", "*" and "^" as formula operators, so they are instead used as arithmetical operators.
+  Y.corr <- Y - (norm.fit.Y$mean - norm.fit.X$mean)                                                 #correct the labeled WADs using the difference in normal-fitted means of putative nongrowing taxa in labeled tubes and unlabeled tubes
+  # Y.corr <- Y - as.numeric(coef(mod1))                                                              #correct the labeled WADs using the intercept term from the regression with fixed slope of 1
   norm.fit.Y.corr <- fit.norm.func(x=sort(Y.corr), z=(1:length(Y.corr))/length(Y.corr), CI=0.90)    #fit normal cdf
+  mod1.resid <- lm(as.numeric(resid(mod1))~X)                                                       #regression of residuals on x-values
+  mod2 <- lm(Y.corr~X)                                                                              #free intercept and slope of 'corrected' data
   putative.nongrower.metrics$N[j+1] <- length(Y)
   putative.nongrower.metrics$mean.X[j+1] <- mean(X)                                                 #empirical mean
   putative.nongrower.metrics$sd.X[j+1] <- sd(X)                                                     #empirical sd
@@ -1025,6 +1026,15 @@ head(putative.nongrower.metrics)
 #N vs row:
 plot(x=1:dim(putative.nongrower.metrics)[1], y=putative.nongrower.metrics$N, xlab="Row", ylab="N")
 
+#Compare the two ways to correct WADS in labeled tubes:
+#Note that (putative.nongrower.metrics$fixed.mean.Y - putative.nongrower.metrics$mean.X) ...is equal to... putative.nongrower.metrics$fixed.intercept
+intercept.correction <- putative.nongrower.metrics$fixed.intercept
+norm.correction <- (putative.nongrower.metrics$fixed.norm.mean.Y - putative.nongrower.metrics$norm.mean.X)
+XLIM <- YLIM <- c(min(c(intercept.correction, norm.correction)), max(c(intercept.correction, norm.correction)))
+plot(x=intercept.correction, y=norm.correction, xlim=XLIM, ylim=YLIM)
+arrows(x0=intercept.correction[1:(length(intercept.correction)-1)], y0=norm.correction[1:(length(norm.correction)-1)], x1=intercept.correction[2:length(intercept.correction)], y1=norm.correction[2:length(norm.correction)], lwd=1, length=0.025, angle=30, code=2, col="blue")
+abline(a=0, b=1)
+
 #Correlation vs row:
 plot(x=1:dim(putative.nongrower.metrics)[1], y=putative.nongrower.metrics$fixed.correl, xlab="Row", ylab="Correlation coefficient")
 points(x=1:dim(putative.nongrower.metrics)[1], y=putative.nongrower.metrics$corr.free.correl, pch=21, col="black", bg="green")
@@ -1125,13 +1135,20 @@ YLIM <- c(min(c(putative.nongrower.metrics$mean.X, putative.nongrower.metrics$co
 plot(x=0, y=1, type="n", xlim=c(1, dim(putative.nongrower.metrics)[1]), ylim=YLIM, xlab="Row", ylab="Mean")
 points(x=1:dim(putative.nongrower.metrics)[1], y=putative.nongrower.metrics$mean.X, pch=21, col="black", bg="white")
 points(x=1:dim(putative.nongrower.metrics)[1], y=putative.nongrower.metrics$corr.free.mean.Y, pch=21, col="black", bg="green")
-# mean.X is the same as corr.free.mean.Y
+# mean.X is the same as corr.free.mean.Y if intercept correction is used
 
 #Empirical SD vs row:
 YLIM <- c(min(c(putative.nongrower.metrics$sd.X, putative.nongrower.metrics$corr.free.sd.Y)), max(c(putative.nongrower.metrics$sd.X, putative.nongrower.metrics$corr.free.sd.Y)))
 plot(x=0, y=1, type="n", xlim=c(1, dim(putative.nongrower.metrics)[1]), ylim=YLIM, xlab="Row", ylab="SD")
 points(x=1:dim(putative.nongrower.metrics)[1], y=putative.nongrower.metrics$sd.X, pch=21, col="black", bg="white")
 points(x=1:dim(putative.nongrower.metrics)[1], y=putative.nongrower.metrics$corr.free.sd.Y, pch=21, col="black", bg="green")
+
+#Diff in empirical mean (labeled - unlabeled) vs row:
+YLIM <- c(min(putative.nongrower.metrics$corr.free.mean.Y - putative.nongrower.metrics$mean.X), max(putative.nongrower.metrics$corr.free.mean.Y - putative.nongrower.metrics$mean.X))
+plot(x=0, y=1, type="n", xlim=c(1, dim(putative.nongrower.metrics)[1]), ylim=YLIM, xlab="Row", ylab="Difference in mean")
+points(x=1:dim(putative.nongrower.metrics)[1], y=putative.nongrower.metrics$corr.free.mean.Y-putative.nongrower.metrics$mean.X, pch=21, col="black", bg="skyblue")
+abline(h=0)
+#difference in empirical means are essentially all zero if intercept correction is used
 
 #*****Diff in empirical SD (labeled - unlabeled) vs row:
 YLIM <- c(min(putative.nongrower.metrics$corr.free.sd.Y - putative.nongrower.metrics$sd.X), max(putative.nongrower.metrics$corr.free.sd.Y - putative.nongrower.metrics$sd.X))
@@ -1153,6 +1170,7 @@ YLIM <- c(min(c(putative.nongrower.metrics$norm.mean.X, putative.nongrower.metri
 plot(x=0, y=1, type="n", xlim=c(1, dim(putative.nongrower.metrics)[1]), ylim=YLIM, xlab="Row", ylab="Normal fitted mean")
 points(x=1:dim(putative.nongrower.metrics)[1], y=putative.nongrower.metrics$norm.mean.X, pch=21, col="black", bg="white")
 points(x=1:dim(putative.nongrower.metrics)[1], y=putative.nongrower.metrics$corr.free.norm.mean.Y, pch=21, col="black", bg="green")
+# norm.mean.X is the same as corr.free.norm.mean.Y if norm-fit correction is used
 
 #Normal-fitted SD vs row:
 YLIM <- c(min(c(putative.nongrower.metrics$norm.sd.X, putative.nongrower.metrics$corr.free.norm.sd.Y)), max(c(putative.nongrower.metrics$norm.sd.X, putative.nongrower.metrics$corr.free.norm.sd.Y)))
@@ -1165,6 +1183,7 @@ YLIM <- c(min(putative.nongrower.metrics$corr.free.norm.mean.Y - putative.nongro
 plot(x=0, y=1, type="n", xlim=c(1, dim(putative.nongrower.metrics)[1]), ylim=YLIM, xlab="Row", ylab="Difference in normal-fitted mean")
 points(x=1:dim(putative.nongrower.metrics)[1], y=putative.nongrower.metrics$corr.free.norm.mean.Y-putative.nongrower.metrics$norm.mean.X, pch=21, col="black", bg="skyblue")
 abline(h=0)
+#difference in normal-fitted means are essentially all zero if normal-fit correction is used
 
 #***Diff in normal-fitted SD (labeled - unlabeled) vs row:
 YLIM <- c(min(putative.nongrower.metrics$corr.free.norm.sd.Y - putative.nongrower.metrics$norm.sd.X), max(putative.nongrower.metrics$corr.free.norm.sd.Y - putative.nongrower.metrics$norm.sd.X))
@@ -1188,6 +1207,46 @@ points(x=1:dim(putative.nongrower.metrics)[1], y=AICc.X, pch=21, col="black", bg
 points(x=1:dim(putative.nongrower.metrics)[1], y=AICc.Y, pch=21, col="black", bg="green")
 
 
+
+
+#Set a threshold percentile for identifying a set of potential non-growers according to a subset of selected metrics:
+td.quantile.threshold <- 0.10
+
+#Find the rows with the lowest absolute value of difference in slope (corrected-free - fixed):
+td.abs.diff.slope.threshold <- quantile(x=abs(putative.nongrower.metrics$corr.free.slope - putative.nongrower.metrics$fixed.slope), probs=td.quantile.threshold)
+row.set1 <- which(abs(putative.nongrower.metrics$corr.free.slope - putative.nongrower.metrics$fixed.slope) <= td.abs.diff.slope.threshold)
+
+#Find the rows with the lowest absolute value of difference in normal-fitted SD (labeled - unlabeled):
+td.abs.diff.norm.SD.threshold <- quantile(x=abs(putative.nongrower.metrics$corr.free.norm.sd.Y-putative.nongrower.metrics$norm.sd.X), probs=td.quantile.threshold)
+row.set2 <- which(abs(putative.nongrower.metrics$corr.free.norm.sd.Y-putative.nongrower.metrics$norm.sd.X) <= td.abs.diff.norm.SD.threshold)
+
+#Find the rows with the lowest absolute value of difference in empirical SD (labeled - unlabeled):
+td.abs.diff.empir.SD.threshold <- quantile(x=abs(putative.nongrower.metrics$corr.free.sd.Y-putative.nongrower.metrics$sd.X), probs=td.quantile.threshold)
+row.set3 <- which(abs(putative.nongrower.metrics$corr.free.sd.Y-putative.nongrower.metrics$sd.X) <= td.abs.diff.empir.SD.threshold)
+
+#Find the rows with the lowest absolute value of difference in empirical mean (labeled - unlabeled):
+td.abs.diff.empir.mean.threshold <- quantile(x=abs(putative.nongrower.metrics$corr.free.mean.Y-putative.nongrower.metrics$mean.X), probs=td.quantile.threshold)
+row.set4 <- which(abs(putative.nongrower.metrics$corr.free.mean.Y-putative.nongrower.metrics$mean.X) <= td.abs.diff.empir.mean.threshold)
+
+
+freq.of.rows <- as.data.frame(table(c(row.set1, row.set2, row.set3, row.set4)))
+names(freq.of.rows) <- c("row", "freq")
+freq.of.rows$row <- as.numeric(as.character(freq.of.rows$row))
+freq.of.rows$abs.diff.slope <- abs(putative.nongrower.metrics$corr.free.slope[freq.of.rows$row] - putative.nongrower.metrics$fixed.slope[freq.of.rows$row])
+freq.of.rows$abs.diff.norm.SD <- abs(putative.nongrower.metrics$corr.free.norm.sd.Y[freq.of.rows$row]-putative.nongrower.metrics$norm.sd.X[freq.of.rows$row])
+freq.of.rows$abs.diff.empir.SD <- abs(putative.nongrower.metrics$corr.free.sd.Y[freq.of.rows$row]-putative.nongrower.metrics$sd.X[freq.of.rows$row])
+freq.of.rows$abs.diff.empir.mean <- abs(putative.nongrower.metrics$corr.free.mean.Y[freq.of.rows$row]-putative.nongrower.metrics$mean.X[freq.of.rows$row])
+freq.of.rows
+
+freq.of.rows$row[freq.of.rows$freq == max(freq.of.rows$freq)]
+freq.of.rows$row[freq.of.rows$abs.diff.slope == min(freq.of.rows$abs.diff.slope)]
+freq.of.rows$row[freq.of.rows$abs.diff.norm.SD == min(freq.of.rows$abs.diff.norm.SD)]
+freq.of.rows$row[freq.of.rows$abs.diff.empir.SD == min(freq.of.rows$abs.diff.empir.SD)]
+freq.of.rows$row[freq.of.rows$abs.diff.empir.mean == min(freq.of.rows$abs.diff.empir.mean)]
+
+#if get >1 row, then redo with a lower threshold?
+#no, calculate the values for each metric and pick the lowest, go through them all in case of ties.
+#just go straight for lowest abs.diff.norm.SD, then lowest abs.diff.slope
 
 
 
@@ -1272,13 +1331,14 @@ for (j in 0:(dim(curr.data.lowSD)[1] - min.num.nongrowers)){
     taxa.out2[,j+1] <- factor(as.character(taxa.out2[,j+1]))
   }
   #(algorithm differs from previous above this point -- apart from putative.nongrower.metrics vs putative.nongrower.metrics2 & taxa.in vs taxa.in2 & taxa.out vs taxa.out2 & mod1 vs mod3 & mod2 vs mod4)
-  mod3 <- lm(I(Y-1*X)~1)                                            #fixed slope of 1; note that the function "I()" is used to inhibit the interpretation of operators such as "+", "-", "*" and "^" as formula operators, so they are instead used as arithmetical operators.
-  Y.corr <- Y - as.numeric(coef(mod3))
-  mod3.resid <- lm(as.numeric(resid(mod3))~X)                       #regression of residuals on x-values
-  mod4 <- lm(Y.corr~X)                                                                               #free intercept and slope of 'corrected' data
   norm.fit.X <- fit.norm.func(x=sort(X), z=(1:length(X))/length(X), CI=0.90)                         #fit normal cdf
   norm.fit.Y <- fit.norm.func(x=sort(Y), z=(1:length(Y))/length(Y), CI=0.90)                         #fit normal cdf
+  mod3 <- lm(I(Y-1*X)~1)                                                                             #fixed slope of 1; note that the function "I()" is used to inhibit the interpretation of operators such as "+", "-", "*" and "^" as formula operators, so they are instead used as arithmetical operators.
+  Y.corr <- Y - (norm.fit.Y$mean - norm.fit.X$mean)                                                  #correct the labeled WADs using the difference in normal-fitted means of putative nongrowing taxa in labeled tubes and unlabeled tubes
+  # Y.corr <- Y - as.numeric(coef(mod3))                                                               #correct the labeled WADS using the intercept term from the regression with fixed slope of 1
   norm.fit.Y.corr <- fit.norm.func(x=sort(Y.corr), z=(1:length(Y.corr))/length(Y.corr), CI=0.90)     #fit normal cdf
+  mod3.resid <- lm(as.numeric(resid(mod3))~X)                                                        #regression of residuals on x-values
+  mod4 <- lm(Y.corr~X)                                                                               #free intercept and slope of 'corrected' data
   putative.nongrower.metrics2$N[j+1] <- length(Y)
   putative.nongrower.metrics2$mean.X[j+1] <- mean(X)                                                 #empirical mean
   putative.nongrower.metrics2$sd.X[j+1] <- sd(X)                                                     #empirical sd
@@ -1385,6 +1445,15 @@ head(putative.nongrower.metrics2)
 #N vs row:
 plot(x=1:dim(putative.nongrower.metrics2)[1], y=putative.nongrower.metrics2$N, xlab="Row", ylab="N")
 
+#Compare the two ways to correct WADS in labeled tubes:
+#Note that (putative.nongrower.metrics$fixed.mean.Y - putative.nongrower.metrics$mean.X) ...is equal to... putative.nongrower.metrics$fixed.intercept
+intercept.correction <- putative.nongrower.metrics2$fixed.intercept
+norm.correction <- (putative.nongrower.metrics2$fixed.norm.mean.Y - putative.nongrower.metrics2$norm.mean.X)
+XLIM <- YLIM <- c(min(c(intercept.correction, norm.correction)), max(c(intercept.correction, norm.correction)))
+plot(x=intercept.correction, y=norm.correction, xlim=XLIM, ylim=YLIM)
+arrows(x0=intercept.correction[1:(length(intercept.correction)-1)], y0=norm.correction[1:(length(norm.correction)-1)], x1=intercept.correction[2:length(intercept.correction)], y1=norm.correction[2:length(norm.correction)], lwd=1, length=0.025, angle=30, code=2, col="blue")
+abline(a=0, b=1)
+
 #Correlation vs row:
 plot(x=1:dim(putative.nongrower.metrics2)[1], y=putative.nongrower.metrics2$fixed.correl, xlab="Row", ylab="Correlation coefficient")
 points(x=1:dim(putative.nongrower.metrics2)[1], y=putative.nongrower.metrics2$corr.free.correl, pch=21, col="black", bg="green")
@@ -1485,13 +1554,20 @@ YLIM <- c(min(c(putative.nongrower.metrics2$mean.X, putative.nongrower.metrics2$
 plot(x=0, y=1, type="n", xlim=c(1, dim(putative.nongrower.metrics2)[1]), ylim=YLIM, xlab="Row", ylab="Mean")
 points(x=1:dim(putative.nongrower.metrics2)[1], y=putative.nongrower.metrics2$mean.X, pch=21, col="black", bg="white")
 points(x=1:dim(putative.nongrower.metrics2)[1], y=putative.nongrower.metrics2$corr.free.mean.Y, pch=21, col="black", bg="green")
-# mean.X is the same as corr.free.mean.Y
+# mean.X is the same as corr.free.mean.Y if intercept correction is used
 
 #Empirical SD vs row:
 YLIM <- c(min(c(putative.nongrower.metrics2$sd.X, putative.nongrower.metrics2$corr.free.sd.Y)), max(c(putative.nongrower.metrics2$sd.X, putative.nongrower.metrics2$corr.free.sd.Y)))
 plot(x=0, y=1, type="n", xlim=c(1, dim(putative.nongrower.metrics2)[1]), ylim=YLIM, xlab="Row", ylab="SD")
 points(x=1:dim(putative.nongrower.metrics2)[1], y=putative.nongrower.metrics2$sd.X, pch=21, col="black", bg="white")
 points(x=1:dim(putative.nongrower.metrics2)[1], y=putative.nongrower.metrics2$corr.free.sd.Y, pch=21, col="black", bg="green")
+
+#Diff in empirical mean (labeled - unlabeled) vs row:
+YLIM <- c(min(putative.nongrower.metrics2$corr.free.mean.Y - putative.nongrower.metrics2$mean.X), max(putative.nongrower.metrics2$corr.free.mean.Y - putative.nongrower.metrics2$mean.X))
+plot(x=0, y=1, type="n", xlim=c(1, dim(putative.nongrower.metrics2)[1]), ylim=YLIM, xlab="Row", ylab="Difference in mean")
+points(x=1:dim(putative.nongrower.metrics2)[1], y=putative.nongrower.metrics2$corr.free.mean.Y-putative.nongrower.metrics2$mean.X, pch=21, col="black", bg="skyblue")
+abline(h=0)
+#difference in empirical means are essentially all zero if intercept correction is used
 
 #*****Diff in empirical SD (labeled - unlabeled) vs row:
 YLIM <- c(min(putative.nongrower.metrics2$corr.free.sd.Y - putative.nongrower.metrics2$sd.X), max(putative.nongrower.metrics2$corr.free.sd.Y - putative.nongrower.metrics2$sd.X))
@@ -1513,6 +1589,7 @@ YLIM <- c(min(c(putative.nongrower.metrics2$norm.mean.X, putative.nongrower.metr
 plot(x=0, y=1, type="n", xlim=c(1, dim(putative.nongrower.metrics2)[1]), ylim=YLIM, xlab="Row", ylab="Normal fitted mean")
 points(x=1:dim(putative.nongrower.metrics2)[1], y=putative.nongrower.metrics2$norm.mean.X, pch=21, col="black", bg="white")
 points(x=1:dim(putative.nongrower.metrics2)[1], y=putative.nongrower.metrics2$corr.free.norm.mean.Y, pch=21, col="black", bg="green")
+# norm.mean.X is the same as corr.free.norm.mean.Y if norm-fit correction is used
 
 #Normal-fitted SD vs row:
 YLIM <- c(min(c(putative.nongrower.metrics2$norm.sd.X, putative.nongrower.metrics2$corr.free.norm.sd.Y)), max(c(putative.nongrower.metrics2$norm.sd.X, putative.nongrower.metrics2$corr.free.norm.sd.Y)))
@@ -1525,6 +1602,7 @@ YLIM <- c(min(putative.nongrower.metrics2$corr.free.norm.mean.Y - putative.nongr
 plot(x=0, y=1, type="n", xlim=c(1, dim(putative.nongrower.metrics2)[1]), ylim=YLIM, xlab="Row", ylab="Difference in normal-fitted mean")
 points(x=1:dim(putative.nongrower.metrics2)[1], y=putative.nongrower.metrics2$corr.free.norm.mean.Y-putative.nongrower.metrics2$norm.mean.X, pch=21, col="black", bg="skyblue")
 abline(h=0)
+#difference in normal-fitted means are essentially all zero if normal-fit correction is used
 
 #***Diff in normal-fitted SD (labeled - unlabeled) vs row:
 YLIM <- c(min(putative.nongrower.metrics2$corr.free.norm.sd.Y - putative.nongrower.metrics2$norm.sd.X), max(putative.nongrower.metrics2$corr.free.norm.sd.Y - putative.nongrower.metrics2$norm.sd.X))
@@ -1554,6 +1632,40 @@ graphics.off()
 
 
 
+
+
+
+#Create a function to extract the sequence of taxa added or removed at each iteration:
+  get.seq.taxa.nums <- function(DATA){
+  seq.nums <- gsub(pattern="taxon\\.(.*)", replacement="\\1", x=names(DATA), perl=TRUE)
+  seq.nums[seq.nums == "none"] <- "0"
+  as.numeric(seq.nums)
+}
+
+#Get the sequence of taxa added and removed at each iteration for both algorithms:
+get.seq.taxa.nums(taxa.in)
+get.seq.taxa.nums(taxa.out)
+get.seq.taxa.nums(taxa.in2)
+get.seq.taxa.nums(taxa.out2)
+
+#Sequence of taxa added or removed is the same (as it should be) within each algorithm:
+sum(get.seq.taxa.nums(taxa.in) != get.seq.taxa.nums(taxa.out))
+sum(get.seq.taxa.nums(taxa.in2) != get.seq.taxa.nums(taxa.out2))
+
+#Compare the sequence of taxa added or removed across the two algorithms:
+sum(get.seq.taxa.nums(taxa.in)[2:length(get.seq.taxa.nums(taxa.in))] != get.seq.taxa.nums(taxa.in2)[length(get.seq.taxa.nums(taxa.in2)):2])
+plot(x=get.seq.taxa.nums(taxa.in)[2:length(get.seq.taxa.nums(taxa.in))], y=get.seq.taxa.nums(taxa.in2)[length(get.seq.taxa.nums(taxa.in2)):2], xlab="Top-down sequence", ylab="Bottom-up sequence")
+abline(a=0, b=1, col="red")
+#They are the same
+
+
+
+
+
+
+length(intersect(taxa.in[,1], taxa.in2[,59]))
+
+
 intersect(taxa.in[,44][!is.na(taxa.in[,44])], taxa.in2[,15][!is.na(taxa.in2[,15])]) == overlap.test$a3
 
 library(VennDiagram)
@@ -1575,7 +1687,11 @@ draw.pairwise.venn(area1=length(overlap.test$a1), area2=length(overlap.test$a2),
 
 #_______________________________________________________________
 #Normal cdf scratch:
+
+Z <- (1:length(X))/length(X)
+plot(Z~X[order(X)])
 plot(ecdf(X))
+points(x=X[order(X)], y=Z, pch=21, col="black", bg="green", cex=0.75)
 plot(density(X))
 
 X.df <- data.frame(X=X, order=order(X))
