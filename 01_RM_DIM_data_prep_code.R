@@ -840,6 +840,75 @@ graphics.off()
 
 
 
+
+
+#Function to create the 'curr.data.corr' data frame:
+
+
+
+
+
+
+
+my.fn.1 <- function(a=2, b=4, c=3, d=16, e=10){
+  environment(my.fn.2) <- environment()
+  my.df <- data.frame(a=rep(a, e), b=rep(b, e))
+  my.fn.2()
+  # my.fn.3()
+  # list(my.df, alt.df, alt.df.2)
+    list(my.df, alt.df)
+}
+my.fn.2 <- function(){
+  environment(my.fn.3) <- environment(my.fn.1) <- environment()
+  alt.df <- my.df*2
+}
+my.fn.3 <- function(){
+  alt.df.2 <- alt.df/3
+}
+
+my.fn.1(a=2, b=4, c=3, d=16, e=10)
+
+
+
+# DATA=curr.data.corr
+# lab.replicate="R1.18O.GL"
+# unlab.corr.names=unlab.corr.names
+# lab.names=lab.names
+# method="td.pos.resid"
+# unlab.SD.percentile=0.5
+# lab.SD.percentile=0.5
+# min.num.nongrowers=10
+
+
+source("qSIP_repo/find.labeled.correction.R")            #find.labeled.correction
+source("qSIP_repo/td.pos.resid.R")                       #td.pos.resid
+source("qSIP_repo/td.abs.resid.R")                       #td.abs.resid
+source("qSIP_repo/bu.abs.resid.R")                       #bu.abs.resid
+
+#Iterate through the remaining taxa to create a data frame of metrics associated with different subsets of putative nongrowing taxa in the labeled treatment for use in assessing a 'match' with unlabeled taxa.
+#And simultaneously create two more data frames: one that lists the taxa included and one the taxa excluded for each iteration
+  system.time(R1.18O.GL.td.pos.resid.list <- find.labeled.correction(DATA=curr.data.corr, lab.replicate="R1.18O.GL", unlab.corr.names=unlab.corr.names, lab.names=lab.names, method="td.pos.resid", unlab.SD.percentile=0.5, lab.SD.percentile=0.5, min.num.nongrowers=10))
+  system.time(R1.18O.GL.td.abs.resid.list <- find.labeled.correction(DATA=curr.data.corr, lab.replicate="R1.18O.GL", unlab.corr.names=unlab.corr.names, lab.names=lab.names, method="td.abs.resid", unlab.SD.percentile=0.5, lab.SD.percentile=0.5, min.num.nongrowers=10))
+  system.time(R1.18O.GL.bu.abs.resid.list <- find.labeled.correction(DATA=curr.data.corr, lab.replicate="R1.18O.GL", unlab.corr.names=unlab.corr.names, lab.names=lab.names, method="bu.abs.resid", unlab.SD.percentile=0.5, lab.SD.percentile=0.5, min.num.nongrowers=10))
+
+#Write the find.labeled.correction output tables to text files:
+  #td.pos.resid results:
+    write.table(R1.18O.GL.td.pos.resid.list$putative.nongrower.metrics, "qSIP_output/RM_DIM_R1_18O_GL_td_pos_resid_putative_nongrower_metrics.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
+    write.table(R1.18O.GL.td.pos.resid.list$taxa.in, "qSIP_output/RM_DIM_R1_18O_GL_td_pos_resid_taxa_in.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
+    write.table(R1.18O.GL.td.pos.resid.list$taxa.out, "qSIP_output/RM_DIM_R1_18O_GL_td_pos_resid_taxa_out.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
+  #td.abs.resid results:
+    write.table(R1.18O.GL.td.abs.resid.list$putative.nongrower.metrics, "qSIP_output/RM_DIM_R1_18O_GL_td_abs_resid_putative_nongrower_metrics.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
+    write.table(R1.18O.GL.td.abs.resid.list$taxa.in, "qSIP_output/RM_DIM_R1_18O_GL_td_abs_resid_taxa_in.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
+    write.table(R1.18O.GL.td.abs.resid.list$taxa.out, "qSIP_output/RM_DIM_R1_18O_GL_td_abs_resid_taxa_out.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
+  #bu.abs.resid results:
+    write.table(R1.18O.GL.bu.abs.resid.list$putative.nongrower.metrics, "qSIP_output/RM_DIM_R1_18O_GL_bu_abs_resid_putative_nongrower_metrics.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
+    write.table(R1.18O.GL.bu.abs.resid.list$taxa.in, "qSIP_output/RM_DIM_R1_18O_GL_bu_abs_resid_taxa_in.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
+    write.table(R1.18O.GL.bu.abs.resid.list$taxa.out, "qSIP_output/RM_DIM_R1_18O_GL_bu_abs_resid_taxa_out.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
+
+
+
+
+
 ###### Compare replicate #1 of the 18O Grassland treatment to the mean of all (9) unlabeled replicates:
 ###### Start with all data; iteratively remove the data point with the largest positive residual:
 
@@ -950,6 +1019,12 @@ for (j in 0:(dim(curr.data.lowSD)[1] - min.num.nongrowers)){
   putative.nongrower.metrics$corr.free.norm.sd.Y[j+1] <- norm.fit.Y.corr$stdev                      #fitted normal distribution sd
   putative.nongrower.metrics$corr.free.norm.NLL.Y[j+1] <- norm.fit.Y.corr$NLL                       #NLL of fitted normal distribution
 }
+
+
+#Write the output tables to text files:
+  write.table(putative.nongrower.metrics, "qSIP_output/RM_DIM_putative_nongrower_metrics_test1.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
+  write.table(taxa.in, "qSIP_output/RM_DIM_taxa_in_test1.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
+  write.table(taxa.out, "qSIP_output/RM_DIM_taxa_out_test1.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
 
 
 #Plots of labeled WAD from one tube vs. unlabeled mean WAD; from L to R and top to bottom: one taxon with the highest positive residula is removed at a time:
@@ -1236,6 +1311,7 @@ freq.of.rows$abs.diff.slope <- abs(putative.nongrower.metrics$corr.free.slope[fr
 freq.of.rows$abs.diff.norm.SD <- abs(putative.nongrower.metrics$corr.free.norm.sd.Y[freq.of.rows$row]-putative.nongrower.metrics$norm.sd.X[freq.of.rows$row])
 freq.of.rows$abs.diff.empir.SD <- abs(putative.nongrower.metrics$corr.free.sd.Y[freq.of.rows$row]-putative.nongrower.metrics$sd.X[freq.of.rows$row])
 freq.of.rows$abs.diff.empir.mean <- abs(putative.nongrower.metrics$corr.free.mean.Y[freq.of.rows$row]-putative.nongrower.metrics$mean.X[freq.of.rows$row])
+freq.of.rows$norm.correction <- putative.nongrower.metrics$fixed.norm.mean.Y[freq.of.rows$row] - putative.nongrower.metrics$norm.mean.X[freq.of.rows$row]
 freq.of.rows
 
 freq.of.rows$row[freq.of.rows$freq == max(freq.of.rows$freq)]
@@ -1244,6 +1320,7 @@ freq.of.rows$row[freq.of.rows$abs.diff.norm.SD == min(freq.of.rows$abs.diff.norm
 freq.of.rows$row[freq.of.rows$abs.diff.empir.SD == min(freq.of.rows$abs.diff.empir.SD)]
 freq.of.rows$row[freq.of.rows$abs.diff.empir.mean == min(freq.of.rows$abs.diff.empir.mean)]
 
+plot(x=freq.of.rows$row, y=freq.of.rows$norm.correction)
 #if get >1 row, then go for lowest abs.diff.norm.SD, then lowest abs.diff.slope in case of ties?
 #Or, jsut go for lowest abs.diff.norm.SD, then lowest abs.diff.slope in case of ties right off the bat?
 
@@ -1369,6 +1446,12 @@ for (j in 0:(dim(curr.data.lowSD)[1] - min.num.nongrowers)){
   putative.nongrower.metrics2$corr.free.norm.sd.Y[j+1] <- norm.fit.Y.corr$stdev                      #fitted normal distribution sd
   putative.nongrower.metrics2$corr.free.norm.NLL.Y[j+1] <- norm.fit.Y.corr$NLL                       #NLL of fitted normal distribution
 }
+
+
+#Write the output tables to text files:
+  write.table(putative.nongrower.metrics2, "qSIP_output/RM_DIM_putative_nongrower_metrics_test2.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
+  write.table(taxa.in2, "qSIP_output/RM_DIM_taxa_in_test2.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
+  write.table(taxa.out2, "qSIP_output/RM_DIM_taxa_out_test2.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
 
 
 #Plots of labeled WAD from one tube vs. unlabeled mean WAD; from L to R and top to bottom: one taxon with the next-smallest absolute value residual is added at a time:
@@ -1668,7 +1751,7 @@ graphics.off()
 #Note: the three 'fit.norm.func' function calls slow this down a lot (i.e., from <1min to ~10min with ~60 taxa)
 putative.nongrower.metrics3 <- data.frame(matrix(NA, 1 + dim(curr.data.lowSD)[1] - min.num.nongrowers, 29))
 names(putative.nongrower.metrics3) <- c("next.taxon.dropped", "N", "mean.X", "sd.X", "norm.mean.X", "norm.sd.X", "norm.NLL.X", "fixed.intercept", "fixed.slope", "fixed.correl", "fixed.r2", "fixed.r2.adj", "fixed.resid.intercept", "fixed.resid.slope", "fixed.mean.Y", "fixed.sd.Y", "fixed.norm.mean.Y", "fixed.norm.sd.Y", "fixed.norm.NLL.Y", "corr.free.intercept", "corr.free.slope", "corr.free.correl", "corr.free.r2", "corr.free.r2.adj", "corr.free.mean.Y", "corr.free.sd.Y", "corr.free.norm.mean.Y", "corr.free.norm.sd.Y", "corr.free.norm.NLL.Y")
-taxa.in <- taxa.out <- data.frame(matrix(NA, dim(curr.data.lowSD)[1], 1 + dim(curr.data.lowSD)[1] - min.num.nongrowers))
+taxa.in3 <- taxa.out3 <- data.frame(matrix(NA, dim(curr.data.lowSD)[1], 1 + dim(curr.data.lowSD)[1] - min.num.nongrowers))
 X <- curr.data.lowSD$unlab.mean
 Y <- curr.data.lowSD$R1.18O.GL
 TAX <- curr.data.lowSD$taxon
@@ -1677,26 +1760,26 @@ for (j in 0:(dim(curr.data.lowSD)[1] - min.num.nongrowers)){
   if (j == 0){
     nxt.index.to.drop <- 0
     indices.to.keep <- 1:length(Y)
-    putative.nongrower.metrics3$next.taxon.dropped[j+1] <- names(taxa.out)[j+1] <- names(taxa.in)[j+1] <- "none"
-    taxa.out[j+1,(j+1):dim(taxa.out)[2]] <- rep(NA, dim(taxa.out)[2]-j)
+    putative.nongrower.metrics3$next.taxon.dropped[j+1] <- names(taxa.out3)[j+1] <- names(taxa.in3)[j+1] <- "none"
+    taxa.out3[j+1,(j+1):dim(taxa.out3)[2]] <- rep(NA, dim(taxa.out3)[2]-j)
     X <- X[indices.to.keep]
     Y <- Y[indices.to.keep]
     TAX <- TAX[indices.to.keep]
-    taxa.in[1:length(TAX),j+1] <- as.character(TAX)
-    taxa.in[,j+1] <- factor(as.character(taxa.in[,j+1]))
-    taxa.out[,j+1] <- factor(as.character(taxa.out[,j+1]))
+    taxa.in3[1:length(TAX),j+1] <- as.character(TAX)
+    taxa.in3[,j+1] <- factor(as.character(taxa.in3[,j+1]))
+    taxa.out3[,j+1] <- factor(as.character(taxa.out3[,j+1]))
   } else if (j != 0){
     nxt.index.to.drop <- which(abs(as.numeric(resid(mod1))) == max(abs(as.numeric(resid(mod1)))))
     indices.to.keep <- which(abs(as.numeric(resid(mod1))) < max(abs(as.numeric(resid(mod1)))))
     putative.nongrower.metrics3$next.taxon.dropped[j+1] <- as.character(TAX[nxt.index.to.drop])
-    names(taxa.out)[j+1] <- names(taxa.in)[j+1] <- paste("taxon.", as.character(TAX[nxt.index.to.drop]), sep="")
-    taxa.out[j+1,(j+1):dim(taxa.out)[2]] <- rep(as.character(TAX[nxt.index.to.drop]), dim(taxa.out)[2]-j)
+    names(taxa.out3)[j+1] <- names(taxa.in3)[j+1] <- paste("taxon.", as.character(TAX[nxt.index.to.drop]), sep="")
+    taxa.out3[j+1,(j+1):dim(taxa.out3)[2]] <- rep(as.character(TAX[nxt.index.to.drop]), dim(taxa.out3)[2]-j)
     X <- X[indices.to.keep]
     Y <- Y[indices.to.keep]
     TAX <- TAX[indices.to.keep]
-    taxa.in[1:length(TAX),j+1] <- as.character(TAX)
-    taxa.in[,j+1] <- factor(as.character(taxa.in[,j+1]))
-    taxa.out[,j+1] <- factor(as.character(taxa.out[,j+1]))
+    taxa.in3[1:length(TAX),j+1] <- as.character(TAX)
+    taxa.in3[,j+1] <- factor(as.character(taxa.in3[,j+1]))
+    taxa.out3[,j+1] <- factor(as.character(taxa.out3[,j+1]))
   }
   norm.fit.X <- fit.norm.func(x=sort(X), z=(1:length(X))/length(X), CI=0.90)                         #fit normal cdf
   norm.fit.Y <- fit.norm.func(x=sort(Y), z=(1:length(Y))/length(Y), CI=0.90)                         #fit normal cdf
@@ -1737,6 +1820,12 @@ for (j in 0:(dim(curr.data.lowSD)[1] - min.num.nongrowers)){
   putative.nongrower.metrics3$corr.free.norm.sd.Y[j+1] <- norm.fit.Y.corr$stdev                      #fitted normal distribution sd
   putative.nongrower.metrics3$corr.free.norm.NLL.Y[j+1] <- norm.fit.Y.corr$NLL                       #NLL of fitted normal distribution
 }
+
+
+#Write the output tables to text files:
+  write.table(putative.nongrower.metrics3, "qSIP_output/RM_DIM_putative_nongrower_metrics_test3.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
+  write.table(taxa.in3, "qSIP_output/RM_DIM_taxa_in_test3.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
+  write.table(taxa.out3, "qSIP_output/RM_DIM_taxa_out_test3.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
 
 
 #Plots of labeled WAD from one tube vs. unlabeled mean WAD; from L to R and top to bottom: one taxon with the highest absolute value residual is removed at a time:
@@ -2023,6 +2112,7 @@ freq.of.rows$abs.diff.slope <- abs(putative.nongrower.metrics3$corr.free.slope[f
 freq.of.rows$abs.diff.norm.SD <- abs(putative.nongrower.metrics3$corr.free.norm.sd.Y[freq.of.rows$row]-putative.nongrower.metrics3$norm.sd.X[freq.of.rows$row])
 freq.of.rows$abs.diff.empir.SD <- abs(putative.nongrower.metrics3$corr.free.sd.Y[freq.of.rows$row]-putative.nongrower.metrics3$sd.X[freq.of.rows$row])
 freq.of.rows$abs.diff.empir.mean <- abs(putative.nongrower.metrics3$corr.free.mean.Y[freq.of.rows$row]-putative.nongrower.metrics3$mean.X[freq.of.rows$row])
+freq.of.rows$norm.correction <- putative.nongrower.metrics$fixed.norm.mean.Y[freq.of.rows$row] - putative.nongrower.metrics$norm.mean.X[freq.of.rows$row]
 freq.of.rows
 
 freq.of.rows$row[freq.of.rows$freq == max(freq.of.rows$freq)]
@@ -2031,6 +2121,7 @@ freq.of.rows$row[freq.of.rows$abs.diff.norm.SD == min(freq.of.rows$abs.diff.norm
 freq.of.rows$row[freq.of.rows$abs.diff.empir.SD == min(freq.of.rows$abs.diff.empir.SD)]
 freq.of.rows$row[freq.of.rows$abs.diff.empir.mean == min(freq.of.rows$abs.diff.empir.mean)]
 
+plot(x=freq.of.rows$row, y=freq.of.rows$norm.correction)
 #if get >1 row, then go for lowest abs.diff.norm.SD, then lowest abs.diff.slope in case of ties?
 #Or, jsut go for lowest abs.diff.norm.SD, then lowest abs.diff.slope in case of ties right off the bat?
 
