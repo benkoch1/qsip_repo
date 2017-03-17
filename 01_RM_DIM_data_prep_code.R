@@ -830,6 +830,8 @@ graphics.off()
 #
 # -using a single labeled tube at a time is the way to go (do each indepepndently, find the intersection, then redo for each tub on that final set)
 #
+# -additional metrics to assess fit of algorithm? -- kurtosis, skewness of normal-fit? ; -- diff/compare empirical mean to normal-fitted mean? (also sd)?
+#
 # -which algorithm(s)?  - do a few to make sure they converge (not a huge priority, though)
 #
 # -automate the selection of non-growing taxa: choose lowest 5% of SD diff and slope/intercept; then choose maximum overlapping set (intersection); do this for tube 1, 2, 3, then calculate intersection
@@ -885,8 +887,8 @@ source("qSIP_repo/bu.abs.resid.R")                       #bu.abs.resid
     write.table(R1.18O.GL.bu.abs.resid.list$data.low.SD, "qSIP_output/RM_DIM_R1_18O_GL_bu_abs_resid_data_low_SD.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
 
 
-#Functions to create plots for assessing the fit of each iterated subset of taxa for identifying non-growers:
 
+#Function to create plots for assessing the fit of each iterated subset of taxa for identifying non-growers:
 
 source("qSIP_repo/find.labeled.correction.plot.R")       #find.labeled.correction.plot
 
@@ -894,14 +896,23 @@ graphics.off()
 find.labeled.correction.plot(find.labeled.correction.list=R1.18O.GL.td.pos.resid.list, filename="RM_DIM_GL_R1_18O_GL_td_pos_resid_plots", path="qSIP_output/Figures/")
 system('open qSIP_output/Figures/RM_DIM_GL_R1_18O_GL_td_pos_resid_plots.pdf')
 
-
-source("qSIP_repo/find.labeled.correction.plot.R")       #find.labeled.correction.plot
-
 graphics.off()
 find.labeled.correction.plot(find.labeled.correction.list=R1.18O.GL.td.pos.resid.list, filename="RM_DIM_GL_R1_18O_GL_td_pos_resid_plots", path="qSIP_output/Figures/", highlight=c(43, 45, 47), highlight.col=c("gold", "red", "magenta"))
 system('open qSIP_output/Figures/RM_DIM_GL_R1_18O_GL_td_pos_resid_plots.pdf')
 
 
+
+
+#Function to quantitatively assess the fit of each iterated subset of taxa and identify candidate sets of non-growers along with one final set of non-growers:
+
+source("qSIP_repo/select.best.iteration.R")              #select.best.iteration
+
+select.best.iteration(putative.nongrower.metrics=R1.18O.GL.td.pos.resid.list$putative.nongrower.metrics, quantile.threshold=0.10)
+
+
+
+putative.nongrower.metrics=R1.18O.GL.td.pos.resid.list$putative.nongrower.metrics
+quantile.threshold=0.15
 
 
 
