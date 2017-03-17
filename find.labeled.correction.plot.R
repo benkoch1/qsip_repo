@@ -10,6 +10,7 @@ find.labeled.correction.plot <- function(find.labeled.correction.list, filename=
   unlab.SD.percentile <- find.labeled.correction.list$unlab.SD.percentile
   lab.SD.percentile <- find.labeled.correction.list$lab.SD.percentile
   min.num.nongrowers <- find.labeled.correction.list$min.num.nongrowers
+  delta.WAD <- curr.data.lowSD[, names(curr.data.lowSD) == lab.replicate] - curr.data.lowSD$unlab.mean
   #Set the proper number of colors to match the highlighted points:
     if(length(highlight) > length(highlight.col)){
       highlight.col <- rep(highlight.col, length.out=length(highlight))
@@ -25,10 +26,17 @@ find.labeled.correction.plot <- function(find.labeled.correction.list, filename=
     par(mfrow=c(10, 12))
     par(mai=c(0.44,0.57,0.22,0.11), cex=1, mex=0.75)				#set the margins (bottom, left, top, right) in inches
     for (j in 1:dim(putative.nongrower.metrics)[1]){
-      X.plot <- curr.data.lowSD$unlab.mean[!(curr.data.lowSD$taxon %in% putative.nongrower.metrics$next.taxon[1:j])]
-      Y.plot <- curr.data.lowSD$R1.18O.GL[!(curr.data.lowSD$taxon %in% putative.nongrower.metrics$next.taxon[1:j])]
-      if (j == 1){
-        XLIM <- YLIM <- c(min(c(X.plot, Y.plot)), max(c(X.plot, Y.plot)))
+      if (method == "bu.abs.resid"){
+        X.plot <- curr.data.lowSD$unlab.mean[curr.data.lowSD$taxon %in% c(as.character(curr.data.lowSD$taxon[delta.WAD %in% sort(delta.WAD)[1:min.num.nongrowers]]), putative.nongrower.metrics$next.taxon[1:j])]
+        Y.plot <- curr.data.lowSD$R1.18O.GL[curr.data.lowSD$taxon %in% c(as.character(curr.data.lowSD$taxon[delta.WAD %in% sort(delta.WAD)[1:min.num.nongrowers]]), putative.nongrower.metrics$next.taxon[1:j])]
+        XLIM <- YLIM <- c(min(curr.data.lowSD$unlab.mean, curr.data.lowSD$R1.18O.GL), max(curr.data.lowSD$unlab.mean, curr.data.lowSD$R1.18O.GL))
+      }
+      else{   #for method="td.abs.resid" & "method=td.pos.resid"
+        X.plot <- curr.data.lowSD$unlab.mean[!(curr.data.lowSD$taxon %in% putative.nongrower.metrics$next.taxon[1:j])]
+        Y.plot <- curr.data.lowSD$R1.18O.GL[!(curr.data.lowSD$taxon %in% putative.nongrower.metrics$next.taxon[1:j])]
+        if (j == 1){
+          XLIM <- YLIM <- c(min(c(X.plot, Y.plot)), max(c(X.plot, Y.plot)))
+        }
       }
       plot(x=X.plot, y=Y.plot, xlim=XLIM, ylim=YLIM, cex=0.5, pch=21, col="black", bg="black", xlab="", ylab="", xaxt="n", yaxt="n")
       par(mgp=c(3,0,0))				  #set spacing for the x-axis labels (the second value)
@@ -55,13 +63,28 @@ find.labeled.correction.plot <- function(find.labeled.correction.list, filename=
     par(mfrow=c(10, 12))
     par(mai=c(0.44,0.57,0.22,0.11), cex=1, mex=0.75)				     #set the margins (bottom, left, top, right) in inches
     for (j in 1:dim(putative.nongrower.metrics)[1]){
-      X.plot <- curr.data.lowSD$unlab.mean[!(curr.data.lowSD$taxon %in% putative.nongrower.metrics$next.taxon[1:j])]
-      Y.plot <- curr.data.lowSD$R1.18O.GL[!(curr.data.lowSD$taxon %in% putative.nongrower.metrics$next.taxon[1:j])]
+      if (method == "bu.abs.resid"){
+        X.all <- curr.data.lowSD$unlab.mean
+        Y.all <- curr.data.lowSD$R1.18O.GL
+        X.plot <- curr.data.lowSD$unlab.mean[curr.data.lowSD$taxon %in% c(as.character(curr.data.lowSD$taxon[delta.WAD %in% sort(delta.WAD)[1:min.num.nongrowers]]), putative.nongrower.metrics$next.taxon[1:j])]
+        Y.plot <- curr.data.lowSD$R1.18O.GL[curr.data.lowSD$taxon %in% c(as.character(curr.data.lowSD$taxon[delta.WAD %in% sort(delta.WAD)[1:min.num.nongrowers]]), putative.nongrower.metrics$next.taxon[1:j])]
+        mod.all.temp <- lm(I(Y.all-1*X.all)~1)                       #fixed slope of 1; note that the function "I()" is used to inhibit the interpretation of operators such as "+", "-", "*" and "^" as formula operators, so they are instead used as arithmetical operators.
+      }
+      else{   #for method="td.abs.resid" & "method=td.pos.resid"
+        X.plot <- curr.data.lowSD$unlab.mean[!(curr.data.lowSD$taxon %in% putative.nongrower.metrics$next.taxon[1:j])]
+        Y.plot <- curr.data.lowSD$R1.18O.GL[!(curr.data.lowSD$taxon %in% putative.nongrower.metrics$next.taxon[1:j])]
+      }
       mod.temp <- lm(I(Y.plot-1*X.plot)~1)                       #fixed slope of 1; note that the function "I()" is used to inhibit the interpretation of operators such as "+", "-", "*" and "^" as formula operators, so they are instead used as arithmetical operators.
       resid.mod.temp <- lm(as.numeric(resid(mod.temp))~X.plot)   #regression of residuals on x-values (unabeled mean WAD)
-      if (j == 1){
-        XLIM <- c(min(X.plot), max(X.plot))    
-        YLIM <- c(min(as.numeric(resid(mod.temp))), max(as.numeric(resid(mod.temp))))
+      if (method == "bu.abs.resid"){
+        XLIM <- c(min(X.all), max(X.all))    
+        YLIM <- c(min(as.numeric(resid(mod.all.temp))), max(as.numeric(resid(mod.all.temp))))
+      }
+      else{   #for method="td.abs.resid" & "method=td.pos.resid"
+        if (j == 1){
+          XLIM <- c(min(X.plot), max(X.plot))    
+          YLIM <- c(min(as.numeric(resid(mod.temp))), max(as.numeric(resid(mod.temp))))
+        }
       }
       plot(x=X.plot, y=as.numeric(resid(mod.temp)), xlim=XLIM, ylim=YLIM, cex=0.5, pch=21, col="black", bg="black", xlab="", ylab="", xaxt="n", yaxt="n")
       par(mgp=c(3,0,0))				  #set spacing for the x-axis labels (the second value)
