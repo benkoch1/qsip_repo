@@ -27,13 +27,14 @@ find.labeled.correction.plot <- function(find.labeled.correction.list, filename=
     par(mai=c(0.44,0.57,0.22,0.11), cex=1, mex=0.75)				#set the margins (bottom, left, top, right) in inches
     for (j in 1:dim(putative.nongrower.metrics)[1]){
       if (method == "bu.abs.resid"){
-        X.plot <- curr.data.lowSD$unlab.mean[curr.data.lowSD$taxon %in% c(as.character(curr.data.lowSD$taxon[delta.WAD %in% sort(delta.WAD)[1:min.num.nongrowers]]), putative.nongrower.metrics$next.taxon[1:j])]
-        Y.plot <- curr.data.lowSD$R1.18O.GL[curr.data.lowSD$taxon %in% c(as.character(curr.data.lowSD$taxon[delta.WAD %in% sort(delta.WAD)[1:min.num.nongrowers]]), putative.nongrower.metrics$next.taxon[1:j])]
-        XLIM <- YLIM <- c(min(curr.data.lowSD$unlab.mean, curr.data.lowSD$R1.18O.GL), max(curr.data.lowSD$unlab.mean, curr.data.lowSD$R1.18O.GL))
+        iteration.j.points <- c(as.character(curr.data.lowSD$taxon[delta.WAD %in% sort(delta.WAD)[1:min.num.nongrowers]]), putative.nongrower.metrics$next.taxon[1:j])
+        X.plot <- curr.data.lowSD$unlab.mean[curr.data.lowSD$taxon %in% iteration.j.points]
+        Y.plot <- curr.data.lowSD[curr.data.lowSD$taxon %in% iteration.j.points, names(curr.data.lowSD) == lab.replicate]
+        XLIM <- YLIM <- c(min(curr.data.lowSD$unlab.mean, curr.data.lowSD[, names(curr.data.lowSD) == lab.replicate]), max(curr.data.lowSD$unlab.mean, curr.data.lowSD[, names(curr.data.lowSD) == lab.replicate]))
       }
       else{   #for method="td.abs.resid" & "method=td.pos.resid"
         X.plot <- curr.data.lowSD$unlab.mean[!(curr.data.lowSD$taxon %in% putative.nongrower.metrics$next.taxon[1:j])]
-        Y.plot <- curr.data.lowSD$R1.18O.GL[!(curr.data.lowSD$taxon %in% putative.nongrower.metrics$next.taxon[1:j])]
+        Y.plot <- curr.data.lowSD[!(curr.data.lowSD$taxon %in% putative.nongrower.metrics$next.taxon[1:j]), names(curr.data.lowSD) == lab.replicate]
         if (j == 1){
           XLIM <- YLIM <- c(min(c(X.plot, Y.plot)), max(c(X.plot, Y.plot)))
         }
@@ -70,14 +71,15 @@ find.labeled.correction.plot <- function(find.labeled.correction.list, filename=
     for (j in 1:dim(putative.nongrower.metrics)[1]){
       if (method == "bu.abs.resid"){
         X.all <- curr.data.lowSD$unlab.mean
-        Y.all <- curr.data.lowSD$R1.18O.GL
-        X.plot <- curr.data.lowSD$unlab.mean[curr.data.lowSD$taxon %in% c(as.character(curr.data.lowSD$taxon[delta.WAD %in% sort(delta.WAD)[1:min.num.nongrowers]]), putative.nongrower.metrics$next.taxon[1:j])]
-        Y.plot <- curr.data.lowSD$R1.18O.GL[curr.data.lowSD$taxon %in% c(as.character(curr.data.lowSD$taxon[delta.WAD %in% sort(delta.WAD)[1:min.num.nongrowers]]), putative.nongrower.metrics$next.taxon[1:j])]
+        Y.all <- curr.data.lowSD[, names(curr.data.lowSD) == lab.replicate]
+        iteration.j.points <- c(as.character(curr.data.lowSD$taxon[delta.WAD %in% sort(delta.WAD)[1:min.num.nongrowers]]), putative.nongrower.metrics$next.taxon[1:j])
+        X.plot <- curr.data.lowSD$unlab.mean[curr.data.lowSD$taxon %in% iteration.j.points]
+        Y.plot <- curr.data.lowSD[curr.data.lowSD$taxon %in% iteration.j.points, names(curr.data.lowSD) == lab.replicate]
         mod.all.temp <- lm(I(Y.all-1*X.all)~1)                       #fixed slope of 1; note that the function "I()" is used to inhibit the interpretation of operators such as "+", "-", "*" and "^" as formula operators, so they are instead used as arithmetical operators.
       }
       else{   #for method="td.abs.resid" & "method=td.pos.resid"
         X.plot <- curr.data.lowSD$unlab.mean[!(curr.data.lowSD$taxon %in% putative.nongrower.metrics$next.taxon[1:j])]
-        Y.plot <- curr.data.lowSD$R1.18O.GL[!(curr.data.lowSD$taxon %in% putative.nongrower.metrics$next.taxon[1:j])]
+        Y.plot <- curr.data.lowSD[!(curr.data.lowSD$taxon %in% putative.nongrower.metrics$next.taxon[1:j]), names(curr.data.lowSD) == lab.replicate]
       }
       mod.temp <- lm(I(Y.plot-1*X.plot)~1)                       #fixed slope of 1; note that the function "I()" is used to inhibit the interpretation of operators such as "+", "-", "*" and "^" as formula operators, so they are instead used as arithmetical operators.
       resid.mod.temp <- lm(as.numeric(resid(mod.temp))~X.plot)   #regression of residuals on x-values (unabeled mean WAD)
