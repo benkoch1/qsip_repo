@@ -1,6 +1,6 @@
 #NOTE: this plotting code assumes the units of density are g/mL
 #NOTE: these plots can only display up to 120 iterations
-find.labeled.correction.plot <- function(find.labeled.correction.list, filename="", path="qSIP_output/Figures/"){
+find.labeled.correction.plot <- function(find.labeled.correction.list, filename="", path="qSIP_output/Figures/", highlight=NULL, highlight.col=NULL){
   putative.nongrower.metrics <- find.labeled.correction.list$putative.nongrower.metrics
   curr.data.lowSD <- find.labeled.correction.list$data.low.SD
   lab.replicate <- find.labeled.correction.list$lab.replicate
@@ -10,6 +10,12 @@ find.labeled.correction.plot <- function(find.labeled.correction.list, filename=
   unlab.SD.percentile <- find.labeled.correction.list$unlab.SD.percentile
   lab.SD.percentile <- find.labeled.correction.list$lab.SD.percentile
   min.num.nongrowers <- find.labeled.correction.list$min.num.nongrowers
+  #Set the proper number of colors to match the highlighted points:
+    if(length(highlight) > length(highlight.col)){
+      highlight.col <- rep(highlight.col, length.out=length(highlight))
+    } else if(length(highlight) < length(highlight.col)){
+      highlight.col <- highlight.col[1:length(highlight)]
+    }
   ###PLOT OF WADS FROM LABELED TUBE VS. UNLABELED MEAN WAD; FROM L TO R AND TOP TO BOTTOM:
   #Black line = regression line with a fixed slope of 1 and a fitted intercept term
   #Blue line = 1:1 line (the expected relationship after correcting for the offset - i.e., the intercept term in the fixed slope=1 regression above - assuming all growers have been removed from the dataset)
@@ -32,6 +38,9 @@ find.labeled.correction.plot <- function(find.labeled.correction.list, filename=
       axis(side=2, tck=-0.015, las=1, cex.axis=0.6)
       mtext("Labeled WAD", side=2, line=2.4, cex=0.75)
       mtext(paste("iteration ", j, "; taxon ", putative.nongrower.metrics$next.taxon[j], sep=""), side=3, line=0.1, cex=0.75)
+      if (j %in% highlight){
+        mtext(paste("iteration ", j, "; taxon ", putative.nongrower.metrics$next.taxon[j], sep=""), side=3, line=0.1, cex=0.75, col=highlight.col[j == highlight])
+      }
       abline(a=0, b=1, col="blue", lwd=2)
       abline(a=putative.nongrower.metrics$fixed.intercept[j], b=putative.nongrower.metrics$fixed.slope[j], col="black", lwd=2)
       abline(a=putative.nongrower.metrics$corr.free.intercept[j], b=putative.nongrower.metrics$corr.free.slope[j], col="red", lwd=2, lty=3)
@@ -62,6 +71,9 @@ find.labeled.correction.plot <- function(find.labeled.correction.list, filename=
       axis(side=2, tck=-0.015, las=1, cex.axis=0.6)
       mtext("Residual of labeled WAD", side=2, line=2.4, cex=0.75)
       mtext(paste("iteration ", j, "; taxon ", putative.nongrower.metrics$next.taxon[j], sep=""), side=3, line=0.1, cex=0.75)
+      if (j %in% highlight){
+        mtext(paste("iteration ", j, "; taxon ", putative.nongrower.metrics$next.taxon[j], sep=""), side=3, line=0.1, cex=0.75, col=highlight.col[j == highlight])
+      }
       abline(h=0, col="black", lwd=2)
       abline(a=putative.nongrower.metrics$fixed.resid.intercept[j], b=putative.nongrower.metrics$fixed.resid.slope[j], col="red", lwd=2, lty=3)
     }
@@ -74,6 +86,7 @@ find.labeled.correction.plot <- function(find.labeled.correction.list, filename=
 
   #PLOT OF N VS ROW (ITERATION):
   plot(x=1:dim(putative.nongrower.metrics)[1], y=putative.nongrower.metrics$N, pch=21, col="black", bg="skyblue", xlab="", ylab="", xaxt="n", yaxt="n")
+  points(x=as.numeric(row.names(putative.nongrower.metrics))[highlight], y=putative.nongrower.metrics$N[highlight], pch=21, col="black", bg=highlight.col)
   par(mgp=c(3,0.60,0))			#set spacing for the x-axis labels (the second value)
   axis(side=1, tck=-0.010, las=1, cex.axis=1.25)
   mtext("Iteration", side=1, line=3.0, cex=1.6)
@@ -86,6 +99,7 @@ find.labeled.correction.plot <- function(find.labeled.correction.list, filename=
   norm.correction <- (putative.nongrower.metrics$fixed.norm.mean.Y - putative.nongrower.metrics$norm.mean.X)
   YLIM <- c(min(c(intercept.correction, norm.correction)), max(c(intercept.correction, norm.correction)))
   plot(x=1:dim(putative.nongrower.metrics)[1], y=norm.correction, pch=21, col="black", bg="skyblue", ylim=YLIM, xlab="", ylab="", xaxt="n", yaxt="n")  
+  points(x=as.numeric(row.names(putative.nongrower.metrics))[highlight], y=norm.correction[highlight], pch=21, col="black", bg=highlight.col)
   par(mgp=c(3,0.60,0))			#set spacing for the x-axis labels (the second value)
   axis(side=1, tck=-0.010, las=1, cex.axis=1.25)
   mtext("Iteration", side=1, line=3.0, cex=1.6)
@@ -99,6 +113,7 @@ find.labeled.correction.plot <- function(find.labeled.correction.list, filename=
   norm.correction <- (putative.nongrower.metrics$fixed.norm.mean.Y - putative.nongrower.metrics$norm.mean.X)
   XLIM <- YLIM <- c(min(c(intercept.correction, norm.correction)), max(c(intercept.correction, norm.correction)))
   plot(x=intercept.correction, y=norm.correction, pch=21, col="black", bg="skyblue", xlim=XLIM, ylim=YLIM, xlab="", ylab="", xaxt="n", yaxt="n")
+  points(x=intercept.correction[highlight], y=norm.correction[highlight], pch=21, col="black", bg=highlight.col)
   arrows(x0=intercept.correction[1:(length(intercept.correction)-1)], y0=norm.correction[1:(length(norm.correction)-1)], x1=intercept.correction[2:length(intercept.correction)], y1=norm.correction[2:length(norm.correction)], lwd=1, length=0.05, angle=30, code=2, col="blue")
   abline(a=0, b=1)
   par(mgp=c(3,0.60,0))			#set spacing for the x-axis labels (the second value)
@@ -116,6 +131,7 @@ find.labeled.correction.plot <- function(find.labeled.correction.list, filename=
   plot(x=0, y=1, type="n", xlim=c(1, dim(putative.nongrower.metrics)[1]), ylim=YLIM, xlab="", ylab="", xaxt="n", yaxt="n")
   points(x=1:dim(putative.nongrower.metrics)[1], y=AICc.X, pch=21, col="black", bg="white")
   points(x=1:dim(putative.nongrower.metrics)[1], y=AICc.Y, pch=21, col="black", bg="green")
+  points(x=as.numeric(row.names(putative.nongrower.metrics))[highlight], y=AICc.Y[highlight], pch=21, col="black", bg=highlight.col)
   par(mgp=c(3,0.60,0))			#set spacing for the x-axis labels (the second value)
   axis(side=1, tck=-0.010, las=1, cex.axis=1.25)
   mtext("Iteration", side=1, line=3.0, cex=1.6)
@@ -129,6 +145,7 @@ find.labeled.correction.plot <- function(find.labeled.correction.list, filename=
   YLIM <- c(min(0, YLIM.corr, YLIM.r2), max(1, YLIM.corr, YLIM.r2))
   plot(x=1:dim(putative.nongrower.metrics)[1], y=putative.nongrower.metrics$fixed.correl, pch=21, col="black", bg="grey80", ylim=YLIM, xlab="", ylab="", xaxt="n", yaxt="n")
   points(x=1:dim(putative.nongrower.metrics)[1], y=putative.nongrower.metrics$corr.free.correl, pch=21, col="black", bg="black")
+  points(x=as.numeric(row.names(putative.nongrower.metrics))[highlight], y=putative.nongrower.metrics$corr.free.correl[highlight], pch=21, col="black", bg=highlight.col)
   par(mgp=c(3,0.60,0))			#set spacing for the x-axis labels (the second value)
   axis(side=1, tck=-0.010, las=1, cex.axis=1.25)
   mtext("Iteration", side=1, line=3.0, cex=1.6)
@@ -143,6 +160,7 @@ find.labeled.correction.plot <- function(find.labeled.correction.list, filename=
   YLIM <- c(min(0, YLIM.corr, YLIM.r2), max(1, YLIM.corr, YLIM.r2))
   plot(x=1:dim(putative.nongrower.metrics)[1], y=putative.nongrower.metrics$fixed.r2.adj, pch=21, col="black", bg="grey80", ylim=YLIM, xlab="", ylab="", xaxt="n", yaxt="n")
   points(x=1:dim(putative.nongrower.metrics)[1], y=putative.nongrower.metrics$corr.free.r2.adj, pch=21, col="black", bg="black")
+  points(x=as.numeric(row.names(putative.nongrower.metrics))[highlight], y=putative.nongrower.metrics$corr.free.r2.adj[highlight], pch=21, col="black", bg=highlight.col)
   par(mgp=c(3,0.60,0))			#set spacing for the x-axis labels (the second value)
   axis(side=1, tck=-0.010, las=1, cex.axis=1.25)
   mtext("Iteration", side=1, line=3.0, cex=1.6)
@@ -156,6 +174,7 @@ find.labeled.correction.plot <- function(find.labeled.correction.list, filename=
   abline(h=1)
   points(x=1:dim(putative.nongrower.metrics)[1], y=putative.nongrower.metrics$fixed.slope, pch=21, col="black", bg="grey80")
   points(x=1:dim(putative.nongrower.metrics)[1], y=putative.nongrower.metrics$corr.free.slope, pch=21, col="black", bg="black")
+  points(x=as.numeric(row.names(putative.nongrower.metrics))[highlight], y=putative.nongrower.metrics$corr.free.slope[highlight], pch=21, col="black", bg=highlight.col)
   par(mgp=c(3,0.60,0))			#set spacing for the x-axis labels (the second value)
   axis(side=1, tck=-0.010, las=1, cex.axis=1.25)
   mtext("Iteration", side=1, line=3.0, cex=1.6)
@@ -169,6 +188,7 @@ find.labeled.correction.plot <- function(find.labeled.correction.list, filename=
   abline(h=0)
   points(x=1:dim(putative.nongrower.metrics)[1], y=putative.nongrower.metrics$fixed.intercept, pch=21, col="black", bg="grey80")
   points(x=1:dim(putative.nongrower.metrics)[1], y=putative.nongrower.metrics$corr.free.intercept, pch=21, col="black", bg="black")
+  points(x=as.numeric(row.names(putative.nongrower.metrics))[highlight], y=putative.nongrower.metrics$corr.free.intercept[highlight], pch=21, col="black", bg=highlight.col)
   par(mgp=c(3,0.60,0))			#set spacing for the x-axis labels (the second value)
   axis(side=1, tck=-0.010, las=1, cex.axis=1.25)
   mtext("Iteration", side=1, line=3.0, cex=1.6)
@@ -187,16 +207,7 @@ find.labeled.correction.plot <- function(find.labeled.correction.list, filename=
   text(x=XLIM[1]-0.03*(XLIM[2]-XLIM[1]), y=0.64, labels=paste("lab.SD.percentile: ", eval(lab.SD.percentile), sep=""), adj=c(0,1))
   text(x=XLIM[1]-0.03*(XLIM[2]-XLIM[1]), y=0.60, labels=paste("min.num.nongrowers: ", eval(min.num.nongrowers), sep=""), adj=c(0,1))
   text(x=XLIM[1]-0.03*(XLIM[2]-XLIM[1]), y=0.56, labels=paste("lab.names: ", paste(eval(lab.names), collapse=", "), sep=""), adj=c(0,1))
-  text(x=XLIM[1]-0.03*(XLIM[2]-XLIM[1]), y=0.52, labels=paste("unlab.corr.names: ", paste(eval(unlab.corr.names), collapse="\n                             "), sep=""), adj=c(0,1))
-  
-  # lab.replicate
-  # unlab.corr.names
-  # lab.names
-  # method
-  # unlab.SD.percentile
-  # lab.SD.percentile
-  # min.num.nongrowers
-  
+  text(x=XLIM[1]-0.03*(XLIM[2]-XLIM[1]), y=0.52, labels=paste("unlab.corr.names: ", paste(eval(unlab.corr.names), collapse="\n                             "), sep=""), adj=c(0,1))   #note: spaces in the 'collapse' argument here ensure proper spacing of text on the graph
   par(xpd=FALSE)
   plot(x=-100, y=-100, xlim=XLIM, ylim=YLIM, xlab="", ylab="", bty="n", xaxt="n", yaxt="n")
 
@@ -205,6 +216,7 @@ find.labeled.correction.plot <- function(find.labeled.correction.list, filename=
   plot(x=0, y=0, type="n", xlim=c(1, dim(putative.nongrower.metrics)[1]), ylim=YLIM, xlab="", ylab="", xaxt="n", yaxt="n")
   abline(h=0)
   points(x=1:dim(putative.nongrower.metrics)[1], y=putative.nongrower.metrics$corr.free.slope - putative.nongrower.metrics$fixed.slope, pch=21, col="black", bg="skyblue")
+  points(x=as.numeric(row.names(putative.nongrower.metrics))[highlight], y=putative.nongrower.metrics$corr.free.slope[highlight] - putative.nongrower.metrics$fixed.slope[highlight], pch=21, col="black", bg=highlight.col)
   par(mgp=c(3,0.60,0))			#set spacing for the x-axis labels (the second value)
   axis(side=1, tck=-0.010, las=1, cex.axis=1.25)
   mtext("Iteration", side=1, line=3.0, cex=1.6)
@@ -218,6 +230,7 @@ find.labeled.correction.plot <- function(find.labeled.correction.list, filename=
   plot(x=0, y=1, pch=3, col="black", xlim=XLIM, ylim=YLIM, xlab="", ylab="", xaxt="n", yaxt="n", cex=1.5)
   points(x=putative.nongrower.metrics$fixed.intercept, y=putative.nongrower.metrics$fixed.slope, pch=21, col="black", bg="grey80")
   points(x=putative.nongrower.metrics$corr.free.intercept, y=putative.nongrower.metrics$corr.free.slope, pch=21, col="black", bg="black")
+  points(x=putative.nongrower.metrics$corr.free.intercept[highlight], y=putative.nongrower.metrics$corr.free.slope[highlight], pch=21, col="black", bg=highlight.col)
   par(mgp=c(3,0.60,0))			#set spacing for the x-axis labels (the second value)
   axis(side=1, tck=-0.010, las=1, cex.axis=1.25)
   mtext(expression(paste("Intercept (g ml"^-1, ")", sep="")), side=1, line=3.4, padj=0, cex=1.6)  #padj needed to adjust vertical alignment when string contains superscript characters
@@ -240,6 +253,7 @@ find.labeled.correction.plot <- function(find.labeled.correction.list, filename=
   points(x=putative.nongrower.metrics$mean.X, y=putative.nongrower.metrics$sd.X, pch=21, col="black", bg="white")
   arrows(x0=putative.nongrower.metrics$mean.X[1:(dim(putative.nongrower.metrics)[1]-1)], y0=putative.nongrower.metrics$sd.X[1:(dim(putative.nongrower.metrics)[1]-1)], x1=putative.nongrower.metrics$mean.X[2:dim(putative.nongrower.metrics)[1]], y1=putative.nongrower.metrics$sd.X[2:dim(putative.nongrower.metrics)[1]], lwd=1, length=0.05, angle=30, code=2, col="black")
   points(x=putative.nongrower.metrics$corr.free.mean.Y, y=putative.nongrower.metrics$corr.free.sd.Y, pch=21, col="black", bg="green")
+  points(x=putative.nongrower.metrics$corr.free.mean.Y[highlight], y=putative.nongrower.metrics$corr.free.sd.Y[highlight], pch=21, col="black", bg=highlight.col)
   arrows(x0=putative.nongrower.metrics$corr.free.mean.Y[1:(dim(putative.nongrower.metrics)[1]-1)], y0=putative.nongrower.metrics$corr.free.sd.Y[1:(dim(putative.nongrower.metrics)[1]-1)], x1=putative.nongrower.metrics$corr.free.mean.Y[2:dim(putative.nongrower.metrics)[1]], y1=putative.nongrower.metrics$corr.free.sd.Y[2:dim(putative.nongrower.metrics)[1]], lwd=1, length=0.05, angle=30, code=2, col="blue")
   par(mgp=c(3,0.60,0))			#set spacing for the x-axis labels (the second value)
   axis(side=1, tck=-0.010, las=1, cex.axis=1.25)
@@ -284,6 +298,7 @@ find.labeled.correction.plot <- function(find.labeled.correction.list, filename=
   YLIM <- c(min(0, YLIM.diff.emp.mean, YLIM.diff.norm.mean), max(0, YLIM.diff.emp.mean, YLIM.diff.norm.mean))
   plot(x=0, y=1, type="n", xlim=c(1, dim(putative.nongrower.metrics)[1]), ylim=YLIM, xlab="", ylab="", xaxt="n", yaxt="n")
   points(x=1:dim(putative.nongrower.metrics)[1], y=putative.nongrower.metrics$corr.free.mean.Y-putative.nongrower.metrics$mean.X, pch=21, col="black", bg="skyblue")
+  points(x=as.numeric(row.names(putative.nongrower.metrics))[highlight], y=putative.nongrower.metrics$corr.free.mean.Y[highlight] - putative.nongrower.metrics$mean.X[highlight], pch=21, col="black", bg=highlight.col)
   abline(h=0)
   par(mgp=c(3,0.60,0))			#set spacing for the x-axis labels (the second value)
   axis(side=1, tck=-0.010, las=1, cex.axis=1.25)
@@ -299,6 +314,7 @@ find.labeled.correction.plot <- function(find.labeled.correction.list, filename=
   YLIM <- c(min(0, YLIM.diff.emp.sd, YLIM.diff.norm.sd), max(0, YLIM.diff.emp.sd, YLIM.diff.norm.sd))
   plot(x=0, y=1, type="n", xlim=c(1, dim(putative.nongrower.metrics)[1]), ylim=YLIM, xlab="", ylab="", xaxt="n", yaxt="n")
   points(x=1:dim(putative.nongrower.metrics)[1], y=putative.nongrower.metrics$corr.free.sd.Y-putative.nongrower.metrics$sd.X, pch=21, col="black", bg="skyblue")
+  points(x=as.numeric(row.names(putative.nongrower.metrics))[highlight], y=putative.nongrower.metrics$corr.free.sd.Y[highlight] - putative.nongrower.metrics$sd.X[highlight], pch=21, col="black", bg=highlight.col)
   abline(h=0)
   par(mgp=c(3,0.60,0))			#set spacing for the x-axis labels (the second value)
   axis(side=1, tck=-0.010, las=1, cex.axis=1.25)
@@ -318,6 +334,7 @@ find.labeled.correction.plot <- function(find.labeled.correction.list, filename=
   points(x=putative.nongrower.metrics$norm.mean.X, y=putative.nongrower.metrics$norm.sd.X, pch=21, col="black", bg="white")
   arrows(x0=putative.nongrower.metrics$norm.mean.X[1:(dim(putative.nongrower.metrics)[1]-1)], y0=putative.nongrower.metrics$norm.sd.X[1:(dim(putative.nongrower.metrics)[1]-1)], x1=putative.nongrower.metrics$norm.mean.X[2:dim(putative.nongrower.metrics)[1]], y1=putative.nongrower.metrics$norm.sd.X[2:dim(putative.nongrower.metrics)[1]], lwd=1, length=0.05, angle=30, code=2, col="black")
   points(x=putative.nongrower.metrics$corr.free.norm.mean.Y, y=putative.nongrower.metrics$corr.free.norm.sd.Y, pch=21, col="black", bg="green")
+  points(x=putative.nongrower.metrics$corr.free.norm.mean.Y[highlight], y=putative.nongrower.metrics$corr.free.norm.sd.Y[highlight], pch=21, col="black", bg=highlight.col)
   arrows(x0=putative.nongrower.metrics$corr.free.norm.mean.Y[1:(dim(putative.nongrower.metrics)[1]-1)], y0=putative.nongrower.metrics$corr.free.norm.sd.Y[1:(dim(putative.nongrower.metrics)[1]-1)], x1=putative.nongrower.metrics$corr.free.norm.mean.Y[2:dim(putative.nongrower.metrics)[1]], y1=putative.nongrower.metrics$corr.free.norm.sd.Y[2:dim(putative.nongrower.metrics)[1]], lwd=1, length=0.05, angle=30, code=2, col="blue")
   par(mgp=c(3,0.60,0))			#set spacing for the x-axis labels (the second value)
   axis(side=1, tck=-0.010, las=1, cex.axis=1.25)
@@ -362,6 +379,7 @@ find.labeled.correction.plot <- function(find.labeled.correction.list, filename=
   YLIM <- c(min(0, YLIM.diff.emp.mean, YLIM.diff.norm.mean), max(0, YLIM.diff.emp.mean, YLIM.diff.norm.mean))
   plot(x=0, y=1, type="n", xlim=c(1, dim(putative.nongrower.metrics)[1]), ylim=YLIM, xlab="", ylab="", xaxt="n", yaxt="n")
   points(x=1:dim(putative.nongrower.metrics)[1], y=putative.nongrower.metrics$corr.free.norm.mean.Y-putative.nongrower.metrics$norm.mean.X, pch=21, col="black", bg="skyblue")
+  points(x=as.numeric(row.names(putative.nongrower.metrics))[highlight], y=putative.nongrower.metrics$corr.free.norm.mean.Y[highlight] - putative.nongrower.metrics$norm.mean.X[highlight], pch=21, col="black", bg=highlight.col)
   abline(h=0)
   par(mgp=c(3,0.60,0))			#set spacing for the x-axis labels (the second value)
   axis(side=1, tck=-0.010, las=1, cex.axis=1.25)
@@ -377,6 +395,7 @@ find.labeled.correction.plot <- function(find.labeled.correction.list, filename=
   YLIM <- c(min(0, YLIM.diff.emp.sd, YLIM.diff.norm.sd), max(0, YLIM.diff.emp.sd, YLIM.diff.norm.sd))
   plot(x=0, y=1, type="n", xlim=c(1, dim(putative.nongrower.metrics)[1]), ylim=YLIM, xlab="", ylab="", xaxt="n", yaxt="n")
   points(x=1:dim(putative.nongrower.metrics)[1], y=putative.nongrower.metrics$corr.free.norm.sd.Y-putative.nongrower.metrics$norm.sd.X, pch=21, col="black", bg="skyblue")
+  points(x=as.numeric(row.names(putative.nongrower.metrics))[highlight], y=putative.nongrower.metrics$corr.free.norm.sd.Y[highlight] - putative.nongrower.metrics$norm.sd.X[highlight], pch=21, col="black", bg=highlight.col)
   abline(h=0)
   par(mgp=c(3,0.60,0))			#set spacing for the x-axis labels (the second value)
   axis(side=1, tck=-0.010, las=1, cex.axis=1.25)
