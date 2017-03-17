@@ -896,18 +896,31 @@ graphics.off()
 find.labeled.correction.plot(find.labeled.correction.list=R1.18O.GL.td.pos.resid.list, filename="RM_DIM_GL_R1_18O_GL_td_pos_resid_plots", path="qSIP_output/Figures/")
 system('open qSIP_output/Figures/RM_DIM_GL_R1_18O_GL_td_pos_resid_plots.pdf')
 
-graphics.off()
-find.labeled.correction.plot(find.labeled.correction.list=R1.18O.GL.td.pos.resid.list, filename="RM_DIM_GL_R1_18O_GL_td_pos_resid_plots", path="qSIP_output/Figures/", highlight=c(43, 45, 47), highlight.col=c("gold", "red", "magenta"))
-system('open qSIP_output/Figures/RM_DIM_GL_R1_18O_GL_td_pos_resid_plots.pdf')
-
-
 
 
 #Function to quantitatively assess the fit of each iterated subset of taxa and identify candidate sets of non-growers along with one final set of non-growers:
 
 source("qSIP_repo/select.best.iteration.R")              #select.best.iteration
 
-select.best.iteration(putative.nongrower.metrics=R1.18O.GL.td.pos.resid.list$putative.nongrower.metrics, quantile.threshold=0.10)
+
+#Finding and plotting the best set of iterations:
+R1.18O.GL.td.pos.resid.best.iteration.list <- select.best.iteration(putative.nongrower.metrics=R1.18O.GL.td.pos.resid.list$putative.nongrower.metrics, quantile.threshold=0.20)
+R1.18O.GL.td.pos.resid.best.iteration.list
+
+graphics.off()
+find.labeled.correction.plot(find.labeled.correction.list=R1.18O.GL.td.pos.resid.list, filename="RM_DIM_GL_R1_18O_GL_td_pos_resid_plots", path="qSIP_output/Figures/", highlight=R1.18O.GL.td.pos.resid.best.iteration.list$freq.iterations, highlight.col=c("gold", "red", "magenta"))
+system('open qSIP_output/Figures/RM_DIM_GL_R1_18O_GL_td_pos_resid_plots.pdf')
+
+
+#Finding and plotting the single best iteration:
+R1.18O.GL.td.pos.resid.best.iteration.list <- select.best.iteration(putative.nongrower.metrics=R1.18O.GL.td.pos.resid.list$putative.nongrower.metrics, quantile.threshold=0.10)
+R1.18O.GL.td.pos.resid.best.iteration.list
+
+graphics.off()
+find.labeled.correction.plot(find.labeled.correction.list=R1.18O.GL.td.pos.resid.list, filename="RM_DIM_GL_R1_18O_GL_td_pos_resid_plots", path="qSIP_output/Figures/", highlight=R1.18O.GL.td.pos.resid.best.iteration.list$best.iteration, highlight.col="magenta")
+system('open qSIP_output/Figures/RM_DIM_GL_R1_18O_GL_td_pos_resid_plots.pdf')
+
+
 
 
 
