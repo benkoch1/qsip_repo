@@ -52,8 +52,13 @@ find.labeled.correction.plot <- function(find.labeled.correction.list, filename=
       abline(a=0, b=1, col="blue", lwd=2)
       abline(a=putative.nongrower.metrics$fixed.intercept[j], b=putative.nongrower.metrics$fixed.slope[j], col="black", lwd=2)
       abline(a=putative.nongrower.metrics$corr.free.intercept[j], b=putative.nongrower.metrics$corr.free.slope[j], col="red", lwd=2, lty=3)
+      if (method == "bu.abs.resid" & j == 1){
+        legend(x=XLIM[1]-0.03*(XLIM[2]-XLIM[1]), y=YLIM[2]+0.03*(YLIM[2]-YLIM[1]), legend=c(expression(paste("corr, ", italic("a"), "&", italic("b"), "=free", sep="")), expression(paste(italic("b"), "=1, ", italic("a"), "=free", sep="")), "1:1"), bty="n", lty=c(3,1,1), lwd=c(2,2,2), col=c("red", "black", "blue"), cex=0.6)
+      }
+      if (method != "bu.abs.resid" & j == dim(putative.nongrower.metrics)[1]){
+        legend(x=XLIM[1]-0.03*(XLIM[2]-XLIM[1]), y=YLIM[2]+0.03*(YLIM[2]-YLIM[1]), legend=c(expression(paste("corr, ", italic("a"), "&", italic("b"), "=free", sep="")), expression(paste(italic("b"), "=1, ", italic("a"), "=free", sep="")), "1:1"), bty="n", lty=c(3,1,1), lwd=c(2,2,2), col=c("red", "black", "blue"), cex=0.6)
+      }
     }
-    legend(x=XLIM[1]-0.03*(XLIM[2]-XLIM[1]), y=YLIM[2]+0.03*(YLIM[2]-YLIM[1]), legend=c(expression(paste("corr, ", italic("a"), "&", italic("b"), "=free", sep="")), expression(paste(italic("b"), "=1, ", italic("a"), "=free", sep="")), "1:1"), bty="n", lty=c(3,1,1), lwd=c(2,2,2), col=c("red", "black", "blue"), cex=0.6)
     par(mfrow=c(1, 1))
 
   #NEXT PAGE:
@@ -99,8 +104,13 @@ find.labeled.correction.plot <- function(find.labeled.correction.list, filename=
       }
       abline(h=0, col="black", lwd=2)
       abline(a=putative.nongrower.metrics$fixed.resid.intercept[j], b=putative.nongrower.metrics$fixed.resid.slope[j], col="red", lwd=2, lty=3)
+      if (method == "bu.abs.resid" & j == 1){
+        legend(x=XLIM[1]-0.03*(XLIM[2]-XLIM[1]), y=YLIM[2]+0.03*(YLIM[2]-YLIM[1]), legend=c("residuals vs. x", expression(paste("pred mean with ", italic("b"), "=1", sep=""))), bty="n", lty=c(3,1), lwd=c(2,2), col=c("red", "black"), cex=0.6)
+      }
+      if (method != "bu.abs.resid" & j == dim(putative.nongrower.metrics)[1]){
+        legend(x=XLIM[1]-0.03*(XLIM[2]-XLIM[1]), y=YLIM[2]+0.03*(YLIM[2]-YLIM[1]), legend=c("residuals vs. x", expression(paste("pred mean with ", italic("b"), "=1", sep=""))), bty="n", lty=c(3,1), lwd=c(2,2), col=c("red", "black"), cex=0.6)
+      }
     }
-    legend(x=XLIM[1]-0.03*(XLIM[2]-XLIM[1]), y=YLIM[2]+0.03*(YLIM[2]-YLIM[1]), legend=c("residuals vs. x", expression(paste("pred mean with ", italic("b"), "=1", sep=""))), bty="n", lty=c(3,1), lwd=c(2,2), col=c("red", "black"), cex=0.6)
     par(mfrow=c(1, 1))
 
   #NEXT PAGE:
