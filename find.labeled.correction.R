@@ -30,7 +30,7 @@ find.labeled.correction <- function(DATA, lab.replicate, unlab.corr.names, lab.n
     } else {
       stop("specified method does not exist")
     }
-  LIST
+  list(putative.nongrower.metrics=LIST$putative.nongrower.metrics, taxa.in=LIST$taxa.in, taxa.out=LIST$taxa.out, data.low.SD=LIST$data.low.SD, lab.replicate=lab.replicate, unlab.corr.names=unlab.corr.names, lab.names=lab.names, method=method, unlab.SD.percentile=unlab.SD.percentile, lab.SD.percentile=lab.SD.percentile, min.num.nongrowers=min.num.nongrowers)
 }
 
 

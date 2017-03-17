@@ -77,7 +77,7 @@ td.abs.resid <- function(DATA, lab.replicate=lab.replicate, min.num.nongrowers=m
     putative.nongrower.metrics$corr.free.norm.sd.Y[j+1] <- norm.fit.Y.corr$stdev                      #fitted normal distribution sd
     putative.nongrower.metrics$corr.free.norm.NLL.Y[j+1] <- norm.fit.Y.corr$NLL                       #NLL of fitted normal distribution
   }
-  list(putative.nongrower.metrics=putative.nongrower.metrics, taxa.in=taxa.in, taxa.out=taxa.out)
+  list(putative.nongrower.metrics=putative.nongrower.metrics, taxa.in=taxa.in, taxa.out=taxa.out, data.low.SD=curr.data.lowSD)
 }
 
 

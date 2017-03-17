@@ -845,257 +845,68 @@ graphics.off()
 #Function to create the 'curr.data.corr' data frame:
 
 
-
-
-
-
-
-my.fn.1 <- function(a=2, b=4, c=3, d=16, e=10){
-  environment(my.fn.2) <- environment()
-  my.df <- data.frame(a=rep(a, e), b=rep(b, e))
-  my.fn.2()
-  # my.fn.3()
-  # list(my.df, alt.df, alt.df.2)
-    list(my.df, alt.df)
-}
-my.fn.2 <- function(){
-  environment(my.fn.3) <- environment(my.fn.1) <- environment()
-  alt.df <- my.df*2
-}
-my.fn.3 <- function(){
-  alt.df.2 <- alt.df/3
-}
-
-my.fn.1(a=2, b=4, c=3, d=16, e=10)
-
-
-
-# DATA=curr.data.corr
-# lab.replicate="R1.18O.GL"
-# unlab.corr.names=unlab.corr.names
-# lab.names=lab.names
-# method="td.pos.resid"
-# unlab.SD.percentile=0.5
-# lab.SD.percentile=0.5
-# min.num.nongrowers=10
-
+#Functions to create the 'putative.nongrower.metrics', 'taxa.in', and 'taxa.out' data.frames:
 
 source("qSIP_repo/find.labeled.correction.R")            #find.labeled.correction
 source("qSIP_repo/td.pos.resid.R")                       #td.pos.resid
 source("qSIP_repo/td.abs.resid.R")                       #td.abs.resid
 source("qSIP_repo/bu.abs.resid.R")                       #bu.abs.resid
 
+
+
+###### Compare replicate #1 of the 18O Grassland treatment to the mean of all (9) unlabeled replicates:
+
+
 #Iterate through the remaining taxa to create a data frame of metrics associated with different subsets of putative nongrowing taxa in the labeled treatment for use in assessing a 'match' with unlabeled taxa.
-#And simultaneously create two more data frames: one that lists the taxa included and one the taxa excluded for each iteration
-  system.time(R1.18O.GL.td.pos.resid.list <- find.labeled.correction(DATA=curr.data.corr, lab.replicate="R1.18O.GL", unlab.corr.names=unlab.corr.names, lab.names=lab.names, method="td.pos.resid", unlab.SD.percentile=0.5, lab.SD.percentile=0.5, min.num.nongrowers=10))
-  system.time(R1.18O.GL.td.abs.resid.list <- find.labeled.correction(DATA=curr.data.corr, lab.replicate="R1.18O.GL", unlab.corr.names=unlab.corr.names, lab.names=lab.names, method="td.abs.resid", unlab.SD.percentile=0.5, lab.SD.percentile=0.5, min.num.nongrowers=10))
-  system.time(R1.18O.GL.bu.abs.resid.list <- find.labeled.correction(DATA=curr.data.corr, lab.replicate="R1.18O.GL", unlab.corr.names=unlab.corr.names, lab.names=lab.names, method="bu.abs.resid", unlab.SD.percentile=0.5, lab.SD.percentile=0.5, min.num.nongrowers=10))
+#And simultaneously create three more data frames: one that lists the taxa included and one the taxa excluded for each iteration, the function also returns the raw data filtered according to the specifiec SD thresholds.
+#Note: the 'fit.norm.func' function calls in these functions slow them process down substantially (i.e., for ~60 taxa: from <1min without them to ~10min with them)
+  #Start with all data after imposing SD thresholds; iteratively remove the data point with the largest positive residual:
+    system.time(R1.18O.GL.td.pos.resid.list <- find.labeled.correction(DATA=curr.data.corr, lab.replicate="R1.18O.GL", unlab.corr.names=unlab.corr.names, lab.names=lab.names, method="td.pos.resid", unlab.SD.percentile=0.5, lab.SD.percentile=0.5, min.num.nongrowers=10))
+  #Start with all data after imposing SD thresholds; iteratively remove the data point with the largest absolute value residual:
+    system.time(R1.18O.GL.td.abs.resid.list <- find.labeled.correction(DATA=curr.data.corr, lab.replicate="R1.18O.GL", unlab.corr.names=unlab.corr.names, lab.names=lab.names, method="td.abs.resid", unlab.SD.percentile=0.5, lab.SD.percentile=0.5, min.num.nongrowers=10))
+  #Start with only the set of taxa having the lowest delta-WAD after imposing SD thresholds; iteratively add taxa with the next-smallest absolute value residual (this is effectively the same as 'td.pos.resid'):
+    system.time(R1.18O.GL.bu.abs.resid.list <- find.labeled.correction(DATA=curr.data.corr, lab.replicate="R1.18O.GL", unlab.corr.names=unlab.corr.names, lab.names=lab.names, method="bu.abs.resid", unlab.SD.percentile=0.5, lab.SD.percentile=0.5, min.num.nongrowers=10))
 
 #Write the find.labeled.correction output tables to text files:
   #td.pos.resid results:
     write.table(R1.18O.GL.td.pos.resid.list$putative.nongrower.metrics, "qSIP_output/RM_DIM_R1_18O_GL_td_pos_resid_putative_nongrower_metrics.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
     write.table(R1.18O.GL.td.pos.resid.list$taxa.in, "qSIP_output/RM_DIM_R1_18O_GL_td_pos_resid_taxa_in.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
     write.table(R1.18O.GL.td.pos.resid.list$taxa.out, "qSIP_output/RM_DIM_R1_18O_GL_td_pos_resid_taxa_out.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
+    write.table(R1.18O.GL.td.pos.resid.list$data.low.SD, "qSIP_output/RM_DIM_R1_18O_GL_td_pos_resid_data_low_SD.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
   #td.abs.resid results:
     write.table(R1.18O.GL.td.abs.resid.list$putative.nongrower.metrics, "qSIP_output/RM_DIM_R1_18O_GL_td_abs_resid_putative_nongrower_metrics.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
     write.table(R1.18O.GL.td.abs.resid.list$taxa.in, "qSIP_output/RM_DIM_R1_18O_GL_td_abs_resid_taxa_in.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
     write.table(R1.18O.GL.td.abs.resid.list$taxa.out, "qSIP_output/RM_DIM_R1_18O_GL_td_abs_resid_taxa_out.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
+    write.table(R1.18O.GL.td.abs.resid.list$data.low.SD, "qSIP_output/RM_DIM_R1_18O_GL_td_abs_resid_data_low_SD.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
   #bu.abs.resid results:
     write.table(R1.18O.GL.bu.abs.resid.list$putative.nongrower.metrics, "qSIP_output/RM_DIM_R1_18O_GL_bu_abs_resid_putative_nongrower_metrics.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
     write.table(R1.18O.GL.bu.abs.resid.list$taxa.in, "qSIP_output/RM_DIM_R1_18O_GL_bu_abs_resid_taxa_in.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
     write.table(R1.18O.GL.bu.abs.resid.list$taxa.out, "qSIP_output/RM_DIM_R1_18O_GL_bu_abs_resid_taxa_out.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
+    write.table(R1.18O.GL.bu.abs.resid.list$data.low.SD, "qSIP_output/RM_DIM_R1_18O_GL_bu_abs_resid_data_low_SD.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
 
 
+#Functions to create plots for assessing the fit of each iterated subset of taxa for identifying non-growers:
 
 
-
-###### Compare replicate #1 of the 18O Grassland treatment to the mean of all (9) unlabeled replicates:
-###### Start with all data; iteratively remove the data point with the largest positive residual:
-
-
-#Set a percentile for determining the threshold SD for excluding taxa with relatively high variability in unlabeled WAD:
-unlab.SD.percentile <- 0.5
-
-#Set a percentile for determining the threshold SD for excluding taxa with relatively high variability in labeled WAD:
-lab.SD.percentile <- 0.5
-
-#Set the minimum number of taxa that can remain after excluding putative growers:
-min.num.nongrowers <- 10
-
-#Calculate the mean and SD of WAD for each taxon across all unlabeled tubes:
-curr.data.corr$unlab.mean <- apply(curr.data.corr[, names(curr.data.corr) %in% unlab.corr.names], 1, mean)
-curr.data.corr$unlab.SD <- apply(curr.data.corr[, names(curr.data.corr) %in% unlab.corr.names], 1, sd)
-
-#Calculate the mean and SD of WAD for each taxon across all labeled (18O) tubes:
-curr.data.corr$lab.mean <- apply(curr.data.corr[, names(curr.data.corr) %in% lab.names], 1, mean)
-curr.data.corr$lab.SD <- apply(curr.data.corr[, names(curr.data.corr) %in% lab.names], 1, sd)
-
-#Apply the specified unlabeled percentile to set the threshold SD:
-unlab.SD.threshold <- quantile(curr.data.corr$unlab.SD, unlab.SD.percentile)
-
-#Exclude all taxa that have SD for WADs across all unlabeled tubes that exceeds the threshold SD (i.e., keep only taxa with relatively low variability in WAD):
-curr.data.lowSD <- curr.data.corr[curr.data.corr$unlab.SD <= unlab.SD.threshold,]
-
-#Apply the specified labeled percentile to set the threshold SD:
-lab.SD.threshold <- quantile(curr.data.corr$lab.SD, lab.SD.percentile)
-
-#Exclude all taxa that have SD for WADs across all labeled tubes that exceeds the threshold SD (i.e., keep only taxa with relatively low variability in WAD):
-curr.data.lowSD <- curr.data.lowSD[curr.data.lowSD$lab.SD <= lab.SD.threshold,]
-
+source("qSIP_repo/find.labeled.correction.plot.R")       #find.labeled.correction.plot
 
 graphics.off()
-
-#Create a data frame of metrics associated with different subsets of putative nongrowing taxa in the labeled treatment for use in assessing a 'match' with unlabeled taxa:
-#And simultaneously create two more data frames: one that lists the taxa included and one the taxa excluded for each iteration
-#Note: the three 'fit.norm.func' function calls slow this down a lot (i.e., from <1min to ~10min with ~60 taxa)
-putative.nongrower.metrics <- data.frame(matrix(NA, 1 + dim(curr.data.lowSD)[1] - min.num.nongrowers, 29))
-names(putative.nongrower.metrics) <- c("next.taxon.dropped", "N", "mean.X", "sd.X", "norm.mean.X", "norm.sd.X", "norm.NLL.X", "fixed.intercept", "fixed.slope", "fixed.correl", "fixed.r2", "fixed.r2.adj", "fixed.resid.intercept", "fixed.resid.slope", "fixed.mean.Y", "fixed.sd.Y", "fixed.norm.mean.Y", "fixed.norm.sd.Y", "fixed.norm.NLL.Y", "corr.free.intercept", "corr.free.slope", "corr.free.correl", "corr.free.r2", "corr.free.r2.adj", "corr.free.mean.Y", "corr.free.sd.Y", "corr.free.norm.mean.Y", "corr.free.norm.sd.Y", "corr.free.norm.NLL.Y")
-taxa.in <- taxa.out <- data.frame(matrix(NA, dim(curr.data.lowSD)[1], 1 + dim(curr.data.lowSD)[1] - min.num.nongrowers))
-X <- curr.data.lowSD$unlab.mean
-Y <- curr.data.lowSD$R1.18O.GL
-TAX <- curr.data.lowSD$taxon
-mod1 <- lm(I(Y-1*X)~1)         #fixed slope of 1; note that the function "I()" is used to inhibit the interpretation of operators such as "+", "-", "*" and "^" as formula operators, so they are instead used as arithmetical operators.
-for (j in 0:(dim(curr.data.lowSD)[1] - min.num.nongrowers)){
-  if (j == 0){
-    nxt.index.to.drop <- 0
-    indices.to.keep <- 1:length(Y)
-    putative.nongrower.metrics$next.taxon.dropped[j+1] <- names(taxa.out)[j+1] <- names(taxa.in)[j+1] <- "none"
-    taxa.out[j+1,(j+1):dim(taxa.out)[2]] <- rep(NA, dim(taxa.out)[2]-j)
-    X <- X[indices.to.keep]
-    Y <- Y[indices.to.keep]
-    TAX <- TAX[indices.to.keep]
-    taxa.in[1:length(TAX),j+1] <- as.character(TAX)
-    taxa.in[,j+1] <- factor(as.character(taxa.in[,j+1]))
-    taxa.out[,j+1] <- factor(as.character(taxa.out[,j+1]))
-  } else if (j != 0){
-    nxt.index.to.drop <- which(as.numeric(resid(mod1)) == max(as.numeric(resid(mod1))))
-    indices.to.keep <- which(as.numeric(resid(mod1)) < max(as.numeric(resid(mod1))))
-    putative.nongrower.metrics$next.taxon.dropped[j+1] <- as.character(TAX[nxt.index.to.drop])
-    names(taxa.out)[j+1] <- names(taxa.in)[j+1] <- paste("taxon.", as.character(TAX[nxt.index.to.drop]), sep="")
-    taxa.out[j+1,(j+1):dim(taxa.out)[2]] <- rep(as.character(TAX[nxt.index.to.drop]), dim(taxa.out)[2]-j)
-    X <- X[indices.to.keep]
-    Y <- Y[indices.to.keep]
-    TAX <- TAX[indices.to.keep]
-    taxa.in[1:length(TAX),j+1] <- as.character(TAX)
-    taxa.in[,j+1] <- factor(as.character(taxa.in[,j+1]))
-    taxa.out[,j+1] <- factor(as.character(taxa.out[,j+1]))
-  }
-  norm.fit.X <- fit.norm.func(x=sort(X), z=(1:length(X))/length(X), CI=0.90)                        #fit normal cdf
-  norm.fit.Y <- fit.norm.func(x=sort(Y), z=(1:length(Y))/length(Y), CI=0.90)                        #fit normal cdf
-  mod1 <- lm(I(Y-1*X)~1)                                                                            #fixed slope of 1; note that the function "I()" is used to inhibit the interpretation of operators such as "+", "-", "*" and "^" as formula operators, so they are instead used as arithmetical operators.
-  Y.corr <- Y - (norm.fit.Y$mean - norm.fit.X$mean)                                                 #correct the labeled WADs using the difference in normal-fitted means of putative nongrowing taxa in labeled tubes and unlabeled tubes
-  # Y.corr <- Y - as.numeric(coef(mod1))                                                              #correct the labeled WADs using the intercept term from the regression with fixed slope of 1
-  norm.fit.Y.corr <- fit.norm.func(x=sort(Y.corr), z=(1:length(Y.corr))/length(Y.corr), CI=0.90)    #fit normal cdf
-  mod1.resid <- lm(as.numeric(resid(mod1))~X)                                                       #regression of residuals on x-values
-  mod2 <- lm(Y.corr~X)                                                                              #free intercept and slope of 'corrected' data
-  putative.nongrower.metrics$N[j+1] <- length(Y)
-  putative.nongrower.metrics$mean.X[j+1] <- mean(X)                                                 #empirical mean
-  putative.nongrower.metrics$sd.X[j+1] <- sd(X)                                                     #empirical sd
-  putative.nongrower.metrics$norm.mean.X[j+1] <- norm.fit.X$mean                                    #fitted normal distribution mean
-  putative.nongrower.metrics$norm.sd.X[j+1] <- norm.fit.X$stdev                                     #fitted normal distribution sd
-  putative.nongrower.metrics$norm.NLL.X[j+1] <- norm.fit.X$NLL                                      #NLL of fitted normal distribution
-  putative.nongrower.metrics$fixed.intercept[j+1] <- as.numeric(coef(mod1))
-  putative.nongrower.metrics$fixed.slope[j+1] <- 1
-  putative.nongrower.metrics$fixed.correl[j+1] <- cor(X, Y)
-  Y.hats <- X+as.numeric(coef(mod1))
-  fixed.r2 <- 1-(sum((Y-Y.hats)^2)/sum((Y-mean(Y))^2))
-  putative.nongrower.metrics$fixed.r2[j+1] <- fixed.r2
-  putative.nongrower.metrics$fixed.r2.adj[j+1] <- 1-(((1-fixed.r2)*(length(Y)-1))/(length(Y)-length(coef(mod1))-1))
-  putative.nongrower.metrics$fixed.resid.intercept[j+1] <- as.numeric(coef(mod1.resid)[1])          #intercept of residuals vs x-values of the regression with a fixed slope of 1
-  putative.nongrower.metrics$fixed.resid.slope[j+1] <-  as.numeric(coef(mod1.resid)[2])             #slope of residuals vs x-values of the regression with a fixed slope of 1
-  putative.nongrower.metrics$fixed.mean.Y[j+1] <- mean(Y)                                           #empirical mean
-  putative.nongrower.metrics$fixed.sd.Y[j+1] <- sd(Y)                                               #empirical sd
-  putative.nongrower.metrics$fixed.norm.mean.Y[j+1] <- norm.fit.Y$mean                              #fitted normal distribution mean
-  putative.nongrower.metrics$fixed.norm.sd.Y[j+1] <- norm.fit.Y$stdev                               #fitted normal distribution sd
-  putative.nongrower.metrics$fixed.norm.NLL.Y[j+1] <- norm.fit.Y$NLL                                #NLL of fitted normal distribution
-  putative.nongrower.metrics$corr.free.intercept[j+1] <- as.numeric(coef(mod2))[1]
-  putative.nongrower.metrics$corr.free.slope[j+1] <- as.numeric(coef(mod2))[2]
-  putative.nongrower.metrics$corr.free.correl[j+1] <- cor(X, Y.corr)
-  putative.nongrower.metrics$corr.free.r2[j+1] <- summary(mod2)$r.squared
-  putative.nongrower.metrics$corr.free.r2.adj[j+1] <- summary(mod2)$adj.r.squared
-  putative.nongrower.metrics$corr.free.mean.Y[j+1] <- mean(Y.corr)                                  #empirical mean
-  putative.nongrower.metrics$corr.free.sd.Y[j+1] <- sd(Y.corr)                                      #empirical sd
-  putative.nongrower.metrics$corr.free.norm.mean.Y[j+1] <- norm.fit.Y.corr$mean                     #fitted normal distribution mean
-  putative.nongrower.metrics$corr.free.norm.sd.Y[j+1] <- norm.fit.Y.corr$stdev                      #fitted normal distribution sd
-  putative.nongrower.metrics$corr.free.norm.NLL.Y[j+1] <- norm.fit.Y.corr$NLL                       #NLL of fitted normal distribution
-}
+find.labeled.correction.plot(find.labeled.correction.list=R1.18O.GL.td.pos.resid.list, filename="RM_DIM_GL_R1_18O_GL_td_pos_resid_plots", path="qSIP_output/Figures/")
+system('open qSIP_output/Figures/RM_DIM_GL_R1_18O_GL_td_pos_resid_plots.pdf')
 
 
-#Write the output tables to text files:
-  write.table(putative.nongrower.metrics, "qSIP_output/RM_DIM_putative_nongrower_metrics_test1.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
-  write.table(taxa.in, "qSIP_output/RM_DIM_taxa_in_test1.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
-  write.table(taxa.out, "qSIP_output/RM_DIM_taxa_out_test1.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
 
 
-#Plots of labeled WAD from one tube vs. unlabeled mean WAD; from L to R and top to bottom: one taxon with the highest positive residula is removed at a time:
-#Black line = regression line with a fixed slope of 1 and a fitted intercept term
-#Blue line = 1:1 line (the expected relationship after correcting for the offset - i.e., the intercept term in the fixed slope=1 regression above - assuming all growers have been removed from the dataset)
-#Red dotted line = regression line (with fitted intercept and slope terms) of the offset-corrected data
-#####{
-graphics.off()
-# dev.new(width=24, height=18.5)
-pdf(file="qSIP_output/Figures/RM_DIM_GL_putative_nongrower_testplot.pdf", width=24, height=18.5)
-par(mfrow=c(10, 12))
-par(mai=c(0.44,0.57,0.22,0.11), cex=1, mex=0.75)				#set the margins (bottom, left, top, right) in inches
-for (j in 1:dim(putative.nongrower.metrics)[1]){
-  X.plot <- curr.data.lowSD$unlab.mean[!(curr.data.lowSD$taxon %in% putative.nongrower.metrics$next.taxon.dropped[1:j])]
-  Y.plot <- curr.data.lowSD$R1.18O.GL[!(curr.data.lowSD$taxon %in% putative.nongrower.metrics$next.taxon.dropped[1:j])]
-  if (j == 1){
-    XLIM <- YLIM <- c(min(c(X.plot, Y.plot)), max(c(X.plot, Y.plot)))
-  }
-  plot(x=X.plot, y=Y.plot, xlim=XLIM, ylim=YLIM, cex=0.5, pch=21, col="black", bg="black", xlab="", ylab="", xaxt="n", yaxt="n")
-  par(mgp=c(3,0,0))				  #set spacing for the x-axis labels (the second value)
-  axis(side=1, tck=-0.015, las=1, cex.axis=0.6)
-  mtext("Unlabeled mean WAD", side=1, line=1.35, cex=0.75)
-  par(mgp=c(3,0.45,0))			#set spacing for the y-axis labels (the second value)
-  axis(side=2, tck=-0.015, las=1, cex.axis=0.6)
-  mtext("Labeled WAD", side=2, line=2.4, cex=0.75)
-  mtext(paste("row ", j, "; taxon ", putative.nongrower.metrics$next.taxon.dropped[j], sep=""), side=3, line=0.1, cex=0.75)
-  abline(a=0, b=1, col="blue", lwd=2)
-  abline(a=putative.nongrower.metrics$fixed.intercept[j], b=putative.nongrower.metrics$fixed.slope[j], col="black", lwd=2)
-  abline(a=putative.nongrower.metrics$corr.free.intercept[j], b=putative.nongrower.metrics$corr.free.slope[j], col="red", lwd=2, lty=3)
-}
-#####}
-dev.off()   #(run graph code through this line only if creating a pdf version of the plot)
 
+      system.time(test.list <- find.labeled.correction(DATA=curr.data.corr, lab.replicate="R1.18O.GL", unlab.corr.names=unlab.corr.names, lab.names=lab.names, method="td.pos.resid", unlab.SD.percentile=0.5, lab.SD.percentile=0.5, min.num.nongrowers=10))
 
-#Plots of residuals of labeled WAD from one tube vs. unlabeled mean WAD; from L to R and top to bottom: one taxon with the highest positive residual is removed at a time:
-#Black line = predicted mean line (residual=0)
-#####{
-graphics.off()
-# dev.new(width=24, height=18.5)
-pdf(file="qSIP_output/Figures/RM_DIM_GL_putative_nongrower_testplot_resid.pdf", width=24, height=18.5)
-par(mfrow=c(10, 12))
-par(mai=c(0.44,0.57,0.22,0.11), cex=1, mex=0.75)				     #set the margins (bottom, left, top, right) in inches
-for (j in 1:dim(putative.nongrower.metrics)[1]){
-  X.plot <- curr.data.lowSD$unlab.mean[!(curr.data.lowSD$taxon %in% putative.nongrower.metrics$next.taxon.dropped[1:j])]
-  Y.plot <- curr.data.lowSD$R1.18O.GL[!(curr.data.lowSD$taxon %in% putative.nongrower.metrics$next.taxon.dropped[1:j])]
-  mod.temp <- lm(I(Y.plot-1*X.plot)~1)                       #fixed slope of 1; note that the function "I()" is used to inhibit the interpretation of operators such as "+", "-", "*" and "^" as formula operators, so they are instead used as arithmetical operators.
-  resid.mod.temp <- lm(as.numeric(resid(mod.temp))~X.plot)   #regression of residuals on x-values (unabeled mean WAD)
-  if (j == 1){
-    XLIM <- c(min(X.plot), max(X.plot))    
-    YLIM <- c(min(as.numeric(resid(mod.temp))), max(as.numeric(resid(mod.temp))))
-  }
-  plot(x=X.plot, y=as.numeric(resid(mod.temp)), xlim=XLIM, ylim=YLIM, cex=0.5, pch=21, col="black", bg="black", xlab="", ylab="", xaxt="n", yaxt="n")
-  par(mgp=c(3,0,0))				  #set spacing for the x-axis labels (the second value)
-  axis(side=1, tck=-0.015, las=1, cex.axis=0.6)
-  mtext("Unlabeled mean WAD", side=1, line=1.35, cex=0.75)
-  par(mgp=c(3,0.45,0))			#set spacing for the y-axis labels (the second value)
-  axis(side=2, tck=-0.015, las=1, cex.axis=0.6)
-  mtext("Resifual of labeled WAD", side=2, line=2.4, cex=0.75)
-  mtext(paste("row ", j, "; taxon ", putative.nongrower.metrics$next.taxon.dropped[j], sep=""), side=3, line=0.1, cex=0.75)
-  abline(h=0, col="black", lwd=2)
-  abline(a=putative.nongrower.metrics$fixed.resid.intercept[j], b=putative.nongrower.metrics$fixed.resid.slope[j], col="red", lwd=2, lty=3)
-}
-#####}
-dev.off()   #(run graph code through this line only if creating a pdf version of the plot)
 
 
 
 
 #Assessing the fit of this algorithm (above) for identifying non-growers:
 
-
+putative.nongrower.metrics <- R1.18O.GL.td.pos.resid.list$putative.nongrower.metrics
 head(putative.nongrower.metrics)
 
 #N vs row:
@@ -1115,9 +926,9 @@ plot(x=1:dim(putative.nongrower.metrics)[1], y=putative.nongrower.metrics$fixed.
 points(x=1:dim(putative.nongrower.metrics)[1], y=putative.nongrower.metrics$corr.free.correl, pch=21, col="black", bg="green")
 # fixed.correl is the same as corr.free.correl
 
-#R2 vs row:
-plot(x=1:dim(putative.nongrower.metrics)[1], y=putative.nongrower.metrics$fixed.r2, xlab="Row", ylab="R2")
-points(x=1:dim(putative.nongrower.metrics)[1], y=putative.nongrower.metrics$corr.free.r2, pch=21, col="black", bg="green")
+      #R2 vs row:
+      plot(x=1:dim(putative.nongrower.metrics)[1], y=putative.nongrower.metrics$fixed.r2, xlab="Row", ylab="R2")
+      points(x=1:dim(putative.nongrower.metrics)[1], y=putative.nongrower.metrics$corr.free.r2, pch=21, col="black", bg="green")
 
 #Adjusted R2 vs row:
 plot(x=1:dim(putative.nongrower.metrics)[1], y=putative.nongrower.metrics$fixed.r2.adj, xlab="Row", ylab="Adjusted R2")
@@ -1143,17 +954,17 @@ plot(x=0, y=0, type="n", xlim=c(1, dim(putative.nongrower.metrics)[1]), ylim=YLI
 abline(h=0)
 points(x=1:dim(putative.nongrower.metrics)[1], y=putative.nongrower.metrics$corr.free.slope - putative.nongrower.metrics$fixed.slope, pch=21, col="black", bg="skyblue")
 
-#Difference in intercept (corrected-free - fixed) vs row:
-YLIM <- c(min(putative.nongrower.metrics$corr.free.intercept - putative.nongrower.metrics$fixed.intercept), max(putative.nongrower.metrics$corr.free.intercept - putative.nongrower.metrics$fixed.intercept))
-plot(x=0, y=0, type="n", xlim=c(1, dim(putative.nongrower.metrics)[1]), ylim=YLIM, xlab="Row", ylab="Difference in intercept")
-abline(h=0)
-points(x=1:dim(putative.nongrower.metrics)[1], y=putative.nongrower.metrics$corr.free.intercept - putative.nongrower.metrics$fixed.intercept, pch=21, col="black", bg="skyblue")
+      #Difference in intercept (corrected-free - fixed) vs row:
+      YLIM <- c(min(putative.nongrower.metrics$corr.free.intercept - putative.nongrower.metrics$fixed.intercept), max(putative.nongrower.metrics$corr.free.intercept - putative.nongrower.metrics$fixed.intercept))
+      plot(x=0, y=0, type="n", xlim=c(1, dim(putative.nongrower.metrics)[1]), ylim=YLIM, xlab="Row", ylab="Difference in intercept")
+      abline(h=0)
+      points(x=1:dim(putative.nongrower.metrics)[1], y=putative.nongrower.metrics$corr.free.intercept - putative.nongrower.metrics$fixed.intercept, pch=21, col="black", bg="skyblue")
 
-#Difference in intercept (corrected-free - zero) vs row:
-YLIM <- c(min(putative.nongrower.metrics$corr.free.intercept - 0), max(putative.nongrower.metrics$corr.free.intercept - 0))
-plot(x=0, y=0, type="n", xlim=c(1, dim(putative.nongrower.metrics)[1]), ylim=YLIM, xlab="Row", ylab="Difference in intercept")
-abline(h=0)
-points(x=1:dim(putative.nongrower.metrics)[1], y=putative.nongrower.metrics$corr.free.intercept - 0, pch=21, col="black", bg="skyblue")
+      #Difference in intercept (corrected-free - zero) vs row:
+      YLIM <- c(min(putative.nongrower.metrics$corr.free.intercept - 0), max(putative.nongrower.metrics$corr.free.intercept - 0))
+      plot(x=0, y=0, type="n", xlim=c(1, dim(putative.nongrower.metrics)[1]), ylim=YLIM, xlab="Row", ylab="Difference in intercept")
+      abline(h=0)
+      points(x=1:dim(putative.nongrower.metrics)[1], y=putative.nongrower.metrics$corr.free.intercept - 0, pch=21, col="black", bg="skyblue")
 
 #Slope vs intercept:
 XLIM <- c(min(c(putative.nongrower.metrics$fixed.intercept, putative.nongrower.metrics$corr.free.intercept)), max(c(putative.nongrower.metrics$fixed.intercept, putative.nongrower.metrics$corr.free.intercept)))
@@ -1162,39 +973,45 @@ plot(x=0, y=1, pch=3, col="red", xlim=XLIM, ylim=YLIM, xlab="Intercept", ylab="S
 points(x=putative.nongrower.metrics$fixed.intercept, y=putative.nongrower.metrics$fixed.slope, pch=21, col="black", bg="white")
 points(x=putative.nongrower.metrics$corr.free.intercept, y=putative.nongrower.metrics$corr.free.slope, pch=21, col="black", bg="green")
 
-#Slope vs intercept (zoomed in):
-plot(x=0, y=1, pch=3, col="red", xlim=c(-0.02, 0.02), ylim=c(0.99, 1.01), xlab="Intercept", ylab="Slope")
-points(x=putative.nongrower.metrics$fixed.intercept, y=putative.nongrower.metrics$fixed.slope, pch=21, col="black", bg="white")
-points(x=putative.nongrower.metrics$corr.free.intercept, y=putative.nongrower.metrics$corr.free.slope, pch=21, col="black", bg="green")
+      #Slope vs intercept (zoomed in):
+      plot(x=0, y=1, pch=3, col="red", xlim=c(-0.02, 0.02), ylim=c(0.99, 1.01), xlab="Intercept", ylab="Slope")
+      points(x=putative.nongrower.metrics$fixed.intercept, y=putative.nongrower.metrics$fixed.slope, pch=21, col="black", bg="white")
+      points(x=putative.nongrower.metrics$corr.free.intercept, y=putative.nongrower.metrics$corr.free.slope, pch=21, col="black", bg="green")
 
-#Slope of residuals vs row:
-YLIM <- c(min(putative.nongrower.metrics$fixed.resid.slope), max(putative.nongrower.metrics$fixed.resid.slope))
-plot(x=0, y=0, type="n", xlim=c(1, dim(putative.nongrower.metrics)[1]), ylim=YLIM, xlab="Row", ylab="Slope of residuals")
-abline(h=0)
-points(x=1:dim(putative.nongrower.metrics)[1], y=putative.nongrower.metrics$fixed.resid.slope, pch=21, col="black", bg="white")
-#exactly the same info as 'slope vs row'
+      #Scaled distance of intercept-slope combination from target value of (0,1):
+      hypot <- sqrt((putative.nongrower.metrics$corr.free.intercept - 0)^2 + (putative.nongrower.metrics$corr.free.slope - 1)^2)
+      scaled.hypot <- sqrt(((putative.nongrower.metrics$corr.free.intercept - 0)/(max(putative.nongrower.metrics$corr.free.intercept)-min(putative.nongrower.metrics$corr.free.intercept)))^2 + ((putative.nongrower.metrics$corr.free.slope - 1)/(max(putative.nongrower.metrics$corr.free.slope)-min(putative.nongrower.metrics$corr.free.slope)))^2)
+      plot(x=1:dim(putative.nongrower.metrics)[1], y=scaled.hypot)
+      abline(h=0)
 
-#Intercept of residuals vs row:
-YLIM <- c(min(putative.nongrower.metrics$fixed.resid.intercept), max(putative.nongrower.metrics$fixed.resid.intercept))
-plot(x=0, y=0, type="n", xlim=c(1, dim(putative.nongrower.metrics)[1]), ylim=YLIM, xlab="Row", ylab="Intercept of residuals")
-abline(h=0)
-points(x=1:dim(putative.nongrower.metrics)[1], y=putative.nongrower.metrics$fixed.resid.intercept, pch=21, col="black", bg="white")
-#exactly the same info as 'intercept vs row'
+      #Slope of residuals vs row:
+      YLIM <- c(min(putative.nongrower.metrics$fixed.resid.slope), max(putative.nongrower.metrics$fixed.resid.slope))
+      plot(x=0, y=0, type="n", xlim=c(1, dim(putative.nongrower.metrics)[1]), ylim=YLIM, xlab="Row", ylab="Slope of residuals")
+      abline(h=0)
+      points(x=1:dim(putative.nongrower.metrics)[1], y=putative.nongrower.metrics$fixed.resid.slope, pch=21, col="black", bg="white")
+      #exactly the same info as 'slope vs row'
 
-#Slope of residuals vs intercept of residuals:
-XLIM <- c(min(putative.nongrower.metrics$fixed.resid.intercept), max(putative.nongrower.metrics$fixed.resid.intercept))
-YLIM <- c(min(putative.nongrower.metrics$fixed.resid.slope), max(putative.nongrower.metrics$fixed.resid.slope))
-plot(x=0, y=0, pch=3, col="red", xlim=XLIM, ylim=YLIM, xlab="Intercept of residuals", ylab="Slope of residuals")
-points(x=putative.nongrower.metrics$fixed.resid.intercept, y=putative.nongrower.metrics$fixed.resid.slope, pch=21, col="black", bg="white")
-#exactly the same info as 'slope vs intercept'
+      #Intercept of residuals vs row:
+      YLIM <- c(min(putative.nongrower.metrics$fixed.resid.intercept), max(putative.nongrower.metrics$fixed.resid.intercept))
+      plot(x=0, y=0, type="n", xlim=c(1, dim(putative.nongrower.metrics)[1]), ylim=YLIM, xlab="Row", ylab="Intercept of residuals")
+      abline(h=0)
+      points(x=1:dim(putative.nongrower.metrics)[1], y=putative.nongrower.metrics$fixed.resid.intercept, pch=21, col="black", bg="white")
+      #exactly the same info as 'intercept vs row'
 
-#Empirical SD vs mean (uncorrected x = unlabeled; uncorrected fixed y = labeled; corrected free y = labeled):
-XLIM <- c(min(c(putative.nongrower.metrics$mean.X, putative.nongrower.metrics$fixed.mean.Y, putative.nongrower.metrics$corr.free.mean.Y)), max(c(putative.nongrower.metrics$mean.X, putative.nongrower.metrics$fixed.mean.Y, putative.nongrower.metrics$corr.free.mean.Y)))
-YLIM <- c(min(c(putative.nongrower.metrics$sd.X, putative.nongrower.metrics$fixed.sd.Y, putative.nongrower.metrics$corr.free.sd.Y)), max(c(putative.nongrower.metrics$sd.X, putative.nongrower.metrics$fixed.sd.Y, putative.nongrower.metrics$corr.free.sd.Y)))
-plot(x=0, y=0, type="n", xlim=XLIM, ylim=YLIM, xlab="Mean", ylab="SD")
-points(x=putative.nongrower.metrics$mean.X, y=putative.nongrower.metrics$sd.X, pch=21, col="black", bg="white")
-points(x=putative.nongrower.metrics$fixed.mean.Y, y=putative.nongrower.metrics$fixed.sd.Y, pch=21, col="black", bg="yellow")
-points(x=putative.nongrower.metrics$corr.free.mean.Y, y=putative.nongrower.metrics$corr.free.sd.Y, pch=21, col="black", bg="green")
+      #Slope of residuals vs intercept of residuals:
+      XLIM <- c(min(putative.nongrower.metrics$fixed.resid.intercept), max(putative.nongrower.metrics$fixed.resid.intercept))
+      YLIM <- c(min(putative.nongrower.metrics$fixed.resid.slope), max(putative.nongrower.metrics$fixed.resid.slope))
+      plot(x=0, y=0, pch=3, col="red", xlim=XLIM, ylim=YLIM, xlab="Intercept of residuals", ylab="Slope of residuals")
+      points(x=putative.nongrower.metrics$fixed.resid.intercept, y=putative.nongrower.metrics$fixed.resid.slope, pch=21, col="black", bg="white")
+      #exactly the same info as 'slope vs intercept'
+
+      #Empirical SD vs mean (uncorrected x = unlabeled; uncorrected fixed y = labeled; corrected free y = labeled):
+      XLIM <- c(min(c(putative.nongrower.metrics$mean.X, putative.nongrower.metrics$fixed.mean.Y, putative.nongrower.metrics$corr.free.mean.Y)), max(c(putative.nongrower.metrics$mean.X, putative.nongrower.metrics$fixed.mean.Y, putative.nongrower.metrics$corr.free.mean.Y)))
+      YLIM <- c(min(c(putative.nongrower.metrics$sd.X, putative.nongrower.metrics$fixed.sd.Y, putative.nongrower.metrics$corr.free.sd.Y)), max(c(putative.nongrower.metrics$sd.X, putative.nongrower.metrics$fixed.sd.Y, putative.nongrower.metrics$corr.free.sd.Y)))
+      plot(x=0, y=0, type="n", xlim=XLIM, ylim=YLIM, xlab="Mean", ylab="SD")
+      points(x=putative.nongrower.metrics$mean.X, y=putative.nongrower.metrics$sd.X, pch=21, col="black", bg="white")
+      points(x=putative.nongrower.metrics$fixed.mean.Y, y=putative.nongrower.metrics$fixed.sd.Y, pch=21, col="black", bg="yellow")
+      points(x=putative.nongrower.metrics$corr.free.mean.Y, y=putative.nongrower.metrics$corr.free.sd.Y, pch=21, col="black", bg="green")
 
 #Empirical SD vs mean (uncorrected x = unlabeled; corrected free y = labeled):
 XLIM <- c(min(c(putative.nongrower.metrics$mean.X, putative.nongrower.metrics$corr.free.mean.Y)), max(c(putative.nongrower.metrics$mean.X, putative.nongrower.metrics$corr.free.mean.Y)))
@@ -1266,11 +1083,11 @@ plot(x=0, y=1, type="n", xlim=c(1, dim(putative.nongrower.metrics)[1]), ylim=YLI
 points(x=1:dim(putative.nongrower.metrics)[1], y=putative.nongrower.metrics$corr.free.norm.sd.Y-putative.nongrower.metrics$norm.sd.X, pch=21, col="black", bg="skyblue")
 abline(h=0)
 
-#Normal-fitted NLL vs row:
-YLIM <- c(min(c(putative.nongrower.metrics$norm.NLL.X, putative.nongrower.metrics$corr.free.norm.NLL.Y)), max(c(putative.nongrower.metrics$norm.NLL.X, putative.nongrower.metrics$corr.free.norm.NLL.Y)))
-plot(x=0, y=1, type="n", xlim=c(1, dim(putative.nongrower.metrics)[1]), ylim=YLIM, xlab="Row", ylab="Normal fitted NLL")
-points(x=1:dim(putative.nongrower.metrics)[1], y=putative.nongrower.metrics$norm.NLL.X, pch=21, col="black", bg="white")
-points(x=1:dim(putative.nongrower.metrics)[1], y=putative.nongrower.metrics$corr.free.norm.NLL.Y, pch=21, col="black", bg="green")
+      #Normal-fitted NLL vs row:
+      YLIM <- c(min(c(putative.nongrower.metrics$norm.NLL.X, putative.nongrower.metrics$corr.free.norm.NLL.Y)), max(c(putative.nongrower.metrics$norm.NLL.X, putative.nongrower.metrics$corr.free.norm.NLL.Y)))
+      plot(x=0, y=1, type="n", xlim=c(1, dim(putative.nongrower.metrics)[1]), ylim=YLIM, xlab="Row", ylab="Normal fitted NLL")
+      points(x=1:dim(putative.nongrower.metrics)[1], y=putative.nongrower.metrics$norm.NLL.X, pch=21, col="black", bg="white")
+      points(x=1:dim(putative.nongrower.metrics)[1], y=putative.nongrower.metrics$corr.free.norm.NLL.Y, pch=21, col="black", bg="green")
 
 #Normal-fitted AICc (attempts to correct for sample size) vs row:
 k <- 2
