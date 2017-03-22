@@ -927,21 +927,20 @@ system('open qSIP_output/Figures/RM_DIM_GL_R1_18O_GL_td_pos_resid_plots.pdf')
 
 
 
+graphics.off()
+
 
 #Real runs:
 R1.18O.GL.td.pos.resid.best.iteration.list <- select.best.iteration(putative.nongrower.metrics=R1.18O.GL.td.pos.resid.list$putative.nongrower.metrics, quantile.threshold=0.10)
 R1.18O.GL.td.pos.resid.best.iteration.list
-graphics.off()
 find.labeled.correction.plot(find.labeled.correction.list=R1.18O.GL.td.pos.resid.list, filename="RM_DIM_GL_R1_18O_GL_td_pos_resid_plots", path="qSIP_output/Figures/", highlight=R1.18O.GL.td.pos.resid.best.iteration.list$best.iteration, highlight.col="magenta")
 
 R1.18O.GL.td.abs.resid.best.iteration.list <- select.best.iteration(putative.nongrower.metrics=R1.18O.GL.td.abs.resid.list$putative.nongrower.metrics, quantile.threshold=0.10)
 R1.18O.GL.td.abs.resid.best.iteration.list
-graphics.off()
 find.labeled.correction.plot(find.labeled.correction.list=R1.18O.GL.td.abs.resid.list, filename="RM_DIM_GL_R1_18O_GL_td_abs_resid_plots", path="qSIP_output/Figures/", highlight=R1.18O.GL.td.abs.resid.best.iteration.list$best.iteration, highlight.col="magenta")
 
 R1.18O.GL.bu.abs.resid.best.iteration.list <- select.best.iteration(putative.nongrower.metrics=R1.18O.GL.bu.abs.resid.list$putative.nongrower.metrics, quantile.threshold=0.10)
 R1.18O.GL.bu.abs.resid.best.iteration.list
-graphics.off()
 find.labeled.correction.plot(find.labeled.correction.list=R1.18O.GL.bu.abs.resid.list, filename="RM_DIM_GL_R1_18O_GL_bu_abs_resid_plots", path="qSIP_output/Figures/", highlight=R1.18O.GL.bu.abs.resid.best.iteration.list$best.iteration, highlight.col="magenta")
 
 
@@ -949,13 +948,98 @@ find.labeled.correction.plot(find.labeled.correction.list=R1.18O.GL.bu.abs.resid
 
 
 
+###### Compare replicate #2 of the 18O Grassland treatment to the mean of all (9) unlabeled replicates:
+
+
+#Iterate through the remaining taxa to create a data frame of metrics associated with different subsets of putative nongrowing taxa in the labeled treatment for use in assessing a 'match' with unlabeled taxa.
+#And simultaneously create three more data frames: one that lists the taxa included and one the taxa excluded for each iteration, the function also returns the raw data filtered according to the specifiec SD thresholds.
+#Note: the 'fit.norm.func' function calls in these functions slow them process down substantially (i.e., for ~60 taxa: from <1min without them to ~10min with them)
+  #Start with all data after imposing SD thresholds; iteratively remove the data point with the largest positive residual:
+    system.time(R2.18O.GL.td.pos.resid.list <- find.labeled.correction(DATA=curr.data.corr, lab.replicate="R2.18O.GL", unlab.corr.names=unlab.corr.names, lab.names=lab.names, method="td.pos.resid", unlab.SD.percentile=0.5, lab.SD.percentile=0.5, min.num.nongrowers=10))
+  #Start with all data after imposing SD thresholds; iteratively remove the data point with the largest absolute value residual:
+    system.time(R2.18O.GL.td.abs.resid.list <- find.labeled.correction(DATA=curr.data.corr, lab.replicate="R2.18O.GL", unlab.corr.names=unlab.corr.names, lab.names=lab.names, method="td.abs.resid", unlab.SD.percentile=0.5, lab.SD.percentile=0.5, min.num.nongrowers=10))
+  #Start with only the set of taxa having the lowest delta-WAD after imposing SD thresholds; iteratively add taxa with the next-smallest absolute value residual (this is effectively the same as 'td.pos.resid'):
+    system.time(R2.18O.GL.bu.abs.resid.list <- find.labeled.correction(DATA=curr.data.corr, lab.replicate="R2.18O.GL", unlab.corr.names=unlab.corr.names, lab.names=lab.names, method="bu.abs.resid", unlab.SD.percentile=0.5, lab.SD.percentile=0.5, min.num.nongrowers=10))
+
+#Write the find.labeled.correction output tables to text files:
+  #td.pos.resid results:
+    write.table(R2.18O.GL.td.pos.resid.list$putative.nongrower.metrics, "qSIP_output/RM_DIM_R2_18O_GL_td_pos_resid_putative_nongrower_metrics.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
+    write.table(R2.18O.GL.td.pos.resid.list$taxa.in, "qSIP_output/RM_DIM_R2_18O_GL_td_pos_resid_taxa_in.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
+    write.table(R2.18O.GL.td.pos.resid.list$taxa.out, "qSIP_output/RM_DIM_R2_18O_GL_td_pos_resid_taxa_out.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
+    write.table(R2.18O.GL.td.pos.resid.list$data.low.SD, "qSIP_output/RM_DIM_R2_18O_GL_td_pos_resid_data_low_SD.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
+  #td.abs.resid results:
+    write.table(R2.18O.GL.td.abs.resid.list$putative.nongrower.metrics, "qSIP_output/RM_DIM_R2_18O_GL_td_abs_resid_putative_nongrower_metrics.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
+    write.table(R2.18O.GL.td.abs.resid.list$taxa.in, "qSIP_output/RM_DIM_R2_18O_GL_td_abs_resid_taxa_in.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
+    write.table(R2.18O.GL.td.abs.resid.list$taxa.out, "qSIP_output/RM_DIM_R2_18O_GL_td_abs_resid_taxa_out.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
+    write.table(R2.18O.GL.td.abs.resid.list$data.low.SD, "qSIP_output/RM_DIM_R2_18O_GL_td_abs_resid_data_low_SD.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
+  #bu.abs.resid results:
+    write.table(R2.18O.GL.bu.abs.resid.list$putative.nongrower.metrics, "qSIP_output/RM_DIM_R2_18O_GL_bu_abs_resid_putative_nongrower_metrics.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
+    write.table(R2.18O.GL.bu.abs.resid.list$taxa.in, "qSIP_output/RM_DIM_R2_18O_GL_bu_abs_resid_taxa_in.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
+    write.table(R2.18O.GL.bu.abs.resid.list$taxa.out, "qSIP_output/RM_DIM_R2_18O_GL_bu_abs_resid_taxa_out.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
+    write.table(R2.18O.GL.bu.abs.resid.list$data.low.SD, "qSIP_output/RM_DIM_R2_18O_GL_bu_abs_resid_data_low_SD.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
+
+
+
+#Find the best iteration:
+  R2.18O.GL.td.pos.resid.best.iteration.list <- select.best.iteration(putative.nongrower.metrics=R2.18O.GL.td.pos.resid.list$putative.nongrower.metrics, quantile.threshold=0.10)
+  R2.18O.GL.td.pos.resid.best.iteration.list
+  find.labeled.correction.plot(find.labeled.correction.list=R2.18O.GL.td.pos.resid.list, filename="RM_DIM_GL_R2_18O_GL_td_pos_resid_plots", path="qSIP_output/Figures/", highlight=R2.18O.GL.td.pos.resid.best.iteration.list$best.iteration, highlight.col="magenta")
+
+  R2.18O.GL.td.abs.resid.best.iteration.list <- select.best.iteration(putative.nongrower.metrics=R2.18O.GL.td.abs.resid.list$putative.nongrower.metrics, quantile.threshold=0.10)
+  R2.18O.GL.td.abs.resid.best.iteration.list
+  find.labeled.correction.plot(find.labeled.correction.list=R2.18O.GL.td.abs.resid.list, filename="RM_DIM_GL_R2_18O_GL_td_abs_resid_plots", path="qSIP_output/Figures/", highlight=R2.18O.GL.td.abs.resid.best.iteration.list$best.iteration, highlight.col="magenta")
+
+  R2.18O.GL.bu.abs.resid.best.iteration.list <- select.best.iteration(putative.nongrower.metrics=R2.18O.GL.bu.abs.resid.list$putative.nongrower.metrics, quantile.threshold=0.10)
+  R2.18O.GL.bu.abs.resid.best.iteration.list
+  find.labeled.correction.plot(find.labeled.correction.list=R2.18O.GL.bu.abs.resid.list, filename="RM_DIM_GL_R2_18O_GL_bu_abs_resid_plots", path="qSIP_output/Figures/", highlight=R2.18O.GL.bu.abs.resid.best.iteration.list$best.iteration, highlight.col="magenta")
 
 
 
 
-graphics.off()
+###### Compare replicate #3 of the 18O Grassland treatment to the mean of all (9) unlabeled replicates:
 
 
+#Iterate through the remaining taxa to create a data frame of metrics associated with different subsets of putative nongrowing taxa in the labeled treatment for use in assessing a 'match' with unlabeled taxa.
+#And simultaneously create three more data frames: one that lists the taxa included and one the taxa excluded for each iteration, the function also returns the raw data filtered according to the specifiec SD thresholds.
+#Note: the 'fit.norm.func' function calls in these functions slow them process down substantially (i.e., for ~60 taxa: from <1min without them to ~10min with them)
+  #Start with all data after imposing SD thresholds; iteratively remove the data point with the largest positive residual:
+    system.time(R3.18O.GL.td.pos.resid.list <- find.labeled.correction(DATA=curr.data.corr, lab.replicate="R3.18O.GL", unlab.corr.names=unlab.corr.names, lab.names=lab.names, method="td.pos.resid", unlab.SD.percentile=0.5, lab.SD.percentile=0.5, min.num.nongrowers=10))
+  #Start with all data after imposing SD thresholds; iteratively remove the data point with the largest absolute value residual:
+    system.time(R3.18O.GL.td.abs.resid.list <- find.labeled.correction(DATA=curr.data.corr, lab.replicate="R3.18O.GL", unlab.corr.names=unlab.corr.names, lab.names=lab.names, method="td.abs.resid", unlab.SD.percentile=0.5, lab.SD.percentile=0.5, min.num.nongrowers=10))
+  #Start with only the set of taxa having the lowest delta-WAD after imposing SD thresholds; iteratively add taxa with the next-smallest absolute value residual (this is effectively the same as 'td.pos.resid'):
+    system.time(R3.18O.GL.bu.abs.resid.list <- find.labeled.correction(DATA=curr.data.corr, lab.replicate="R3.18O.GL", unlab.corr.names=unlab.corr.names, lab.names=lab.names, method="bu.abs.resid", unlab.SD.percentile=0.5, lab.SD.percentile=0.5, min.num.nongrowers=10))
+
+#Write the find.labeled.correction output tables to text files:
+  #td.pos.resid results:
+    write.table(R3.18O.GL.td.pos.resid.list$putative.nongrower.metrics, "qSIP_output/RM_DIM_R3_18O_GL_td_pos_resid_putative_nongrower_metrics.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
+    write.table(R3.18O.GL.td.pos.resid.list$taxa.in, "qSIP_output/RM_DIM_R3_18O_GL_td_pos_resid_taxa_in.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
+    write.table(R3.18O.GL.td.pos.resid.list$taxa.out, "qSIP_output/RM_DIM_R3_18O_GL_td_pos_resid_taxa_out.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
+    write.table(R3.18O.GL.td.pos.resid.list$data.low.SD, "qSIP_output/RM_DIM_R3_18O_GL_td_pos_resid_data_low_SD.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
+  #td.abs.resid results:
+    write.table(R3.18O.GL.td.abs.resid.list$putative.nongrower.metrics, "qSIP_output/RM_DIM_R3_18O_GL_td_abs_resid_putative_nongrower_metrics.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
+    write.table(R3.18O.GL.td.abs.resid.list$taxa.in, "qSIP_output/RM_DIM_R3_18O_GL_td_abs_resid_taxa_in.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
+    write.table(R3.18O.GL.td.abs.resid.list$taxa.out, "qSIP_output/RM_DIM_R3_18O_GL_td_abs_resid_taxa_out.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
+    write.table(R3.18O.GL.td.abs.resid.list$data.low.SD, "qSIP_output/RM_DIM_R3_18O_GL_td_abs_resid_data_low_SD.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
+  #bu.abs.resid results:
+    write.table(R3.18O.GL.bu.abs.resid.list$putative.nongrower.metrics, "qSIP_output/RM_DIM_R3_18O_GL_bu_abs_resid_putative_nongrower_metrics.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
+    write.table(R3.18O.GL.bu.abs.resid.list$taxa.in, "qSIP_output/RM_DIM_R3_18O_GL_bu_abs_resid_taxa_in.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
+    write.table(R3.18O.GL.bu.abs.resid.list$taxa.out, "qSIP_output/RM_DIM_R3_18O_GL_bu_abs_resid_taxa_out.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
+    write.table(R3.18O.GL.bu.abs.resid.list$data.low.SD, "qSIP_output/RM_DIM_R3_18O_GL_bu_abs_resid_data_low_SD.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
+
+
+
+#Find the best iteration:
+  R3.18O.GL.td.pos.resid.best.iteration.list <- select.best.iteration(putative.nongrower.metrics=R3.18O.GL.td.pos.resid.list$putative.nongrower.metrics, quantile.threshold=0.10)
+  R3.18O.GL.td.pos.resid.best.iteration.list
+  find.labeled.correction.plot(find.labeled.correction.list=R3.18O.GL.td.pos.resid.list, filename="RM_DIM_GL_R3_18O_GL_td_pos_resid_plots", path="qSIP_output/Figures/", highlight=R3.18O.GL.td.pos.resid.best.iteration.list$best.iteration, highlight.col="magenta")
+
+  R3.18O.GL.td.abs.resid.best.iteration.list <- select.best.iteration(putative.nongrower.metrics=R3.18O.GL.td.abs.resid.list$putative.nongrower.metrics, quantile.threshold=0.10)
+  R3.18O.GL.td.abs.resid.best.iteration.list
+  find.labeled.correction.plot(find.labeled.correction.list=R3.18O.GL.td.abs.resid.list, filename="RM_DIM_GL_R3_18O_GL_td_abs_resid_plots", path="qSIP_output/Figures/", highlight=R3.18O.GL.td.abs.resid.best.iteration.list$best.iteration, highlight.col="magenta")
+
+  R3.18O.GL.bu.abs.resid.best.iteration.list <- select.best.iteration(putative.nongrower.metrics=R3.18O.GL.bu.abs.resid.list$putative.nongrower.metrics, quantile.threshold=0.10)
+  R3.18O.GL.bu.abs.resid.best.iteration.list
+  find.labeled.correction.plot(find.labeled.correction.list=R3.18O.GL.bu.abs.resid.list, filename="RM_DIM_GL_R3_18O_GL_bu_abs_resid_plots", path="qSIP_output/Figures/", highlight=R3.18O.GL.bu.abs.resid.best.iteration.list$best.iteration, highlight.col="magenta")
 
 
 
@@ -967,22 +1051,66 @@ graphics.off()
     as.numeric(seq.nums)
   }
 
-#Get the sequence of taxa added and removed at each iteration for both algorithms:
-get.seq.taxa.nums(taxa.in)
-get.seq.taxa.nums(taxa.out)
-get.seq.taxa.nums(taxa.in2)
-get.seq.taxa.nums(taxa.out2)
 
-#Sequence of taxa added or removed is the same (as it should be) within each algorithm:
-sum(get.seq.taxa.nums(taxa.in) != get.seq.taxa.nums(taxa.out))
-sum(get.seq.taxa.nums(taxa.in2) != get.seq.taxa.nums(taxa.out2))
 
-#Compare the sequence of taxa added or removed across the two algorithms:
-sum(get.seq.taxa.nums(taxa.in)[2:length(get.seq.taxa.nums(taxa.in))] != get.seq.taxa.nums(taxa.in2)[length(get.seq.taxa.nums(taxa.in2)):2])
-plot(x=get.seq.taxa.nums(taxa.in)[2:length(get.seq.taxa.nums(taxa.in))], y=get.seq.taxa.nums(taxa.in2)[length(get.seq.taxa.nums(taxa.in2)):2], xlab="Top-down sequence", ylab="Bottom-up sequence")
-abline(a=0, b=1, col="red")
-#They are the same
+#Get the sequence of taxa added or removed at each iteration:
+  get.seq.taxa.nums(R1.18O.GL.td.pos.resid.list$taxa.in)
+  get.seq.taxa.nums(R1.18O.GL.td.abs.resid.list$taxa.in)
+  get.seq.taxa.nums(R1.18O.GL.bu.abs.resid.list$taxa.in)
 
+  get.seq.taxa.nums(R2.18O.GL.td.pos.resid.list$taxa.in)
+  get.seq.taxa.nums(R2.18O.GL.td.abs.resid.list$taxa.in)
+  get.seq.taxa.nums(R2.18O.GL.bu.abs.resid.list$taxa.in)
+
+  get.seq.taxa.nums(R3.18O.GL.td.pos.resid.list$taxa.in)
+  get.seq.taxa.nums(R3.18O.GL.td.abs.resid.list$taxa.in)
+  get.seq.taxa.nums(R3.18O.GL.bu.abs.resid.list$taxa.in)
+
+#Sanity check: sequence of taxa added or removed is the same (as it should be) within each algorithm:
+  sum(get.seq.taxa.nums(R1.18O.GL.td.pos.resid.list$taxa.in) != get.seq.taxa.nums(R1.18O.GL.td.pos.resid.list$taxa.out))
+  sum(get.seq.taxa.nums(R2.18O.GL.td.abs.resid.list$taxa.in) != get.seq.taxa.nums(R2.18O.GL.td.abs.resid.list$taxa.out))
+
+#Compare the sequence of taxa added or removed between the 'td.pos.resid' and 'bu.abs.resid' algorithms:
+  sum(get.seq.taxa.nums(R1.18O.GL.td.pos.resid.list$taxa.in)[2:length(get.seq.taxa.nums(R1.18O.GL.td.pos.resid.list$taxa.in))] != get.seq.taxa.nums(R1.18O.GL.bu.abs.resid.list$taxa.in)[length(get.seq.taxa.nums(R1.18O.GL.bu.abs.resid.list$taxa.in)):2])
+  plot(x=get.seq.taxa.nums(R1.18O.GL.td.pos.resid.list$taxa.in)[2:length(get.seq.taxa.nums(R1.18O.GL.td.pos.resid.list$taxa.in))], y=get.seq.taxa.nums(R1.18O.GL.bu.abs.resid.list$taxa.in)[length(get.seq.taxa.nums(R1.18O.GL.bu.abs.resid.list$taxa.in)):2], xlab="Top-down sequence", ylab="Bottom-up sequence")
+  abline(a=0, b=1, col="red")
+  #They are the same
+
+#Compare the sequence of taxa removed between the 'td.pos.resid' and 'td.abs.resid' algorithms:
+  sum(get.seq.taxa.nums(R1.18O.GL.td.pos.resid.list$taxa.in)[1:length(get.seq.taxa.nums(R1.18O.GL.td.pos.resid.list$taxa.in))] != get.seq.taxa.nums(R1.18O.GL.td.abs.resid.list$taxa.in)[1:length(get.seq.taxa.nums(R1.18O.GL.td.abs.resid.list$taxa.in))])
+  plot(x=get.seq.taxa.nums(R1.18O.GL.td.pos.resid.list$taxa.in)[1:length(get.seq.taxa.nums(R1.18O.GL.td.pos.resid.list$taxa.in))], y=get.seq.taxa.nums(R1.18O.GL.td.abs.resid.list$taxa.in)[1:length(get.seq.taxa.nums(R1.18O.GL.td.abs.resid.list$taxa.in))], xlab="Top-down sequence", ylab="Bottom-up sequence")
+  abline(a=0, b=1, col="red")
+
+
+graphics.off()
+
+
+
+
+#(Doesn't work that well:)
+
+###### Compare the mean of the three 18O replicates of the Grassland ecosystem to the mean of all (9) unlabeled replicates:
+
+#Iterate through the remaining taxa to create a data frame of metrics associated with different subsets of putative nongrowing taxa in the labeled treatment for use in assessing a 'match' with unlabeled taxa.
+#And simultaneously create three more data frames: one that lists the taxa included and one the taxa excluded for each iteration, the function also returns the raw data filtered according to the specifiec SD thresholds.
+#Note: the 'fit.norm.func' function calls in these functions slow them process down substantially (i.e., for ~60 taxa: from <1min without them to ~10min with them)
+  #Start with all data after imposing SD thresholds; iteratively remove the data point with the largest positive residual:
+    system.time(mean.18O.GL.td.pos.resid.list <- find.labeled.correction(DATA=curr.data.corr, lab.replicate="lab.mean", unlab.corr.names=unlab.corr.names, lab.names=lab.names, method="td.pos.resid", unlab.SD.percentile=0.5, lab.SD.percentile=0.5, min.num.nongrowers=10))
+
+#Write the find.labeled.correction output tables to text files:
+  #td.pos.resid results:
+    write.table(mean.18O.GL.td.pos.resid.list$putative.nongrower.metrics, "qSIP_output/RM_DIM_mean_18O_GL_td_pos_resid_putative_nongrower_metrics.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
+    write.table(mean.18O.GL.td.pos.resid.list$taxa.in, "qSIP_output/RM_DIM_mean_18O_GL_td_pos_resid_taxa_in.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
+    write.table(mean.18O.GL.td.pos.resid.list$taxa.out, "qSIP_output/RM_DIM_mean_18O_GL_td_pos_resid_taxa_out.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
+    write.table(mean.18O.GL.td.pos.resid.list$data.low.SD, "qSIP_output/RM_DIM_mean_18O_GL_td_pos_resid_data_low_SD.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
+
+#Find the best iteration:
+  mean.18O.GL.td.pos.resid.best.iteration.list <- select.best.iteration(putative.nongrower.metrics=mean.18O.GL.td.pos.resid.list$putative.nongrower.metrics, quantile.threshold=0.10)
+  mean.18O.GL.td.pos.resid.best.iteration.list
+  find.labeled.correction.plot(find.labeled.correction.list=mean.18O.GL.td.pos.resid.list, filename="RM_DIM_GL_mean_18O_GL_td_pos_resid_plots", path="qSIP_output/Figures/", highlight=mean.18O.GL.td.pos.resid.best.iteration.list$best.iteration, highlight.col="magenta")
+
+#Get the sequence of taxa added at each iteration:
+  get.seq.taxa.nums(mean.18O.GL.td.pos.resid.list$taxa.in)
 
 
 
@@ -999,6 +1127,27 @@ overlap.test <- calculate.overlap(x=list("top.down"=taxa.in[,44][!is.na(taxa.in[
 overlap.test
 graphics.off()
 draw.pairwise.venn(area1=length(overlap.test$a1), area2=length(overlap.test$a2), cross.area=length(overlap.test$a3))
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
