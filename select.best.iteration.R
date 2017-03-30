@@ -46,11 +46,11 @@ select.best.iteration <- function(putative.nongrower.metrics, quantile.threshold
     if(length(best.iteration) > 1){
       best.iteration <- best.iteration[which(cand.iterations$abs.diff.empir.SD[cand.iterations$iteration %in% best.iteration] == min(cand.iterations$abs.diff.empir.SD[cand.iterations$iteration %in% best.iteration]))]
     }
+  #Shift in density associated with the best iteration:
+    norm.correction <- cand.iterations$norm.correction[cand.iterations$iteration %in% best.iteration]
   #Return a list of the best iteration along with the other candidate iterations:
-    list(best.iteration=best.iteration, freq.iterations=freq.iterations, min.abs.diff.slope.iteration=min.abs.diff.slope.iteration, min.abs.diff.norm.SD.iteration=min.abs.diff.norm.SD.iteration, min.abs.diff.empir.SD.iteration=min.abs.diff.empir.SD.iteration, min.abs.diff.empir.mean.iteration=min.abs.diff.empir.mean.iteration, candidate.iterations=cand.iterations)
+    list(best.iteration=best.iteration, norm.correction=norm.correction, freq.iterations=freq.iterations, min.abs.diff.slope.iteration=min.abs.diff.slope.iteration, min.abs.diff.norm.SD.iteration=min.abs.diff.norm.SD.iteration, min.abs.diff.empir.SD.iteration=min.abs.diff.empir.SD.iteration, min.abs.diff.empir.mean.iteration=min.abs.diff.empir.mean.iteration, candidate.iterations=cand.iterations)
 }
 
 
 
-#if get >1 row, then go for lowest abs.diff.norm.SD, then lowest abs.diff.slope in case of ties? - YES
-#Or, jsut go for lowest abs.diff.norm.SD, then lowest abs.diff.slope in case of ties right off the bat? - NO
