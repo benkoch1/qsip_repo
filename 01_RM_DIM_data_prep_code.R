@@ -1266,6 +1266,8 @@ as.character(unlist(reps.by.trt[reps.by.trt$iso.treat.eco == WAD.GL.norm.fit.par
 
 #Do first with uncorrected data, then correct the data and do it again:
 
+#ALTER HOW THE 'SHIFT' IS APPLIED TO MATCH THE NEW SIGN CONVENTION
+
 
 data.corr <- data
 ncopies.orig <- ncopies
