@@ -1,3 +1,5 @@
+#Function to quantitatively assess the fit of each iterated subset of taxa and identify candidate sets of non-growers along with one final set of non-growers:
+
 #quantile.threshold: the threshold percentile for identifying a set of potential non-growers according to a subset of selected metrics
 select.best.iteration <- function(putative.nongrower.metrics, quantile.threshold=0.10){
   #Find the rows with the lowest absolute value of difference in slope (corrected-free - fixed):

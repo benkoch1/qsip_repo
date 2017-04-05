@@ -1,3 +1,5 @@
+#Function to create the 'unlab.WAD.norm.fit.parms' and 'WAD.table.unlab.corr' data frames along with the vector 'unlab.corr.names':
+
 #Calculates tube-level WAD correction values and applies them to each replicate of the specified unlabeled treatments using WADS of the taxa common to ALL replicates of ALL treatments (unlabeled and labeled) specificed in the function call
 #And summarizes the unlabeled correction (though it does not actually apply it to the raw data)
 #input: a list of the same form as the output from 'WAD.by.taxon.func'; there are two data frames: (1) observed WADs by taxa (rows) for each relicate (column) and (2) a table giving the IDs of the replicates associated with each treatment

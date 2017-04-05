@@ -1,3 +1,5 @@
+#Function to create plots for assessing the fit of each iterated subset of taxa for identifying non-growers:
+
 #NOTE: this plotting code assumes the units of density are g/mL
 #NOTE: these plots can only display up to 120 iterations
 find.labeled.correction.plot <- function(find.labeled.correction.list, filename="", path="qSIP_output/Figures/", highlight=NULL, highlight.col=NULL){
