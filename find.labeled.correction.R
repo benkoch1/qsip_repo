@@ -2,6 +2,9 @@
   #(1) putative.nongrower.metrics
   #(2) taxa.in
   #(3) taxa.out
+  
+  #NOTE: 'lab.names' indicates the names of all replicates in the same labeled treatment as the target replicate specified in 'lab.replicate'
+  
 find.labeled.correction <- function(DATA, lab.replicate, unlab.corr.names, lab.names, method=c("td.pos.resid", "td.abs.resid", "bu.abs.resid"), unlab.SD.percentile=0.5, lab.SD.percentile=0.5, min.num.nongrowers=10){
   curr.data.corr <- DATA
   #Filter the taxa to be included in the algorithm (method) for identifying the set of nongrowers for determining the correction factor for the labeled replicate:
