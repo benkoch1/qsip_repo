@@ -27,7 +27,7 @@
   source(paste(func.path, "/boot.diff.f.R", sep=""))            #boot.diff.f
   source(paste(func.path, "/all.taxa.calcs.R", sep=""))         #all.taxa.calcs
   source(paste(func.path, "/WAD.by.taxon.func.R", sep=""))      #WAD.by.taxon.func
-  source(paste(func.path, "/WAD.by.taxon.plot.R", sep=""))      #WAD.by.taxon.plot
+  source(paste(func.path, "/SE.WAD.by.taxon.plot.R", sep=""))   #SE.WAD.by.taxon.plot
 
 
 #Import raw data & taxomic information and format raw data for analysis:

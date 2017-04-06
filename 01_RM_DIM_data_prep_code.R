@@ -28,7 +28,7 @@
   source("qSIP_repo/id.reps.R")                         #id.reps
   source("qSIP_repo/select.rep.R")                      #select.rep
   source("qSIP_repo/WAD.by.taxon.func.R")               #WAD.by.taxon.func
-  source("qSIP_repo/WAD.by.taxon.plot.R")               #WAD.by.taxon.plot
+  source("qSIP_repo/SE.WAD.by.taxon.plot.R")            #SE.WAD.by.taxon.plot
   source("qSIP_repo/find.unlabeled.correction.R")       #find.unlabeled.correction
   source("qSIP_repo/find.labeled.correction.R")         #find.labeled.correction
   source("qSIP_repo/td.pos.resid.R")                    #td.pos.resid
@@ -37,6 +37,7 @@
   source("qSIP_repo/select.best.iteration.R")           #select.best.iteration
   source("qSIP_repo/find.labeled.correction.plot.R")    #find.labeled.correction.plot
   source("qSIP_repo/get.seq.taxa.nums.R")               #get.seq.taxa.nums
+  source("qSIP_repo/add.lab.WAD.corr.summary.R")        #add.lab.WAD.corr.summary
   source("qSIP_repo/apply.unlabeled.correction.R")      #apply.unlabeled.correction
   source("qSIP_repo/apply.labeled.correction.R")        #apply.labeled.correction
 
@@ -266,6 +267,127 @@
     table(data.melted.GL$taxon, data.melted.GL$Sample)
 
 
+#Unsorted line graph of WADs -- taxon numbers are the same across tubes -- (all replicates: 4 trts * 3 reps/trt = 12 tubes):
+#(note: because taxa are unsorted, excluded taxa (i.e., ones that did not occur in all replicates) are skipped when drawing lines between the taxa that are present in all replicates)
+#####{
+  graphics.off()
+  dev.new(width=6, height=7.74)
+  par(mai=c(0.44,0.57,0.22,1.60), cex=1, mex=0.75)				#set the margins (bottom, left, top, right) in inches
+    #Select only the data for taxa common to all replicates of the specified treatments:
+    obs.wads.by.taxon <- WAD.by.taxon.GL$obs.wads
+    reps.by.trt <- WAD.by.taxon.GL$reps.by.trt
+    treatments=c("16O.GL", "12C.GL", "12C_N.GL", "18O.GL")
+    reps.by.trt <- reps.by.trt[reps.by.trt[,1] %in% treatments,]
+      reps.by.trt[,1] <- factor(reps.by.trt[,1])
+      reps.by.trt[,2] <- factor(reps.by.trt[,2])
+      reps.by.trt[,3] <- factor(reps.by.trt[,3])
+      reps.by.trt[,4] <- factor(reps.by.trt[,4])
+    curr.data <- cbind(taxon=obs.wads.by.taxon[,1], obs.wads.by.taxon[,names(obs.wads.by.taxon) %in% as.character(unlist(reps.by.trt[,2:4]))])
+      #Remove any taxon that does not occur in all 12 replicates:
+      curr.data <- curr.data[apply(is.na(curr.data[2:dim(curr.data)[2]]), 1, sum) == 0, ]
+      curr.data$taxon <- factor(curr.data$taxon)
+    #Set the x-limits for the graph:
+    x.min <- min(curr.data[,2:dim(curr.data)[2]], na.rm=TRUE)
+    x.max <- max(curr.data[,2:dim(curr.data)[2]], na.rm=TRUE)
+    AT.y <- seq(0, max(as.numeric(as.character(obs.wads.by.taxon$taxon))), 50)
+  plot(x=curr.data[,2], y=as.numeric(as.character(curr.data$taxon)), type="n", xlab="", ylab="", xaxt="n", yaxt="n", xlim=c(x.min, x.max))
+  par(mgp=c(3,0,0))				  #set spacing for the x-axis labels (the second value)
+  axis(side=1, tck=-0.015, las=1, cex.axis=0.6)
+  mtext(expression(paste("Observed WAD (g ml"^-1, ")", sep="")), side=1, line=1.35, cex=0.75)
+  par(mgp=c(3,0.45,0))			#set spacing for the y-axis labels (the second value)
+  axis(side=2, at=AT.y, labels=AT.y, tck=-0.015, las=1, cex.axis=0.6)
+  mtext("Taxon", side=2, line=2.35, cex=0.75)
+  #16O.GL
+    # points(x=curr.data[,2], y=as.numeric(as.character(curr.data$taxon)), pch=21, cex=0.7, col="black", bg="green")           #R1
+    # points(x=curr.data[,9], y=as.numeric(as.character(curr.data$taxon)), pch=21, cex=0.7, col="black", bg="red")             #R2
+    # points(x=curr.data[,10], y=as.numeric(as.character(curr.data$taxon)), pch=21, cex=0.7, col="black", bg="yellow")         #R3
+    lines(x=curr.data[,2], y=as.numeric(as.character(curr.data$taxon)), col="green")
+    lines(x=curr.data[,9], y=as.numeric(as.character(curr.data$taxon)), col="red")
+    lines(x=curr.data[,10], y=as.numeric(as.character(curr.data$taxon)), col="yellow")
+  #12C.GL
+    # points(x=curr.data[,11], y=as.numeric(as.character(curr.data$taxon)), pch=21, cex=0.7, col="black", bg="purple")         #R1
+    # points(x=curr.data[,12], y=as.numeric(as.character(curr.data$taxon)), pch=21, cex=0.7, col="black", bg="blue")           #R2
+    # points(x=curr.data[,13], y=as.numeric(as.character(curr.data$taxon)), pch=21, cex=0.7, col="black", bg="orange")         #R3
+    lines(x=curr.data[,11], y=as.numeric(as.character(curr.data$taxon)), col="purple")
+    lines(x=curr.data[,12], y=as.numeric(as.character(curr.data$taxon)), col="blue")
+    lines(x=curr.data[,13], y=as.numeric(as.character(curr.data$taxon)), col="orange")
+  #12C_N.GL
+    # points(x=curr.data[,3], y=as.numeric(as.character(curr.data$taxon)), pch=21, cex=0.7, col="black", bg="cyan")            #R1
+    # points(x=curr.data[,4], y=as.numeric(as.character(curr.data$taxon)), pch=21, cex=0.7, col="black", bg="magenta")         #R2
+    # points(x=curr.data[,5], y=as.numeric(as.character(curr.data$taxon)), pch=21, cex=0.7, col="black", bg="wheat")           #R3
+    lines(x=curr.data[,3], y=as.numeric(as.character(curr.data$taxon)), col="cyan")
+    lines(x=curr.data[,4], y=as.numeric(as.character(curr.data$taxon)), col="magenta")
+    lines(x=curr.data[,5], y=as.numeric(as.character(curr.data$taxon)), col="wheat")
+  #18O.GL
+    # points(x=curr.data[,6], y=as.numeric(as.character(curr.data$taxon)), pch=24, cex=0.7, col="black", bg="gray")            #R1
+    # points(x=curr.data[,7], y=as.numeric(as.character(curr.data$taxon)), pch=24, cex=0.7, col="black", bg="brown")           #R2
+    # points(x=curr.data[,8], y=as.numeric(as.character(curr.data$taxon)), pch=24, cex=0.7, col="black", bg="darkgoldenrod2")  #R3
+    lines(x=curr.data[,6], y=as.numeric(as.character(curr.data$taxon)), col="gray")
+    lines(x=curr.data[,7], y=as.numeric(as.character(curr.data$taxon)), col="brown")
+    lines(x=curr.data[,8], y=as.numeric(as.character(curr.data$taxon)), col="darkgoldenrod2")
+    par(xpd=NA)
+    ink <- c("green", "red", "yellow", "purple", "blue", "orange", "cyan", "magenta", "wheat", "gray", "brown", "darkgoldenrod2")
+    legend(x=x.max*1.0055, y=max(as.numeric(as.character(curr.data$taxon)))+(0.04*(max(as.numeric(as.character(curr.data$taxon)))-1)), legend=c("R1.16O.GL", "R2.16O.GL", "R3.16O.GL", "R1.12C.GL", "R2.12C.GL", "R3.12C.GL", "R1.12C_N.GL", "R2.12C_N.GL", "R3.12C_N.GL", "R1.18O.GL", "R2.18O.GL", "R3.18O.GL"), col=ink, pt.bg=ink, pch=c(rep(21,9), 24, 24, 24), pt.cex=0.7, lwd=1, bty="o", cex=0.6, xjust=0, yjust=1)
+    par(xpd=FALSE)
+    rm(obs.wads.by.taxon, reps.by.trt, treatments, curr.data, ink)
+#####}
+
+#Unsorted line graph of WADs -- taxon numbers are the same across tubes -- (only 16O & 18O replicates: 2 trts * 3 reps/trt = 6 tubes):
+#(note: because taxa are unsorted, excluded taxa (i.e., ones that did not occur in all replicates) are skipped when drawing lines between the taxa that are present in all replicates)
+#(note: the three 16O reps are all black in this plot)
+#####{
+  graphics.off()
+  dev.new(width=6, height=7.74)
+  par(mai=c(0.44,0.57,0.22,1.60), cex=1, mex=0.75)				#set the margins (bottom, left, top, right) in inches
+    #Select only the data for taxa common to all replicates of the specified treatments:
+    obs.wads.by.taxon <- WAD.by.taxon.GL$obs.wads
+    reps.by.trt <- WAD.by.taxon.GL$reps.by.trt
+    treatments=c("16O.GL", "12C.GL", "12C_N.GL", "18O.GL")
+    reps.by.trt <- reps.by.trt[reps.by.trt[,1] %in% treatments,]
+      reps.by.trt[,1] <- factor(reps.by.trt[,1])
+      reps.by.trt[,2] <- factor(reps.by.trt[,2])
+      reps.by.trt[,3] <- factor(reps.by.trt[,3])
+      reps.by.trt[,4] <- factor(reps.by.trt[,4])
+    curr.data <- cbind(taxon=obs.wads.by.taxon[,1], obs.wads.by.taxon[,names(obs.wads.by.taxon) %in% as.character(unlist(reps.by.trt[,2:4]))])
+      #Remove any taxon that does not occur in all 12 replicates:
+      curr.data <- curr.data[apply(is.na(curr.data[2:dim(curr.data)[2]]), 1, sum) == 0, ]
+      curr.data$taxon <- factor(curr.data$taxon)
+    #Set the x-limits for the graph:
+    x.min <- min(curr.data[,2:dim(curr.data)[2]], na.rm=TRUE)
+    x.max <- max(curr.data[,2:dim(curr.data)[2]], na.rm=TRUE)
+    AT.y <- seq(0, max(as.numeric(as.character(obs.wads.by.taxon$taxon))), 50)
+  plot(x=curr.data[,2], y=as.numeric(as.character(curr.data$taxon)), type="n", xlab="", ylab="", xaxt="n", yaxt="n", xlim=c(x.min, x.max))
+  par(mgp=c(3,0,0))				  #set spacing for the x-axis labels (the second value)
+  axis(side=1, tck=-0.015, las=1, cex.axis=0.6)
+  mtext(expression(paste("Observed WAD (g ml"^-1, ")", sep="")), side=1, line=1.35, cex=0.75)
+  par(mgp=c(3,0.45,0))			#set spacing for the y-axis labels (the second value)
+  axis(side=2, at=AT.y, labels=AT.y, tck=-0.015, las=1, cex.axis=0.6)
+  mtext("Taxon", side=2, line=2.35, cex=0.75)
+  #16O.GL
+    # points(x=curr.data[,2], y=as.numeric(as.character(curr.data$taxon)), pch=21, cex=0.7, col="black", bg="black")         #R1
+    # points(x=curr.data[,9], y=as.numeric(as.character(curr.data$taxon)), pch=21, cex=0.7, col="black", bg="black")         #R2
+    # points(x=curr.data[,10], y=as.numeric(as.character(curr.data$taxon)), pch=21, cex=0.7, col="black", bg="black")        #R3
+    lines(x=curr.data[,2], y=as.numeric(as.character(curr.data$taxon)), col="black")
+    lines(x=curr.data[,9], y=as.numeric(as.character(curr.data$taxon)), col="black")
+    lines(x=curr.data[,10], y=as.numeric(as.character(curr.data$taxon)), col="black")
+  #18O.GL
+    # points(x=curr.data[,6], y=as.numeric(as.character(curr.data$taxon)), pch=24, cex=0.7, col="black", bg="gray")            #R1
+    # points(x=curr.data[,7], y=as.numeric(as.character(curr.data$taxon)), pch=24, cex=0.7, col="black", bg="brown")           #R2
+    # points(x=curr.data[,8], y=as.numeric(as.character(curr.data$taxon)), pch=24, cex=0.7, col="black", bg="darkgoldenrod2")  #R3
+    lines(x=curr.data[,6], y=as.numeric(as.character(curr.data$taxon)), col="gray")
+    lines(x=curr.data[,7], y=as.numeric(as.character(curr.data$taxon)), col="brown")
+    lines(x=curr.data[,8], y=as.numeric(as.character(curr.data$taxon)), col="darkgoldenrod2")
+    par(xpd=NA)
+    ink <- c("black", "black", "black", "gray", "brown", "darkgoldenrod2")
+    legend(x=x.max*1.0055, y=max(as.numeric(as.character(curr.data$taxon)))+(0.04*(max(as.numeric(as.character(curr.data$taxon)))-1)), legend=c("R1.16O.GL", "R2.16O.GL", "R3.16O.GL", "R1.18O.GL", "R2.18O.GL", "R3.18O.GL"), col=ink, pt.bg=ink, pch=c(rep(21,3), 24, 24, 24), pt.cex=0.7, lwd=1, bty="o", cex=0.6, xjust=0, yjust=1)
+    par(xpd=FALSE)
+    rm(obs.wads.by.taxon, reps.by.trt, treatments, curr.data, ink)
+#####}
+
+
+graphics.off()
+
+
 #Calculate the shift in WAD for the specified unlabeled replicates from their global mean:
 
   #Identifying the appropriate shift in unlabeled WADs invloves first filtering the data to include only those taxa occuring in all replicates of all specified treatments, 
@@ -282,6 +404,51 @@
         unlab.WAD.corr.18O.GL.list[[2]]                             #another way to look at the second object
         head(unlab.WAD.corr.18O.GL.list$WAD.table.unlab.corr)       #looking at the head of the third object -- a data frame
         head(unlab.WAD.corr.18O.GL.list[[3]])                       #another way to look at the head of the third object
+
+
+#Resorted graph of WADs -- taxon numbers are NOT the same across tubes -- (all replicates: 4 trts * 3 reps/trt = 12 tubes):
+#####{
+  graphics.off()
+  # dev.new(width=6, height=7.74)
+  pdf(file="qSIP_output/WAD_by_taxon_resorted_all_reps_raw.pdf", width=6, height=11)
+  par(mai=c(0.44,0.57,0.22,1.60), cex=1, mex=0.75)				#set the margins (bottom, left, top, right) in inches
+    #Select the data to plot:
+    obs.wads.by.taxon <- WAD.by.taxon.GL$obs.wads
+    curr.data.orders <- unlab.WAD.corr.18O.GL.list$WAD.table.unlab.corr
+    #Set the x-limits for the graph:
+    x.min <- min(curr.data.corr[,c(19:21,27:35)], na.rm=TRUE)
+    x.max <- max(curr.data.corr[,c(19:21,27:35)], na.rm=TRUE)
+    AT.y <- seq(0, max(as.numeric(as.character(obs.wads.by.taxon$taxon))), 50)
+    plot(x=curr.data.orders$R1.16O.GL, y=curr.data.orders$R1.16O.GL.order, type="n", xlab="", ylab="", xaxt="n", yaxt="n", xlim=c(x.min, x.max))
+  par(mgp=c(3,0,0))				  #set spacing for the x-axis labels (the second value)
+  axis(side=1, tck=-0.015, las=1, cex.axis=0.6)
+  mtext(expression(paste("Observed WAD (g ml"^-1, ")", sep="")), side=1, line=1.35, cex=0.75)
+  par(mgp=c(3,0.45,0))			#set spacing for the y-axis labels (the second value)
+  axis(side=2, at=AT.y, labels=AT.y, tck=-0.015, las=1, cex.axis=0.6)
+  mtext("Taxon (each replicate ranked independently)", side=2, line=2.35, cex=0.75)
+  #16O.GL
+    points(x=curr.data.orders$R1.16O.GL, y=curr.data.orders$R1.16O.GL.order, pch=21, cex=0.7, col="black", bg="green")
+    points(x=curr.data.orders$R2.16O.GL, y=curr.data.orders$R2.16O.GL.order, pch=21, cex=0.7, col="black", bg="red")
+    points(x=curr.data.orders$R3.16O.GL, y=curr.data.orders$R3.16O.GL.order, pch=21, cex=0.7, col="black", bg="yellow")
+  #12C.GL
+    points(x=curr.data.orders$R1.12C.GL, y=curr.data.orders$R1.12C.GL.order, pch=21, cex=0.7, col="black", bg="purple")
+    points(x=curr.data.orders$R2.12C.GL, y=curr.data.orders$R2.12C.GL.order, pch=21, cex=0.7, col="black", bg="blue")
+    points(x=curr.data.orders$R3.12C.GL, y=curr.data.orders$R3.12C.GL.order, pch=21, cex=0.7, col="black", bg="orange")
+  #12C_N.GL
+    points(x=curr.data.orders$R1.12C_N.GL, y=curr.data.orders$R1.12C_N.GL.order, pch=21, cex=0.7, col="black", bg="cyan")
+    points(x=curr.data.orders$R2.12C_N.GL, y=curr.data.orders$R2.12C_N.GL.order, pch=21, cex=0.7, col="black", bg="magenta")
+    points(x=curr.data.orders$R3.12C_N.GL, y=curr.data.orders$R3.12C_N.GL.order, pch=21, cex=0.7, col="black", bg="wheat")
+  #18.O.GL
+    points(x=curr.data.orders$R1.18O.GL, y=curr.data.orders$R1.18O.GL.order, pch=21, cex=0.7, col="black", bg="gray")
+    points(x=curr.data.orders$R2.18O.GL, y=curr.data.orders$R2.18O.GL.order, pch=21, cex=0.7, col="black", bg="brown")
+    points(x=curr.data.orders$R3.18O.GL, y=curr.data.orders$R3.18O.GL.order, pch=21, cex=0.7, col="black", bg="darkgoldenrod2")
+    par(xpd=NA)
+    ink <- c("green", "red", "yellow", "purple", "blue", "orange", "cyan", "magenta", "wheat", "gray", "brown", "darkgoldenrod2")
+    legend(x=x.max*1.0055, y=max(as.numeric(as.character(curr.data.orders$mean.unlab.WAD.order)))+(0.04*(max(as.numeric(as.character(curr.data.orders$mean.unlab.WAD.order)))-1)), legend=c("R1.16O.GL", "R2.16O.GL", "R3.16O.GL", "R1.12C.GL", "R2.12C.GL", "R3.12C.GL", "R1.12C_N.GL", "R2.12C_N.GL", "R3.12C_N.GL", "R1.18O.GL", "R2.18O.GL", "R3.18O.GL"), col=ink, pt.bg=ink, pch=rep(21,12), pt.cex=0.7, lwd=1, bty="o", cex=0.6, xjust=0, yjust=1)
+    par(xpd=FALSE)
+    rm(obs.wads.by.taxon, curr.data.orders, ink)
+#####}
+dev.off()   #(run graph code through this line only if creating a pdf version of the plot)
 
 
 # Compare replicate #1 of the 18O Grassland treatment to the mean of all (9) unlabeled replicates:
@@ -531,7 +698,18 @@ graphics.off()
 graphics.off()
 
 
-#Correct the raw data for tube-level shifts in WAD identified above, and then proceed with standard qSIP analysis:
+#Correct the summarized and raw data for tube-level shifts in WAD identified above, and then proceed with standard qSIP analysis:
+
+  #Apply the tube-level shift to the already-summarized taxon-level labeled replicate WADs to 'correct' them and create a new summary list (analagous to 'unlab.WAD.corr.18O.GL.list') that includes those corrected values:
+    WAD.corr.18O.GL.list <- add.lab.WAD.corr.summary(summary.list=unlab.WAD.corr.18O.GL.list, reps.by.trt=WAD.by.taxon.GL$reps.by.trt, lab.reps.to.add=c("R1.18O.GL", "R2.18O.GL", "R3.18O.GL"), lab.shifts=c(R1.18O.GL.td.pos.resid.best.iteration.list$norm.correction, R2.18O.GL.td.pos.resid.best.iteration.list$norm.correction, R3.18O.GL.td.pos.resid.best.iteration.list$norm.correction), CI=0.90)
+    #Look at the results:
+      names(WAD.corr.18O.GL.list)                           #names of the two data frames in the output list
+      WAD.corr.18O.GL.list$unlab.WAD.norm.fit.parms         #looking at the first object -- a data frame
+      WAD.corr.18O.GL.list[[1]]                             #another way to look at the first object
+      WAD.corr.18O.GL.list$unlab.corr.names                 #looking at the second object in the list -- a vector of the names of the corrected unlabeled replicates
+      WAD.corr.18O.GL.list[[2]]                             #another way to look at the second object
+      head(WAD.corr.18O.GL.list$WAD.table.unlab.corr)       #looking at the head of the third object -- a data frame
+      head(WAD.corr.18O.GL.list[[3]])                       #another way to look at the head of the third object
 
   #Apply the tube-level shifts to 'correct' the unlabeled WADs in 'data' (corrects all unlabeled replicates at once):
     data.corr <- apply.unlabeled.correction(raw.data=data, correction.table=unlab.WAD.corr.18O.GL.list$unlab.WAD.norm.fit.parms, reps.by.trt=WAD.by.taxon.GL$reps.by.trt, vars=c("Density.g.ml", "Sample", "iso.treat.eco"))
@@ -696,10 +874,173 @@ graphics.off()
     table(data.corr.melted.GL$iso.treat.eco, data.corr.melted.GL$Sample)
     table(data.corr.melted.GL$taxon, data.corr.melted.GL$Sample)
 
-#Plot WADs for each taxon and treatment:
+
+#Unsorted line graph of corrected WADs -- taxon numbers are the same across tubes -- (all replicates: 4 trts * 3 reps/trt = 12 tubes):
+#(note: because taxa are unsorted, excluded taxa (i.e., ones that did not occur in all replicates) are skipped when drawing lines between the taxa that are present in all replicates)
+#####{
   graphics.off()
-  pdf(file="qSIP_output/Figures/RM_DIM_GL_WAD_by_taxon_plots.pdf", width=6, height=11)
-  WAD.SE.by.taxon.GL.corr <- WAD.by.taxon.plot(LIST=WAD.by.taxon.GL.corr, percentile=0.95)
+  dev.new(width=6, height=7.74)
+  par(mai=c(0.44,0.57,0.22,1.60), cex=1, mex=0.75)				#set the margins (bottom, left, top, right) in inches
+    #Select only the data for taxa common to all replicates of the specified treatments:
+    obs.wads.by.taxon <- WAD.by.taxon.GL.corr$obs.wads
+    reps.by.trt <- WAD.by.taxon.GL.corr$reps.by.trt
+    treatments=c("16O.GL", "12C.GL", "12C_N.GL", "18O.GL")
+    reps.by.trt <- reps.by.trt[reps.by.trt[,1] %in% treatments,]
+      reps.by.trt[,1] <- factor(reps.by.trt[,1])
+      reps.by.trt[,2] <- factor(reps.by.trt[,2])
+      reps.by.trt[,3] <- factor(reps.by.trt[,3])
+      reps.by.trt[,4] <- factor(reps.by.trt[,4])
+    curr.data <- cbind(taxon=obs.wads.by.taxon[,1], obs.wads.by.taxon[,names(obs.wads.by.taxon) %in% as.character(unlist(reps.by.trt[,2:4]))])
+      #Remove any taxon that does not occur in all 12 replicates:
+      curr.data <- curr.data[apply(is.na(curr.data[2:dim(curr.data)[2]]), 1, sum) == 0, ]
+      curr.data$taxon <- factor(curr.data$taxon)
+    #Set the x-limits for the graph:
+    x.min <- min(curr.data[,2:dim(curr.data)[2]], na.rm=TRUE)
+    x.max <- max(curr.data[,2:dim(curr.data)[2]], na.rm=TRUE)
+    AT.y <- seq(0, max(as.numeric(as.character(obs.wads.by.taxon$taxon))), 50)
+  plot(x=curr.data[,2], y=as.numeric(as.character(curr.data$taxon)), type="n", xlab="", ylab="", xaxt="n", yaxt="n", xlim=c(x.min, x.max))
+  par(mgp=c(3,0,0))				  #set spacing for the x-axis labels (the second value)
+  axis(side=1, tck=-0.015, las=1, cex.axis=0.6)
+  mtext(expression(paste("Observed WAD (g ml"^-1, ")", sep="")), side=1, line=1.35, cex=0.75)
+  par(mgp=c(3,0.45,0))			#set spacing for the y-axis labels (the second value)
+  axis(side=2, at=AT.y, labels=AT.y, tck=-0.015, las=1, cex.axis=0.6)
+  mtext("Taxon", side=2, line=2.35, cex=0.75)
+  #16O.GL
+    # points(x=curr.data[,2], y=as.numeric(as.character(curr.data$taxon)), pch=21, cex=0.7, col="black", bg="green")           #R1
+    # points(x=curr.data[,9], y=as.numeric(as.character(curr.data$taxon)), pch=21, cex=0.7, col="black", bg="red")             #R2
+    # points(x=curr.data[,10], y=as.numeric(as.character(curr.data$taxon)), pch=21, cex=0.7, col="black", bg="yellow")         #R3
+    lines(x=curr.data[,2], y=as.numeric(as.character(curr.data$taxon)), col="green")
+    lines(x=curr.data[,9], y=as.numeric(as.character(curr.data$taxon)), col="red")
+    lines(x=curr.data[,10], y=as.numeric(as.character(curr.data$taxon)), col="yellow")
+  #12C.GL
+    # points(x=curr.data[,11], y=as.numeric(as.character(curr.data$taxon)), pch=21, cex=0.7, col="black", bg="purple")         #R1
+    # points(x=curr.data[,12], y=as.numeric(as.character(curr.data$taxon)), pch=21, cex=0.7, col="black", bg="blue")           #R2
+    # points(x=curr.data[,13], y=as.numeric(as.character(curr.data$taxon)), pch=21, cex=0.7, col="black", bg="orange")         #R3
+    lines(x=curr.data[,11], y=as.numeric(as.character(curr.data$taxon)), col="purple")
+    lines(x=curr.data[,12], y=as.numeric(as.character(curr.data$taxon)), col="blue")
+    lines(x=curr.data[,13], y=as.numeric(as.character(curr.data$taxon)), col="orange")
+  #12C_N.GL
+    # points(x=curr.data[,3], y=as.numeric(as.character(curr.data$taxon)), pch=21, cex=0.7, col="black", bg="cyan")            #R1
+    # points(x=curr.data[,4], y=as.numeric(as.character(curr.data$taxon)), pch=21, cex=0.7, col="black", bg="magenta")         #R2
+    # points(x=curr.data[,5], y=as.numeric(as.character(curr.data$taxon)), pch=21, cex=0.7, col="black", bg="wheat")           #R3
+    lines(x=curr.data[,3], y=as.numeric(as.character(curr.data$taxon)), col="cyan")
+    lines(x=curr.data[,4], y=as.numeric(as.character(curr.data$taxon)), col="magenta")
+    lines(x=curr.data[,5], y=as.numeric(as.character(curr.data$taxon)), col="wheat")
+  #18O.GL
+    # points(x=curr.data[,6], y=as.numeric(as.character(curr.data$taxon)), pch=24, cex=0.7, col="black", bg="gray")            #R1
+    # points(x=curr.data[,7], y=as.numeric(as.character(curr.data$taxon)), pch=24, cex=0.7, col="black", bg="brown")           #R2
+    # points(x=curr.data[,8], y=as.numeric(as.character(curr.data$taxon)), pch=24, cex=0.7, col="black", bg="darkgoldenrod2")  #R3
+    lines(x=curr.data[,6], y=as.numeric(as.character(curr.data$taxon)), col="gray")
+    lines(x=curr.data[,7], y=as.numeric(as.character(curr.data$taxon)), col="brown")
+    lines(x=curr.data[,8], y=as.numeric(as.character(curr.data$taxon)), col="darkgoldenrod2")
+    par(xpd=NA)
+    ink <- c("green", "red", "yellow", "purple", "blue", "orange", "cyan", "magenta", "wheat", "gray", "brown", "darkgoldenrod2")
+    legend(x=x.max*1.0055, y=max(as.numeric(as.character(curr.data$taxon)))+(0.04*(max(as.numeric(as.character(curr.data$taxon)))-1)), legend=c("R1.16O.GL", "R2.16O.GL", "R3.16O.GL", "R1.12C.GL", "R2.12C.GL", "R3.12C.GL", "R1.12C_N.GL", "R2.12C_N.GL", "R3.12C_N.GL", "R1.18O.GL", "R2.18O.GL", "R3.18O.GL"), col=ink, pt.bg=ink, pch=c(rep(21,9), 24, 24, 24), pt.cex=0.7, lwd=1, bty="o", cex=0.6, xjust=0, yjust=1)
+    par(xpd=FALSE)
+    rm(obs.wads.by.taxon, reps.by.trt, treatments, curr.data, ink)
+#####}
+
+#Unsorted line graph of corrected WADs -- taxon numbers are the same across tubes -- (only 16O & 18O replicates: 2 trts * 3 reps/trt = 6 tubes):
+#(note: because taxa are unsorted, excluded taxa (i.e., ones that did not occur in all replicates) are skipped when drawing lines between the taxa that are present in all replicates)
+#(note: the three 16O reps are all black in this plot)
+#####{
+  graphics.off()
+  dev.new(width=6, height=7.74)
+  par(mai=c(0.44,0.57,0.22,1.60), cex=1, mex=0.75)				#set the margins (bottom, left, top, right) in inches
+    #Select only the data for taxa common to all replicates of the specified treatments:
+    obs.wads.by.taxon <- WAD.by.taxon.GL.corr$obs.wads
+    reps.by.trt <- WAD.by.taxon.GL.corr$reps.by.trt
+    treatments=c("16O.GL", "12C.GL", "12C_N.GL", "18O.GL")
+    reps.by.trt <- reps.by.trt[reps.by.trt[,1] %in% treatments,]
+      reps.by.trt[,1] <- factor(reps.by.trt[,1])
+      reps.by.trt[,2] <- factor(reps.by.trt[,2])
+      reps.by.trt[,3] <- factor(reps.by.trt[,3])
+      reps.by.trt[,4] <- factor(reps.by.trt[,4])
+    curr.data <- cbind(taxon=obs.wads.by.taxon[,1], obs.wads.by.taxon[,names(obs.wads.by.taxon) %in% as.character(unlist(reps.by.trt[,2:4]))])
+      #Remove any taxon that does not occur in all 12 replicates:
+      curr.data <- curr.data[apply(is.na(curr.data[2:dim(curr.data)[2]]), 1, sum) == 0, ]
+      curr.data$taxon <- factor(curr.data$taxon)
+    #Set the x-limits for the graph:
+    x.min <- min(curr.data[,2:dim(curr.data)[2]], na.rm=TRUE)
+    x.max <- max(curr.data[,2:dim(curr.data)[2]], na.rm=TRUE)
+    AT.y <- seq(0, max(as.numeric(as.character(obs.wads.by.taxon$taxon))), 50)
+  plot(x=curr.data[,2], y=as.numeric(as.character(curr.data$taxon)), type="n", xlab="", ylab="", xaxt="n", yaxt="n", xlim=c(x.min, x.max))
+  par(mgp=c(3,0,0))				  #set spacing for the x-axis labels (the second value)
+  axis(side=1, tck=-0.015, las=1, cex.axis=0.6)
+  mtext(expression(paste("Observed WAD (g ml"^-1, ")", sep="")), side=1, line=1.35, cex=0.75)
+  par(mgp=c(3,0.45,0))			#set spacing for the y-axis labels (the second value)
+  axis(side=2, at=AT.y, labels=AT.y, tck=-0.015, las=1, cex.axis=0.6)
+  mtext("Taxon", side=2, line=2.35, cex=0.75)
+  #16O.GL
+    # points(x=curr.data[,2], y=as.numeric(as.character(curr.data$taxon)), pch=21, cex=0.7, col="black", bg="black")         #R1
+    # points(x=curr.data[,9], y=as.numeric(as.character(curr.data$taxon)), pch=21, cex=0.7, col="black", bg="black")         #R2
+    # points(x=curr.data[,10], y=as.numeric(as.character(curr.data$taxon)), pch=21, cex=0.7, col="black", bg="black")        #R3
+    lines(x=curr.data[,2], y=as.numeric(as.character(curr.data$taxon)), col="black")
+    lines(x=curr.data[,9], y=as.numeric(as.character(curr.data$taxon)), col="black")
+    lines(x=curr.data[,10], y=as.numeric(as.character(curr.data$taxon)), col="black")
+  #18O.GL
+    # points(x=curr.data[,6], y=as.numeric(as.character(curr.data$taxon)), pch=24, cex=0.7, col="black", bg="gray")            #R1
+    # points(x=curr.data[,7], y=as.numeric(as.character(curr.data$taxon)), pch=24, cex=0.7, col="black", bg="brown")           #R2
+    # points(x=curr.data[,8], y=as.numeric(as.character(curr.data$taxon)), pch=24, cex=0.7, col="black", bg="darkgoldenrod2")  #R3
+    lines(x=curr.data[,6], y=as.numeric(as.character(curr.data$taxon)), col="gray")
+    lines(x=curr.data[,7], y=as.numeric(as.character(curr.data$taxon)), col="brown")
+    lines(x=curr.data[,8], y=as.numeric(as.character(curr.data$taxon)), col="darkgoldenrod2")
+    par(xpd=NA)
+    ink <- c("black", "black", "black", "gray", "brown", "darkgoldenrod2")
+    legend(x=x.max*1.0055, y=max(as.numeric(as.character(curr.data$taxon)))+(0.04*(max(as.numeric(as.character(curr.data$taxon)))-1)), legend=c("R1.16O.GL", "R2.16O.GL", "R3.16O.GL", "R1.18O.GL", "R2.18O.GL", "R3.18O.GL"), col=ink, pt.bg=ink, pch=c(rep(21,3), 24, 24, 24), pt.cex=0.7, lwd=1, bty="o", cex=0.6, xjust=0, yjust=1)
+    par(xpd=FALSE)
+    rm(obs.wads.by.taxon, reps.by.trt, treatments, curr.data, ink)
+#####}
+
+#Resorted graph of WADs -- taxon numbers are NOT the same across tubes -- (all replicates: 4 trts * 3 reps/trt = 12 tubes):
+#####{
+  graphics.off()
+  # dev.new(width=6, height=7.74)
+  pdf(file="qSIP_output/WAD_by_taxon_resorted_all_reps_corr.pdf", width=6, height=11)
+  par(mai=c(0.44,0.57,0.22,1.60), cex=1, mex=0.75)				#set the margins (bottom, left, top, right) in inches
+    #Select the data to plot:
+    obs.wads.by.taxon <- WAD.by.taxon.GL.corr$obs.wads
+    curr.data.orders <- WAD.corr.18O.GL.list$WAD.table.unlab.corr
+    #Set the x-limits for the graph:
+    x.min <- min(curr.data.corr[,c(19:21,27:35)], na.rm=TRUE)
+    x.max <- max(curr.data.corr[,c(19:21,27:35)], na.rm=TRUE)
+    AT.y <- seq(0, max(as.numeric(as.character(obs.wads.by.taxon$taxon))), 50)
+    plot(x=curr.data.orders$R1.16O.GL, y=curr.data.orders$R1.16O.GL.order, type="n", xlab="", ylab="", xaxt="n", yaxt="n", xlim=c(x.min, x.max))
+  par(mgp=c(3,0,0))				  #set spacing for the x-axis labels (the second value)
+  axis(side=1, tck=-0.015, las=1, cex.axis=0.6)
+  mtext(expression(paste("Observed WAD (g ml"^-1, ")", sep="")), side=1, line=1.35, cex=0.75)
+  par(mgp=c(3,0.45,0))			#set spacing for the y-axis labels (the second value)
+  axis(side=2, at=AT.y, labels=AT.y, tck=-0.015, las=1, cex.axis=0.6)
+  mtext("Taxon (each replicate ranked independently)", side=2, line=2.35, cex=0.75)
+  #16O.GL
+    points(x=curr.data.orders$R1.16O.GL.corr, y=curr.data.orders$R1.16O.GL.order, pch=21, cex=0.7, col="black", bg="green")
+    points(x=curr.data.orders$R2.16O.GL.corr, y=curr.data.orders$R2.16O.GL.order, pch=21, cex=0.7, col="black", bg="red")
+    points(x=curr.data.orders$R3.16O.GL.corr, y=curr.data.orders$R3.16O.GL.order, pch=21, cex=0.7, col="black", bg="yellow")
+  #12C.GL
+    points(x=curr.data.orders$R1.12C.GL.corr, y=curr.data.orders$R1.12C.GL.order, pch=21, cex=0.7, col="black", bg="purple")
+    points(x=curr.data.orders$R2.12C.GL.corr, y=curr.data.orders$R2.12C.GL.order, pch=21, cex=0.7, col="black", bg="blue")
+    points(x=curr.data.orders$R3.12C.GL.corr, y=curr.data.orders$R3.12C.GL.order, pch=21, cex=0.7, col="black", bg="orange")
+  #12C_N.GL
+    points(x=curr.data.orders$R1.12C_N.GL.corr, y=curr.data.orders$R1.12C_N.GL.order, pch=21, cex=0.7, col="black", bg="cyan")
+    points(x=curr.data.orders$R2.12C_N.GL.corr, y=curr.data.orders$R2.12C_N.GL.order, pch=21, cex=0.7, col="black", bg="magenta")
+    points(x=curr.data.orders$R3.12C_N.GL.corr, y=curr.data.orders$R3.12C_N.GL.order, pch=21, cex=0.7, col="black", bg="wheat")
+  #18.O.GL
+    points(x=curr.data.orders$R1.18O.GL.corr, y=curr.data.orders$R1.18O.GL.order, pch=21, cex=0.7, col="black", bg="gray")
+    points(x=curr.data.orders$R2.18O.GL.corr, y=curr.data.orders$R2.18O.GL.order, pch=21, cex=0.7, col="black", bg="brown")
+    points(x=curr.data.orders$R3.18O.GL.corr, y=curr.data.orders$R3.18O.GL.order, pch=21, cex=0.7, col="black", bg="darkgoldenrod2")
+    par(xpd=NA)
+    ink <- c("green", "red", "yellow", "purple", "blue", "orange", "cyan", "magenta", "wheat", "gray", "brown", "darkgoldenrod2")
+    legend(x=x.max*1.0055, y=max(as.numeric(as.character(curr.data.orders$mean.unlab.WAD.order)))+(0.04*(max(as.numeric(as.character(curr.data.orders$mean.unlab.WAD.order)))-1)), legend=c("R1.16O.GL", "R2.16O.GL", "R3.16O.GL", "R1.12C.GL", "R2.12C.GL", "R3.12C.GL", "R1.12C_N.GL", "R2.12C_N.GL", "R3.12C_N.GL", "R1.18O.GL", "R2.18O.GL", "R3.18O.GL"), col=ink, pt.bg=ink, pch=rep(21,12), pt.cex=0.7, lwd=1, bty="o", cex=0.6, xjust=0, yjust=1)
+    par(xpd=FALSE)
+    rm(obs.wads.by.taxon, curr.data.orders, ink)
+#####}
+dev.off()   #(run graph code through this line only if creating a pdf version of the plot)
+
+
+#Plot standard error of WADs for each taxon and treatment:
+  graphics.off()
+  pdf(file="qSIP_output/Figures/RM_DIM_GL_SE_WAD_by_taxon_plots.pdf", width=6, height=11)
+  WAD.SE.by.taxon.GL.corr <- SE.WAD.by.taxon.plot(LIST=WAD.by.taxon.GL.corr, percentile=0.95)
   dev.off()
   #look at the head of the output data frame:
     head(WAD.SE.by.taxon.GL.corr)
@@ -822,7 +1163,7 @@ fit.norm.func(x=sort(X), z=(1:length(X))/length(X), CI=0.90)
 
 
 
-#for now one labeled tube at a time (largest average residual across all tubes -shoot for that)
+# DONE for now one labeled tube at a time (largest average residual across all tubes -shoot for that)
 # DONE Do what BH did (apply 50% high taxa), but pull out same taxon from unlabeled and labeled
 
 # ALREADY RECORDED BELOW: BH did largest abs value of residual, could abs value of resid /  Sd of that taxon to id ones to pull out ; could also do random ; could also focus on positive residuals only
@@ -843,11 +1184,11 @@ fit.norm.func(x=sort(X), z=(1:length(X))/length(X), CI=0.90)
 #
 # DONE -Check constant ylim and xlim in iterative plots
 #
-# -Plot ave labeled vs ave unlabeled?
+# DONE -Plot ave labeled vs ave unlabeled?
 #
 # -exclude HIPs in unlabeled tube vs unlabeled mean plot and/or in labeled tube vs unlabeled mean plot?
 #
-# -largest abs value of residual
+# DONE -largest abs value of residual
 #
 # -abs value of resid /  Sd of that taxon to id ones to pull out
 #
@@ -857,7 +1198,7 @@ fit.norm.func(x=sort(X), z=(1:length(X))/length(X), CI=0.90)
 #
 # DONE -fitted norm mean & SD
 #
-# -get subsets of taxa kept & tossed & maybes at the sweet spots (venn diagrams)
+# DONE -get subsets of taxa kept & tossed & maybes at the sweet spots (venn diagrams)
 #
 # DONE -do shift-corrections of unlabeled tubes (above) in same way as labeled tubes (below)?  (using fitted-normal mean)
 #
@@ -871,18 +1212,21 @@ fit.norm.func(x=sort(X), z=(1:length(X))/length(X), CI=0.90)
 #
 # -automate the selection of non-growing taxa: choose lowest 5% of SD diff and slope/intercept; then choose maximum overlapping set (intersection); do this for tube 1, 2, 3, then calculate intersection
 #
-# -ultimately, function will: feed in set of labeled and unlabeled tubes; it will calculate and apply the correction and spit out corrected density
+# DONE -ultimately, function will: feed in set of labeled and unlabeled tubes; it will calculate and apply the correction and spit out corrected density
 
 
 # (write a function to add in ad-hoc iterations) -- 2 hrs
-# (function: to correct the control tubes - cleanup exisitng code) -- 1.5 hrs
-# function: correct the data according to the specified factor -- 2 hrs
+# DONE -- (function: to correct the control tubes - cleanup exisitng code) -- 1.5 hrs
+# DONE -- function: correct the data according to the specified factor -- 2 hrs
 
 
-#SOMEWHERE AFTER IDENTIFYING THE BEST LABELED CORRECTIONS, ADJUST THE LABELED FUNCTIONS TO CREATE A 'WAD.corr.18O.GL.list' THAT IS ANALAGOUS TO THE 'unlab.WAD.corr.18O.GL.list'?
+# DONE -- SOMEWHERE AFTER IDENTIFYING THE BEST LABELED CORRECTIONS, ADJUST THE LABELED FUNCTIONS TO CREATE A 'WAD.corr.18O.GL.list' THAT IS ANALAGOUS TO THE 'unlab.WAD.corr.18O.GL.list'?
 
 
 #FIND A PLACE IN THE CODE FOR THE PLOTS IN 'find.unlab.correction.plots.R'
+
+#Fix 'unlab.' prefix within 'unlab.WAD.corr.18O.GL.list' & 'WAD.corr.18O.GL.list' and all uses thereof
+
 
 
 

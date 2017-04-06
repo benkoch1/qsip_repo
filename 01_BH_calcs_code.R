@@ -22,7 +22,7 @@
   source("qSIP_repo/boot.diff.f.R")               #boot.diff.f
   source("qSIP_repo/all.taxa.calcs.R")            #all.taxa.calcs
   source("qSIP_repo/WAD.by.taxon.func.R")         #WAD.by.taxon.func
-  source("qSIP_repo/WAD.by.taxon.plot.R")         #WAD.by.taxon.plot
+  source("qSIP_repo/SE.WAD.by.taxon.plot.R")      #SE.WAD.by.taxon.plot
 
 
 #Import raw data & format raw data for analysis:

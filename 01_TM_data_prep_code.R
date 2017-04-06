@@ -33,7 +33,7 @@ graphics.off()	#close all graphics windows
   source("qSIP_repo/boot.f.pop.R")                #boot.f.pop
   source("qSIP_repo/all.taxa.calcs.pop.R")        #all.taxa.calcs.pop
   source("qSIP_repo/WAD.by.taxon.func.R")         #WAD.by.taxon.func
-  source("qSIP_repo/WAD.by.taxon.plot.R")         #WAD.by.taxon.plot
+  source("qSIP_repo/SE.WAD.by.taxon.plot.R")      #SE.WAD.by.taxon.plot
 
 
 #Read in lab qSIP data (obtained from Theresa) to get the qPCR and tube-level information:

@@ -45,7 +45,7 @@ axis(side=2, at=AT.y, labels=AT.y, tck=-0.015, las=1, cex.axis=0.6)
 #####}
 
 #Unsorted line graph of WADs -- taxon numbers are the same across tubes -- (only 16O & 18O replicates: 2 trts * 3 reps/trt = 6 tubes):
-#(note: 16O reps are all black in this plot)
+#(note: the three 16O reps are all black in this plot)
 #####{
 graphics.off()
 dev.new(width=6, height=7.74)
@@ -78,8 +78,8 @@ lines(x=curr.data[,8], y=as.numeric(as.character(curr.data$taxon)), col="darkgol
 #Resorted graph of WADs -- taxon numbers are NOT the same across tubes -- (all replicates: 4 trts * 3 reps/trt = 12 tubes):
 #####{
 graphics.off()
-dev.new(width=6, height=7.74)
-# pdf(file="qSIP_output/WAD_by_taxon_resorted_tube_plots.pdf", width=6, height=11)
+# dev.new(width=6, height=7.74)
+pdf(file="qSIP_output/WAD_by_taxon_resorted_tube_plots.pdf", width=6, height=11)
 par(mai=c(0.44,0.57,0.22,1.60), cex=1, mex=0.75)				#set the margins (bottom, left, top, right) in inches
   x.min <- min(curr.data[,2:dim(curr.data)[2]], na.rm=TRUE)
   x.max <- max(curr.data[,2:dim(curr.data)[2]], na.rm=TRUE)
@@ -107,6 +107,8 @@ axis(side=2, at=AT.y, labels=AT.y, tck=-0.015, las=1, cex.axis=0.6)
   points(x=curr.data.orders$R2.18O.GL, y=curr.data.orders$R2.18O.GL.order, pch=21, cex=0.7, col="black", bg="brown")
   points(x=curr.data.orders$R3.18O.GL, y=curr.data.orders$R3.18O.GL.order, pch=21, cex=0.7, col="black", bg="darkgoldenrod2")
 #####}
+
+
 
 #Sorted graph of WADs -- taxon numbers are the same across tubes -- (only 16O replicates: 3 trts * 3 reps/trt = 9 tubes):
 #White line = mean of unlabeled data
