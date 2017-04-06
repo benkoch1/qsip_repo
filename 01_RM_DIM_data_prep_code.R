@@ -25,6 +25,8 @@
   source("qSIP_repo/f.calc.R")                          #f.calc
   source("qSIP_repo/boot.diff.f.R")                     #boot.diff.f
   source("qSIP_repo/all.taxa.calcs.R")                  #all.taxa.calcs
+  source("qSIP_repo/id.reps.R")                         #id.reps
+  source("qSIP_repo/select.rep.R")                      #select.rep
   source("qSIP_repo/WAD.by.taxon.func.R")               #WAD.by.taxon.func
   source("qSIP_repo/WAD.by.taxon.plot.R")               #WAD.by.taxon.plot
   source("qSIP_repo/find.unlabeled.correction.R")       #find.unlabeled.correction
@@ -126,6 +128,123 @@
 
 #Write the fracs.per.rep dataframe to a text file:
   write.table(fracs.per.rep, "qSIP_output/RM_DIM_fractions_per_replicate.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
+
+
+#Plot tube-level density curves (all taxa lumped together):
+  #####{
+  #Isolate the data for each replicate of the "16O.GL" treatment:
+    id.reps(DATA=ncopies, focal.tmt="16O.GL", vars=c("Sample", "iso.treat.eco"))
+    unlab.1 <- select.rep(DATA=ncopies, focal.tmt="16O.GL", replicate.index=1, vars=c("Density.g.ml", "neat.avg.16S.copies", "Sample", "iso.treat.eco"))
+    unlab.2 <- select.rep(DATA=ncopies, focal.tmt="16O.GL", replicate.index=2, vars=c("Density.g.ml", "neat.avg.16S.copies", "Sample", "iso.treat.eco"))
+    unlab.3 <- select.rep(DATA=ncopies, focal.tmt="16O.GL", replicate.index=3, vars=c("Density.g.ml", "neat.avg.16S.copies", "Sample", "iso.treat.eco"))
+  #Isolate the data for each replicate of the "12C.GL" treatment:
+    id.reps(DATA=ncopies, focal.tmt="12C.GL", vars=c("Sample", "iso.treat.eco"))
+    unlab.4 <- select.rep(DATA=ncopies, focal.tmt="12C.GL", replicate.index=1, vars=c("Density.g.ml", "neat.avg.16S.copies", "Sample", "iso.treat.eco"))
+    unlab.5 <- select.rep(DATA=ncopies, focal.tmt="12C.GL", replicate.index=2, vars=c("Density.g.ml", "neat.avg.16S.copies", "Sample", "iso.treat.eco"))
+    unlab.6 <- select.rep(DATA=ncopies, focal.tmt="12C.GL", replicate.index=3, vars=c("Density.g.ml", "neat.avg.16S.copies", "Sample", "iso.treat.eco"))
+  #Isolate the data for each replicate of the "12C_N.GL" treatment:
+    id.reps(DATA=ncopies, focal.tmt="12C_N.GL", vars=c("Sample", "iso.treat.eco"))
+    unlab.7 <- select.rep(DATA=ncopies, focal.tmt="12C_N.GL", replicate.index=1, vars=c("Density.g.ml", "neat.avg.16S.copies", "Sample", "iso.treat.eco"))
+    unlab.8 <- select.rep(DATA=ncopies, focal.tmt="12C_N.GL", replicate.index=2, vars=c("Density.g.ml", "neat.avg.16S.copies", "Sample", "iso.treat.eco"))
+    unlab.9 <- select.rep(DATA=ncopies, focal.tmt="12C_N.GL", replicate.index=3, vars=c("Density.g.ml", "neat.avg.16S.copies", "Sample", "iso.treat.eco"))
+  #Isolate the data for each replicate of the "18O.GL" treatment:
+    id.reps(DATA=ncopies, focal.tmt="18O.GL", vars=c("Sample", "iso.treat.eco"))
+    lab.1 <- select.rep(DATA=ncopies, focal.tmt="18O.GL", replicate.index=1, vars=c("Density.g.ml", "neat.avg.16S.copies", "Sample", "iso.treat.eco"))
+    lab.2 <- select.rep(DATA=ncopies, focal.tmt="18O.GL", replicate.index=2, vars=c("Density.g.ml", "neat.avg.16S.copies", "Sample", "iso.treat.eco"))
+    lab.3 <- select.rep(DATA=ncopies, focal.tmt="18O.GL", replicate.index=3, vars=c("Density.g.ml", "neat.avg.16S.copies", "Sample", "iso.treat.eco"))
+
+  #Plot density curves for all unlabeled replicates:
+    par(mai=c(1.02, 1.02, 0.22, 0.22))
+    XLIM <- c(min(c(unlab.1$X, unlab.2$X, unlab.3$X, unlab.4$X, unlab.5$X, unlab.6$X, unlab.7$X, unlab.8$X, unlab.9$X, lab.1$X, lab.2$X, lab.3$X)), max(c(unlab.1$X, unlab.2$X, unlab.3$X, unlab.4$X, unlab.5$X, unlab.6$X, unlab.7$X, unlab.8$X, unlab.9$X, lab.1$X, lab.2$X, lab.3$X)))
+    YLIM <- c(min(c(unlab.1$Y, unlab.2$Y, unlab.3$Y, unlab.4$Y, unlab.5$Y, unlab.6$Y, unlab.7$Y, unlab.8$Y, unlab.9$Y, lab.1$Y, lab.2$Y, lab.3$Y)), max(c(unlab.1$Y, unlab.2$Y, unlab.3$Y, unlab.4$Y, unlab.5$Y, unlab.6$Y, unlab.7$Y, unlab.8$Y, unlab.9$Y, lab.1$Y, lab.2$Y, lab.3$Y)))
+    plot(unlab.1$Y~unlab.1$X, type="n", pch=21, col="black", bg="green", xlim=XLIM, ylim=YLIM, xlab="Density g/ml", ylab="16S copies", cex=1.25, cex.axis=1.5, cex.lab=1.8)
+    points(unlab.1$Y~unlab.1$X, pch=21, cex=1.25, col="black", bg="green")
+    points(unlab.2$Y~unlab.2$X, pch=21, cex=1.25, col="black", bg="red")
+    points(unlab.3$Y~unlab.3$X, pch=21, cex=1.25, col="black", bg="yellow")
+    points(unlab.4$Y~unlab.4$X, pch=21, cex=1.25, col="black", bg="purple")
+    points(unlab.5$Y~unlab.5$X, pch=21, cex=1.25, col="black", bg="blue")
+    points(unlab.6$Y~unlab.6$X, pch=21, cex=1.25, col="black", bg="orange")
+    points(unlab.7$Y~unlab.7$X, pch=21, cex=1.25, col="black", bg="cyan")
+    points(unlab.8$Y~unlab.8$X, pch=21, cex=1.25, col="black", bg="magenta")
+    points(unlab.9$Y~unlab.9$X, pch=21, cex=1.25, col="black", bg="wheat")
+    abline(v=WAD.func(unlab.1$Y, unlab.1$X), cex=1.25, col="green", lwd=2)
+    abline(v=WAD.func(unlab.2$Y, unlab.2$X), cex=1.25, col="red", lwd=2)
+    abline(v=WAD.func(unlab.3$Y, unlab.3$X), cex=1.25, col="yellow", lwd=2)
+    abline(v=WAD.func(unlab.4$Y, unlab.4$X), cex=1.25, col="purple", lwd=2)
+    abline(v=WAD.func(unlab.5$Y, unlab.5$X), cex=1.25, col="blue", lwd=2)
+    abline(v=WAD.func(unlab.6$Y, unlab.6$X), cex=1.25, col="orange", lwd=2)
+    abline(v=WAD.func(unlab.7$Y, unlab.7$X), cex=1.25, col="cyan", lwd=2)
+    abline(v=WAD.func(unlab.8$Y, unlab.8$X), cex=1.25, col="magenta", lwd=2)
+    abline(v=WAD.func(unlab.9$Y, unlab.9$X), cex=1.25, col="wheat", lwd=2)
+
+  #Plot a density curve for one unlabeled replicate:
+    par(mai=c(1.02, 1.02, 0.22, 0.22))
+    XLIM <- c(min(c(unlab.1$X, unlab.2$X, unlab.3$X, unlab.4$X, unlab.5$X, unlab.6$X, unlab.7$X, unlab.8$X, unlab.9$X, lab.1$X, lab.2$X, lab.3$X)), max(c(unlab.1$X, unlab.2$X, unlab.3$X, unlab.4$X, unlab.5$X, unlab.6$X, unlab.7$X, unlab.8$X, unlab.9$X, lab.1$X, lab.2$X, lab.3$X)))
+    YLIM <- c(min(c(unlab.1$Y, unlab.2$Y, unlab.3$Y, unlab.4$Y, unlab.5$Y, unlab.6$Y, unlab.7$Y, unlab.8$Y, unlab.9$Y, lab.1$Y, lab.2$Y, lab.3$Y)), max(c(unlab.1$Y, unlab.2$Y, unlab.3$Y, unlab.4$Y, unlab.5$Y, unlab.6$Y, unlab.7$Y, unlab.8$Y, unlab.9$Y, lab.1$Y, lab.2$Y, lab.3$Y)))
+    plot(unlab.1$Y~unlab.1$X, type="n", pch=21, col="black", bg="green", xlim=XLIM, ylim=YLIM, xlab="Density g/ml", ylab="16S copies", cex=1.25, cex.axis=1.5, cex.lab=1.8)
+    points(unlab.8$Y~unlab.8$X, pch=21, cex=1.25, col="black", bg="magenta")
+    abline(v=WAD.func(unlab.8$Y, unlab.8$X), cex=1.25, col="magenta", lwd=2)
+
+  #Plot a density curve for one labeled replicate:
+    par(mai=c(1.02, 1.02, 0.22, 0.22))
+    XLIM <- c(min(c(unlab.1$X, unlab.2$X, unlab.3$X, unlab.4$X, unlab.5$X, unlab.6$X, unlab.7$X, unlab.8$X, unlab.9$X, lab.1$X, lab.2$X, lab.3$X)), max(c(unlab.1$X, unlab.2$X, unlab.3$X, unlab.4$X, unlab.5$X, unlab.6$X, unlab.7$X, unlab.8$X, unlab.9$X, lab.1$X, lab.2$X, lab.3$X)))
+    YLIM <- c(min(c(unlab.1$Y, unlab.2$Y, unlab.3$Y, unlab.4$Y, unlab.5$Y, unlab.6$Y, unlab.7$Y, unlab.8$Y, unlab.9$Y, lab.1$Y, lab.2$Y, lab.3$Y)), max(c(unlab.1$Y, unlab.2$Y, unlab.3$Y, unlab.4$Y, unlab.5$Y, unlab.6$Y, unlab.7$Y, unlab.8$Y, unlab.9$Y, lab.1$Y, lab.2$Y, lab.3$Y)))
+    plot(unlab.1$Y~unlab.1$X, type="n", pch=21, col="black", bg="green", xlim=XLIM, ylim=YLIM, xlab="Density g/ml", ylab="16S copies", cex=1.25, cex.axis=1.5, cex.lab=1.8)
+    points(lab.3$Y~lab.3$X, pch=21, cex=1.25, col="black", bg="brown")
+    abline(v=WAD.func(lab.2$Y, lab.2$X), cex=1.25, col="brown", lwd=2)
+
+  #Plot a density curve for one labeled and one unlabeled replicate:
+    par(mai=c(1.02, 1.02, 0.22, 0.22))
+    XLIM <- c(min(c(unlab.1$X, unlab.2$X, unlab.3$X, unlab.4$X, unlab.5$X, unlab.6$X, unlab.7$X, unlab.8$X, unlab.9$X, lab.1$X, lab.2$X, lab.3$X)), max(c(unlab.1$X, unlab.2$X, unlab.3$X, unlab.4$X, unlab.5$X, unlab.6$X, unlab.7$X, unlab.8$X, unlab.9$X, lab.1$X, lab.2$X, lab.3$X)))
+    YLIM <- c(min(c(unlab.1$Y, unlab.2$Y, unlab.3$Y, unlab.4$Y, unlab.5$Y, unlab.6$Y, unlab.7$Y, unlab.8$Y, unlab.9$Y, lab.1$Y, lab.2$Y, lab.3$Y)), max(c(unlab.1$Y, unlab.2$Y, unlab.3$Y, unlab.4$Y, unlab.5$Y, unlab.6$Y, unlab.7$Y, unlab.8$Y, unlab.9$Y, lab.1$Y, lab.2$Y, lab.3$Y)))
+    plot(unlab.1$Y~unlab.1$X, type="n", pch=21, col="black", bg="green", xlim=XLIM, ylim=YLIM, xlab="Density g/ml", ylab="16S copies", cex=1.25, cex.axis=1.5, cex.lab=1.8)
+    points(unlab.8$Y~unlab.8$X, pch=21, cex=1.25, col="black", bg="magenta")
+    points(lab.3$Y~lab.3$X, pch=21, cex=1.25, col="black", bg="brown")
+    abline(v=WAD.func(unlab.8$Y, unlab.8$X), cex=1.25, col="magenta", lwd=2)
+    abline(v=WAD.func(lab.2$Y, lab.2$X), cex=1.25, col="brown", lwd=2)
+
+  #Plot density curves for two unlabeled replicates:
+    par(mai=c(1.02, 1.02, 0.22, 0.22))
+    XLIM <- c(min(c(unlab.1$X, unlab.2$X, unlab.3$X, unlab.4$X, unlab.5$X, unlab.6$X, unlab.7$X, unlab.8$X, unlab.9$X, lab.1$X, lab.2$X, lab.3$X)), max(c(unlab.1$X, unlab.2$X, unlab.3$X, unlab.4$X, unlab.5$X, unlab.6$X, unlab.7$X, unlab.8$X, unlab.9$X, lab.1$X, lab.2$X, lab.3$X)))
+    YLIM <- c(min(c(unlab.1$Y, unlab.2$Y, unlab.3$Y, unlab.4$Y, unlab.5$Y, unlab.6$Y, unlab.7$Y, unlab.8$Y, unlab.9$Y, lab.1$Y, lab.2$Y, lab.3$Y)), max(c(unlab.1$Y, unlab.2$Y, unlab.3$Y, unlab.4$Y, unlab.5$Y, unlab.6$Y, unlab.7$Y, unlab.8$Y, unlab.9$Y, lab.1$Y, lab.2$Y, lab.3$Y)))
+    plot(unlab.1$Y~unlab.1$X, type="n", pch=21, col="black", bg="green", xlim=XLIM, ylim=YLIM, xlab="Density g/ml", ylab="16S copies", cex=1.25, cex.axis=1.5, cex.lab=1.8)
+    points(unlab.4$Y~unlab.4$X, pch=21, cex=1.25, col="black", bg="purple")
+    points(unlab.8$Y~unlab.8$X, pch=21, cex=1.25, col="black", bg="magenta")
+    abline(v=WAD.func(unlab.4$Y, unlab.4$X), cex=1.25, col="purple", lwd=2)
+    abline(v=WAD.func(unlab.8$Y, unlab.8$X), cex=1.25, col="magenta", lwd=2)
+
+  #Plot density curves for all labeled replicates:
+    par(mai=c(1.02, 1.02, 0.22, 0.22))
+    XLIM <- c(min(c(unlab.1$X, unlab.2$X, unlab.3$X, unlab.4$X, unlab.5$X, unlab.6$X, unlab.7$X, unlab.8$X, unlab.9$X, lab.1$X, lab.2$X, lab.3$X)), max(c(unlab.1$X, unlab.2$X, unlab.3$X, unlab.4$X, unlab.5$X, unlab.6$X, unlab.7$X, unlab.8$X, unlab.9$X, lab.1$X, lab.2$X, lab.3$X)))
+    YLIM <- c(min(c(unlab.1$Y, unlab.2$Y, unlab.3$Y, unlab.4$Y, unlab.5$Y, unlab.6$Y, unlab.7$Y, unlab.8$Y, unlab.9$Y, lab.1$Y, lab.2$Y, lab.3$Y)), max(c(unlab.1$Y, unlab.2$Y, unlab.3$Y, unlab.4$Y, unlab.5$Y, unlab.6$Y, unlab.7$Y, unlab.8$Y, unlab.9$Y, lab.1$Y, lab.2$Y, lab.3$Y)))
+    plot(unlab.1$Y~unlab.1$X, type="n", pch=21, col="black", bg="green", xlim=XLIM, ylim=YLIM, xlab="Density g/ml", ylab="16S copies", cex=1.25, cex.axis=1.5, cex.lab=1.8)
+    points(lab.1$Y~lab.1$X, pch=21, cex=1.25, col="black", bg="gray")
+    points(lab.2$Y~lab.2$X, pch=21, cex=1.25, col="black", bg="brown")
+    points(lab.3$Y~lab.3$X, pch=21, cex=1.25, col="black", bg="darkgoldenrod2")
+    abline(v=WAD.func(lab.1$Y, lab.1$X), cex=1.25, col="gray", lwd=2)
+    abline(v=WAD.func(lab.2$Y, lab.2$X), cex=1.25, col="brown", lwd=2)
+    abline(v=WAD.func(lab.3$Y, lab.3$X), cex=1.25, col="darkgoldenrod2", lwd=2)
+
+  #Plot density curves for two labeled replicates:
+    par(mai=c(1.02, 1.02, 0.22, 0.22))
+    XLIM <- c(min(c(unlab.1$X, unlab.2$X, unlab.3$X, unlab.4$X, unlab.5$X, unlab.6$X, unlab.7$X, unlab.8$X, unlab.9$X, lab.1$X, lab.2$X, lab.3$X)), max(c(unlab.1$X, unlab.2$X, unlab.3$X, unlab.4$X, unlab.5$X, unlab.6$X, unlab.7$X, unlab.8$X, unlab.9$X, lab.1$X, lab.2$X, lab.3$X)))
+    YLIM <- c(min(c(unlab.1$Y, unlab.2$Y, unlab.3$Y, unlab.4$Y, unlab.5$Y, unlab.6$Y, unlab.7$Y, unlab.8$Y, unlab.9$Y, lab.1$Y, lab.2$Y, lab.3$Y)), max(c(unlab.1$Y, unlab.2$Y, unlab.3$Y, unlab.4$Y, unlab.5$Y, unlab.6$Y, unlab.7$Y, unlab.8$Y, unlab.9$Y, lab.1$Y, lab.2$Y, lab.3$Y)))
+    plot(unlab.1$Y~unlab.1$X, type="n", pch=21, col="black", bg="green", xlim=XLIM, ylim=YLIM, xlab="Density g/ml", ylab="16S copies", cex=1.25, cex.axis=1.5, cex.lab=1.8)
+    points(lab.2$Y~lab.2$X, pch=21, cex=1.25, col="black", bg="gray")
+    points(lab.3$Y~lab.3$X, pch=21, cex=1.25, col="black", bg="brown")
+    abline(v=WAD.func(lab.1$Y, lab.1$X), cex=1.25, col="gray", lwd=2)
+    abline(v=WAD.func(lab.2$Y, lab.2$X), cex=1.25, col="brown", lwd=2)
+
+  #Plot a density curve for one labeled and one unlabaled replicate with labeled tube less than unlabeled tube!:
+    par(mai=c(1.02, 1.02, 0.22, 0.22))
+    XLIM <- c(min(c(unlab.1$X, unlab.2$X, unlab.3$X, unlab.4$X, unlab.5$X, unlab.6$X, unlab.7$X, unlab.8$X, unlab.9$X, lab.1$X, lab.2$X, lab.3$X)), max(c(unlab.1$X, unlab.2$X, unlab.3$X, unlab.4$X, unlab.5$X, unlab.6$X, unlab.7$X, unlab.8$X, unlab.9$X, lab.1$X, lab.2$X, lab.3$X)))
+    YLIM <- c(min(c(unlab.1$Y, unlab.2$Y, unlab.3$Y, unlab.4$Y, unlab.5$Y, unlab.6$Y, unlab.7$Y, unlab.8$Y, unlab.9$Y, lab.1$Y, lab.2$Y, lab.3$Y)), max(c(unlab.1$Y, unlab.2$Y, unlab.3$Y, unlab.4$Y, unlab.5$Y, unlab.6$Y, unlab.7$Y, unlab.8$Y, unlab.9$Y, lab.1$Y, lab.2$Y, lab.3$Y)))
+    plot(unlab.1$Y~unlab.1$X, type="n", pch=21, col="black", bg="green", xlim=XLIM, ylim=YLIM, xlab="Density g/ml", ylab="16S copies", cex=1.25, cex.axis=1.5, cex.lab=1.8)
+    points(unlab.4$Y~unlab.4$X, pch=21, cex=1.25, col="black", bg="purple")
+    points(lab.2$Y~lab.2$X, pch=21, cex=1.25, col="black", bg="gray")
+    abline(v=WAD.func(lab.1$Y, lab.1$X), cex=1.25, col="gray", lwd=2)
+    abline(v=WAD.func(unlab.4$Y, unlab.4$X), cex=1.25, col="purple", lwd=2)
+  #####}
 
 
 #Calculate WADs for each tube and taxon (Grassland only):
@@ -441,39 +560,157 @@ graphics.off()
     row.names(data.corr.melted) <- 1:dim(data.corr.melted)[1]   #rename observations to be sequential
     head(data.corr.melted)
 
-  #Calculate corrected WADs for each tube and taxon (Grassland only):
-    data.corr.melted.GL <- data.corr.melted[data.corr.melted$iso.treat.eco %in% c("12C_18O_N.GL", "12C_18O.GL", "12C_N.GL", "12C.GL", "13C_N.GL", "13C.GL", "16O.GL", "18O.GL"),]
-    data.corr.melted.GL$taxon <- factor(data.corr.melted.GL$taxon)
-    data.corr.melted.GL$Sample <- factor(data.corr.melted.GL$Sample)
-    data.corr.melted.GL$iso.treat.eco <- factor(data.corr.melted.GL$iso.treat.eco)
-    row.names(data.corr.melted.GL) <- 1:dim(data.corr.melted.GL)[1]
-    WAD.by.taxon.GL.corr <- WAD.by.taxon.func(X=data.corr.melted.GL, vars=c("taxon", "Density.g.ml", "copies.ul", "Sample", "iso.treat.eco"))
-    #Look at the results:
-      names(WAD.by.taxon.GL.corr)          #names of the two data frames in the output list
-      head(WAD.by.taxon.GL.corr$obs.wads)  #looking at the head of the first data frame
-      head(WAD.by.taxon.GL.corr[[1]])      #another way to look at the head of the first data frame
-      WAD.by.taxon.GL.corr$reps.by.trt     #looking at the head of the second data frame
-      WAD.by.taxon.GL.corr[[2]]            #another way to look at the head of the second data frame
 
-    #Quick and dirty look at the level of replication among treatments and the occurrences of data for taxa in tubes 
-      table(data.corr.melted.GL$iso.treat.eco, data.corr.melted.GL$Sample)
-      table(data.corr.melted.GL$taxon, data.corr.melted.GL$Sample)
+#Plot tube-level density curves (all taxa lumped together):
+  #####{
+  #Isolate the data for each replicate of the "16O.GL" treatment:
+    id.reps(DATA=ncopies.corr, focal.tmt="16O.GL", vars=c("Sample", "iso.treat.eco"))
+    unlab.corr.1 <- select.rep(DATA=ncopies.corr, focal.tmt="16O.GL", replicate.index=1, vars=c("Density.g.ml", "neat.avg.16S.copies", "Sample", "iso.treat.eco"))
+    unlab.corr.2 <- select.rep(DATA=ncopies.corr, focal.tmt="16O.GL", replicate.index=2, vars=c("Density.g.ml", "neat.avg.16S.copies", "Sample", "iso.treat.eco"))
+    unlab.corr.3 <- select.rep(DATA=ncopies.corr, focal.tmt="16O.GL", replicate.index=3, vars=c("Density.g.ml", "neat.avg.16S.copies", "Sample", "iso.treat.eco"))
+  #Isolate the data for each replicate of the "12C.GL" treatment:
+    id.reps(DATA=ncopies, focal.tmt="12C.GL", vars=c("Sample", "iso.treat.eco"))
+    unlab.corr.4 <- select.rep(DATA=ncopies.corr, focal.tmt="12C.GL", replicate.index=1, vars=c("Density.g.ml", "neat.avg.16S.copies", "Sample", "iso.treat.eco"))
+    unlab.corr.5 <- select.rep(DATA=ncopies.corr, focal.tmt="12C.GL", replicate.index=2, vars=c("Density.g.ml", "neat.avg.16S.copies", "Sample", "iso.treat.eco"))
+    unlab.corr.6 <- select.rep(DATA=ncopies.corr, focal.tmt="12C.GL", replicate.index=3, vars=c("Density.g.ml", "neat.avg.16S.copies", "Sample", "iso.treat.eco"))
+  #Isolate the data for each replicate of the "12C_N.GL" treatment:
+    id.reps(DATA=ncopies, focal.tmt="12C_N.GL", vars=c("Sample", "iso.treat.eco"))
+    unlab.corr.7 <- select.rep(DATA=ncopies.corr, focal.tmt="12C_N.GL", replicate.index=1, vars=c("Density.g.ml", "neat.avg.16S.copies", "Sample", "iso.treat.eco"))
+    unlab.corr.8 <- select.rep(DATA=ncopies.corr, focal.tmt="12C_N.GL", replicate.index=2, vars=c("Density.g.ml", "neat.avg.16S.copies", "Sample", "iso.treat.eco"))
+    unlab.corr.9 <- select.rep(DATA=ncopies.corr, focal.tmt="12C_N.GL", replicate.index=3, vars=c("Density.g.ml", "neat.avg.16S.copies", "Sample", "iso.treat.eco"))
+  #Isolate the data for each replicate of the "18O.GL" treatment:
+    id.reps(DATA=ncopies, focal.tmt="18O.GL", vars=c("Sample", "iso.treat.eco"))
+    lab.corr.1 <- select.rep(DATA=ncopies.corr, focal.tmt="18O.GL", replicate.index=1, vars=c("Density.g.ml", "neat.avg.16S.copies", "Sample", "iso.treat.eco"))
+    lab.corr.2 <- select.rep(DATA=ncopies.corr, focal.tmt="18O.GL", replicate.index=2, vars=c("Density.g.ml", "neat.avg.16S.copies", "Sample", "iso.treat.eco"))
+    lab.corr.3 <- select.rep(DATA=ncopies.corr, focal.tmt="18O.GL", replicate.index=3, vars=c("Density.g.ml", "neat.avg.16S.copies", "Sample", "iso.treat.eco"))
 
-  #Plot WADs for each taxon and treatment:
-    graphics.off()
-    pdf(file="qSIP_output/Figures/RM_DIM_GL_WAD_by_taxon_plots.pdf", width=6, height=11)
-    WAD.SE.by.taxon.GL.corr <- WAD.by.taxon.plot(LIST=WAD.by.taxon.GL.corr, percentile=0.95)
-    dev.off()
-    #look at the head of the output data frame:
-      head(WAD.SE.by.taxon.GL.corr)
+  #Plot density curves for all unlabeled replicates:
+    par(mai=c(1.02, 1.02, 0.22, 0.22))
+    XLIM <- c(min(c(unlab.corr.1$X, unlab.corr.2$X, unlab.corr.3$X, unlab.corr.4$X, unlab.corr.5$X, unlab.corr.6$X, unlab.corr.7$X, unlab.corr.8$X, unlab.corr.9$X, lab.corr.1$X, lab.corr.2$X, lab.corr.3$X)), max(c(unlab.corr.1$X, unlab.corr.2$X, unlab.corr.3$X, unlab.corr.4$X, unlab.corr.5$X, unlab.corr.6$X, unlab.corr.7$X, unlab.corr.8$X, unlab.corr.9$X, lab.corr.1$X, lab.corr.2$X, lab.corr.3$X)))
+    YLIM <- c(min(c(unlab.corr.1$Y, unlab.corr.2$Y, unlab.corr.3$Y, unlab.corr.4$Y, unlab.corr.5$Y, unlab.corr.6$Y, unlab.corr.7$Y, unlab.corr.8$Y, unlab.corr.9$Y, lab.corr.1$Y, lab.corr.2$Y, lab.corr.3$Y)), max(c(unlab.corr.1$Y, unlab.corr.2$Y, unlab.corr.3$Y, unlab.corr.4$Y, unlab.corr.5$Y, unlab.corr.6$Y, unlab.corr.7$Y, unlab.corr.8$Y, unlab.corr.9$Y, lab.corr.1$Y, lab.corr.2$Y, lab.corr.3$Y)))
+    plot(unlab.corr.1$Y~unlab.corr.1$X, type="n", pch=21, col="black", bg="green", xlim=XLIM, ylim=YLIM, xlab="Density g/ml", ylab="16S copies", cex=1.25, cex.axis=1.5, cex.lab=1.8)
+    points(unlab.corr.1$Y~unlab.corr.1$X, pch=21, cex=1.25, col="black", bg="green")
+    points(unlab.corr.2$Y~unlab.corr.2$X, pch=21, cex=1.25, col="black", bg="red")
+    points(unlab.corr.3$Y~unlab.corr.3$X, pch=21, cex=1.25, col="black", bg="yellow")
+    points(unlab.corr.4$Y~unlab.corr.4$X, pch=21, cex=1.25, col="black", bg="purple")
+    points(unlab.corr.5$Y~unlab.corr.5$X, pch=21, cex=1.25, col="black", bg="blue")
+    points(unlab.corr.6$Y~unlab.corr.6$X, pch=21, cex=1.25, col="black", bg="orange")
+    points(unlab.corr.7$Y~unlab.corr.7$X, pch=21, cex=1.25, col="black", bg="cyan")
+    points(unlab.corr.8$Y~unlab.corr.8$X, pch=21, cex=1.25, col="black", bg="magenta")
+    points(unlab.corr.9$Y~unlab.corr.9$X, pch=21, cex=1.25, col="black", bg="wheat")
+    abline(v=WAD.func(unlab.corr.1$Y, unlab.corr.1$X), cex=1.25, col="green", lwd=2)
+    abline(v=WAD.func(unlab.corr.2$Y, unlab.corr.2$X), cex=1.25, col="red", lwd=2)
+    abline(v=WAD.func(unlab.corr.3$Y, unlab.corr.3$X), cex=1.25, col="yellow", lwd=2)
+    abline(v=WAD.func(unlab.corr.4$Y, unlab.corr.4$X), cex=1.25, col="purple", lwd=2)
+    abline(v=WAD.func(unlab.corr.5$Y, unlab.corr.5$X), cex=1.25, col="blue", lwd=2)
+    abline(v=WAD.func(unlab.corr.6$Y, unlab.corr.6$X), cex=1.25, col="orange", lwd=2)
+    abline(v=WAD.func(unlab.corr.7$Y, unlab.corr.7$X), cex=1.25, col="cyan", lwd=2)
+    abline(v=WAD.func(unlab.corr.8$Y, unlab.corr.8$X), cex=1.25, col="magenta", lwd=2)
+    abline(v=WAD.func(unlab.corr.9$Y, unlab.corr.9$X), cex=1.25, col="wheat", lwd=2)
 
-  #Spot-checking that SE's match up with observations:
-    WAD.by.taxon.GL.corr$reps.by.trt
-    head(WAD.by.taxon.GL.corr$obs.wads)
+  #Plot a density curve for one unlabeled replicate:
+    par(mai=c(1.02, 1.02, 0.22, 0.22))
+    XLIM <- c(min(c(unlab.corr.1$X, unlab.corr.2$X, unlab.corr.3$X, unlab.corr.4$X, unlab.corr.5$X, unlab.corr.6$X, unlab.corr.7$X, unlab.corr.8$X, unlab.corr.9$X, lab.corr.1$X, lab.corr.2$X, lab.corr.3$X)), max(c(unlab.corr.1$X, unlab.corr.2$X, unlab.corr.3$X, unlab.corr.4$X, unlab.corr.5$X, unlab.corr.6$X, unlab.corr.7$X, unlab.corr.8$X, unlab.corr.9$X, lab.corr.1$X, lab.corr.2$X, lab.corr.3$X)))
+    YLIM <- c(min(c(unlab.corr.1$Y, unlab.corr.2$Y, unlab.corr.3$Y, unlab.corr.4$Y, unlab.corr.5$Y, unlab.corr.6$Y, unlab.corr.7$Y, unlab.corr.8$Y, unlab.corr.9$Y, lab.corr.1$Y, lab.corr.2$Y, lab.corr.3$Y)), max(c(unlab.corr.1$Y, unlab.corr.2$Y, unlab.corr.3$Y, unlab.corr.4$Y, unlab.corr.5$Y, unlab.corr.6$Y, unlab.corr.7$Y, unlab.corr.8$Y, unlab.corr.9$Y, lab.corr.1$Y, lab.corr.2$Y, lab.corr.3$Y)))
+    plot(unlab.corr.1$Y~unlab.corr.1$X, type="n", pch=21, col="black", bg="green", xlim=XLIM, ylim=YLIM, xlab="Density g/ml", ylab="16S copies", cex=1.25, cex.axis=1.5, cex.lab=1.8)
+    points(unlab.corr.8$Y~unlab.corr.8$X, pch=21, cex=1.25, col="black", bg="magenta")
+    abline(v=WAD.func(unlab.corr.8$Y, unlab.corr.8$X), cex=1.25, col="magenta", lwd=2)
+
+  #Plot a density curve for one labeled replicate:
+    par(mai=c(1.02, 1.02, 0.22, 0.22))
+    XLIM <- c(min(c(unlab.corr.1$X, unlab.corr.2$X, unlab.corr.3$X, unlab.corr.4$X, unlab.corr.5$X, unlab.corr.6$X, unlab.corr.7$X, unlab.corr.8$X, unlab.corr.9$X, lab.corr.1$X, lab.corr.2$X, lab.corr.3$X)), max(c(unlab.corr.1$X, unlab.corr.2$X, unlab.corr.3$X, unlab.corr.4$X, unlab.corr.5$X, unlab.corr.6$X, unlab.corr.7$X, unlab.corr.8$X, unlab.corr.9$X, lab.corr.1$X, lab.corr.2$X, lab.corr.3$X)))
+    YLIM <- c(min(c(unlab.corr.1$Y, unlab.corr.2$Y, unlab.corr.3$Y, unlab.corr.4$Y, unlab.corr.5$Y, unlab.corr.6$Y, unlab.corr.7$Y, unlab.corr.8$Y, unlab.corr.9$Y, lab.corr.1$Y, lab.corr.2$Y, lab.corr.3$Y)), max(c(unlab.corr.1$Y, unlab.corr.2$Y, unlab.corr.3$Y, unlab.corr.4$Y, unlab.corr.5$Y, unlab.corr.6$Y, unlab.corr.7$Y, unlab.corr.8$Y, unlab.corr.9$Y, lab.corr.1$Y, lab.corr.2$Y, lab.corr.3$Y)))
+    plot(unlab.corr.1$Y~unlab.corr.1$X, type="n", pch=21, col="black", bg="green", xlim=XLIM, ylim=YLIM, xlab="Density g/ml", ylab="16S copies", cex=1.25, cex.axis=1.5, cex.lab=1.8)
+    points(lab.corr.3$Y~lab.corr.3$X, pch=21, cex=1.25, col="black", bg="brown")
+    abline(v=WAD.func(lab.corr.2$Y, lab.corr.2$X), cex=1.25, col="brown", lwd=2)
+
+  #Plot a density curve for one labeled and one unlabeled replicate:
+    par(mai=c(1.02, 1.02, 0.22, 0.22))
+    XLIM <- c(min(c(unlab.corr.1$X, unlab.corr.2$X, unlab.corr.3$X, unlab.corr.4$X, unlab.corr.5$X, unlab.corr.6$X, unlab.corr.7$X, unlab.corr.8$X, unlab.corr.9$X, lab.corr.1$X, lab.corr.2$X, lab.corr.3$X)), max(c(unlab.corr.1$X, unlab.corr.2$X, unlab.corr.3$X, unlab.corr.4$X, unlab.corr.5$X, unlab.corr.6$X, unlab.corr.7$X, unlab.corr.8$X, unlab.corr.9$X, lab.corr.1$X, lab.corr.2$X, lab.corr.3$X)))
+    YLIM <- c(min(c(unlab.corr.1$Y, unlab.corr.2$Y, unlab.corr.3$Y, unlab.corr.4$Y, unlab.corr.5$Y, unlab.corr.6$Y, unlab.corr.7$Y, unlab.corr.8$Y, unlab.corr.9$Y, lab.corr.1$Y, lab.corr.2$Y, lab.corr.3$Y)), max(c(unlab.corr.1$Y, unlab.corr.2$Y, unlab.corr.3$Y, unlab.corr.4$Y, unlab.corr.5$Y, unlab.corr.6$Y, unlab.corr.7$Y, unlab.corr.8$Y, unlab.corr.9$Y, lab.corr.1$Y, lab.corr.2$Y, lab.corr.3$Y)))
+    plot(unlab.corr.1$Y~unlab.corr.1$X, type="n", pch=21, col="black", bg="green", xlim=XLIM, ylim=YLIM, xlab="Density g/ml", ylab="16S copies", cex=1.25, cex.axis=1.5, cex.lab=1.8)
+    points(unlab.corr.8$Y~unlab.corr.8$X, pch=21, cex=1.25, col="black", bg="magenta")
+    points(lab.corr.3$Y~lab.corr.3$X, pch=21, cex=1.25, col="black", bg="brown")
+    abline(v=WAD.func(unlab.corr.8$Y, unlab.corr.8$X), cex=1.25, col="magenta", lwd=2)
+    abline(v=WAD.func(lab.corr.2$Y, lab.corr.2$X), cex=1.25, col="brown", lwd=2)
+
+  #Plot density curves for two unlabeled replicates:
+    par(mai=c(1.02, 1.02, 0.22, 0.22))
+    XLIM <- c(min(c(unlab.corr.1$X, unlab.corr.2$X, unlab.corr.3$X, unlab.corr.4$X, unlab.corr.5$X, unlab.corr.6$X, unlab.corr.7$X, unlab.corr.8$X, unlab.corr.9$X, lab.corr.1$X, lab.corr.2$X, lab.corr.3$X)), max(c(unlab.corr.1$X, unlab.corr.2$X, unlab.corr.3$X, unlab.corr.4$X, unlab.corr.5$X, unlab.corr.6$X, unlab.corr.7$X, unlab.corr.8$X, unlab.corr.9$X, lab.corr.1$X, lab.corr.2$X, lab.corr.3$X)))
+    YLIM <- c(min(c(unlab.corr.1$Y, unlab.corr.2$Y, unlab.corr.3$Y, unlab.corr.4$Y, unlab.corr.5$Y, unlab.corr.6$Y, unlab.corr.7$Y, unlab.corr.8$Y, unlab.corr.9$Y, lab.corr.1$Y, lab.corr.2$Y, lab.corr.3$Y)), max(c(unlab.corr.1$Y, unlab.corr.2$Y, unlab.corr.3$Y, unlab.corr.4$Y, unlab.corr.5$Y, unlab.corr.6$Y, unlab.corr.7$Y, unlab.corr.8$Y, unlab.corr.9$Y, lab.corr.1$Y, lab.corr.2$Y, lab.corr.3$Y)))
+    plot(unlab.corr.1$Y~unlab.corr.1$X, type="n", pch=21, col="black", bg="green", xlim=XLIM, ylim=YLIM, xlab="Density g/ml", ylab="16S copies", cex=1.25, cex.axis=1.5, cex.lab=1.8)
+    points(unlab.corr.4$Y~unlab.corr.4$X, pch=21, cex=1.25, col="black", bg="purple")
+    points(unlab.corr.8$Y~unlab.corr.8$X, pch=21, cex=1.25, col="black", bg="magenta")
+    abline(v=WAD.func(unlab.corr.4$Y, unlab.corr.4$X), cex=1.25, col="purple", lwd=2)
+    abline(v=WAD.func(unlab.corr.8$Y, unlab.corr.8$X), cex=1.25, col="magenta", lwd=2)
+
+  #Plot density curves for all labeled replicates:
+    par(mai=c(1.02, 1.02, 0.22, 0.22))
+    XLIM <- c(min(c(unlab.corr.1$X, unlab.corr.2$X, unlab.corr.3$X, unlab.corr.4$X, unlab.corr.5$X, unlab.corr.6$X, unlab.corr.7$X, unlab.corr.8$X, unlab.corr.9$X, lab.corr.1$X, lab.corr.2$X, lab.corr.3$X)), max(c(unlab.corr.1$X, unlab.corr.2$X, unlab.corr.3$X, unlab.corr.4$X, unlab.corr.5$X, unlab.corr.6$X, unlab.corr.7$X, unlab.corr.8$X, unlab.corr.9$X, lab.corr.1$X, lab.corr.2$X, lab.corr.3$X)))
+    YLIM <- c(min(c(unlab.corr.1$Y, unlab.corr.2$Y, unlab.corr.3$Y, unlab.corr.4$Y, unlab.corr.5$Y, unlab.corr.6$Y, unlab.corr.7$Y, unlab.corr.8$Y, unlab.corr.9$Y, lab.corr.1$Y, lab.corr.2$Y, lab.corr.3$Y)), max(c(unlab.corr.1$Y, unlab.corr.2$Y, unlab.corr.3$Y, unlab.corr.4$Y, unlab.corr.5$Y, unlab.corr.6$Y, unlab.corr.7$Y, unlab.corr.8$Y, unlab.corr.9$Y, lab.corr.1$Y, lab.corr.2$Y, lab.corr.3$Y)))
+    plot(unlab.corr.1$Y~unlab.corr.1$X, type="n", pch=21, col="black", bg="green", xlim=XLIM, ylim=YLIM, xlab="Density g/ml", ylab="16S copies", cex=1.25, cex.axis=1.5, cex.lab=1.8)
+    points(lab.corr.1$Y~lab.corr.1$X, pch=21, cex=1.25, col="black", bg="gray")
+    points(lab.corr.2$Y~lab.corr.2$X, pch=21, cex=1.25, col="black", bg="brown")
+    points(lab.corr.3$Y~lab.corr.3$X, pch=21, cex=1.25, col="black", bg="darkgoldenrod2")
+    abline(v=WAD.func(lab.corr.1$Y, lab.corr.1$X), cex=1.25, col="gray", lwd=2)
+    abline(v=WAD.func(lab.corr.2$Y, lab.corr.2$X), cex=1.25, col="brown", lwd=2)
+    abline(v=WAD.func(lab.corr.3$Y, lab.corr.3$X), cex=1.25, col="darkgoldenrod2", lwd=2)
+
+  #Plot density curves for two labeled replicates:
+    par(mai=c(1.02, 1.02, 0.22, 0.22))
+    XLIM <- c(min(c(unlab.corr.1$X, unlab.corr.2$X, unlab.corr.3$X, unlab.corr.4$X, unlab.corr.5$X, unlab.corr.6$X, unlab.corr.7$X, unlab.corr.8$X, unlab.corr.9$X, lab.corr.1$X, lab.corr.2$X, lab.corr.3$X)), max(c(unlab.corr.1$X, unlab.corr.2$X, unlab.corr.3$X, unlab.corr.4$X, unlab.corr.5$X, unlab.corr.6$X, unlab.corr.7$X, unlab.corr.8$X, unlab.corr.9$X, lab.corr.1$X, lab.corr.2$X, lab.corr.3$X)))
+    YLIM <- c(min(c(unlab.corr.1$Y, unlab.corr.2$Y, unlab.corr.3$Y, unlab.corr.4$Y, unlab.corr.5$Y, unlab.corr.6$Y, unlab.corr.7$Y, unlab.corr.8$Y, unlab.corr.9$Y, lab.corr.1$Y, lab.corr.2$Y, lab.corr.3$Y)), max(c(unlab.corr.1$Y, unlab.corr.2$Y, unlab.corr.3$Y, unlab.corr.4$Y, unlab.corr.5$Y, unlab.corr.6$Y, unlab.corr.7$Y, unlab.corr.8$Y, unlab.corr.9$Y, lab.corr.1$Y, lab.corr.2$Y, lab.corr.3$Y)))
+    plot(unlab.corr.1$Y~unlab.corr.1$X, type="n", pch=21, col="black", bg="green", xlim=XLIM, ylim=YLIM, xlab="Density g/ml", ylab="16S copies", cex=1.25, cex.axis=1.5, cex.lab=1.8)
+    points(lab.corr.2$Y~lab.corr.2$X, pch=21, cex=1.25, col="black", bg="gray")
+    points(lab.corr.3$Y~lab.corr.3$X, pch=21, cex=1.25, col="black", bg="brown")
+    abline(v=WAD.func(lab.corr.1$Y, lab.corr.1$X), cex=1.25, col="gray", lwd=2)
+    abline(v=WAD.func(lab.corr.2$Y, lab.corr.2$X), cex=1.25, col="brown", lwd=2)
+
+  #Plot a density curve for one labeled and one unlabaled replicate with labeled tube less than unlabeled tube!:
+    par(mai=c(1.02, 1.02, 0.22, 0.22))
+    XLIM <- c(min(c(unlab.corr.1$X, unlab.corr.2$X, unlab.corr.3$X, unlab.corr.4$X, unlab.corr.5$X, unlab.corr.6$X, unlab.corr.7$X, unlab.corr.8$X, unlab.corr.9$X, lab.corr.1$X, lab.corr.2$X, lab.corr.3$X)), max(c(unlab.corr.1$X, unlab.corr.2$X, unlab.corr.3$X, unlab.corr.4$X, unlab.corr.5$X, unlab.corr.6$X, unlab.corr.7$X, unlab.corr.8$X, unlab.corr.9$X, lab.corr.1$X, lab.corr.2$X, lab.corr.3$X)))
+    YLIM <- c(min(c(unlab.corr.1$Y, unlab.corr.2$Y, unlab.corr.3$Y, unlab.corr.4$Y, unlab.corr.5$Y, unlab.corr.6$Y, unlab.corr.7$Y, unlab.corr.8$Y, unlab.corr.9$Y, lab.corr.1$Y, lab.corr.2$Y, lab.corr.3$Y)), max(c(unlab.corr.1$Y, unlab.corr.2$Y, unlab.corr.3$Y, unlab.corr.4$Y, unlab.corr.5$Y, unlab.corr.6$Y, unlab.corr.7$Y, unlab.corr.8$Y, unlab.corr.9$Y, lab.corr.1$Y, lab.corr.2$Y, lab.corr.3$Y)))
+    plot(unlab.corr.1$Y~unlab.corr.1$X, type="n", pch=21, col="black", bg="green", xlim=XLIM, ylim=YLIM, xlab="Density g/ml", ylab="16S copies", cex=1.25, cex.axis=1.5, cex.lab=1.8)
+    points(unlab.corr.4$Y~unlab.corr.4$X, pch=21, cex=1.25, col="black", bg="purple")
+    points(lab.corr.2$Y~lab.corr.2$X, pch=21, cex=1.25, col="black", bg="gray")
+    abline(v=WAD.func(lab.corr.1$Y, lab.corr.1$X), cex=1.25, col="gray", lwd=2)
+    abline(v=WAD.func(unlab.corr.4$Y, unlab.corr.4$X), cex=1.25, col="purple", lwd=2)
+  #####}
+
+
+#Calculate corrected WADs for each tube and taxon (Grassland only):
+  data.corr.melted.GL <- data.corr.melted[data.corr.melted$iso.treat.eco %in% c("12C_18O_N.GL", "12C_18O.GL", "12C_N.GL", "12C.GL", "13C_N.GL", "13C.GL", "16O.GL", "18O.GL"),]
+  data.corr.melted.GL$taxon <- factor(data.corr.melted.GL$taxon)
+  data.corr.melted.GL$Sample <- factor(data.corr.melted.GL$Sample)
+  data.corr.melted.GL$iso.treat.eco <- factor(data.corr.melted.GL$iso.treat.eco)
+  row.names(data.corr.melted.GL) <- 1:dim(data.corr.melted.GL)[1]
+  WAD.by.taxon.GL.corr <- WAD.by.taxon.func(X=data.corr.melted.GL, vars=c("taxon", "Density.g.ml", "copies.ul", "Sample", "iso.treat.eco"))
+  #Look at the results:
+    names(WAD.by.taxon.GL.corr)          #names of the two data frames in the output list
+    head(WAD.by.taxon.GL.corr$obs.wads)  #looking at the head of the first data frame
+    head(WAD.by.taxon.GL.corr[[1]])      #another way to look at the head of the first data frame
+    WAD.by.taxon.GL.corr$reps.by.trt     #looking at the head of the second data frame
+    WAD.by.taxon.GL.corr[[2]]            #another way to look at the head of the second data frame
+
+  #Quick and dirty look at the level of replication among treatments and the occurrences of data for taxa in tubes 
+    table(data.corr.melted.GL$iso.treat.eco, data.corr.melted.GL$Sample)
+    table(data.corr.melted.GL$taxon, data.corr.melted.GL$Sample)
+
+#Plot WADs for each taxon and treatment:
+  graphics.off()
+  pdf(file="qSIP_output/Figures/RM_DIM_GL_WAD_by_taxon_plots.pdf", width=6, height=11)
+  WAD.SE.by.taxon.GL.corr <- WAD.by.taxon.plot(LIST=WAD.by.taxon.GL.corr, percentile=0.95)
+  dev.off()
+  #look at the head of the output data frame:
     head(WAD.SE.by.taxon.GL.corr)
-    sum(as.numeric(apply(WAD.by.taxon.GL.corr$obs.wads[,16:18], 1, function(x) sd(x)/sqrt(sum(!is.na(x))))) != WAD.SE.by.taxon.GL.corr[,2], na.rm=TRUE)
-    sum(as.numeric(apply(WAD.by.taxon.GL.corr$obs.wads[,c(12,14,15)], 1, function(x) sd(x)/sqrt(sum(!is.na(x))))) != WAD.SE.by.taxon.GL.corr[,3], na.rm=TRUE)
-    sum(as.numeric(apply(WAD.by.taxon.GL.corr$obs.wads[,c(2,13,19)], 1, function(x) sd(x)/sqrt(sum(!is.na(x))))) != WAD.SE.by.taxon.GL.corr[,8], na.rm=TRUE)
+
+#Spot-checking that SE's match up with observations:
+  WAD.by.taxon.GL.corr$reps.by.trt
+  head(WAD.by.taxon.GL.corr$obs.wads)
+  head(WAD.SE.by.taxon.GL.corr)
+  sum(as.numeric(apply(WAD.by.taxon.GL.corr$obs.wads[,16:18], 1, function(x) sd(x)/sqrt(sum(!is.na(x))))) != WAD.SE.by.taxon.GL.corr[,2], na.rm=TRUE)
+  sum(as.numeric(apply(WAD.by.taxon.GL.corr$obs.wads[,c(12,14,15)], 1, function(x) sd(x)/sqrt(sum(!is.na(x))))) != WAD.SE.by.taxon.GL.corr[,3], na.rm=TRUE)
+  sum(as.numeric(apply(WAD.by.taxon.GL.corr$obs.wads[,c(2,13,19)], 1, function(x) sd(x)/sqrt(sum(!is.na(x))))) != WAD.SE.by.taxon.GL.corr[,8], na.rm=TRUE)
 
 
 
@@ -489,136 +726,6 @@ graphics.off()
 
 
 
-
-
-
-#Tube-level density curves (all taxa lumped):
-head(ncopies)
-
-id.reps <- function(focal.tmt){
-  focal.reps <- as.character(unique(ncopies$Sample[ncopies$iso.treat.eco == focal.tmt]))
-  focal.reps  
-}
-
-select.rep <- function(focal.tmt, replicate.index){
-  focal.reps <- id.reps(focal.tmt)
-  indices <- ncopies$Sample %in% focal.reps[replicate.index]
-  X <- ncopies$Density.g.ml[indices]
-  Y <- ncopies$neat.avg.16S.copies[indices]
-  list(focal.tmt=focal.tmt, focal.rep=focal.reps[replicate.index], X=X, Y=Y)
-}
-
-id.reps("16O.GL")
-unlab.1 <- select.rep("16O.GL", 1)
-unlab.2 <- select.rep("16O.GL", 2)
-unlab.3 <- select.rep("16O.GL", 3)
-
-id.reps("12C.GL")
-unlab.4 <- select.rep("12C.GL", 1)
-unlab.5 <- select.rep("12C.GL", 2)
-unlab.6 <- select.rep("12C.GL", 3)
-
-id.reps("12C_N.GL")
-unlab.7 <- select.rep("12C_N.GL", 1)
-unlab.8 <- select.rep("12C_N.GL", 2)
-unlab.9 <- select.rep("12C_N.GL", 3)
-
-id.reps("18O.GL")
-lab.1 <- select.rep("18O.GL", 1)
-lab.2 <- select.rep("18O.GL", 2)
-lab.3 <- select.rep("18O.GL", 3)
-
-#Density curves for all unlabeled replicates:
-par(mai=c(1.02, 1.02, 0.22, 0.22))
-XLIM <- c(min(c(unlab.1$X, unlab.2$X, unlab.3$X, unlab.4$X, unlab.5$X, unlab.6$X, unlab.7$X, unlab.8$X, unlab.9$X, lab.1$X, lab.2$X, lab.3$X)), max(c(unlab.1$X, unlab.2$X, unlab.3$X, unlab.4$X, unlab.5$X, unlab.6$X, unlab.7$X, unlab.8$X, unlab.9$X, lab.1$X, lab.2$X, lab.3$X)))
-YLIM <- c(min(c(unlab.1$Y, unlab.2$Y, unlab.3$Y, unlab.4$Y, unlab.5$Y, unlab.6$Y, unlab.7$Y, unlab.8$Y, unlab.9$Y, lab.1$Y, lab.2$Y, lab.3$Y)), max(c(unlab.1$Y, unlab.2$Y, unlab.3$Y, unlab.4$Y, unlab.5$Y, unlab.6$Y, unlab.7$Y, unlab.8$Y, unlab.9$Y, lab.1$Y, lab.2$Y, lab.3$Y)))
-plot(unlab.1$Y~unlab.1$X, type="n", pch=21, col="black", bg="green", xlim=XLIM, ylim=YLIM, xlab="Density g/ml", ylab="16S copies", cex=1.25, cex.axis=1.5, cex.lab=1.8)
-points(unlab.1$Y~unlab.1$X, pch=21, cex=1.25, col="black", bg="green")
-points(unlab.2$Y~unlab.2$X, pch=21, cex=1.25, col="black", bg="red")
-points(unlab.3$Y~unlab.3$X, pch=21, cex=1.25, col="black", bg="yellow")
-points(unlab.4$Y~unlab.4$X, pch=21, cex=1.25, col="black", bg="purple")
-points(unlab.5$Y~unlab.5$X, pch=21, cex=1.25, col="black", bg="blue")
-points(unlab.6$Y~unlab.6$X, pch=21, cex=1.25, col="black", bg="orange")
-points(unlab.7$Y~unlab.7$X, pch=21, cex=1.25, col="black", bg="cyan")
-points(unlab.8$Y~unlab.8$X, pch=21, cex=1.25, col="black", bg="magenta")
-points(unlab.9$Y~unlab.9$X, pch=21, cex=1.25, col="black", bg="wheat")
-abline(v=WAD.func(unlab.1$Y, unlab.1$X), cex=1.25, col="green", lwd=2)
-abline(v=WAD.func(unlab.2$Y, unlab.2$X), cex=1.25, col="red", lwd=2)
-abline(v=WAD.func(unlab.3$Y, unlab.3$X), cex=1.25, col="yellow", lwd=2)
-abline(v=WAD.func(unlab.4$Y, unlab.4$X), cex=1.25, col="purple", lwd=2)
-abline(v=WAD.func(unlab.5$Y, unlab.5$X), cex=1.25, col="blue", lwd=2)
-abline(v=WAD.func(unlab.6$Y, unlab.6$X), cex=1.25, col="orange", lwd=2)
-abline(v=WAD.func(unlab.7$Y, unlab.7$X), cex=1.25, col="cyan", lwd=2)
-abline(v=WAD.func(unlab.8$Y, unlab.8$X), cex=1.25, col="magenta", lwd=2)
-abline(v=WAD.func(unlab.9$Y, unlab.9$X), cex=1.25, col="wheat", lwd=2)
-
-#Density curve for one unlabeled replicate:
-par(mai=c(1.02, 1.02, 0.22, 0.22))
-XLIM <- c(min(c(unlab.1$X, unlab.2$X, unlab.3$X, unlab.4$X, unlab.5$X, unlab.6$X, unlab.7$X, unlab.8$X, unlab.9$X, lab.1$X, lab.2$X, lab.3$X)), max(c(unlab.1$X, unlab.2$X, unlab.3$X, unlab.4$X, unlab.5$X, unlab.6$X, unlab.7$X, unlab.8$X, unlab.9$X, lab.1$X, lab.2$X, lab.3$X)))
-YLIM <- c(min(c(unlab.1$Y, unlab.2$Y, unlab.3$Y, unlab.4$Y, unlab.5$Y, unlab.6$Y, unlab.7$Y, unlab.8$Y, unlab.9$Y, lab.1$Y, lab.2$Y, lab.3$Y)), max(c(unlab.1$Y, unlab.2$Y, unlab.3$Y, unlab.4$Y, unlab.5$Y, unlab.6$Y, unlab.7$Y, unlab.8$Y, unlab.9$Y, lab.1$Y, lab.2$Y, lab.3$Y)))
-plot(unlab.1$Y~unlab.1$X, type="n", pch=21, col="black", bg="green", xlim=XLIM, ylim=YLIM, xlab="Density g/ml", ylab="16S copies", cex=1.25, cex.axis=1.5, cex.lab=1.8)
-points(unlab.8$Y~unlab.8$X, pch=21, cex=1.25, col="black", bg="magenta")
-abline(v=WAD.func(unlab.8$Y, unlab.8$X), cex=1.25, col="magenta", lwd=2)
-
-#Density curve for one labeled replicate:
-par(mai=c(1.02, 1.02, 0.22, 0.22))
-XLIM <- c(min(c(unlab.1$X, unlab.2$X, unlab.3$X, unlab.4$X, unlab.5$X, unlab.6$X, unlab.7$X, unlab.8$X, unlab.9$X, lab.1$X, lab.2$X, lab.3$X)), max(c(unlab.1$X, unlab.2$X, unlab.3$X, unlab.4$X, unlab.5$X, unlab.6$X, unlab.7$X, unlab.8$X, unlab.9$X, lab.1$X, lab.2$X, lab.3$X)))
-YLIM <- c(min(c(unlab.1$Y, unlab.2$Y, unlab.3$Y, unlab.4$Y, unlab.5$Y, unlab.6$Y, unlab.7$Y, unlab.8$Y, unlab.9$Y, lab.1$Y, lab.2$Y, lab.3$Y)), max(c(unlab.1$Y, unlab.2$Y, unlab.3$Y, unlab.4$Y, unlab.5$Y, unlab.6$Y, unlab.7$Y, unlab.8$Y, unlab.9$Y, lab.1$Y, lab.2$Y, lab.3$Y)))
-plot(unlab.1$Y~unlab.1$X, type="n", pch=21, col="black", bg="green", xlim=XLIM, ylim=YLIM, xlab="Density g/ml", ylab="16S copies", cex=1.25, cex.axis=1.5, cex.lab=1.8)
-points(lab.3$Y~lab.3$X, pch=21, cex=1.25, col="black", bg="brown")
-abline(v=WAD.func(lab.2$Y, lab.2$X), cex=1.25, col="brown", lwd=2)
-
-#Density curve for one labeled and one unlabeled replicate:
-par(mai=c(1.02, 1.02, 0.22, 0.22))
-XLIM <- c(min(c(unlab.1$X, unlab.2$X, unlab.3$X, unlab.4$X, unlab.5$X, unlab.6$X, unlab.7$X, unlab.8$X, unlab.9$X, lab.1$X, lab.2$X, lab.3$X)), max(c(unlab.1$X, unlab.2$X, unlab.3$X, unlab.4$X, unlab.5$X, unlab.6$X, unlab.7$X, unlab.8$X, unlab.9$X, lab.1$X, lab.2$X, lab.3$X)))
-YLIM <- c(min(c(unlab.1$Y, unlab.2$Y, unlab.3$Y, unlab.4$Y, unlab.5$Y, unlab.6$Y, unlab.7$Y, unlab.8$Y, unlab.9$Y, lab.1$Y, lab.2$Y, lab.3$Y)), max(c(unlab.1$Y, unlab.2$Y, unlab.3$Y, unlab.4$Y, unlab.5$Y, unlab.6$Y, unlab.7$Y, unlab.8$Y, unlab.9$Y, lab.1$Y, lab.2$Y, lab.3$Y)))
-plot(unlab.1$Y~unlab.1$X, type="n", pch=21, col="black", bg="green", xlim=XLIM, ylim=YLIM, xlab="Density g/ml", ylab="16S copies", cex=1.25, cex.axis=1.5, cex.lab=1.8)
-points(unlab.8$Y~unlab.8$X, pch=21, cex=1.25, col="black", bg="magenta")
-points(lab.3$Y~lab.3$X, pch=21, cex=1.25, col="black", bg="brown")
-abline(v=WAD.func(unlab.8$Y, unlab.8$X), cex=1.25, col="magenta", lwd=2)
-abline(v=WAD.func(lab.2$Y, lab.2$X), cex=1.25, col="brown", lwd=2)
-
-#Density curves for two unlabeled replicates:
-par(mai=c(1.02, 1.02, 0.22, 0.22))
-XLIM <- c(min(c(unlab.1$X, unlab.2$X, unlab.3$X, unlab.4$X, unlab.5$X, unlab.6$X, unlab.7$X, unlab.8$X, unlab.9$X, lab.1$X, lab.2$X, lab.3$X)), max(c(unlab.1$X, unlab.2$X, unlab.3$X, unlab.4$X, unlab.5$X, unlab.6$X, unlab.7$X, unlab.8$X, unlab.9$X, lab.1$X, lab.2$X, lab.3$X)))
-YLIM <- c(min(c(unlab.1$Y, unlab.2$Y, unlab.3$Y, unlab.4$Y, unlab.5$Y, unlab.6$Y, unlab.7$Y, unlab.8$Y, unlab.9$Y, lab.1$Y, lab.2$Y, lab.3$Y)), max(c(unlab.1$Y, unlab.2$Y, unlab.3$Y, unlab.4$Y, unlab.5$Y, unlab.6$Y, unlab.7$Y, unlab.8$Y, unlab.9$Y, lab.1$Y, lab.2$Y, lab.3$Y)))
-plot(unlab.1$Y~unlab.1$X, type="n", pch=21, col="black", bg="green", xlim=XLIM, ylim=YLIM, xlab="Density g/ml", ylab="16S copies", cex=1.25, cex.axis=1.5, cex.lab=1.8)
-points(unlab.4$Y~unlab.4$X, pch=21, cex=1.25, col="black", bg="purple")
-points(unlab.8$Y~unlab.8$X, pch=21, cex=1.25, col="black", bg="magenta")
-abline(v=WAD.func(unlab.4$Y, unlab.4$X), cex=1.25, col="purple", lwd=2)
-abline(v=WAD.func(unlab.8$Y, unlab.8$X), cex=1.25, col="magenta", lwd=2)
-
-#Density curves for all labeled replicates:
-par(mai=c(1.02, 1.02, 0.22, 0.22))
-XLIM <- c(min(c(unlab.1$X, unlab.2$X, unlab.3$X, unlab.4$X, unlab.5$X, unlab.6$X, unlab.7$X, unlab.8$X, unlab.9$X, lab.1$X, lab.2$X, lab.3$X)), max(c(unlab.1$X, unlab.2$X, unlab.3$X, unlab.4$X, unlab.5$X, unlab.6$X, unlab.7$X, unlab.8$X, unlab.9$X, lab.1$X, lab.2$X, lab.3$X)))
-YLIM <- c(min(c(unlab.1$Y, unlab.2$Y, unlab.3$Y, unlab.4$Y, unlab.5$Y, unlab.6$Y, unlab.7$Y, unlab.8$Y, unlab.9$Y, lab.1$Y, lab.2$Y, lab.3$Y)), max(c(unlab.1$Y, unlab.2$Y, unlab.3$Y, unlab.4$Y, unlab.5$Y, unlab.6$Y, unlab.7$Y, unlab.8$Y, unlab.9$Y, lab.1$Y, lab.2$Y, lab.3$Y)))
-plot(unlab.1$Y~unlab.1$X, type="n", pch=21, col="black", bg="green", xlim=XLIM, ylim=YLIM, xlab="Density g/ml", ylab="16S copies", cex=1.25, cex.axis=1.5, cex.lab=1.8)
-points(lab.1$Y~lab.1$X, pch=21, cex=1.25, col="black", bg="gray")
-points(lab.2$Y~lab.2$X, pch=21, cex=1.25, col="black", bg="brown")
-points(lab.3$Y~lab.3$X, pch=21, cex=1.25, col="black", bg="darkgoldenrod2")
-abline(v=WAD.func(lab.1$Y, lab.1$X), cex=1.25, col="gray", lwd=2)
-abline(v=WAD.func(lab.2$Y, lab.2$X), cex=1.25, col="brown", lwd=2)
-abline(v=WAD.func(lab.3$Y, lab.3$X), cex=1.25, col="darkgoldenrod2", lwd=2)
-
-#Density curves for two labeled replicates:
-par(mai=c(1.02, 1.02, 0.22, 0.22))
-XLIM <- c(min(c(unlab.1$X, unlab.2$X, unlab.3$X, unlab.4$X, unlab.5$X, unlab.6$X, unlab.7$X, unlab.8$X, unlab.9$X, lab.1$X, lab.2$X, lab.3$X)), max(c(unlab.1$X, unlab.2$X, unlab.3$X, unlab.4$X, unlab.5$X, unlab.6$X, unlab.7$X, unlab.8$X, unlab.9$X, lab.1$X, lab.2$X, lab.3$X)))
-YLIM <- c(min(c(unlab.1$Y, unlab.2$Y, unlab.3$Y, unlab.4$Y, unlab.5$Y, unlab.6$Y, unlab.7$Y, unlab.8$Y, unlab.9$Y, lab.1$Y, lab.2$Y, lab.3$Y)), max(c(unlab.1$Y, unlab.2$Y, unlab.3$Y, unlab.4$Y, unlab.5$Y, unlab.6$Y, unlab.7$Y, unlab.8$Y, unlab.9$Y, lab.1$Y, lab.2$Y, lab.3$Y)))
-plot(unlab.1$Y~unlab.1$X, type="n", pch=21, col="black", bg="green", xlim=XLIM, ylim=YLIM, xlab="Density g/ml", ylab="16S copies", cex=1.25, cex.axis=1.5, cex.lab=1.8)
-points(lab.2$Y~lab.2$X, pch=21, cex=1.25, col="black", bg="gray")
-points(lab.3$Y~lab.3$X, pch=21, cex=1.25, col="black", bg="brown")
-abline(v=WAD.func(lab.1$Y, lab.1$X), cex=1.25, col="gray", lwd=2)
-abline(v=WAD.func(lab.2$Y, lab.2$X), cex=1.25, col="brown", lwd=2)
-
-#Density curve for one labeled and one unlabaled replicate with labeled tube less than unlabeled tube!:
-par(mai=c(1.02, 1.02, 0.22, 0.22))
-XLIM <- c(min(c(unlab.1$X, unlab.2$X, unlab.3$X, unlab.4$X, unlab.5$X, unlab.6$X, unlab.7$X, unlab.8$X, unlab.9$X, lab.1$X, lab.2$X, lab.3$X)), max(c(unlab.1$X, unlab.2$X, unlab.3$X, unlab.4$X, unlab.5$X, unlab.6$X, unlab.7$X, unlab.8$X, unlab.9$X, lab.1$X, lab.2$X, lab.3$X)))
-YLIM <- c(min(c(unlab.1$Y, unlab.2$Y, unlab.3$Y, unlab.4$Y, unlab.5$Y, unlab.6$Y, unlab.7$Y, unlab.8$Y, unlab.9$Y, lab.1$Y, lab.2$Y, lab.3$Y)), max(c(unlab.1$Y, unlab.2$Y, unlab.3$Y, unlab.4$Y, unlab.5$Y, unlab.6$Y, unlab.7$Y, unlab.8$Y, unlab.9$Y, lab.1$Y, lab.2$Y, lab.3$Y)))
-plot(unlab.1$Y~unlab.1$X, type="n", pch=21, col="black", bg="green", xlim=XLIM, ylim=YLIM, xlab="Density g/ml", ylab="16S copies", cex=1.25, cex.axis=1.5, cex.lab=1.8)
-points(unlab.4$Y~unlab.4$X, pch=21, cex=1.25, col="black", bg="purple")
-points(lab.2$Y~lab.2$X, pch=21, cex=1.25, col="black", bg="gray")
-abline(v=WAD.func(lab.1$Y, lab.1$X), cex=1.25, col="gray", lwd=2)
-abline(v=WAD.func(unlab.4$Y, unlab.4$X), cex=1.25, col="purple", lwd=2)
 
 
 
