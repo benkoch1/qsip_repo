@@ -1,7 +1,6 @@
-# This code performs the basic qSIP calculations on the data
+# This code performs the basic qSIP calculations on the Dimensions week 1 qSIP data sets
 # There are 20 comparisons, so we will subset the comparisons per ecosystem (5 comparisons each)
-# This code only does the grassland (GL) qSIP calcs
-# This code is modified by Becky Mau from Michi's Freshwater qSIP data...(and further modified by Ben)
+# This code only performs grassland (GL) calculations
 
 
 graphics.off()	#close all graphics windows
