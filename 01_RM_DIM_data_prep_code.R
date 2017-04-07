@@ -720,7 +720,7 @@ dev.off()   #(run graph code through this line only if creating a pdf version of
 
   #Sanity check: sequence of taxa added or removed is the same (as it should be) within each algorithm:
     sum(get.seq.taxa.nums(R1.18O.GL.td.pos.resid.list$taxa.in) != get.seq.taxa.nums(R1.18O.GL.td.pos.resid.list$taxa.out))
-    sum(get.seq.taxa.nums(R2.18O.GL.td.abs.resid.list$taxa.in) != get.seq.taxa.nums(R2.18O.GL.td.abs.resid.list$taxa.out))
+    sum(get.seq.taxa.nums(R1.18O.GL.td.abs.resid.list$taxa.in) != get.seq.taxa.nums(R1.18O.GL.td.abs.resid.list$taxa.out))
 
   #Compare the sequence of taxa added or removed between the 'td.pos.resid' and 'bu.abs.resid' algorithms:
     sum(get.seq.taxa.nums(R1.18O.GL.td.pos.resid.list$taxa.in)[2:length(get.seq.taxa.nums(R1.18O.GL.td.pos.resid.list$taxa.in))] != get.seq.taxa.nums(R1.18O.GL.bu.abs.resid.list$taxa.in)[length(get.seq.taxa.nums(R1.18O.GL.bu.abs.resid.list$taxa.in)):2])

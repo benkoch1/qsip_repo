@@ -75,6 +75,7 @@ graphics.off()	#close all graphics windows
     par(mai=c(0.44,0.42,0.2,0.05), cex=1, mex=0.75)				#set the margins (bottom, left, top, right) in inches
     x.min <- min(all.comparisons.raw$ape.boot.CI.L, na.rm=TRUE)
     x.max <- max(all.comparisons.raw$ape.boot.CI.U, na.rm=TRUE)
+    N.taxa <- length(levels(factor(all.comparisons.raw$taxonID)))
 
     ape.add.panel <- function(comparisonID){
       inds <- all.comparisons.raw$comparisonID == comparisonID
@@ -84,7 +85,8 @@ graphics.off()	#close all graphics windows
       points(x=all.comparisons.raw$ape.boot.median[inds][ranks], y=1:N.taxa, pch=21, cex=0.6, bg="black")
       arrows(x0=all.comparisons.raw$ape.boot.CI.L[inds][ranks], y0=1:N.taxa, x1=all.comparisons.raw$ape.boot.CI.U[inds][ranks], y1=1:N.taxa, length=0, angle=90, code=3)
       pts.with.message <- c(1:N.taxa)[all.comparisons.raw$message[inds][ranks] != "none"]
-      arrows(x0=all.comparisons.raw$ape.boot.CI.U[inds][ranks][pts.with.message]+((x.max-x.min)*0.01), y0=pts.with.message, x1=all.comparisons.raw$ape.boot.CI.U[inds][ranks][pts.with.message]+((x.max-x.min)*0.1), y1=pts.with.message, length=0.06, angle=30, code=1, col="red")
+      # Mark taxa with messages in the results with red arrows (commented-out below):
+      # arrows(x0=all.comparisons.raw$ape.boot.CI.U[inds][ranks][pts.with.message]+((x.max-x.min)*0.01), y0=pts.with.message, x1=all.comparisons.raw$ape.boot.CI.U[inds][ranks][pts.with.message]+((x.max-x.min)*0.1), y1=pts.with.message, length=0.06, angle=30, code=1, col="red")
       abline(v=0, col="red")
       par(mgp=c(3,0,0))				  #set spacing for the x-axis labels (the second value)
       axis(side=1, tck=-0.015, las=1, cex.axis=0.6)
@@ -114,6 +116,7 @@ graphics.off()	#close all graphics windows
     par(mai=c(0.44,0.42,0.2,0.05), cex=1, mex=0.75)				#set the margins (bottom, left, top, right) in inches
     x.min <- min(all.comparisons$ape.boot.CI.L, na.rm=TRUE)
     x.max <- max(all.comparisons$ape.boot.CI.U, na.rm=TRUE)
+    N.taxa <- length(levels(factor(all.comparisons$taxonID)))
 
     ape.add.panel <- function(comparisonID){
       inds <- all.comparisons$comparisonID == comparisonID
@@ -123,7 +126,8 @@ graphics.off()	#close all graphics windows
       points(x=all.comparisons$ape.boot.median[inds][ranks], y=1:N.taxa, pch=21, cex=0.6, bg="black")
       arrows(x0=all.comparisons$ape.boot.CI.L[inds][ranks], y0=1:N.taxa, x1=all.comparisons$ape.boot.CI.U[inds][ranks], y1=1:N.taxa, length=0, angle=90, code=3)
       pts.with.message <- c(1:N.taxa)[all.comparisons$message[inds][ranks] != "none"]
-      arrows(x0=all.comparisons$ape.boot.CI.U[inds][ranks][pts.with.message]+((x.max-x.min)*0.01), y0=pts.with.message, x1=all.comparisons$ape.boot.CI.U[inds][ranks][pts.with.message]+((x.max-x.min)*0.1), y1=pts.with.message, length=0.06, angle=30, code=1, col="red")
+      # Mark taxa with messages in the results with red arrows (commented-out below):
+      # arrows(x0=all.comparisons$ape.boot.CI.U[inds][ranks][pts.with.message]+((x.max-x.min)*0.01), y0=pts.with.message, x1=all.comparisons$ape.boot.CI.U[inds][ranks][pts.with.message]+((x.max-x.min)*0.1), y1=pts.with.message, length=0.06, angle=30, code=1, col="red")
       abline(v=0, col="red")
       par(mgp=c(3,0,0))				  #set spacing for the x-axis labels (the second value)
       axis(side=1, tck=-0.015, las=1, cex.axis=0.6)
