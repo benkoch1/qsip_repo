@@ -268,7 +268,7 @@ graphics.off()
     table(data.melted.GL$taxon, data.melted.GL$Sample)
 
 
-#Unsorted line graph of WADs -- taxon numbers are the same across tubes -- (all replicates: 4 trts * 3 reps/trt = 12 tubes):
+#Unsorted line graph of WADs -- taxon numbers are the same across tubes -- (all unlabeled & 18O replicates: 4 trts * 3 reps/trt = 12 tubes):
 #(note: because taxa are unsorted, excluded taxa (i.e., ones that did not occur in all replicates) are skipped when drawing lines between the taxa that are present in all replicates)
 #####{
   graphics.off()
@@ -897,7 +897,7 @@ graphics.off()
 graphics.off()
 
 
-#Correct the summarized and raw data for tube-level shifts in WAD identified above, and then proceed with standard qSIP analysis:
+#Correct the summarized and raw data for tube-level shifts in WAD identified above for the unlabeled and 18O replicates:
 
   #Apply the tube-level shift to the already-summarized taxon-level labeled replicate WADs to 'correct' them and create a new summary list (analagous to 'unlab.WAD.corr.18O.GL.list') that includes those corrected values:
     WAD.corr.18O.GL.list <- add.lab.WAD.corr.summary(summary.list=unlab.WAD.corr.18O.GL.list, reps.by.trt=WAD.by.taxon.GL$reps.by.trt, lab.reps.to.add=c("R1.18O.GL", "R2.18O.GL", "R3.18O.GL"), lab.shifts=c(R1.18O.GL.td.pos.resid.best.iteration.list$norm.correction, R2.18O.GL.td.pos.resid.best.iteration.list$norm.correction, R3.18O.GL.td.pos.resid.best.iteration.list$norm.correction), CI=0.90)
@@ -1056,7 +1056,7 @@ graphics.off()
 
 graphics.off()
 
-#Calculate corrected WADs for each tube and taxon (Grassland only):
+#Calculate corrected WADs for each tube and taxon (Grassland only; this actually only calculates the corrected WADS for the unlabeled and 18O treatments):
   data.corr.melted.GL <- data.corr.melted[data.corr.melted$iso.treat.eco %in% c("12C_18O_N.GL", "12C_18O.GL", "12C_N.GL", "12C.GL", "13C_N.GL", "13C.GL", "16O.GL", "18O.GL"),]
   data.corr.melted.GL$taxon <- factor(data.corr.melted.GL$taxon)
   data.corr.melted.GL$Sample <- factor(data.corr.melted.GL$Sample)
@@ -1075,7 +1075,7 @@ graphics.off()
     table(data.corr.melted.GL$taxon, data.corr.melted.GL$Sample)
 
 
-#Unsorted line graph of corrected WADs -- taxon numbers are the same across tubes -- (all replicates: 4 trts * 3 reps/trt = 12 tubes):
+#Unsorted line graph of corrected WADs -- taxon numbers are the same across tubes -- (all unlabeled & 18O replicates: 4 trts * 3 reps/trt = 12 tubes):
 #(note: because taxa are unsorted, excluded taxa (i.e., ones that did not occur in all replicates) are skipped when drawing lines between the taxa that are present in all replicates)
 #####{
   graphics.off()
@@ -1435,6 +1435,246 @@ dev.off()   #(run graph code through this line only if creating a pdf version of
 dev.off()   #(run graph code through this line only if creating a pdf version of the plot)
 
 
+
+
+
+
+##### Now perform the tube-level WAD corrections for ALL GRASSLAND replicates of ALL treatments (not just unlabeled and 18O), and then proceed with standard qSIP analysis:
+
+
+#Calculate the shift in WAD for the specified unlabeled replicates from their global mean using the taxa common to ALL replicates of ALL treatments:
+  #Identify the appropriate shift for unlabeled WADs:
+  #Note: this function takes a few minutes to run (i.e., ~4min for ~250 taxa common to 3 unlabeled and 5 labeled treatment):
+    #Include all four unlabeled treatments and all five labeled treatments from the Grassland ecosystem:
+      system.time(unlab.WAD.corr.GL.list <- find.unlabeled.correction(LIST=WAD.by.taxon.GL, unlab.tmts=c("16O.GL", "12C.GL", "12C_N.GL"), lab.tmts=c("12C_18O_N.GL", "12C_18O.GL", "13C_N.GL", "13C.GL", "18O.GL"), CI=0.90))
+      #Look at the results:
+        names(unlab.WAD.corr.GL.list)                           #names of the two data frames in the output list
+        unlab.WAD.corr.GL.list$WAD.norm.fit.parms               #looking at the first object -- a data frame
+        unlab.WAD.corr.GL.list[[1]]                             #another way to look at the first object
+        unlab.WAD.corr.GL.list$corr.names                       #looking at the second object in the list -- a vector of the names of the corrected unlabeled replicates
+        unlab.WAD.corr.GL.list[[2]]                             #another way to look at the second object
+        head(unlab.WAD.corr.GL.list$WAD.table.corr)             #looking at the head of the third object -- a data frame
+        head(unlab.WAD.corr.GL.list[[3]])                       #another way to look at the head of the third object
+
+      #Note that the unlabeled shifts are slightly different when all treatments are included compared to when only the 18O treatment is included:
+        unlab.WAD.corr.18O.GL.list$WAD.norm.fit.parms
+        unlab.WAD.corr.GL.list$WAD.norm.fit.parms
+
+
+#Calculate the shift in WAD for each of the labeled replicates (5 labeled treatments x 3 replicates = 15 total labeled replicates in the Grassland ecosystem):
+  #18O.GL:
+    system.time(R1.18O.GL.td.pos.resid.list <- find.labeled.correction(DATA=unlab.WAD.corr.GL.list$WAD.table.corr, lab.replicate="R1.18O.GL", unlab.corr.names=unlab.WAD.corr.GL.list$corr.names, lab.names=c("R1.18O.GL", "R2.18O.GL", "R3.18O.GL"), method="td.pos.resid", unlab.SD.percentile=0.5, lab.SD.percentile=0.5, min.num.nongrowers=10))
+      #Write the find.labeled.correction output tables to text files:
+      write.table(R1.18O.GL.td.pos.resid.list$putative.nongrower.metrics, "qSIP_output/RM_DIM_R1_18O_GL_td_pos_resid_putative_nongrower_metrics.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
+      write.table(R1.18O.GL.td.pos.resid.list$taxa.in, "qSIP_output/RM_DIM_R1_18O_GL_td_pos_resid_taxa_in.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
+      write.table(R1.18O.GL.td.pos.resid.list$taxa.out, "qSIP_output/RM_DIM_R1_18O_GL_td_pos_resid_taxa_out.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
+      write.table(R1.18O.GL.td.pos.resid.list$data.low.SD, "qSIP_output/RM_DIM_R1_18O_GL_td_pos_resid_data_low_SD.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
+      #Find the best iteration:
+      R1.18O.GL.td.pos.resid.best.iteration.list <- select.best.iteration(putative.nongrower.metrics=R1.18O.GL.td.pos.resid.list$putative.nongrower.metrics, quantile.threshold=0.10)
+      find.labeled.correction.plot(find.labeled.correction.list=R1.18O.GL.td.pos.resid.list, filename="RM_DIM_GL_R1_18O_GL_td_pos_resid_plots", path="qSIP_output/Figures/", highlight=R1.18O.GL.td.pos.resid.best.iteration.list$best.iteration, highlight.col="magenta")
+    system.time(R2.18O.GL.td.pos.resid.list <- find.labeled.correction(DATA=unlab.WAD.corr.GL.list$WAD.table.corr, lab.replicate="R2.18O.GL", unlab.corr.names=unlab.WAD.corr.GL.list$corr.names, lab.names=c("R1.18O.GL", "R2.18O.GL", "R3.18O.GL"), method="td.pos.resid", unlab.SD.percentile=0.5, lab.SD.percentile=0.5, min.num.nongrowers=10))
+      #Write the find.labeled.correction output tables to text files:
+      write.table(R2.18O.GL.td.pos.resid.list$putative.nongrower.metrics, "qSIP_output/RM_DIM_R2_18O_GL_td_pos_resid_putative_nongrower_metrics.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
+      write.table(R2.18O.GL.td.pos.resid.list$taxa.in, "qSIP_output/RM_DIM_R2_18O_GL_td_pos_resid_taxa_in.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
+      write.table(R2.18O.GL.td.pos.resid.list$taxa.out, "qSIP_output/RM_DIM_R2_18O_GL_td_pos_resid_taxa_out.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
+      write.table(R2.18O.GL.td.pos.resid.list$data.low.SD, "qSIP_output/RM_DIM_R2_18O_GL_td_pos_resid_data_low_SD.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
+      #Find the best iteration:
+      R2.18O.GL.td.pos.resid.best.iteration.list <- select.best.iteration(putative.nongrower.metrics=R2.18O.GL.td.pos.resid.list$putative.nongrower.metrics, quantile.threshold=0.10)
+      find.labeled.correction.plot(find.labeled.correction.list=R2.18O.GL.td.pos.resid.list, filename="RM_DIM_GL_R2_18O_GL_td_pos_resid_plots", path="qSIP_output/Figures/", highlight=R2.18O.GL.td.pos.resid.best.iteration.list$best.iteration, highlight.col="magenta")
+    system.time(R3.18O.GL.td.pos.resid.list <- find.labeled.correction(DATA=unlab.WAD.corr.GL.list$WAD.table.corr, lab.replicate="R3.18O.GL", unlab.corr.names=unlab.WAD.corr.GL.list$corr.names, lab.names=c("R1.18O.GL", "R2.18O.GL", "R3.18O.GL"), method="td.pos.resid", unlab.SD.percentile=0.5, lab.SD.percentile=0.5, min.num.nongrowers=10))
+      #Write the find.labeled.correction output tables to text files:
+      write.table(R3.18O.GL.td.pos.resid.list$putative.nongrower.metrics, "qSIP_output/RM_DIM_R3_18O_GL_td_pos_resid_putative_nongrower_metrics.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
+      write.table(R3.18O.GL.td.pos.resid.list$taxa.in, "qSIP_output/RM_DIM_R3_18O_GL_td_pos_resid_taxa_in.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
+      write.table(R3.18O.GL.td.pos.resid.list$taxa.out, "qSIP_output/RM_DIM_R3_18O_GL_td_pos_resid_taxa_out.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
+      write.table(R3.18O.GL.td.pos.resid.list$data.low.SD, "qSIP_output/RM_DIM_R3_18O_GL_td_pos_resid_data_low_SD.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
+      #Find the best iteration:
+      R3.18O.GL.td.pos.resid.best.iteration.list <- select.best.iteration(putative.nongrower.metrics=R3.18O.GL.td.pos.resid.list$putative.nongrower.metrics, quantile.threshold=0.10)
+      find.labeled.correction.plot(find.labeled.correction.list=R3.18O.GL.td.pos.resid.list, filename="RM_DIM_GL_R3_18O_GL_td_pos_resid_plots", path="qSIP_output/Figures/", highlight=R3.18O.GL.td.pos.resid.best.iteration.list$best.iteration, highlight.col="magenta")
+  #13C.GL
+    system.time(R1.13C.GL.td.pos.resid.list <- find.labeled.correction(DATA=unlab.WAD.corr.GL.list$WAD.table.corr, lab.replicate="R1.13C.GL", unlab.corr.names=unlab.WAD.corr.GL.list$corr.names, lab.names=c("R1.13C.GL", "R2.13C.GL", "R3.13C.GL"), method="td.pos.resid", unlab.SD.percentile=0.5, lab.SD.percentile=0.5, min.num.nongrowers=10))
+      #Write the find.labeled.correction output tables to text files:
+      write.table(R1.13C.GL.td.pos.resid.list$putative.nongrower.metrics, "qSIP_output/RM_DIM_R1_13C_GL_td_pos_resid_putative_nongrower_metrics.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
+      write.table(R1.13C.GL.td.pos.resid.list$taxa.in, "qSIP_output/RM_DIM_R1_13C_GL_td_pos_resid_taxa_in.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
+      write.table(R1.13C.GL.td.pos.resid.list$taxa.out, "qSIP_output/RM_DIM_R1_13C_GL_td_pos_resid_taxa_out.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
+      write.table(R1.13C.GL.td.pos.resid.list$data.low.SD, "qSIP_output/RM_DIM_R1_13C_GL_td_pos_resid_data_low_SD.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
+      #Find the best iteration:
+      R1.13C.GL.td.pos.resid.best.iteration.list <- select.best.iteration(putative.nongrower.metrics=R1.13C.GL.td.pos.resid.list$putative.nongrower.metrics, quantile.threshold=0.10)
+      find.labeled.correction.plot(find.labeled.correction.list=R1.13C.GL.td.pos.resid.list, filename="RM_DIM_GL_R1_13C_GL_td_pos_resid_plots", path="qSIP_output/Figures/", highlight=R1.13C.GL.td.pos.resid.best.iteration.list$best.iteration, highlight.col="magenta")
+    system.time(R2.13C.GL.td.pos.resid.list <- find.labeled.correction(DATA=unlab.WAD.corr.GL.list$WAD.table.corr, lab.replicate="R2.13C.GL", unlab.corr.names=unlab.WAD.corr.GL.list$corr.names, lab.names=c("R1.13C.GL", "R2.13C.GL", "R3.13C.GL"), method="td.pos.resid", unlab.SD.percentile=0.5, lab.SD.percentile=0.5, min.num.nongrowers=10))
+      #Write the find.labeled.correction output tables to text files:
+      write.table(R2.13C.GL.td.pos.resid.list$putative.nongrower.metrics, "qSIP_output/RM_DIM_R2_13C_GL_td_pos_resid_putative_nongrower_metrics.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
+      write.table(R2.13C.GL.td.pos.resid.list$taxa.in, "qSIP_output/RM_DIM_R2_13C_GL_td_pos_resid_taxa_in.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
+      write.table(R2.13C.GL.td.pos.resid.list$taxa.out, "qSIP_output/RM_DIM_R2_13C_GL_td_pos_resid_taxa_out.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
+      write.table(R2.13C.GL.td.pos.resid.list$data.low.SD, "qSIP_output/RM_DIM_R2_13C_GL_td_pos_resid_data_low_SD.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
+      #Find the best iteration:
+      R2.13C.GL.td.pos.resid.best.iteration.list <- select.best.iteration(putative.nongrower.metrics=R2.13C.GL.td.pos.resid.list$putative.nongrower.metrics, quantile.threshold=0.10)
+      find.labeled.correction.plot(find.labeled.correction.list=R2.13C.GL.td.pos.resid.list, filename="RM_DIM_GL_R2_13C_GL_td_pos_resid_plots", path="qSIP_output/Figures/", highlight=R2.13C.GL.td.pos.resid.best.iteration.list$best.iteration, highlight.col="magenta")
+    system.time(R3.13C.GL.td.pos.resid.list <- find.labeled.correction(DATA=unlab.WAD.corr.GL.list$WAD.table.corr, lab.replicate="R3.13C.GL", unlab.corr.names=unlab.WAD.corr.GL.list$corr.names, lab.names=c("R1.13C.GL", "R2.13C.GL", "R3.13C.GL"), method="td.pos.resid", unlab.SD.percentile=0.5, lab.SD.percentile=0.5, min.num.nongrowers=10))
+      #Write the find.labeled.correction output tables to text files:
+      write.table(R3.13C.GL.td.pos.resid.list$putative.nongrower.metrics, "qSIP_output/RM_DIM_R3_13C_GL_td_pos_resid_putative_nongrower_metrics.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
+      write.table(R3.13C.GL.td.pos.resid.list$taxa.in, "qSIP_output/RM_DIM_R3_13C_GL_td_pos_resid_taxa_in.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
+      write.table(R3.13C.GL.td.pos.resid.list$taxa.out, "qSIP_output/RM_DIM_R3_13C_GL_td_pos_resid_taxa_out.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
+      write.table(R3.13C.GL.td.pos.resid.list$data.low.SD, "qSIP_output/RM_DIM_R3_13C_GL_td_pos_resid_data_low_SD.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
+      #Find the best iteration:
+      R3.13C.GL.td.pos.resid.best.iteration.list <- select.best.iteration(putative.nongrower.metrics=R3.13C.GL.td.pos.resid.list$putative.nongrower.metrics, quantile.threshold=0.10)
+      find.labeled.correction.plot(find.labeled.correction.list=R3.13C.GL.td.pos.resid.list, filename="RM_DIM_GL_R3_13C_GL_td_pos_resid_plots", path="qSIP_output/Figures/", highlight=R3.13C.GL.td.pos.resid.best.iteration.list$best.iteration, highlight.col="magenta")
+  #13C_N.GL:
+    system.time(R1.13C_N.GL.td.pos.resid.list <- find.labeled.correction(DATA=unlab.WAD.corr.GL.list$WAD.table.corr, lab.replicate="R1.13C_N.GL", unlab.corr.names=unlab.WAD.corr.GL.list$corr.names, lab.names=c("R1.13C_N.GL", "R2.13C_N.GL", "R3.13C_N.GL"), method="td.pos.resid", unlab.SD.percentile=0.5, lab.SD.percentile=0.5, min.num.nongrowers=10))
+      #Write the find.labeled.correction output tables to text files:
+      write.table(R1.13C_N.GL.td.pos.resid.list$putative.nongrower.metrics, "qSIP_output/RM_DIM_R1_13C_N_GL_td_pos_resid_putative_nongrower_metrics.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
+      write.table(R1.13C_N.GL.td.pos.resid.list$taxa.in, "qSIP_output/RM_DIM_R1_13C_N_GL_td_pos_resid_taxa_in.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
+      write.table(R1.13C_N.GL.td.pos.resid.list$taxa.out, "qSIP_output/RM_DIM_R1_13C_N_GL_td_pos_resid_taxa_out.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
+      write.table(R1.13C_N.GL.td.pos.resid.list$data.low.SD, "qSIP_output/RM_DIM_R1_13C_N_GL_td_pos_resid_data_low_SD.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
+      #Find the best iteration:
+      R1.13C_N.GL.td.pos.resid.best.iteration.list <- select.best.iteration(putative.nongrower.metrics=R1.13C_N.GL.td.pos.resid.list$putative.nongrower.metrics, quantile.threshold=0.10)
+      find.labeled.correction.plot(find.labeled.correction.list=R1.13C_N.GL.td.pos.resid.list, filename="RM_DIM_GL_R1_13C_N_GL_td_pos_resid_plots", path="qSIP_output/Figures/", highlight=R1.13C_N.GL.td.pos.resid.best.iteration.list$best.iteration, highlight.col="magenta")
+    system.time(R2.13C_N.GL.td.pos.resid.list <- find.labeled.correction(DATA=unlab.WAD.corr.GL.list$WAD.table.corr, lab.replicate="R2.13C_N.GL", unlab.corr.names=unlab.WAD.corr.GL.list$corr.names, lab.names=c("R1.13C_N.GL", "R2.13C_N.GL", "R3.13C_N.GL"), method="td.pos.resid", unlab.SD.percentile=0.5, lab.SD.percentile=0.5, min.num.nongrowers=10))
+      #Write the find.labeled.correction output tables to text files:
+      write.table(R2.13C_N.GL.td.pos.resid.list$putative.nongrower.metrics, "qSIP_output/RM_DIM_R2_13C_N_GL_td_pos_resid_putative_nongrower_metrics.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
+      write.table(R2.13C_N.GL.td.pos.resid.list$taxa.in, "qSIP_output/RM_DIM_R2_13C_N_GL_td_pos_resid_taxa_in.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
+      write.table(R2.13C_N.GL.td.pos.resid.list$taxa.out, "qSIP_output/RM_DIM_R2_13C_N_GL_td_pos_resid_taxa_out.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
+      write.table(R2.13C_N.GL.td.pos.resid.list$data.low.SD, "qSIP_output/RM_DIM_R2_13C_N_GL_td_pos_resid_data_low_SD.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
+      #Find the best iteration:
+      R2.13C_N.GL.td.pos.resid.best.iteration.list <- select.best.iteration(putative.nongrower.metrics=R2.13C_N.GL.td.pos.resid.list$putative.nongrower.metrics, quantile.threshold=0.10)
+      find.labeled.correction.plot(find.labeled.correction.list=R2.13C_N.GL.td.pos.resid.list, filename="RM_DIM_GL_R2_13C_N_GL_td_pos_resid_plots", path="qSIP_output/Figures/", highlight=R2.13C_N.GL.td.pos.resid.best.iteration.list$best.iteration, highlight.col="magenta")
+    system.time(R3.13C_N.GL.td.pos.resid.list <- find.labeled.correction(DATA=unlab.WAD.corr.GL.list$WAD.table.corr, lab.replicate="R3.13C_N.GL", unlab.corr.names=unlab.WAD.corr.GL.list$corr.names, lab.names=c("R1.13C_N.GL", "R2.13C_N.GL", "R3.13C_N.GL"), method="td.pos.resid", unlab.SD.percentile=0.5, lab.SD.percentile=0.5, min.num.nongrowers=10))
+      #Write the find.labeled.correction output tables to text files:
+      write.table(R3.13C_N.GL.td.pos.resid.list$putative.nongrower.metrics, "qSIP_output/RM_DIM_R3_13C_N_GL_td_pos_resid_putative_nongrower_metrics.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
+      write.table(R3.13C_N.GL.td.pos.resid.list$taxa.in, "qSIP_output/RM_DIM_R3_13C_N_GL_td_pos_resid_taxa_in.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
+      write.table(R3.13C_N.GL.td.pos.resid.list$taxa.out, "qSIP_output/RM_DIM_R3_13C_N_GL_td_pos_resid_taxa_out.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
+      write.table(R3.13C_N.GL.td.pos.resid.list$data.low.SD, "qSIP_output/RM_DIM_R3_13C_N_GL_td_pos_resid_data_low_SD.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
+      #Find the best iteration:
+      R3.13C_N.GL.td.pos.resid.best.iteration.list <- select.best.iteration(putative.nongrower.metrics=R3.13C_N.GL.td.pos.resid.list$putative.nongrower.metrics, quantile.threshold=0.10)
+      find.labeled.correction.plot(find.labeled.correction.list=R3.13C_N.GL.td.pos.resid.list, filename="RM_DIM_GL_R3_13C_N_GL_td_pos_resid_plots", path="qSIP_output/Figures/", highlight=R3.13C_N.GL.td.pos.resid.best.iteration.list$best.iteration, highlight.col="magenta")
+  #12C_18O.GL:
+    system.time(R1.12C_18O.GL.td.pos.resid.list <- find.labeled.correction(DATA=unlab.WAD.corr.GL.list$WAD.table.corr, lab.replicate="R1.12C_18O.GL", unlab.corr.names=unlab.WAD.corr.GL.list$corr.names, lab.names=c("R1.12C_18O.GL", "R2.12C_18O.GL", "R3.12C_18O.GL"), method="td.pos.resid", unlab.SD.percentile=0.5, lab.SD.percentile=0.5, min.num.nongrowers=10))
+      #Write the find.labeled.correction output tables to text files:
+      write.table(R1.12C_18O.GL.td.pos.resid.list$putative.nongrower.metrics, "qSIP_output/RM_DIM_R1_12C_18O_GL_td_pos_resid_putative_nongrower_metrics.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
+      write.table(R1.12C_18O.GL.td.pos.resid.list$taxa.in, "qSIP_output/RM_DIM_R1_12C_18O_GL_td_pos_resid_taxa_in.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
+      write.table(R1.12C_18O.GL.td.pos.resid.list$taxa.out, "qSIP_output/RM_DIM_R1_12C_18O_GL_td_pos_resid_taxa_out.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
+      write.table(R1.12C_18O.GL.td.pos.resid.list$data.low.SD, "qSIP_output/RM_DIM_R1_12C_18O_GL_td_pos_resid_data_low_SD.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
+      #Find the best iteration:
+      R1.12C_18O.GL.td.pos.resid.best.iteration.list <- select.best.iteration(putative.nongrower.metrics=R1.12C_18O.GL.td.pos.resid.list$putative.nongrower.metrics, quantile.threshold=0.10)
+      find.labeled.correction.plot(find.labeled.correction.list=R1.12C_18O.GL.td.pos.resid.list, filename="RM_DIM_GL_R1_12C_18O_GL_td_pos_resid_plots", path="qSIP_output/Figures/", highlight=R1.12C_18O.GL.td.pos.resid.best.iteration.list$best.iteration, highlight.col="magenta")
+    system.time(R2.12C_18O.GL.td.pos.resid.list <- find.labeled.correction(DATA=unlab.WAD.corr.GL.list$WAD.table.corr, lab.replicate="R2.12C_18O.GL", unlab.corr.names=unlab.WAD.corr.GL.list$corr.names, lab.names=c("R1.12C_18O.GL", "R2.12C_18O.GL", "R3.12C_18O.GL"), method="td.pos.resid", unlab.SD.percentile=0.5, lab.SD.percentile=0.5, min.num.nongrowers=10))
+      #Write the find.labeled.correction output tables to text files:
+      write.table(R2.12C_18O.GL.td.pos.resid.list$putative.nongrower.metrics, "qSIP_output/RM_DIM_R2_12C_18O_GL_td_pos_resid_putative_nongrower_metrics.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
+      write.table(R2.12C_18O.GL.td.pos.resid.list$taxa.in, "qSIP_output/RM_DIM_R2_12C_18O_GL_td_pos_resid_taxa_in.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
+      write.table(R2.12C_18O.GL.td.pos.resid.list$taxa.out, "qSIP_output/RM_DIM_R2_12C_18O_GL_td_pos_resid_taxa_out.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
+      write.table(R2.12C_18O.GL.td.pos.resid.list$data.low.SD, "qSIP_output/RM_DIM_R2_12C_18O_GL_td_pos_resid_data_low_SD.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
+      #Find the best iteration:
+      R2.12C_18O.GL.td.pos.resid.best.iteration.list <- select.best.iteration(putative.nongrower.metrics=R2.12C_18O.GL.td.pos.resid.list$putative.nongrower.metrics, quantile.threshold=0.10)
+      find.labeled.correction.plot(find.labeled.correction.list=R2.12C_18O.GL.td.pos.resid.list, filename="RM_DIM_GL_R2_12C_18O_GL_td_pos_resid_plots", path="qSIP_output/Figures/", highlight=R2.12C_18O.GL.td.pos.resid.best.iteration.list$best.iteration, highlight.col="magenta")
+    system.time(R3.12C_18O.GL.td.pos.resid.list <- find.labeled.correction(DATA=unlab.WAD.corr.GL.list$WAD.table.corr, lab.replicate="R3.12C_18O.GL", unlab.corr.names=unlab.WAD.corr.GL.list$corr.names, lab.names=c("R1.12C_18O.GL", "R2.12C_18O.GL", "R3.12C_18O.GL"), method="td.pos.resid", unlab.SD.percentile=0.5, lab.SD.percentile=0.5, min.num.nongrowers=10))
+      #Write the find.labeled.correction output tables to text files:
+      write.table(R3.12C_18O.GL.td.pos.resid.list$putative.nongrower.metrics, "qSIP_output/RM_DIM_R3_12C_18O_GL_td_pos_resid_putative_nongrower_metrics.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
+      write.table(R3.12C_18O.GL.td.pos.resid.list$taxa.in, "qSIP_output/RM_DIM_R3_12C_18O_GL_td_pos_resid_taxa_in.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
+      write.table(R3.12C_18O.GL.td.pos.resid.list$taxa.out, "qSIP_output/RM_DIM_R3_12C_18O_GL_td_pos_resid_taxa_out.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
+      write.table(R3.12C_18O.GL.td.pos.resid.list$data.low.SD, "qSIP_output/RM_DIM_R3_12C_18O_GL_td_pos_resid_data_low_SD.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
+      #Find the best iteration:
+      R3.12C_18O.GL.td.pos.resid.best.iteration.list <- select.best.iteration(putative.nongrower.metrics=R3.12C_18O.GL.td.pos.resid.list$putative.nongrower.metrics, quantile.threshold=0.10)
+      find.labeled.correction.plot(find.labeled.correction.list=R3.12C_18O.GL.td.pos.resid.list, filename="RM_DIM_GL_R3_12C_18O_GL_td_pos_resid_plots", path="qSIP_output/Figures/", highlight=R3.12C_18O.GL.td.pos.resid.best.iteration.list$best.iteration, highlight.col="magenta")
+  #12C_18O_N.GL:
+    system.time(R1.12C_18O_N.GL.td.pos.resid.list <- find.labeled.correction(DATA=unlab.WAD.corr.GL.list$WAD.table.corr, lab.replicate="R1.12C_18O_N.GL", unlab.corr.names=unlab.WAD.corr.GL.list$corr.names, lab.names=c("R1.12C_18O_N.GL", "R2.12C_18O_N.GL", "R3.12C_18O_N.GL"), method="td.pos.resid", unlab.SD.percentile=0.5, lab.SD.percentile=0.5, min.num.nongrowers=10))
+      #Write the find.labeled.correction output tables to text files:
+      write.table(R1.12C_18O_N.GL.td.pos.resid.list$putative.nongrower.metrics, "qSIP_output/RM_DIM_R1_12C_18O_N_GL_td_pos_resid_putative_nongrower_metrics.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
+      write.table(R1.12C_18O_N.GL.td.pos.resid.list$taxa.in, "qSIP_output/RM_DIM_R1_12C_18O_N_GL_td_pos_resid_taxa_in.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
+      write.table(R1.12C_18O_N.GL.td.pos.resid.list$taxa.out, "qSIP_output/RM_DIM_R1_12C_18O_N_GL_td_pos_resid_taxa_out.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
+      write.table(R1.12C_18O_N.GL.td.pos.resid.list$data.low.SD, "qSIP_output/RM_DIM_R1_12C_18O_N_GL_td_pos_resid_data_low_SD.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
+      #Find the best iteration:
+      R1.12C_18O_N.GL.td.pos.resid.best.iteration.list <- select.best.iteration(putative.nongrower.metrics=R1.12C_18O_N.GL.td.pos.resid.list$putative.nongrower.metrics, quantile.threshold=0.10)
+      find.labeled.correction.plot(find.labeled.correction.list=R1.12C_18O_N.GL.td.pos.resid.list, filename="RM_DIM_GL_R1_12C_18O_N_GL_td_pos_resid_plots", path="qSIP_output/Figures/", highlight=R1.12C_18O_N.GL.td.pos.resid.best.iteration.list$best.iteration, highlight.col="magenta")
+    system.time(R2.12C_18O_N.GL.td.pos.resid.list <- find.labeled.correction(DATA=unlab.WAD.corr.GL.list$WAD.table.corr, lab.replicate="R2.12C_18O_N.GL", unlab.corr.names=unlab.WAD.corr.GL.list$corr.names, lab.names=c("R1.12C_18O_N.GL", "R2.12C_18O_N.GL", "R3.12C_18O_N.GL"), method="td.pos.resid", unlab.SD.percentile=0.5, lab.SD.percentile=0.5, min.num.nongrowers=10))
+      #Write the find.labeled.correction output tables to text files:
+      write.table(R2.12C_18O_N.GL.td.pos.resid.list$putative.nongrower.metrics, "qSIP_output/RM_DIM_R2_12C_18O_N_GL_td_pos_resid_putative_nongrower_metrics.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
+      write.table(R2.12C_18O_N.GL.td.pos.resid.list$taxa.in, "qSIP_output/RM_DIM_R2_12C_18O_N_GL_td_pos_resid_taxa_in.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
+      write.table(R2.12C_18O_N.GL.td.pos.resid.list$taxa.out, "qSIP_output/RM_DIM_R2_12C_18O_N_GL_td_pos_resid_taxa_out.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
+      write.table(R2.12C_18O_N.GL.td.pos.resid.list$data.low.SD, "qSIP_output/RM_DIM_R2_12C_18O_N_GL_td_pos_resid_data_low_SD.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
+      #Find the best iteration:
+      R2.12C_18O_N.GL.td.pos.resid.best.iteration.list <- select.best.iteration(putative.nongrower.metrics=R2.12C_18O_N.GL.td.pos.resid.list$putative.nongrower.metrics, quantile.threshold=0.10)
+      find.labeled.correction.plot(find.labeled.correction.list=R2.12C_18O_N.GL.td.pos.resid.list, filename="RM_DIM_GL_R2_12C_18O_N_GL_td_pos_resid_plots", path="qSIP_output/Figures/", highlight=R2.12C_18O_N.GL.td.pos.resid.best.iteration.list$best.iteration, highlight.col="magenta")
+    system.time(R3.12C_18O_N.GL.td.pos.resid.list <- find.labeled.correction(DATA=unlab.WAD.corr.GL.list$WAD.table.corr, lab.replicate="R3.12C_18O_N.GL", unlab.corr.names=unlab.WAD.corr.GL.list$corr.names, lab.names=c("R1.12C_18O_N.GL", "R2.12C_18O_N.GL", "R3.12C_18O_N.GL"), method="td.pos.resid", unlab.SD.percentile=0.5, lab.SD.percentile=0.5, min.num.nongrowers=10))
+      #Write the find.labeled.correction output tables to text files:
+      write.table(R3.12C_18O_N.GL.td.pos.resid.list$putative.nongrower.metrics, "qSIP_output/RM_DIM_R3_12C_18O_N_GL_td_pos_resid_putative_nongrower_metrics.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
+      write.table(R3.12C_18O_N.GL.td.pos.resid.list$taxa.in, "qSIP_output/RM_DIM_R3_12C_18O_N_GL_td_pos_resid_taxa_in.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
+      write.table(R3.12C_18O_N.GL.td.pos.resid.list$taxa.out, "qSIP_output/RM_DIM_R3_12C_18O_N_GL_td_pos_resid_taxa_out.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
+      write.table(R3.12C_18O_N.GL.td.pos.resid.list$data.low.SD, "qSIP_output/RM_DIM_R3_12C_18O_N_GL_td_pos_resid_data_low_SD.txt", append=F, quote=F, sep="\t", eol="\n", na="NA", dec=".", row.names=F, col.names=T)
+      #Find the best iteration:
+      R3.12C_18O_N.GL.td.pos.resid.best.iteration.list <- select.best.iteration(putative.nongrower.metrics=R3.12C_18O_N.GL.td.pos.resid.list$putative.nongrower.metrics, quantile.threshold=0.10)
+      find.labeled.correction.plot(find.labeled.correction.list=R3.12C_18O_N.GL.td.pos.resid.list, filename="RM_DIM_GL_R3_12C_18O_N_GL_td_pos_resid_plots", path="qSIP_output/Figures/", highlight=R3.12C_18O_N.GL.td.pos.resid.best.iteration.list$best.iteration, highlight.col="magenta")
+
+
+#Correct the summarized and raw data for tube-level shifts in WAD identified above for ALL unlabeled and labeled replicates in the Grassland ecosystem:
+  #Apply the tube-level shift to the already-summarized taxon-level labeled replicate WADs to 'correct' them and create a new summary list (analagous to 'unlab.WAD.corr.GL.list') that includes those corrected values:
+    WAD.corr.GL.list <- add.lab.WAD.corr.summary(summary.list=unlab.WAD.corr.GL.list, reps.by.trt=WAD.by.taxon.GL$reps.by.trt, lab.reps.to.add=c("R1.18O.GL", "R2.18O.GL", "R3.18O.GL", "R1.13C.GL", "R2.13C.GL", "R3.13C.GL", "R1.13C_N.GL", "R2.13C_N.GL", "R3.13C_N.GL", "R1.12C_18O.GL", "R2.12C_18O.GL", "R3.12C_18O.GL", "R1.12C_18O_N.GL", "R2.12C_18O_N.GL", "R3.12C_18O_N.GL"), lab.shifts=c(R1.18O.GL.td.pos.resid.best.iteration.list$norm.correction, R2.18O.GL.td.pos.resid.best.iteration.list$norm.correction, R3.18O.GL.td.pos.resid.best.iteration.list$norm.correction, R1.13C.GL.td.pos.resid.best.iteration.list$norm.correction, R2.13C.GL.td.pos.resid.best.iteration.list$norm.correction, R3.13C.GL.td.pos.resid.best.iteration.list$norm.correction, R1.13C_N.GL.td.pos.resid.best.iteration.list$norm.correction, R2.13C_N.GL.td.pos.resid.best.iteration.list$norm.correction, R3.13C_N.GL.td.pos.resid.best.iteration.list$norm.correction, R1.12C_18O.GL.td.pos.resid.best.iteration.list$norm.correction, R2.12C_18O.GL.td.pos.resid.best.iteration.list$norm.correction, R3.12C_18O.GL.td.pos.resid.best.iteration.list$norm.correction, R1.12C_18O_N.GL.td.pos.resid.best.iteration.list$norm.correction, R2.12C_18O_N.GL.td.pos.resid.best.iteration.list$norm.correction, R3.12C_18O_N.GL.td.pos.resid.best.iteration.list$norm.correction), CI=0.90)
+    #Look at the results:
+      names(WAD.corr.GL.list)                           #names of the two data frames in the output list
+      WAD.corr.GL.list$WAD.norm.fit.parms               #looking at the first object -- a data frame
+      WAD.corr.GL.list[[1]]                             #another way to look at the first object
+      WAD.corr.GL.list$corr.names                       #looking at the second object in the list -- a vector of the names of the corrected unlabeled replicates
+      WAD.corr.GL.list[[2]]                             #another way to look at the second object
+      head(WAD.corr.GL.list$WAD.table.corr)             #looking at the head of the third object -- a data frame
+      head(WAD.corr.GL.list[[3]])                       #another way to look at the head of the third object
+
+  #Apply the tube-level shifts to 'correct' the unlabeled WADs in 'data' (corrects all unlabeled replicates at once):
+    data.corr <- apply.unlabeled.correction(raw.data=data, correction.table=unlab.WAD.corr.GL.list$WAD.norm.fit.parms, reps.by.trt=WAD.by.taxon.GL$reps.by.trt, vars=c("Density.g.ml", "Sample", "iso.treat.eco"))
+  #Apply the tube-level shift to 'correct' the labeled WADs in 'data.corr' (corrects one labeled replicate at a time):
+    data.corr <- apply.labeled.correction(raw.data=data, raw.data.corr=data.corr, lab.replicate="R1.18O.GL", correction.value=R1.18O.GL.td.pos.resid.best.iteration.list$norm.correction, reps.by.trt=WAD.by.taxon.GL$reps.by.trt, vars=c("Density.g.ml", "Sample", "iso.treat.eco"))
+    data.corr <- apply.labeled.correction(raw.data=data, raw.data.corr=data.corr, lab.replicate="R2.18O.GL", correction.value=R2.18O.GL.td.pos.resid.best.iteration.list$norm.correction, reps.by.trt=WAD.by.taxon.GL$reps.by.trt, vars=c("Density.g.ml", "Sample", "iso.treat.eco"))
+    data.corr <- apply.labeled.correction(raw.data=data, raw.data.corr=data.corr, lab.replicate="R3.18O.GL", correction.value=R3.18O.GL.td.pos.resid.best.iteration.list$norm.correction, reps.by.trt=WAD.by.taxon.GL$reps.by.trt, vars=c("Density.g.ml", "Sample", "iso.treat.eco"))
+    data.corr <- apply.labeled.correction(raw.data=data, raw.data.corr=data.corr, lab.replicate="R1.13C.GL", correction.value=R1.13C.GL.td.pos.resid.best.iteration.list$norm.correction, reps.by.trt=WAD.by.taxon.GL$reps.by.trt, vars=c("Density.g.ml", "Sample", "iso.treat.eco"))
+    data.corr <- apply.labeled.correction(raw.data=data, raw.data.corr=data.corr, lab.replicate="R2.13C.GL", correction.value=R2.13C.GL.td.pos.resid.best.iteration.list$norm.correction, reps.by.trt=WAD.by.taxon.GL$reps.by.trt, vars=c("Density.g.ml", "Sample", "iso.treat.eco"))
+    data.corr <- apply.labeled.correction(raw.data=data, raw.data.corr=data.corr, lab.replicate="R3.13C.GL", correction.value=R3.13C.GL.td.pos.resid.best.iteration.list$norm.correction, reps.by.trt=WAD.by.taxon.GL$reps.by.trt, vars=c("Density.g.ml", "Sample", "iso.treat.eco"))
+    data.corr <- apply.labeled.correction(raw.data=data, raw.data.corr=data.corr, lab.replicate="R1.13C_N.GL", correction.value=R1.13C_N.GL.td.pos.resid.best.iteration.list$norm.correction, reps.by.trt=WAD.by.taxon.GL$reps.by.trt, vars=c("Density.g.ml", "Sample", "iso.treat.eco"))
+    data.corr <- apply.labeled.correction(raw.data=data, raw.data.corr=data.corr, lab.replicate="R2.13C_N.GL", correction.value=R2.13C_N.GL.td.pos.resid.best.iteration.list$norm.correction, reps.by.trt=WAD.by.taxon.GL$reps.by.trt, vars=c("Density.g.ml", "Sample", "iso.treat.eco"))
+    data.corr <- apply.labeled.correction(raw.data=data, raw.data.corr=data.corr, lab.replicate="R3.13C_N.GL", correction.value=R3.13C_N.GL.td.pos.resid.best.iteration.list$norm.correction, reps.by.trt=WAD.by.taxon.GL$reps.by.trt, vars=c("Density.g.ml", "Sample", "iso.treat.eco"))
+    data.corr <- apply.labeled.correction(raw.data=data, raw.data.corr=data.corr, lab.replicate="R1.12C_18O.GL", correction.value=R1.12C_18O.GL.td.pos.resid.best.iteration.list$norm.correction, reps.by.trt=WAD.by.taxon.GL$reps.by.trt, vars=c("Density.g.ml", "Sample", "iso.treat.eco"))
+    data.corr <- apply.labeled.correction(raw.data=data, raw.data.corr=data.corr, lab.replicate="R2.12C_18O.GL", correction.value=R2.12C_18O.GL.td.pos.resid.best.iteration.list$norm.correction, reps.by.trt=WAD.by.taxon.GL$reps.by.trt, vars=c("Density.g.ml", "Sample", "iso.treat.eco"))
+    data.corr <- apply.labeled.correction(raw.data=data, raw.data.corr=data.corr, lab.replicate="R3.12C_18O.GL", correction.value=R3.12C_18O.GL.td.pos.resid.best.iteration.list$norm.correction, reps.by.trt=WAD.by.taxon.GL$reps.by.trt, vars=c("Density.g.ml", "Sample", "iso.treat.eco"))
+    data.corr <- apply.labeled.correction(raw.data=data, raw.data.corr=data.corr, lab.replicate="R1.12C_18O_N.GL", correction.value=R1.12C_18O_N.GL.td.pos.resid.best.iteration.list$norm.correction, reps.by.trt=WAD.by.taxon.GL$reps.by.trt, vars=c("Density.g.ml", "Sample", "iso.treat.eco"))
+    data.corr <- apply.labeled.correction(raw.data=data, raw.data.corr=data.corr, lab.replicate="R2.12C_18O_N.GL", correction.value=R2.12C_18O_N.GL.td.pos.resid.best.iteration.list$norm.correction, reps.by.trt=WAD.by.taxon.GL$reps.by.trt, vars=c("Density.g.ml", "Sample", "iso.treat.eco"))
+    data.corr <- apply.labeled.correction(raw.data=data, raw.data.corr=data.corr, lab.replicate="R3.12C_18O_N.GL", correction.value=R3.12C_18O_N.GL.td.pos.resid.best.iteration.list$norm.correction, reps.by.trt=WAD.by.taxon.GL$reps.by.trt, vars=c("Density.g.ml", "Sample", "iso.treat.eco"))
+
+  #Re-calculate number of copies per uL, based on relative abundance and total number of copies per uL:
+    ncopies.corr <- data.corr$neat.avg.16S.copies*data.corr[,7:(ncol(data.corr)-1)]
+    dim(ncopies.corr)
+    ncopies.corr <- cbind(data.corr[,1:6], ncopies.corr)  # add first 6 columns of data.corr to ncopies.corr
+    dim(ncopies.corr)
+    head(ncopies.corr)
+
+  #Melt data.corr into long format by tube, sample, tmt, rep, fraction, DNA conc, and density;
+  #Do this for copies.ul and for relative abundance, which is just our data.corr file. Merge these to into 1 masterfile: data.corr.melted
+    ncopies.corr.melted <- melt(ncopies.corr, id=c("Sample", "fraction", "iso.treat.eco", "neat.avg.16S.copies", "Density.g.ml", "DNA.ng.ul"), measure.vars=as.character(1:length(taxa.id$taxon)), variable.name="taxon", value.name="copies.ul")
+    rel.abundance.corr.melted <- melt(data.corr, id=c("Sample", "fraction", "iso.treat.eco", "neat.avg.16S.copies", "Density.g.ml", "DNA.ng.ul"), measure.vars=as.character(1:length(taxa.id$taxon)), variable.name="taxon", value.name="rel.abundance")
+    data.corr.melted <- merge(ncopies.corr.melted, rel.abundance.corr.melted)
+    head(data.corr.melted)
+
+  #Merge taxa data and reorder data frame by taxon and SampleID AND FRACTION
+    data.corr.melted <- merge(data.corr.melted, taxa.id)
+    data.corr.melted <- data.corr.melted[order(data.corr.melted$taxon, data.corr.melted$Sample, data.corr.melted$fraction),]
+    row.names(data.corr.melted) <- 1:dim(data.corr.melted)[1]   #rename observations to be sequential
+    head(data.corr.melted)
+
+
+#Calculate corrected WADs for each tube and taxon (Grassland only):
+  data.corr.melted.GL <- data.corr.melted[data.corr.melted$iso.treat.eco %in% c("12C_18O_N.GL", "12C_18O.GL", "12C_N.GL", "12C.GL", "13C_N.GL", "13C.GL", "16O.GL", "18O.GL"),]
+  data.corr.melted.GL$taxon <- factor(data.corr.melted.GL$taxon)
+  data.corr.melted.GL$Sample <- factor(data.corr.melted.GL$Sample)
+  data.corr.melted.GL$iso.treat.eco <- factor(data.corr.melted.GL$iso.treat.eco)
+  row.names(data.corr.melted.GL) <- 1:dim(data.corr.melted.GL)[1]
+  WAD.by.taxon.GL.corr <- WAD.by.taxon.func(X=data.corr.melted.GL, vars=c("taxon", "Density.g.ml", "copies.ul", "Sample", "iso.treat.eco"))
+  #Look at the results:
+    names(WAD.by.taxon.GL.corr)          #names of the two data frames in the output list
+    head(WAD.by.taxon.GL.corr$obs.wads)  #looking at the head of the first data frame
+    head(WAD.by.taxon.GL.corr[[1]])      #another way to look at the head of the first data frame
+    WAD.by.taxon.GL.corr$reps.by.trt     #looking at the head of the second data frame
+    WAD.by.taxon.GL.corr[[2]]            #another way to look at the head of the second data frame
+
+  #Quick and dirty look at the level of replication among treatments and the occurrences of data for taxa in tubes 
+    table(data.corr.melted.GL$iso.treat.eco, data.corr.melted.GL$Sample)
+    table(data.corr.melted.GL$taxon, data.corr.melted.GL$Sample)
+
+
 #Plot standard error of WADs for each taxon and treatment:
   graphics.off()
   pdf(file="qSIP_output/Figures/RM_DIM_GL_SE_WAD_by_taxon_plots.pdf", width=6, height=11)
@@ -1442,6 +1682,7 @@ dev.off()   #(run graph code through this line only if creating a pdf version of
   dev.off()
   #look at the head of the output data frame:
     head(WAD.SE.by.taxon.GL.corr)
+
 
 #Spot-checking that SE's match up with observations:
   WAD.by.taxon.GL.corr$reps.by.trt
