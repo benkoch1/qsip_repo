@@ -9,25 +9,39 @@
   #Set path for the qSIP input data:
     data.path <- "/Users/bk/Research/Projects/SIP_Modeling/qSIP/qSIP_data"
   library(reshape2)
-  source(paste(func.path, "/sample.vec.R", sep=""))             #sample.vec
-  source(paste(func.path, "/WAD.func.R", sep=""))               #WAD.func
-  source(paste(func.path, "/fit.norm.func.R", sep=""))          #fit.norm.func
-  source(paste(func.path, "/boot.WAD.func.R", sep=""))          #boot.WAD.func
-  source(paste(func.path, "/diff.wad.calc.R", sep=""))          #diff.wad.calc
-  source(paste(func.path, "/boot.diff.wad.R", sep=""))          #boot.diff.wad
-  source(paste(func.path, "/MW.calc.R", sep=""))                #MW.calc
-  source(paste(func.path, "/MW.calc.Schildkraut.R", sep=""))    #MW.calc.Schildkraut
-  source(paste(func.path, "/comparison.message.R", sep=""))     #comparison.message
-  source(paste(func.path, "/ape.calc.R", sep=""))               #ape.calc
-  source(paste(func.path, "/boot.diff.ape.R", sep=""))          #boot.diff.ape
-  source(paste(func.path, "/r.calc.R", sep=""))                 #r.calc
-  source(paste(func.path, "/boot.diff.r.R", sep=""))            #boot.diff.r
-  source(paste(func.path, "/boot.TUBE.func.R", sep=""))         #boot.TUBE.func
-  source(paste(func.path, "/f.calc.R", sep=""))                 #f.calc
-  source(paste(func.path, "/boot.diff.f.R", sep=""))            #boot.diff.f
-  source(paste(func.path, "/all.taxa.calcs.R", sep=""))         #all.taxa.calcs
-  source(paste(func.path, "/WAD.by.taxon.func.R", sep=""))      #WAD.by.taxon.func
-  source(paste(func.path, "/SE.WAD.by.taxon.plot.R", sep=""))   #SE.WAD.by.taxon.plot
+  library(VennDiagram)
+  source(paste(func.path, "/sample.vec.R", sep=""))                     #sample.vec
+  source(paste(func.path, "/WAD.func.R", sep=""))                       #WAD.func
+  source(paste(func.path, "/fit.norm.func.R", sep=""))                  #fit.norm.func
+  source(paste(func.path, "/boot.WAD.func.R", sep=""))                  #boot.WAD.func
+  source(paste(func.path, "/diff.wad.calc.R", sep=""))                  #diff.wad.calc
+  source(paste(func.path, "/boot.diff.wad.R", sep=""))                  #boot.diff.wad
+  source(paste(func.path, "/MW.calc.R", sep=""))                        #MW.calc
+  source(paste(func.path, "/MW.calc.Schildkraut.R", sep=""))            #MW.calc.Schildkraut
+  source(paste(func.path, "/comparison.message.R", sep=""))             #comparison.message
+  source(paste(func.path, "/ape.calc.R", sep=""))                       #ape.calc
+  source(paste(func.path, "/boot.diff.ape.R", sep=""))                  #boot.diff.ape
+  source(paste(func.path, "/r.calc.R", sep=""))                         #r.calc
+  source(paste(func.path, "/boot.diff.r.R", sep=""))                    #boot.diff.r
+  source(paste(func.path, "/boot.TUBE.func.R", sep=""))                 #boot.TUBE.func
+  source(paste(func.path, "/f.calc.R", sep=""))                         #f.calc
+  source(paste(func.path, "/boot.diff.f.R", sep=""))                    #boot.diff.f
+  source(paste(func.path, "/all.taxa.calcs.R", sep=""))                 #all.taxa.calcs
+  source(paste(func.path, "/id.reps.R", sep=""))                        #id.reps
+  source(paste(func.path, "/select.rep.R", sep=""))                     #select.rep
+  source(paste(func.path, "/WAD.by.taxon.func.R", sep=""))              #WAD.by.taxon.func
+  source(paste(func.path, "/SE.WAD.by.taxon.plot.R", sep=""))           #SE.WAD.by.taxon.plot
+  source(paste(func.path, "/find.unlabeled.correction.R", sep=""))      #find.unlabeled.correction
+  source(paste(func.path, "/find.labeled.correction.R", sep=""))        #find.labeled.correction
+  source(paste(func.path, "/td.pos.resid.R", sep=""))                   #td.pos.resid
+  source(paste(func.path, "/td.abs.resid.R", sep=""))                   #td.abs.resid
+  source(paste(func.path, "/bu.abs.resid.R", sep=""))                   #bu.abs.resid
+  source(paste(func.path, "/select.best.iteration.R", sep=""))          #select.best.iteration
+  source(paste(func.path, "/find.labeled.correction.plot.R", sep=""))   #find.labeled.correction.plot
+  source(paste(func.path, "/get.seq.taxa.nums.R", sep=""))              #get.seq.taxa.nums
+  source(paste(func.path, "/add.lab.WAD.corr.summary.R", sep=""))       #add.lab.WAD.corr.summary
+  source(paste(func.path, "/apply.unlabeled.correction.R", sep=""))     #apply.unlabeled.correction
+  source(paste(func.path, "/apply.labeled.correction.R", sep=""))       #apply.labeled.correction
 
 
 #Import raw data & taxomic information and format raw data for analysis:

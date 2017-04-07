@@ -4,25 +4,39 @@
 #Set working directory and load libraries & scripts:
   setwd("/Users/bk/Research/Projects/SIP_Modeling/qSIP")
   library(reshape2)
-  source("qSIP_repo/sample.vec.R")                #sample.vec
-  source("qSIP_repo/WAD.func.R")                  #WAD.func
-  source("qSIP_repo/fit.norm.func.R")             #fit.norm.func
-  source("qSIP_repo/boot.WAD.func.R")             #boot.WAD.func
-  source("qSIP_repo/diff.wad.calc.R")             #diff.wad.calc
-  source("qSIP_repo/boot.diff.wad.R")             #boot.diff.wad
-  source("qSIP_repo/MW.calc.R")                   #MW.calc
-  source("qSIP_repo/MW.calc.Schildkraut.R")       #MW.calc.Schildkraut
-  source("qSIP_repo/comparison.message.R")        #comparison.message
-  source("qSIP_repo/ape.calc.R")                  #ape.calc
-  source("qSIP_repo/boot.diff.ape.R")             #boot.diff.ape
-  source("qSIP_repo/r.calc.R")                    #r.calc
-  source("qSIP_repo/boot.diff.r.R")               #boot.diff.r
-  source("qSIP_repo/boot.TUBE.func.R")            #boot.TUBE.func
-  source("qSIP_repo/f.calc.R")                    #f.calc
-  source("qSIP_repo/boot.diff.f.R")               #boot.diff.f
-  source("qSIP_repo/all.taxa.calcs.R")            #all.taxa.calcs
-  source("qSIP_repo/WAD.by.taxon.func.R")         #WAD.by.taxon.func
-  source("qSIP_repo/SE.WAD.by.taxon.plot.R")      #SE.WAD.by.taxon.plot
+  library(VennDiagram)
+  source("qSIP_repo/sample.vec.R")                      #sample.vec
+  source("qSIP_repo/WAD.func.R")                        #WAD.func
+  source("qSIP_repo/fit.norm.func.R")                   #fit.norm.func
+  source("qSIP_repo/boot.WAD.func.R")                   #boot.WAD.func
+  source("qSIP_repo/diff.wad.calc.R")                   #diff.wad.calc
+  source("qSIP_repo/boot.diff.wad.R")                   #boot.diff.wad
+  source("qSIP_repo/MW.calc.R")                         #MW.calc
+  source("qSIP_repo/MW.calc.Schildkraut.R")             #MW.calc.Schildkraut
+  source("qSIP_repo/comparison.message.R")              #comparison.message
+  source("qSIP_repo/ape.calc.R")                        #ape.calc
+  source("qSIP_repo/boot.diff.ape.R")                   #boot.diff.ape
+  source("qSIP_repo/r.calc.R")                          #r.calc
+  source("qSIP_repo/boot.diff.r.R")                     #boot.diff.r
+  source("qSIP_repo/boot.TUBE.func.R")                  #boot.TUBE.func
+  source("qSIP_repo/f.calc.R")                          #f.calc
+  source("qSIP_repo/boot.diff.f.R")                     #boot.diff.f
+  source("qSIP_repo/all.taxa.calcs.R")                  #all.taxa.calcs
+  source("qSIP_repo/id.reps.R")                         #id.reps
+  source("qSIP_repo/select.rep.R")                      #select.rep
+  source("qSIP_repo/WAD.by.taxon.func.R")               #WAD.by.taxon.func
+  source("qSIP_repo/SE.WAD.by.taxon.plot.R")            #SE.WAD.by.taxon.plot
+  source("qSIP_repo/find.unlabeled.correction.R")       #find.unlabeled.correction
+  source("qSIP_repo/find.labeled.correction.R")         #find.labeled.correction
+  source("qSIP_repo/td.pos.resid.R")                    #td.pos.resid
+  source("qSIP_repo/td.abs.resid.R")                    #td.abs.resid
+  source("qSIP_repo/bu.abs.resid.R")                    #bu.abs.resid
+  source("qSIP_repo/select.best.iteration.R")           #select.best.iteration
+  source("qSIP_repo/find.labeled.correction.plot.R")    #find.labeled.correction.plot
+  source("qSIP_repo/get.seq.taxa.nums.R")               #get.seq.taxa.nums
+  source("qSIP_repo/add.lab.WAD.corr.summary.R")        #add.lab.WAD.corr.summary
+  source("qSIP_repo/apply.unlabeled.correction.R")      #apply.unlabeled.correction
+  source("qSIP_repo/apply.labeled.correction.R")        #apply.labeled.correction
 
 
 #Import raw data & format raw data for analysis:
