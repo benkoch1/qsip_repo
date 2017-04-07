@@ -1,6 +1,6 @@
 ### Given a list of two data frames in the form of output from 'WAD.by.taxon.func', create plots of WAD metrics by taxon for each treatment and create a data.frame of these values
 #
-#     output = WAD.by.taxon.plot(LIST, percentile=0.95)
+#     output = SE.WAD.by.taxon.plot(LIST, percentile=0.95)
 #
 #     LIST: a list of two data frames in the same form as output from 'WAD.by.taxon.func'; the first is observed WADs by replicate for all taxa; the second gives the replicates for each treatment
 #     percentile: a single value specifying where to draw a line on each graph indicating the specified percentile of non-NA standard error values; default is 0.95
@@ -14,7 +14,7 @@
 #     Written by Ben Koch
 
 
-  WAD.by.taxon.plot <- function(LIST, percentile=0.95){
+  SE.WAD.by.taxon.plot <- function(LIST, percentile=0.95){
     
     obs.wads.by.taxon <- LIST[[1]]
     reps.by.trt <- LIST[[2]]
@@ -42,7 +42,7 @@
     AT.y.minor <- seq(0, max(as.numeric(as.character(curr.data$taxon))), 10)
     AT.y.minor2 <- seq(0, max(as.numeric(as.character(curr.data$taxon))), 5)
   
-    #Plot of SE of abserved WADS for all taxa by treatment:
+    #Plot of SE of observed WADS for all taxa by treatment:
     for (m in 1:dim(reps.by.trt)[1]){
       curr.reps <- as.character(unlist(reps.by.trt[m,2:dim(reps.by.trt)[2]]))
       curr.data <- cbind(taxon=obs.wads.by.taxon[,1], obs.wads.by.taxon[,names(obs.wads.by.taxon) %in% curr.reps])
