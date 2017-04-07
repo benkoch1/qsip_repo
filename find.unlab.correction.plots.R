@@ -108,8 +108,6 @@ axis(side=2, at=AT.y, labels=AT.y, tck=-0.015, las=1, cex.axis=0.6)
   points(x=curr.data.orders$R3.18O.GL, y=curr.data.orders$R3.18O.GL.order, pch=21, cex=0.7, col="black", bg="darkgoldenrod2")
 #####}
 
-
-
 #Sorted graph of WADs -- taxon numbers are the same across tubes -- (only 16O replicates: 3 trts * 3 reps/trt = 9 tubes):
 #White line = mean of unlabeled data
 #Green line = normal cdf fit to the mean of all unlabeled data
@@ -339,6 +337,10 @@ mtext("Taxon", side=2, line=2.4, cex=0.75)
   lines(x, y, lwd=2, col="lawngreen")
 #####}
 dev.off()   #(run graph code through this line only if creating a pdf version of the plot)
+
+
+
+#NOT ADDED TO MAIN CODE:
 
 #Sorted graph of "corrected" unlabeled WADs -- taxon numbers are the same across tubes -- (corrected 16O replicates with uncorrected 18O replicates shown: 4 trts * 3 reps/trt = 12 tubes):
 #White line = mean of unlabeled data

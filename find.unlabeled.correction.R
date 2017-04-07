@@ -1,4 +1,4 @@
-#Function to create the 'unlab.WAD.norm.fit.parms' and 'WAD.table.unlab.corr' data frames along with the vector 'unlab.corr.names':
+#Function to create the 'WAD.norm.fit.parms' and 'WAD.table.corr' data frames along with the vector 'corr.names':
 
 #Calculates tube-level WAD correction values and applies them to each replicate of the specified unlabeled treatments using WADS of the taxa common to ALL replicates of ALL treatments (unlabeled and labeled) specificed in the function call
 #And summarizes the unlabeled correction (though it does not actually apply it to the raw data)
@@ -134,7 +134,7 @@ find.unlabeled.correction <- function(LIST, unlab.tmts, lab.tmts, CI=0.90){
   }
   curr.data.corr <- data.frame(curr.data.orders, unlab.corr)
 
-  list(unlab.WAD.norm.fit.parms=WAD.norm.fit.parms, unlab.corr.names=names(unlab.corr), WAD.table.unlab.corr=curr.data.corr)
+  list(WAD.norm.fit.parms=WAD.norm.fit.parms, corr.names=names(unlab.corr), WAD.table.corr=curr.data.corr)
 }
 
 
