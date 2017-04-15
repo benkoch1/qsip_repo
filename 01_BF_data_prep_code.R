@@ -26,6 +26,8 @@
   source("qSIP_repo/all.taxa.calcs.R")                  #all.taxa.calcs
   source("qSIP_repo/id.reps.R")                         #id.reps
   source("qSIP_repo/select.rep.R")                      #select.rep
+  source("qSIP_repo/explore.filter.taxa.R")             #explore.filter.taxa
+  source("qSIP_repo/filter.taxa.R")                     #filter.taxa
   source("qSIP_repo/WAD.by.taxon.func.R")               #WAD.by.taxon.func
   source("qSIP_repo/SE.WAD.by.taxon.plot.R")            #SE.WAD.by.taxon.plot
   source("qSIP_repo/find.unlabeled.correction.R")       #find.unlabeled.correction
@@ -94,108 +96,6 @@
     summary(Tcompare3)
     Tcompare3
 
-
-#Filter the data so that only taxa with an appropriate level of occurrence and replication among the tubes and treatments of the experiment are retained for further analysis:
-  #First back up the complete data frame:
-    data.melted.all <- data.melted
-
-  #For now, we have elected to use the simplest, most straightforward criterion that a taxon must occur in at least 7 reps of all treatments included in a comparison (row) in "Tcompare".  Note that some reps are missing, and the criterion 7 accounts for these missing reps.  It seems to work well so far; if it does not, then we will revisit this filtering step later.
-  #Note: there are 8 missing reps; one from each of these treatments (16O treatments only have 1 rep; 18O treatments have 4 reps):
-    #1-GR-NoC-16O
-    #1-BS-Lit-16O
-    #6-AN-NoC-16O
-    #6-BS-Lit-16O
-    #1-GR-Lit-18O
-    #6-BS-NoC-18O
-    #6-BS-Exu-18O
-    #6-GR-Exu-18O
-
-  #Define a function to use to filter the data so that only taxa with an appropriate level of occurrence and replication among the tubes and treatments of the experiment are retained for further analysis:
-
-  DATA=data.melted
-
-  trt.code.1=Tcompare1$trt.code.1[1]
-  trt.code.2=Tcompare1$trt.code.2[1]
-  trt.refs=Tcompare1$trt.refs[1]
-
-  trt.code.1=NULL
-  trt.code.2=Tcompare1$trt.code.2[1]
-  trt.refs=NULL
-
-  vars=c("taxon", "copies.ul", "Tube", "ComboTrt")
-
-  min.reps=3
-  
-  source("qSIP_repo/explore.filter.taxa.R")             #explore.filter.taxa
-  source("qSIP_repo/filter.taxa.R")                     #filter.taxa
-    
-  explore.filter.taxa(DATA=data.melted, trt.code.1=NULL, trt.code.2=Tcompare1$trt.code.2[1], trt.refs=NULL, vars=c("taxon", "copies.ul", "Tube", "ComboTrt"), min.reps=3)
-  dev.off()
-  data.melted.1 <- filter.taxa(DATA=data.melted, trt.code.1=NULL, trt.code.2=Tcompare1$trt.code.2[1], trt.refs=NULL, vars=c("taxon", "copies.ul", "Tube", "ComboTrt"), min.reps=3)
-  
-  
-  
-  
-  
-  
-  
-  explore.filter.taxa <- function(DATA, trt.code.1=NULL, trt.code.2=NULL, trt.refs=NULL, vars=c("taxon", "copies", "tube", "trt.code"), min.reps){
-  filter.taxa <- function(DATA, trt.code.1=NULL, trt.code.2=NULL, trt.refs=NULL, vars=c("taxon", "copies", "tube", "trt.code"), min.reps){
-
-  #First, determine the specified treatments according to those specified from the treatment comparisons data.frame:
-    pattern <- "([[:space:]]*(,|;)[[:space:]]*)|([[:space:]]+)"
-    m1 <- gregexpr(pattern, trt.code.1, perl=TRUE)
-    m2 <- gregexpr(pattern, trt.code.2, perl=TRUE)
-    m3 <- gregexpr(pattern, trt.refs, perl=TRUE)
-    if(length(m1) == 0){
-      trts1 <- NULL
-    }  else  trts1 <- sort(unlist(regmatches(trt.code.1, m1, invert=TRUE)[[1]]))
-    if(length(m2) == 0){
-      trts2 <- NULL
-    }  else  trts2 <- sort(unlist(regmatches(trt.code.2, m2, invert=TRUE)[[1]]))
-    if(length(m3) == 0){
-      trts3 <- NULL
-    }  else  trts3 <- sort(unlist(regmatches(trt.refs, m3, invert=TRUE)[[1]]))
-    trts.to.filter <- unique(c(trts1, trts2, trts3))
-    
-  #Subset the data into only those taxon-reps with copies present in the specified treatments:
-  DATA.occurrences <- DATA[!is.na(DATA[,vars[2]]) & DATA[,vars[2]] > 0 & DATA[,vars[4]] %in% trts.to.filter,]
-    #Renumber row.names:
-    row.names(DATA.occurrences) <- 1:dim(DATA.occurrences)[1]
-    #Convert the factor columns to factor:
-    DATA.occurrences <- as.data.frame(lapply(DATA.occurrences, function(x) if(is.factor(x)) factor(x) else x))
-    
-  #Calculate the number of unique tubes in the specified treatments with copies present for each taxon:
-    tubes.per.taxon <- tapply(DATA.occurrences[,vars[3]], DATA.occurrences[,vars[1]], function(x) length(unique(x)))
-    tubes.per.taxon <- sort(tubes.per.taxon)
-
-  #Visualize keeping only those taxa that occur in at least 'min.reps' tubes across all the specified treatments:
-    dev.off()
-    dev.new(width=3.5, height=7)
-    par(mfrow=c(2,1))
-    hist(tubes.per.taxon, xlab="# of tubes per taxon", ylab="# of taxa", main="")
-    abline(v=min.reps-0.1, col="red")
-    plot(x=1:length(tubes.per.taxon), y=as.numeric(tubes.per.taxon), xlab="# of taxa", ylab="# of tubes per taxon", type="l")
-    abline(h=min.reps-0.1, col="red")
-    par(mfrow=c(1,1))
-    length(tubes.per.taxon)   #total number of taxa occuring in the specified treatment(s)
-    # tubes.per.taxon[as.numeric(tubes.per.taxon) >= min.reps]
-    length(tubes.per.taxon[as.numeric(tubes.per.taxon) >= min.reps])   #number of taxa that occurred in at least 'min.reps' tubes across the specified treatment(s)
-
-    dev.off()
-    
-  #Now, subset the DATA dataframe FOR REAL so that it only contains taxon-tubes for taxa occurring in at least 'min.reps' tubes across the specified treatment(s):
-    dim(DATA)   #dimensions of the starting data.frame
-    tot.starting.taxa <- length(levels(factor(DATA[,vars[1]])))
-    # dim(DATA[DATA[,vars[1]] %in% as.character(rep(1:tot.starting.taxa))[!(as.character(rep(1:tot.starting.taxa)) %in% names(tubes.per.taxon))],])   #dimensions of the data.frame including only those taxa that do not occur in the specified treatment(s)
-    # dim(DATA[DATA[,vars[1]] %in% names(tubes.per.taxon[as.numeric(tubes.per.taxon) < min.reps]),])   #dimensions of the data.frame including only those taxa that do not occur in at least 'min.reps' tubes across the specified treatment(s)
-    DATA <- DATA[DATA[,vars[1]] %in% names(tubes.per.taxon[as.numeric(tubes.per.taxon) >= min.reps]),]
-      #Renumber row.names:
-      row.names(DATA) <- 1:dim(DATA)[1]
-      #Convert the factor columns to factor:
-      DATA <- as.data.frame(lapply(DATA, function(x) if(is.factor(x)) factor(x) else x))
-    # dim(DATA)   #dimensions of the data.frame after filtering
-  
 
 
 ##### Perform the tube-level WAD corrections for ALL GRASSLAND replicates of ALL treatments (not just unlabeled and 18O), and then proceed with standard qSIP analysis:
@@ -452,8 +352,185 @@
   sum(as.numeric(apply(WAD.by.taxon.GL.corr$obs.wads[,c(2,13,19)], 1, function(x) sd(x)/sqrt(sum(!is.na(x))))) != WAD.SE.by.taxon.GL.corr[,8], na.rm=TRUE)
 
 
+#Identify missing replicates (tubes):
+  #Look at replicates per treatment (by soil type):
+    #AN:
+    data.melted.AN <- data.melted[data.melted$Soil == "AN", ]
+      #Convert the factor columns to factor:
+      data.melted.AN <- as.data.frame(lapply(data.melted.AN, function(x) if(is.factor(x)) factor(x) else x))
+    table(data.melted.AN$ComboTrt, data.melted.AN$Tube)
+    #Missing replicates:
+    #  6-AN-NoC-16O     (1 of 1 replicate missing)
+
+    #BS:
+    data.melted.BS <- data.melted[data.melted$Soil == "BS", ]
+      #Convert the factor columns to factor:
+      data.melted.BS <- as.data.frame(lapply(data.melted.BS, function(x) if(is.factor(x)) factor(x) else x))
+    table(data.melted.BS$ComboTrt, data.melted.BS$Tube)
+    #Missing replicates:
+    #  1-BS-Lit-16O     (1 of 1 replicate missing)
+    #  6-BS-Lit-16O     (1 of 1 replicate missing)
+    #  6-BS-Exu-18O     (1 of 4 replicates missing)
+    #  6-BS-NoC-18O     (1 of 4 replicates missing)
+
+    #GR:
+    data.melted.GR <- data.melted[data.melted$Soil == "GR", ]
+      #Convert the factor columns to factor:
+      data.melted.GR <- as.data.frame(lapply(data.melted.GR, function(x) if(is.factor(x)) factor(x) else x))
+    table(data.melted.GR$ComboTrt, data.melted.GR$Tube)
+    #Missing replicates:
+    #  1-GR-NoC-16O     (1 of 1 replicate missing)
+    #  1-GR-Lit-18O     (1 of 4 replicates missing)
+    #  6-GR-Exu-18O     (1 of 4 replicates missing)
+
+  #Check the number of tubes:
+    x1 <- dimnames(table(data.melted.AN$ComboTrt, data.melted.AN$Tube))[[2]]
+    x2 <- dimnames(table(data.melted.BS$ComboTrt, data.melted.BS$Tube))[[2]]
+    x3 <- dimnames(table(data.melted.GR$ComboTrt, data.melted.GR$Tube))[[2]]
+    intersect(x1, x2)
+    intersect(x1, x3)
+    intersect(x2, x3)
+    length(x1) + length(x2) + length(x3)
+    length(unique(as.character(data.melted$Tube)))
+    #If no missing tubes, expect: 3 soil types * 3 carbon tmts * 2 time points * 5 reps (16O & 18O):
+    3*3*2*5
+  
+  rm(data.melted.AN, data.melted.BS, data.melted.GR, x1, x2, x3)  
+
+
+#Filter the data so that only taxa with an appropriate level of occurrence and replication among the tubes and treatments of the experiment are retained for further analysis:
+  #First back up the complete data frame:
+    data.melted.all <- data.melted
+
+  #*****DO 3 OF 4/6 REPS?  OR  2 OF 4/6 REPS?*****
+  #For now, we have elected to a simple, straightforward criterion that a taxon must occur in at least 3 (of 4) reps of each labeled 18O treatment within a soil type (there are 6 18O treatments within each of the three soil types) AND the taxon must also occur on at least 3 (of 6 total) reps of the 6 unlabeled treatments for that soil type (each unlabeled treatment has only 1 rep).  Note that some reps are missing, and this criterion accounts for these missing reps.  It seems to work well so far; if it does not, then we will revisit this filtering step later.
+  #Note: there are 8 missing reps; one from each of these treatments (16O treatments only have 1 rep; 18O treatments have 4 reps):
+    #6-AN-NoC-16O
+    #1-BS-Lit-16O
+    #6-BS-Lit-16O
+    #6-BS-Exu-18O
+    #6-BS-NoC-18O
+    #1-GR-NoC-16O
+    #1-GR-Lit-18O
+    #6-GR-Exu-18O
+
+  #Filtering for soil type 'AN':
+  #1-AN-NoC-18O:
+    Tcompare1$trt.code.2[1]
+    explore.filter.taxa(DATA=data.melted, trt.code.1=NULL, trt.code.2=Tcompare1$trt.code.2[1], trt.refs=NULL, vars=c("taxon", "copies.ul", "Tube", "ComboTrt"), min.reps=3)
+    dev.off()
+    data.melted.1 <- filter.taxa(DATA=data.melted, trt.code.1=NULL, trt.code.2=Tcompare1$trt.code.2[1], trt.refs=NULL, vars=c("taxon", "copies.ul", "Tube", "ComboTrt"), min.reps=3)
+  #1-AN-Exu-18O:
+    Tcompare1$trt.code.2[2]
+    explore.filter.taxa(DATA=data.melted.1, trt.code.1=NULL, trt.code.2=Tcompare1$trt.code.2[2], trt.refs=NULL, vars=c("taxon", "copies.ul", "Tube", "ComboTrt"), min.reps=3)
+    dev.off()
+    data.melted.1 <- filter.taxa(DATA=data.melted.1, trt.code.1=NULL, trt.code.2=Tcompare1$trt.code.2[2], trt.refs=NULL, vars=c("taxon", "copies.ul", "Tube", "ComboTrt"), min.reps=3)
+  #1-AN-Lit-18O:
+    Tcompare1$trt.code.2[3]
+    explore.filter.taxa(DATA=data.melted.1, trt.code.1=NULL, trt.code.2=Tcompare1$trt.code.2[3], trt.refs=NULL, vars=c("taxon", "copies.ul", "Tube", "ComboTrt"), min.reps=3)
+    dev.off()
+    data.melted.1 <- filter.taxa(DATA=data.melted.1, trt.code.1=NULL, trt.code.2=Tcompare1$trt.code.2[3], trt.refs=NULL, vars=c("taxon", "copies.ul", "Tube", "ComboTrt"), min.reps=3)
+  #6-AN-NoC-18O:
+    Tcompare1$trt.code.2[4]
+    explore.filter.taxa(DATA=data.melted.1, trt.code.1=NULL, trt.code.2=Tcompare1$trt.code.2[4], trt.refs=NULL, vars=c("taxon", "copies.ul", "Tube", "ComboTrt"), min.reps=3)
+    dev.off()
+    data.melted.1 <- filter.taxa(DATA=data.melted.1, trt.code.1=NULL, trt.code.2=Tcompare1$trt.code.2[4], trt.refs=NULL, vars=c("taxon", "copies.ul", "Tube", "ComboTrt"), min.reps=3)
+  #6-AN-Exu-18O:
+    Tcompare1$trt.code.2[5]
+    explore.filter.taxa(DATA=data.melted.1, trt.code.1=NULL, trt.code.2=Tcompare1$trt.code.2[5], trt.refs=NULL, vars=c("taxon", "copies.ul", "Tube", "ComboTrt"), min.reps=3)
+    dev.off()
+    data.melted.1 <- filter.taxa(DATA=data.melted.1, trt.code.1=NULL, trt.code.2=Tcompare1$trt.code.2[5], trt.refs=NULL, vars=c("taxon", "copies.ul", "Tube", "ComboTrt"), min.reps=3)
+  #6-AN-Lit-18O:
+    Tcompare1$trt.code.2[6]
+    explore.filter.taxa(DATA=data.melted.1, trt.code.1=NULL, trt.code.2=Tcompare1$trt.code.2[6], trt.refs=NULL, vars=c("taxon", "copies.ul", "Tube", "ComboTrt"), min.reps=3)
+    dev.off()
+    data.melted.1 <- filter.taxa(DATA=data.melted.1, trt.code.1=NULL, trt.code.2=Tcompare1$trt.code.2[6], trt.refs=NULL, vars=c("taxon", "copies.ul", "Tube", "ComboTrt"), min.reps=3)
+  #1-AN-NoC-16O; 1-AN-Exu-16O; 1-AN-Lit-16O; 6-AN-NoC-16O; 6-AN-Exu-16O; 6-AN-Lit-16O:
+    Tcompare1$trt.code.1[1]
+    Tcompare1$trt.refs[1]
+    explore.filter.taxa(DATA=data.melted.1, trt.code.1=NULL, trt.code.2=Tcompare1$trt.code.1[1], trt.refs=Tcompare1$trt.refs[1], vars=c("taxon", "copies.ul", "Tube", "ComboTrt"), min.reps=3)
+    dev.off()
+    data.melted.1 <- filter.taxa(DATA=data.melted.1, trt.code.1=NULL, trt.code.2=Tcompare1$trt.code.1[1], trt.refs=Tcompare1$trt.refs[1], vars=c("taxon", "copies.ul", "Tube", "ComboTrt"), min.reps=3)
+
+  #Filtering for soil type 'BS':
+  #1-BS-NoC-18O:
+    Tcompare2$trt.code.2[1]
+    explore.filter.taxa(DATA=data.melted, trt.code.1=NULL, trt.code.2=Tcompare2$trt.code.2[1], trt.refs=NULL, vars=c("taxon", "copies.ul", "Tube", "ComboTrt"), min.reps=3)
+    dev.off()
+    data.melted.2 <- filter.taxa(DATA=data.melted, trt.code.1=NULL, trt.code.2=Tcompare2$trt.code.2[1], trt.refs=NULL, vars=c("taxon", "copies.ul", "Tube", "ComboTrt"), min.reps=3)
+  #1-BS-Exu-18O:
+    Tcompare2$trt.code.2[2]
+    explore.filter.taxa(DATA=data.melted.2, trt.code.1=NULL, trt.code.2=Tcompare2$trt.code.2[2], trt.refs=NULL, vars=c("taxon", "copies.ul", "Tube", "ComboTrt"), min.reps=3)
+    dev.off()
+    data.melted.2 <- filter.taxa(DATA=data.melted.2, trt.code.1=NULL, trt.code.2=Tcompare2$trt.code.2[2], trt.refs=NULL, vars=c("taxon", "copies.ul", "Tube", "ComboTrt"), min.reps=3)
+  #1-BS-Lit-18O:
+    Tcompare2$trt.code.2[3]
+    explore.filter.taxa(DATA=data.melted.2, trt.code.1=NULL, trt.code.2=Tcompare2$trt.code.2[3], trt.refs=NULL, vars=c("taxon", "copies.ul", "Tube", "ComboTrt"), min.reps=3)
+    dev.off()
+    data.melted.2 <- filter.taxa(DATA=data.melted.2, trt.code.1=NULL, trt.code.2=Tcompare2$trt.code.2[3], trt.refs=NULL, vars=c("taxon", "copies.ul", "Tube", "ComboTrt"), min.reps=3)
+  #6-BS-NoC-18O:
+    Tcompare2$trt.code.2[4]
+    explore.filter.taxa(DATA=data.melted.2, trt.code.1=NULL, trt.code.2=Tcompare2$trt.code.2[4], trt.refs=NULL, vars=c("taxon", "copies.ul", "Tube", "ComboTrt"), min.reps=3)
+    dev.off()
+    data.melted.2 <- filter.taxa(DATA=data.melted.2, trt.code.1=NULL, trt.code.2=Tcompare2$trt.code.2[4], trt.refs=NULL, vars=c("taxon", "copies.ul", "Tube", "ComboTrt"), min.reps=3)
+  #6-BS-Exu-18O:
+    Tcompare2$trt.code.2[5]
+    explore.filter.taxa(DATA=data.melted.2, trt.code.1=NULL, trt.code.2=Tcompare2$trt.code.2[5], trt.refs=NULL, vars=c("taxon", "copies.ul", "Tube", "ComboTrt"), min.reps=3)
+    dev.off()
+    data.melted.2 <- filter.taxa(DATA=data.melted.2, trt.code.1=NULL, trt.code.2=Tcompare2$trt.code.2[5], trt.refs=NULL, vars=c("taxon", "copies.ul", "Tube", "ComboTrt"), min.reps=3)
+  #6-BS-Lit-18O:
+    Tcompare2$trt.code.2[6]
+    explore.filter.taxa(DATA=data.melted.2, trt.code.1=NULL, trt.code.2=Tcompare2$trt.code.2[6], trt.refs=NULL, vars=c("taxon", "copies.ul", "Tube", "ComboTrt"), min.reps=3)
+    dev.off()
+    data.melted.2 <- filter.taxa(DATA=data.melted.2, trt.code.1=NULL, trt.code.2=Tcompare2$trt.code.2[6], trt.refs=NULL, vars=c("taxon", "copies.ul", "Tube", "ComboTrt"), min.reps=3)
+  #1-BS-NoC-16O; 1-BS-Exu-16O; 1-BS-Lit-16O; 6-BS-NoC-16O; 6-BS-Exu-16O; 6-BS-Lit-16O:
+    Tcompare2$trt.code.1[1]
+    Tcompare2$trt.refs[1]
+    explore.filter.taxa(DATA=data.melted.2, trt.code.1=NULL, trt.code.2=Tcompare2$trt.code.1[1], trt.refs=Tcompare2$trt.refs[1], vars=c("taxon", "copies.ul", "Tube", "ComboTrt"), min.reps=3)
+    dev.off()
+    data.melted.2 <- filter.taxa(DATA=data.melted.2, trt.code.1=NULL, trt.code.2=Tcompare2$trt.code.1[1], trt.refs=Tcompare2$trt.refs[1], vars=c("taxon", "copies.ul", "Tube", "ComboTrt"), min.reps=3)
+
+  #Filtering for soil type 'GR':
+  #1-GR-NoC-18O:
+    Tcompare3$trt.code.2[1]
+    explore.filter.taxa(DATA=data.melted, trt.code.1=NULL, trt.code.2=Tcompare3$trt.code.2[1], trt.refs=NULL, vars=c("taxon", "copies.ul", "Tube", "ComboTrt"), min.reps=3)
+    dev.off()
+    data.melted.3 <- filter.taxa(DATA=data.melted, trt.code.1=NULL, trt.code.2=Tcompare3$trt.code.2[1], trt.refs=NULL, vars=c("taxon", "copies.ul", "Tube", "ComboTrt"), min.reps=3)
+  #1-GR-Exu-18O:
+    Tcompare3$trt.code.2[2]
+    explore.filter.taxa(DATA=data.melted.3, trt.code.1=NULL, trt.code.2=Tcompare3$trt.code.2[2], trt.refs=NULL, vars=c("taxon", "copies.ul", "Tube", "ComboTrt"), min.reps=3)
+    dev.off()
+    data.melted.3 <- filter.taxa(DATA=data.melted.3, trt.code.1=NULL, trt.code.2=Tcompare3$trt.code.2[2], trt.refs=NULL, vars=c("taxon", "copies.ul", "Tube", "ComboTrt"), min.reps=3)
+  #1-GR-Lit-18O:
+    Tcompare3$trt.code.2[3]
+    explore.filter.taxa(DATA=data.melted.3, trt.code.1=NULL, trt.code.2=Tcompare3$trt.code.2[3], trt.refs=NULL, vars=c("taxon", "copies.ul", "Tube", "ComboTrt"), min.reps=3)
+    dev.off()
+    data.melted.3 <- filter.taxa(DATA=data.melted.3, trt.code.1=NULL, trt.code.2=Tcompare3$trt.code.2[3], trt.refs=NULL, vars=c("taxon", "copies.ul", "Tube", "ComboTrt"), min.reps=3)
+  #6-GR-NoC-18O:
+    Tcompare3$trt.code.2[4]
+    explore.filter.taxa(DATA=data.melted.3, trt.code.1=NULL, trt.code.2=Tcompare3$trt.code.2[4], trt.refs=NULL, vars=c("taxon", "copies.ul", "Tube", "ComboTrt"), min.reps=3)
+    dev.off()
+    data.melted.3 <- filter.taxa(DATA=data.melted.3, trt.code.1=NULL, trt.code.2=Tcompare3$trt.code.2[4], trt.refs=NULL, vars=c("taxon", "copies.ul", "Tube", "ComboTrt"), min.reps=3)
+  #6-GR-Exu-18O:
+    Tcompare3$trt.code.2[5]
+    explore.filter.taxa(DATA=data.melted.3, trt.code.1=NULL, trt.code.2=Tcompare3$trt.code.2[5], trt.refs=NULL, vars=c("taxon", "copies.ul", "Tube", "ComboTrt"), min.reps=3)
+    dev.off()
+    data.melted.3 <- filter.taxa(DATA=data.melted.3, trt.code.1=NULL, trt.code.2=Tcompare3$trt.code.2[5], trt.refs=NULL, vars=c("taxon", "copies.ul", "Tube", "ComboTrt"), min.reps=3)
+  #6-GR-Lit-18O:
+    Tcompare3$trt.code.2[6]
+    explore.filter.taxa(DATA=data.melted.3, trt.code.1=NULL, trt.code.2=Tcompare3$trt.code.2[6], trt.refs=NULL, vars=c("taxon", "copies.ul", "Tube", "ComboTrt"), min.reps=3)
+    dev.off()
+    data.melted.3 <- filter.taxa(DATA=data.melted.3, trt.code.1=NULL, trt.code.2=Tcompare3$trt.code.2[6], trt.refs=NULL, vars=c("taxon", "copies.ul", "Tube", "ComboTrt"), min.reps=3)
+  #1-GR-NoC-16O; 1-GR-Exu-16O; 1-GR-Lit-16O; 6-GR-NoC-16O; 6-GR-Exu-16O; 6-GR-Lit-16O:
+    Tcompare3$trt.code.1[1]
+    Tcompare3$trt.refs[1]
+    explore.filter.taxa(DATA=data.melted.3, trt.code.1=NULL, trt.code.2=Tcompare3$trt.code.1[1], trt.refs=Tcompare3$trt.refs[1], vars=c("taxon", "copies.ul", "Tube", "ComboTrt"), min.reps=3)
+    dev.off()
+    data.melted.3 <- filter.taxa(DATA=data.melted.3, trt.code.1=NULL, trt.code.2=Tcompare3$trt.code.1[1], trt.refs=Tcompare3$trt.refs[1], vars=c("taxon", "copies.ul", "Tube", "ComboTrt"), min.reps=3)
+
+
 #Save workspace:
-  save(list=ls(all.names=TRUE), file="qSIP_workspaces/RM_DIM_01/.RData", envir=.GlobalEnv)
+  save(list=ls(all.names=TRUE), file="qSIP_workspaces/BF_01/.RData", envir=.GlobalEnv)
 
 
 

@@ -32,9 +32,9 @@
     #Visualize keeping only those taxa that occur in at least 'min.reps' tubes across all the specified treatments:
       dev.new(width=3.5, height=7)
       par(mfrow=c(2,1))
-      hist(tubes.per.taxon, xlab="# of tubes per taxon", ylab="# of taxa", main="")
+      hist(tubes.per.taxon, xlim=c(0,max(as.numeric(tubes.per.taxon))), xlab="# of tubes per taxon", ylab="# of taxa", main="")
       abline(v=min.reps-0.1, col="red")
-      plot(x=1:length(tubes.per.taxon), y=as.numeric(tubes.per.taxon), xlab="# of taxa", ylab="# of tubes per taxon", type="l")
+      plot(x=1:length(tubes.per.taxon), y=as.numeric(tubes.per.taxon), ylim=c(0,max(as.numeric(tubes.per.taxon))), xlab="# of taxa", ylab="# of tubes per taxon", type="l")
       abline(h=min.reps-0.1, col="red")
       par(mfrow=c(1,1))
       
