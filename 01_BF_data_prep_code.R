@@ -112,74 +112,90 @@
 
   #Define a function to use to filter the data so that only taxa with an appropriate level of occurrence and replication among the tubes and treatments of the experiment are retained for further analysis:
 
-  #First, determine the treatments comprising each comparison of interest:
+  DATA=data.melted
+
+  trt.code.1=Tcompare1$trt.code.1[1]
+  trt.code.2=Tcompare1$trt.code.2[1]
+  trt.refs=Tcompare1$trt.refs[1]
+
+  trt.code.1=NULL
+  trt.code.2=Tcompare1$trt.code.2[1]
+  trt.refs=NULL
+
+  vars=c("taxon", "copies.ul", "Tube", "ComboTrt")
+
+  min.reps=3
+  
+  source("qSIP_repo/explore.filter.taxa.R")             #explore.filter.taxa
+  source("qSIP_repo/filter.taxa.R")                     #filter.taxa
+    
+  explore.filter.taxa(DATA=data.melted, trt.code.1=NULL, trt.code.2=Tcompare1$trt.code.2[1], trt.refs=NULL, vars=c("taxon", "copies.ul", "Tube", "ComboTrt"), min.reps=3)
+  dev.off()
+  data.melted.1 <- filter.taxa(DATA=data.melted, trt.code.1=NULL, trt.code.2=Tcompare1$trt.code.2[1], trt.refs=NULL, vars=c("taxon", "copies.ul", "Tube", "ComboTrt"), min.reps=3)
+  
+  
+  
+  
+  
+  
+  
+  explore.filter.taxa <- function(DATA, trt.code.1=NULL, trt.code.2=NULL, trt.refs=NULL, vars=c("taxon", "copies", "tube", "trt.code"), min.reps){
+  filter.taxa <- function(DATA, trt.code.1=NULL, trt.code.2=NULL, trt.refs=NULL, vars=c("taxon", "copies", "tube", "trt.code"), min.reps){
+
+  #First, determine the specified treatments according to those specified from the treatment comparisons data.frame:
     pattern <- "([[:space:]]*(,|;)[[:space:]]*)|([[:space:]]+)"
-    m1 <- gregexpr(pattern, Tcompare$trt.code.1, perl=TRUE)
-    m2 <- gregexpr(pattern, Tcompare$trt.code.2, perl=TRUE)
-    m3 <- gregexpr(pattern, Tcompare$trt.refs, perl=TRUE)
-    trts1 <- sort(unlist(regmatches(Tcompare$trt.code.1, m1, invert=TRUE)[[1]]))
-    trts2 <- sort(unlist(regmatches(Tcompare$trt.code.2, m2, invert=TRUE)[[1]]))
-    trts3 <- sort(unlist(regmatches(Tcompare$trt.refs, m3, invert=TRUE)[[1]]))
-    trts.in.comparison <- unique(c(trts1, trts2, trts3))
+    m1 <- gregexpr(pattern, trt.code.1, perl=TRUE)
+    m2 <- gregexpr(pattern, trt.code.2, perl=TRUE)
+    m3 <- gregexpr(pattern, trt.refs, perl=TRUE)
+    if(length(m1) == 0){
+      trts1 <- NULL
+    }  else  trts1 <- sort(unlist(regmatches(trt.code.1, m1, invert=TRUE)[[1]]))
+    if(length(m2) == 0){
+      trts2 <- NULL
+    }  else  trts2 <- sort(unlist(regmatches(trt.code.2, m2, invert=TRUE)[[1]]))
+    if(length(m3) == 0){
+      trts3 <- NULL
+    }  else  trts3 <- sort(unlist(regmatches(trt.refs, m3, invert=TRUE)[[1]]))
+    trts.to.filter <- unique(c(trts1, trts2, trts3))
     
-    #Subset the data into only those taxon-reps with copies present in the specified treatments:
-    data.melted.occurrences <- data.melted[!is.na(data.melted$copies.ul) & data.melted$copies.ul > 0 & data.melted$ComboTrt %in% trts.in.comparison,]
+  #Subset the data into only those taxon-reps with copies present in the specified treatments:
+  DATA.occurrences <- DATA[!is.na(DATA[,vars[2]]) & DATA[,vars[2]] > 0 & DATA[,vars[4]] %in% trts.to.filter,]
+    #Renumber row.names:
+    row.names(DATA.occurrences) <- 1:dim(DATA.occurrences)[1]
+    #Convert the factor columns to factor:
+    DATA.occurrences <- as.data.frame(lapply(DATA.occurrences, function(x) if(is.factor(x)) factor(x) else x))
+    
+  #Calculate the number of unique tubes in the specified treatments with copies present for each taxon:
+    tubes.per.taxon <- tapply(DATA.occurrences[,vars[3]], DATA.occurrences[,vars[1]], function(x) length(unique(x)))
+    tubes.per.taxon <- sort(tubes.per.taxon)
+
+  #Visualize keeping only those taxa that occur in at least 'min.reps' tubes across all the specified treatments:
+    dev.off()
+    dev.new(width=3.5, height=7)
+    par(mfrow=c(2,1))
+    hist(tubes.per.taxon, xlab="# of tubes per taxon", ylab="# of taxa", main="")
+    abline(v=min.reps-0.1, col="red")
+    plot(x=1:length(tubes.per.taxon), y=as.numeric(tubes.per.taxon), xlab="# of taxa", ylab="# of tubes per taxon", type="l")
+    abline(h=min.reps-0.1, col="red")
+    par(mfrow=c(1,1))
+    length(tubes.per.taxon)   #total number of taxa occuring in the specified treatment(s)
+    # tubes.per.taxon[as.numeric(tubes.per.taxon) >= min.reps]
+    length(tubes.per.taxon[as.numeric(tubes.per.taxon) >= min.reps])   #number of taxa that occurred in at least 'min.reps' tubes across the specified treatment(s)
+
+    dev.off()
+    
+  #Now, subset the DATA dataframe FOR REAL so that it only contains taxon-tubes for taxa occurring in at least 'min.reps' tubes across the specified treatment(s):
+    dim(DATA)   #dimensions of the starting data.frame
+    tot.starting.taxa <- length(levels(factor(DATA[,vars[1]])))
+    # dim(DATA[DATA[,vars[1]] %in% as.character(rep(1:tot.starting.taxa))[!(as.character(rep(1:tot.starting.taxa)) %in% names(tubes.per.taxon))],])   #dimensions of the data.frame including only those taxa that do not occur in the specified treatment(s)
+    # dim(DATA[DATA[,vars[1]] %in% names(tubes.per.taxon[as.numeric(tubes.per.taxon) < min.reps]),])   #dimensions of the data.frame including only those taxa that do not occur in at least 'min.reps' tubes across the specified treatment(s)
+    DATA <- DATA[DATA[,vars[1]] %in% names(tubes.per.taxon[as.numeric(tubes.per.taxon) >= min.reps]),]
+      #Renumber row.names:
+      row.names(DATA) <- 1:dim(DATA)[1]
       #Convert the factor columns to factor:
-        data.melted.occurrences$taxon <- factor(data.melted.occurrences$taxon)
-        data.melted.occurrences$Sample <- factor(data.melted.occurrences$Sample)
-        data.melted.occurrences$Soil <- factor(data.melted.occurrences$Soil)
-        data.melted.occurrences$Substrate <- factor(data.melted.occurrences$Substrate)
-        data.melted.occurrences$IsotopeTreat <- factor(data.melted.occurrences$IsotopeTreat)
-        data.melted.occurrences$soil_C_isotope <- factor(data.melted.occurrences$soil_C_isotope)
-        data.melted.occurrences$ComboTrt <- factor(data.melted.occurrences$ComboTrt)
-        data.melted.occurrences$Fraction <- factor(data.melted.occurrences$Fraction)
-        data.melted.occurrences$Tube <- factor(data.melted.occurrences$Tube)
-        data.melted.occurrences$Sequenced <- factor(data.melted.occurrences$Sequenced)
-        data.melted.occurrences$taxonomy <- factor(data.melted.occurrences$taxonomy)
-    dim(data.melted)
-    dim(data.melted.occurrences)
-    
-    #Create a function to pass to tapply for calculating the number of unique reps having copies for each taxon:
-      length.unique <- function(X){
-        length(unique(X))
-      }
-
-    #Calculate the number of unique tubes in the specified treatments with copies present for each taxon:
-      tubes.per.taxon <- tapply(data.melted.occurrences$Tube, data.melted.occurrences$taxon, length.unique)
-      tubes.per.taxon <- sort(tubes.per.taxon)
-    
-    #Keep only those taxa that occur in at least 7 tubes across all the specified treatments:
-      dev.off()
-      dev.new(width=3.5, height=7)
-      par(mfrow=c(2,1))
-      hist(tubes.per.taxon, xlab="# of tubes per taxon", ylab="# of taxa", main="")
-      abline(v=6.75, col="red")
-      plot(x=1:length(tubes.per.taxon), y=as.numeric(tubes.per.taxon), xlab="# of taxa", ylab="# of tubes per taxon", type="l")
-      abline(h=6.75, col="red")
-      par(mfrow=c(1,1))
-      length(tubes.per.taxon)   #total number of taxa occuring in the specified treatments
-      # tubes.per.taxon[as.numeric(tubes.per.taxon) >= 7]
-      length(tubes.per.taxon[as.numeric(tubes.per.taxon) >= 7])   #number of taxa that occurred in at least 7 tubes across the specified treatments
-
-      dev.off()
-    
-    #Now, subset the data.melted dataframe FOR REAL so that it only contains taxon-tubes for taxa occurring in at least 7 tubes across all specified treatments:
-      data.melted <- data.melted[data.melted$taxon %in% names(tubes.per.taxon[as.numeric(tubes.per.taxon) >= 7]),]
-      row.names(data.melted) <- 1:dim(data.melted)[1]
-        #Re-convert the factor columns to factor:
-        data.melted$taxon <- factor(data.melted$taxon)
-        data.melted$Sample <- factor(data.melted$Sample)
-        data.melted$Soil <- factor(data.melted$Soil)
-        data.melted$Substrate <- factor(data.melted$Substrate)
-        data.melted$IsotopeTreat <- factor(data.melted$IsotopeTreat)
-        data.melted$soil_C_isotope <- factor(data.melted$soil_C_isotope)
-        data.melted$ComboTrt <- factor(data.melted$ComboTrt)
-        data.melted$Fraction <- factor(data.melted$Fraction)
-        data.melted$Tube <- factor(data.melted$Tube)
-        data.melted$Sequenced <- factor(data.melted$Sequenced)
-        data.melted$taxonomy <- factor(data.melted$taxonomy)
-      dim(data.melted.all)
-      dim(data.melted)
+      DATA <- as.data.frame(lapply(DATA, function(x) if(is.factor(x)) factor(x) else x))
+    # dim(DATA)   #dimensions of the data.frame after filtering
+  
 
 
 ##### Perform the tube-level WAD corrections for ALL GRASSLAND replicates of ALL treatments (not just unlabeled and 18O), and then proceed with standard qSIP analysis:
