@@ -97,27 +97,32 @@
     Tcompare3
 
 
+#Calculate corrected WADs for each tube and taxon:
+  WAD.by.taxon <- WAD.by.taxon.func(X=data.melted, vars=c("taxon", "Density_g_ml", "copies.ul", "Tube", "ComboTrt"))
+  #Look at the results:
+    names(WAD.by.taxon)          #names of the two data frames in the output list
+    head(WAD.by.taxon$obs.wads)  #looking at the head of the first data frame
+    head(WAD.by.taxon[[1]])      #another way to look at the head of the first data frame
+    WAD.by.taxon$reps.by.trt     #looking at the head of the second data frame
+    WAD.by.taxon[[2]]            #another way to look at the head of the second data frame
 
-##### Perform the tube-level WAD corrections for ALL GRASSLAND replicates of ALL treatments (not just unlabeled and 18O), and then proceed with standard qSIP analysis:
+
+##### Perform the tube-level WAD corrections for ALL replicates of ALL treatments, and then proceed with filtering and standard qSIP analysis:
 
 
 #Calculate the shift in WAD for the specified unlabeled replicates from their global mean using the taxa common to ALL replicates of ALL treatments:
   #Identify the appropriate shift for unlabeled WADs:
-  #Note: this function takes a few minutes to run (i.e., ~4min for ~250 taxa common to 3 unlabeled and 5 labeled treatment):
-    #Include all four unlabeled treatments and all five labeled treatments from the Grassland ecosystem:
-      system.time(unlab.WAD.corr.GL.list <- find.unlabeled.correction(LIST=WAD.by.taxon.GL, unlab.tmts=c("16O.GL", "12C.GL", "12C_N.GL"), lab.tmts=c("12C_18O_N.GL", "12C_18O.GL", "13C_N.GL", "13C.GL", "18O.GL"), CI=0.90))
+  #Note: this function takes a while to run (i.e., ~__min for ~150 taxa common to all unlabeled and all labeled treatment):
+    #Include all unlabeled treatments and all labeled treatments:
+      system.time(unlab.WAD.corr.list <- find.unlabeled.correction(LIST=WAD.by.taxon, unlab.tmts=c("1-AN-NoC-16O", "1-AN-Exu-16O", "1-AN-Lit-16O", "6-AN-Exu-16O", "6-AN-Lit-16O", "1-BS-NoC-16O", "1-BS-Exu-16O", "6-BS-NoC-16O", "6-BS-Exu-16O", "1-GR-Exu-16O", "1-GR-Lit-16O", "6-GR-NoC-16O", "6-GR-Exu-16O", "6-GR-Lit-16O"), lab.tmts=c("1-AN-NoC-18O", "1-BS-NoC-18O", "1-GR-NoC-18O", "1-AN-Exu-18O", "1-BS-Exu-18O", "1-GR-Exu-18O", "1-AN-Lit-18O", "1-BS-Lit-18O", "1-GR-Lit-18O", "6-AN-NoC-18O", "6-BS-NoC-18O", "6-GR-NoC-18O", "6-AN-Exu-18O", "6-BS-Exu-18O","6-GR-Exu-18O", "6-AN-Lit-18O", "6-BS-Lit-18O", "6-GR-Lit-18O"), CI=0.90))
       #Look at the results:
-        names(unlab.WAD.corr.GL.list)                           #names of the two data frames in the output list
-        unlab.WAD.corr.GL.list$WAD.norm.fit.parms               #looking at the first object -- a data frame
-        unlab.WAD.corr.GL.list[[1]]                             #another way to look at the first object
-        unlab.WAD.corr.GL.list$corr.names                       #looking at the second object in the list -- a vector of the names of the corrected unlabeled replicates
-        unlab.WAD.corr.GL.list[[2]]                             #another way to look at the second object
-        head(unlab.WAD.corr.GL.list$WAD.table.corr)             #looking at the head of the third object -- a data frame
-        head(unlab.WAD.corr.GL.list[[3]])                       #another way to look at the head of the third object
-
-      #Note that the unlabeled shifts are slightly different when all treatments are included compared to when only the 18O treatment is included:
-        unlab.WAD.corr.18O.GL.list$WAD.norm.fit.parms
-        unlab.WAD.corr.GL.list$WAD.norm.fit.parms
+        names(unlab.WAD.corr.list)                           #names of the two data frames in the output list
+        unlab.WAD.corr.list$WAD.norm.fit.parms               #looking at the first object -- a data frame
+        unlab.WAD.corr.list[[1]]                             #another way to look at the first object
+        unlab.WAD.corr.list$corr.names                       #looking at the second object in the list -- a vector of the names of the corrected unlabeled replicates
+        unlab.WAD.corr.list[[2]]                             #another way to look at the second object
+        head(unlab.WAD.corr.list$WAD.table.corr)             #looking at the head of the third object -- a data frame
+        head(unlab.WAD.corr.list[[3]])                       #another way to look at the head of the third object
 
 
 #Calculate the shift in WAD for each of the labeled replicates (5 labeled treatments x 3 replicates = 15 total labeled replicates in the Grassland ecosystem):
