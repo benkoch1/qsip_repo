@@ -22,11 +22,9 @@ find.unlabeled.correction <- function(LIST, unlab.tmts, lab.tmts, CI=0.90){
   
   #Subset the data to include only those treatments specified:
   reps.by.trt <- reps.by.trt[reps.by.trt[,1] %in% treatments,]
-    reps.by.trt[,1] <- factor(reps.by.trt[,1])
-    reps.by.trt$R1 <- factor(reps.by.trt$R1)
-    reps.by.trt$R2 <- factor(reps.by.trt$R2)
-    reps.by.trt$R3 <- factor(reps.by.trt$R3)
-  curr.data <- cbind(taxon=obs.wads.by.taxon[,1], obs.wads.by.taxon[,names(obs.wads.by.taxon) %in% as.character(unlist(reps.by.trt[,2:4]))])
+    #Convert the factor columns to factor:
+    reps.by.trt <- as.data.frame(lapply(reps.by.trt, function(x) if(is.factor(x)) factor(x) else x))
+  curr.data <- cbind(taxon=obs.wads.by.taxon[,1], obs.wads.by.taxon[,names(obs.wads.by.taxon) %in% as.character(unlist(reps.by.trt[,2:dim(reps.by.trt)[2]]))])
   
   #Remove any taxon that does not occur in all replicates of all specified treatments (unlabeled & labeled combined):
   curr.data <- curr.data[apply(is.na(curr.data[2:dim(curr.data)[2]]), 1, sum) == 0, ]
@@ -43,11 +41,13 @@ find.unlabeled.correction <- function(LIST, unlab.tmts, lab.tmts, CI=0.90){
   counter <- 1
   for (i in 1:length(treatments)){
     for (j in 1:(dim(reps.by.trt)[2]-1)){
-      d <- curr.data[, names(curr.data) == as.character(reps.by.trt[reps.by.trt[,1] == treatments[i], 1+j])]
-      o <- order(d)
-      r <- d[o]
-      s <- order(r)
-      rep.orders[,counter] <- s[order(o)]
+      if (!is.na(as.character(reps.by.trt[reps.by.trt[,1] == treatments[i], 1+j]))){
+        d <- curr.data[, names(curr.data) == as.character(reps.by.trt[reps.by.trt[,1] == treatments[i], 1+j])]
+        o <- order(d)
+        r <- d[o]
+        s <- order(r)
+        rep.orders[,counter] <- s[order(o)]
+      }
       names(rep.orders)[counter] <- paste(names(reps.by.trt)[1+j], as.character(treatments[i]), "order", sep=".")
       counter <- counter + 1
     }
@@ -55,8 +55,8 @@ find.unlabeled.correction <- function(LIST, unlab.tmts, lab.tmts, CI=0.90){
   curr.data.orders <- data.frame(rep.orders, curr.data)
   names(curr.data.orders) <- c(names(rep.orders), names(curr.data))
   for (i in 2:dim(curr.data)[2]){
-    rep.name <- as.character(names(reps.by.trt[2:dim(reps.by.trt)[2]])[apply(reps.by.trt[,2:dim(reps.by.trt)[2]] == as.character(names(curr.data)[i]), 2, sum) == 1])
-    tmt.name <- as.character(reps.by.trt[apply(reps.by.trt[,2:dim(reps.by.trt)[2]] == as.character(names(curr.data)[i]), 1, sum) == 1, 1])
+    rep.name <- as.character(names(reps.by.trt[2:dim(reps.by.trt)[2]])[apply(reps.by.trt[,2:dim(reps.by.trt)[2]] == as.character(names(curr.data)[i]), 2, sum, na.rm=TRUE) == 1])
+    tmt.name <- as.character(reps.by.trt[apply(reps.by.trt[,2:dim(reps.by.trt)[2]] == as.character(names(curr.data)[i]), 1, sum, na.rm=TRUE) == 1, 1])
     names(curr.data.orders)[curr.num.reps+i] <- paste(rep.name, tmt.name, sep=".")
   }
 
