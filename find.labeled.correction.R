@@ -5,8 +5,9 @@
   
   #NOTE: 'lab.names' indicates the names of all replicates in the same labeled treatment as the target replicate specified in 'lab.replicate'
   
-find.labeled.correction <- function(DATA, lab.replicate, unlab.corr.names, lab.names, method=c("td.pos.resid", "td.abs.resid", "bu.abs.resid"), unlab.SD.percentile=0.5, lab.SD.percentile=0.5, min.num.nongrowers=10){
-  curr.data.corr <- DATA
+find.labeled.correction <- function(LIST, lab.replicate, lab.names, method=c("td.pos.resid", "td.abs.resid", "bu.abs.resid"), unlab.SD.percentile=0.5, lab.SD.percentile=0.5, min.num.nongrowers=10){
+  curr.data.corr <- LIST$WAD.table.corr
+  unlab.corr.names <- LIST$corr.names
   #Filter the taxa to be included in the algorithm (method) for identifying the set of nongrowers for determining the correction factor for the labeled replicate:
     #Calculate the mean and SD of WAD for each taxon across all unlabeled tubes:
     curr.data.corr$unlab.mean <- apply(curr.data.corr[, names(curr.data.corr) %in% unlab.corr.names], 1, mean)

@@ -131,38 +131,46 @@ data.melted <- as.data.frame(lapply(data.melted, function(x) if(is.factor(x)) fa
 
 #Calculate the shift in WAD for each of the labeled replicates (18 labeled treatments x 4 replicates = 72 total labeled replicates):
   #1_AN_Exu_18O:
-  system.time(R1.1.AN.Exu.18O.td.pos.resid.list <- find.labeled.correction(DATA=unlab.WAD.corr.list$WAD.table.corr, lab.replicate="R1.1_AN_Exu_18O", unlab.corr.names=unlab.WAD.corr.list$corr.names, lab.names=c("R1.1_AN_Exu_18O", "R2.1_AN_Exu_18O", "R3.1_AN_Exu_18O", "R4.1_AN_Exu_18O"), method="td.pos.resid", unlab.SD.percentile=0.5, lab.SD.percentile=0.5, min.num.nongrowers=10))
+  system.time(R1.1.AN.Exu.18O.td.pos.resid.list <- find.labeled.correction(LIST=unlab.WAD.corr.list, lab.replicate="R1.1_AN_Exu_18O", lab.names=c("R1.1_AN_Exu_18O", "R2.1_AN_Exu_18O", "R3.1_AN_Exu_18O", "R4.1_AN_Exu_18O"), method="td.pos.resid", unlab.SD.percentile=0.5, lab.SD.percentile=0.5, min.num.nongrowers=10))
     #Find the best iteration:
-    R1.1_AN.Exu.18O.td.pos.resid.best.iteration.list <- select.best.iteration(putative.nongrower.metrics=R1.1.AN.Exu.18O.td.pos.resid.list$putative.nongrower.metrics, quantile.threshold=0.10)
+    R1.1.AN.Exu.18O.td.pos.resid.best.iteration.list <- select.best.iteration(putative.nongrower.metrics=R1.1.AN.Exu.18O.td.pos.resid.list$putative.nongrower.metrics, quantile.threshold=0.10)
     find.labeled.correction.plot(find.labeled.correction.list=R1.1.AN.Exu.18O.td.pos.resid.list, filename="BF_R1_1_AN_Exu_18O_td_pos_resid_plots", path="qSIP_output/Figures/", highlight=R1.1.AN.Exu.18O.td.pos.resid.best.iteration.list$best.iteration, highlight.col="magenta")
-  
-  system.time(R2.1.AN.Exu.18O.td.pos.resid.list <- find.labeled.correction(DATA=unlab.WAD.corr.list$WAD.table.corr, lab.replicate="R2.1-AN-Exu-18O", unlab.corr.names=unlab.WAD.corr.list$corr.names, lab.names=c("R1.1-AN-Exu-18O", "R2.1-AN-Exu-18O", "R3.1-AN-Exu-18O", "R4.1-AN-Exu-18O"), method="td.pos.resid", unlab.SD.percentile=0.5, lab.SD.percentile=0.5, min.num.nongrowers=10))
+
+  system.time(R2.1.AN.Exu.18O.td.pos.resid.list <- find.labeled.correction(LIST=unlab.WAD.corr.list, lab.replicate="R2.1_AN_Exu_18O", lab.names=c("R1.1_AN_Exu_18O", "R2.1_AN_Exu_18O", "R3.1_AN_Exu_18O", "R4.1_AN_Exu_18O"), method="td.pos.resid", unlab.SD.percentile=0.5, lab.SD.percentile=0.5, min.num.nongrowers=10))
     #Find the best iteration:
     R2.1.AN.Exu.18O.td.pos.resid.best.iteration.list <- select.best.iteration(putative.nongrower.metrics=R2.1.AN.Exu.18O.td.pos.resid.list$putative.nongrower.metrics, quantile.threshold=0.10)
-    find.labeled.correction.plot(find.labeled.correction.list=R1.1.AN.Exu.18O.td.pos.resid.list, filename="BF_R2_1-AN-Exu-18O_td_pos_resid_plots", path="qSIP_output/Figures/", highlight=R2.1.AN.Exu.18O.td.pos.resid.best.iteration.list$best.iteration, highlight.col="magenta")
-  
-  system.time(R3.1.AN.Exu.18O.td.pos.resid.list <- find.labeled.correction(DATA=unlab.WAD.corr.list$WAD.table.corr, lab.replicate="R3.1-AN-Exu-18O", unlab.corr.names=unlab.WAD.corr.list$corr.names, lab.names=c("R1.1-AN-Exu-18O", "R2.1-AN-Exu-18O", "R3.1-AN-Exu-18O", "R4.1-AN-Exu-18O"), method="td.pos.resid", unlab.SD.percentile=0.5, lab.SD.percentile=0.5, min.num.nongrowers=10))
+    find.labeled.correction.plot(find.labeled.correction.list=R2.1.AN.Exu.18O.td.pos.resid.list, filename="BF_R2_1_AN_Exu_18O_td_pos_resid_plots", path="qSIP_output/Figures/", highlight=R2.1.AN.Exu.18O.td.pos.resid.best.iteration.list$best.iteration, highlight.col="magenta")
+
+  system.time(R3.1.AN.Exu.18O.td.pos.resid.list <- find.labeled.correction(LIST=unlab.WAD.corr.list, lab.replicate="R3.1_AN_Exu_18O", lab.names=c("R1.1_AN_Exu_18O", "R2.1_AN_Exu_18O", "R3.1_AN_Exu_18O", "R4.1_AN_Exu_18O"), method="td.pos.resid", unlab.SD.percentile=0.5, lab.SD.percentile=0.5, min.num.nongrowers=10))
     #Find the best iteration:
     R3.1.AN.Exu.18O.td.pos.resid.best.iteration.list <- select.best.iteration(putative.nongrower.metrics=R3.1.AN.Exu.18O.td.pos.resid.list$putative.nongrower.metrics, quantile.threshold=0.10)
-    find.labeled.correction.plot(find.labeled.correction.list=R3.1.AN.Exu.18O.td.pos.resid.list, filename="BF_R3_1-AN-Exu-18O_td_pos_resid_plots", path="qSIP_output/Figures/", highlight=R3.1.AN.Exu.18O.td.pos.resid.best.iteration.list$best.iteration, highlight.col="magenta")
-  
-  system.time(R4.1.AN.Exu.18O.td.pos.resid.list <- find.labeled.correction(DATA=unlab.WAD.corr.list$WAD.table.corr, lab.replicate="R4.1-AN-Exu-18O", unlab.corr.names=unlab.WAD.corr.list$corr.names, lab.names=c("R1.1-AN-Exu-18O", "R2.1-AN-Exu-18O", "R3.1-AN-Exu-18O", "R4.1-AN-Exu-18O"), method="td.pos.resid", unlab.SD.percentile=0.5, lab.SD.percentile=0.5, min.num.nongrowers=10))
+    find.labeled.correction.plot(find.labeled.correction.list=R3.1.AN.Exu.18O.td.pos.resid.list, filename="BF_R3_1_AN_Exu_18O_td_pos_resid_plots", path="qSIP_output/Figures/", highlight=R3.1.AN.Exu.18O.td.pos.resid.best.iteration.list$best.iteration, highlight.col="magenta")
+
+  system.time(R4.1.AN.Exu.18O.td.pos.resid.list <- find.labeled.correction(LIST=unlab.WAD.corr.list, lab.replicate="R4.1_AN_Exu_18O", lab.names=c("R1.1_AN_Exu_18O", "R2.1_AN_Exu_18O", "R3.1_AN_Exu_18O", "R4.1_AN_Exu_18O"), method="td.pos.resid", unlab.SD.percentile=0.5, lab.SD.percentile=0.5, min.num.nongrowers=10))
     #Find the best iteration:
     R4.1.AN.Exu.18O.td.pos.resid.best.iteration.list <- select.best.iteration(putative.nongrower.metrics=R4.1.AN.Exu.18O.td.pos.resid.list$putative.nongrower.metrics, quantile.threshold=0.10)
-    find.labeled.correction.plot(find.labeled.correction.list=R4.1.AN.Exu.18O.td.pos.resid.list, filename="BF_R4_1-AN-Exu-18O_td_pos_resid_plots", path="qSIP_output/Figures/", highlight=R4.1.AN.Exu.18O.td.pos.resid.best.iteration.list$best.iteration, highlight.col="magenta") 
+    find.labeled.correction.plot(find.labeled.correction.list=R4.1.AN.Exu.18O.td.pos.resid.list, filename="BF_R4_1_AN_Exu_18O_td_pos_resid_plots", path="qSIP_output/Figures/", highlight=R4.1.AN.Exu.18O.td.pos.resid.best.iteration.list$best.iteration, highlight.col="magenta")
+
+  # ... NEED TO ADD CORRECTION COMMANDS FOR ALL REPLICATES OF ALL LABELED TREATMENTS HERE (FOLLOW THE FORMAT FOR TREATMENT '1_AN_Exu_18O', ABOVE; NOTE: THERE ARE 4 MISSING LABELED REPLICATES; DON'T RUN THE COMMANDS FOR THEM)
 
 
-#Correct the summarized and raw data for tube-level shifts in WAD identified above for ALL unlabeled and labeled replicates in the Grassland ecosystem:
-  #Apply the tube-level shift to the already-summarized taxon-level labeled replicate WADs to 'correct' them and create a new summary list (analagous to 'unlab.WAD.corr.GL.list') that includes those corrected values:
-    WAD.corr.GL.list <- add.lab.WAD.corr.summary(summary.list=unlab.WAD.corr.GL.list, reps.by.trt=WAD.by.taxon.GL$reps.by.trt, lab.reps.to.add=c("R1.18O.GL", "R2.18O.GL", "R3.18O.GL", "R1.13C.GL", "R2.13C.GL", "R3.13C.GL", "R1.13C_N.GL", "R2.13C_N.GL", "R3.13C_N.GL", "R1.12C_18O.GL", "R2.12C_18O.GL", "R3.12C_18O.GL", "R1.12C_18O_N.GL", "R2.12C_18O_N.GL", "R3.12C_18O_N.GL"), lab.shifts=c(R1.18O.GL.td.pos.resid.best.iteration.list$norm.correction, R2.18O.GL.td.pos.resid.best.iteration.list$norm.correction, R3.18O.GL.td.pos.resid.best.iteration.list$norm.correction, R1.13C.GL.td.pos.resid.best.iteration.list$norm.correction, R2.13C.GL.td.pos.resid.best.iteration.list$norm.correction, R3.13C.GL.td.pos.resid.best.iteration.list$norm.correction, R1.13C_N.GL.td.pos.resid.best.iteration.list$norm.correction, R2.13C_N.GL.td.pos.resid.best.iteration.list$norm.correction, R3.13C_N.GL.td.pos.resid.best.iteration.list$norm.correction, R1.12C_18O.GL.td.pos.resid.best.iteration.list$norm.correction, R2.12C_18O.GL.td.pos.resid.best.iteration.list$norm.correction, R3.12C_18O.GL.td.pos.resid.best.iteration.list$norm.correction, R1.12C_18O_N.GL.td.pos.resid.best.iteration.list$norm.correction, R2.12C_18O_N.GL.td.pos.resid.best.iteration.list$norm.correction, R3.12C_18O_N.GL.td.pos.resid.best.iteration.list$norm.correction), CI=0.90)
-    #Look at the results:
-      names(WAD.corr.GL.list)                           #names of the two data frames in the output list
-      WAD.corr.GL.list$WAD.norm.fit.parms               #looking at the first object -- a data frame
-      WAD.corr.GL.list[[1]]                             #another way to look at the first object
-      WAD.corr.GL.list$corr.names                       #looking at the second object in the list -- a vector of the names of the corrected unlabeled replicates
-      WAD.corr.GL.list[[2]]                             #another way to look at the second object
-      head(WAD.corr.GL.list$WAD.table.corr)             #looking at the head of the third object -- a data frame
-      head(WAD.corr.GL.list[[3]])                       #another way to look at the head of the third object
+#Correct the summarized and raw data for tube-level shifts in WAD identified above for ALL unlabeled and labeled replicates:
+  #Apply the tube-level shift to the already-summarized taxon-level labeled replicate WADs to 'correct' them and create a new summary list (analagous to 'unlab.WAD.corr.list') that includes those corrected values:
+    #First, define the set of labeled replicates and the names of the shifts corresponding to those replicates:
+      labeled.treatments <- c("1_AN_Exu_18O", "1_AN_Lit_18O", "1_AN_NoC_18O", "1_BS_Exu_18O", "1_BS_Lit_18O", "1_BS_NoC_18O", "1_GR_Exu_18O", "1_GR_Lit_18O", "1_GR_NoC_18O", "6_AN_Exu_18O", "6_AN_Lit_18O", "6_AN_NoC_18O", "6_BS_Exu_18O", "6_BS_Lit_18O", "6_BS_NoC_18O", "6_GR_Exu_18O", "6_GR_Lit_18O", "6_GR_NoC_18O")
+      all.possible.labeled.replicates <- as.vector(outer(c("R1", "R2", "R3", "R4"), labeled.treatments, paste, sep="."))
+      missing.labeled.replicates <- c("R4.6_BS_Exu_18O", "R4.6_BS_NoC_18O", "R4.1_GR_Lit_18O", "R4.6_GR_Exu_18O")
+      actual.labeled.replicates <- all.possible.labeled.replicates[!(all.possible.labeled.replicates %in% missing.labeled.replicates)]
+    #Now, apply the tube-level shifts for all of those replicates:
+      WAD.corr.list <- add.lab.WAD.corr.summary(summary.list=unlab.WAD.corr.list, reps.by.trt=WAD.by.taxon$reps.by.trt, lab.reps.to.add=actual.labeled.replicates, lab.shifts=c(R1.18O.GL.td.pos.resid.best.iteration.list$norm.correction, R2.18O.GL.td.pos.resid.best.iteration.list$norm.correction, R3.18O.GL.td.pos.resid.best.iteration.list$norm.correction, R1.13C.GL.td.pos.resid.best.iteration.list$norm.correction, R2.13C.GL.td.pos.resid.best.iteration.list$norm.correction, R3.13C.GL.td.pos.resid.best.iteration.list$norm.correction, R1.13C_N.GL.td.pos.resid.best.iteration.list$norm.correction, R2.13C_N.GL.td.pos.resid.best.iteration.list$norm.correction, R3.13C_N.GL.td.pos.resid.best.iteration.list$norm.correction, R1.12C_18O.GL.td.pos.resid.best.iteration.list$norm.correction, R2.12C_18O.GL.td.pos.resid.best.iteration.list$norm.correction, R3.12C_18O.GL.td.pos.resid.best.iteration.list$norm.correction, R1.12C_18O_N.GL.td.pos.resid.best.iteration.list$norm.correction, R2.12C_18O_N.GL.td.pos.resid.best.iteration.list$norm.correction, R3.12C_18O_N.GL.td.pos.resid.best.iteration.list$norm.correction), CI=0.90)
+      #Look at the results:
+        names(WAD.corr.list)                           #names of the two data frames in the output list
+        WAD.corr.list$WAD.norm.fit.parms               #looking at the first object -- a data frame
+        WAD.corr.list[[1]]                             #another way to look at the first object
+        WAD.corr.list$corr.names                       #looking at the second object in the list -- a vector of the names of the corrected unlabeled replicates
+        WAD.corr.list[[2]]                             #another way to look at the second object
+        head(WAD.corr.list$WAD.table.corr)             #looking at the head of the third object -- a data frame
+        head(WAD.corr.list[[3]])                       #another way to look at the head of the third object
 
   #Apply the tube-level shifts to 'correct' the unlabeled WADs in 'data' (corrects all unlabeled replicates at once):
     data.corr <- apply.unlabeled.correction(raw.data=data, correction.table=unlab.WAD.corr.GL.list$WAD.norm.fit.parms, reps.by.trt=WAD.by.taxon.GL$reps.by.trt, vars=c("Density.g.ml", "Sample", "iso.treat.eco"))
