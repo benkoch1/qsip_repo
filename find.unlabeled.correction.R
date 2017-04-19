@@ -70,7 +70,13 @@ find.unlabeled.correction <- function(LIST, unlab.tmts, lab.tmts, CI=0.90){
   s <- order(r)
   mean.order <- s[order(o)]
   assign(x=paste("mean", "unlab", "WAD", "order", sep="."), value=mean.order)
+  old.names <- names(curr.data.orders)
   curr.data.orders <- data.frame(mean.unlab.WAD.order, curr.data.orders)
+  #Check that illegal names aren't used for treatment IDs:
+  new.names <- names(curr.data.orders)[2:dim(curr.data.orders)[2]]
+  if (sum(old.names != new.names) > 0){
+    stop("treatment names must be syntactically valid variable names in R (see ?make.names)")    
+  }
 
   #Create a dataframe containing only the WADs for all replicates of the unlabeled treatments:
   max.reps.trt <- dim(reps.by.trt)[2] - 1
