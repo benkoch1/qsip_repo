@@ -151,18 +151,20 @@ data.melted <- as.data.frame(lapply(data.melted, function(x) if(is.factor(x)) fa
     R4.1.AN.Exu.18O.td.pos.resid.best.iteration.list <- select.best.iteration(putative.nongrower.metrics=R4.1.AN.Exu.18O.td.pos.resid.list$putative.nongrower.metrics, quantile.threshold=0.10)
     find.labeled.correction.plot(find.labeled.correction.list=R4.1.AN.Exu.18O.td.pos.resid.list, filename="BF_R4_1_AN_Exu_18O_td_pos_resid_plots", path="qSIP_output/Figures/", highlight=R4.1.AN.Exu.18O.td.pos.resid.best.iteration.list$best.iteration, highlight.col="magenta")
 
-  # ... NEED TO ADD CORRECTION COMMANDS FOR ALL REPLICATES OF ALL LABELED TREATMENTS HERE (FOLLOW THE FORMAT FOR TREATMENT '1_AN_Exu_18O', ABOVE; NOTE: THERE ARE 4 MISSING LABELED REPLICATES; DON'T RUN THE COMMANDS FOR THEM)
+  # ... NEED TO ADD CORRECTION COMMANDS FOR ALL REPLICATES OF ALL LABELED TREATMENTS HERE (FOLLOW THE FORMAT FOR TREATMENT '1_AN_Exu_18O', ABOVE; NOTE: THERE ARE 4 MISSING LABELED REPLICATES ("R4.6_BS_Exu_18O", "R4.6_BS_NoC_18O", "R4.1_GR_Lit_18O", "R4.6_GR_Exu_18O"), SO DON'T RUN THE COMMANDS FOR THEM)
 
 
 #Correct the summarized and raw data for tube-level shifts in WAD identified above for ALL unlabeled and labeled replicates:
   #Apply the tube-level shift to the already-summarized taxon-level labeled replicate WADs to 'correct' them and create a new summary list (analagous to 'unlab.WAD.corr.list') that includes those corrected values:
-    #First, define the set of labeled replicates and the names of the shifts corresponding to those replicates:
+    #First, define character vectors listing the set of labeled replicates and the names of the shifts corresponding to those replicates:
       labeled.treatments <- c("1_AN_Exu_18O", "1_AN_Lit_18O", "1_AN_NoC_18O", "1_BS_Exu_18O", "1_BS_Lit_18O", "1_BS_NoC_18O", "1_GR_Exu_18O", "1_GR_Lit_18O", "1_GR_NoC_18O", "6_AN_Exu_18O", "6_AN_Lit_18O", "6_AN_NoC_18O", "6_BS_Exu_18O", "6_BS_Lit_18O", "6_BS_NoC_18O", "6_GR_Exu_18O", "6_GR_Lit_18O", "6_GR_NoC_18O")
       all.possible.labeled.replicates <- as.vector(outer(c("R1", "R2", "R3", "R4"), labeled.treatments, paste, sep="."))
-      missing.labeled.replicates <- c("R4.6_BS_Exu_18O", "R4.6_BS_NoC_18O", "R4.1_GR_Lit_18O", "R4.6_GR_Exu_18O")
+      missing.labeled.replicates <- c("R4.6_BS_Exu_18O", "R4.6_BS_NoC_18O", "R4.1_GR_Lit_18O", "R4.6_GR_Exu_18O")         #there are four missing replicates from labeled treatments in this experiment
       actual.labeled.replicates <- all.possible.labeled.replicates[!(all.possible.labeled.replicates %in% missing.labeled.replicates)]
+      actual.labeled.replicates.dots <- gsub(pattern="\\_", replacement="\\.", x=actual.labeled.replicates, perl=TRUE)
+      actual.labeled.replicates.dots.corrections <- paste(actual.labeled.replicates.dots, "td.pos.resid.best.iteration.list$norm.correction", sep=".")
     #Now, apply the tube-level shifts for all of those replicates:
-      WAD.corr.list <- add.lab.WAD.corr.summary(summary.list=unlab.WAD.corr.list, reps.by.trt=WAD.by.taxon$reps.by.trt, lab.reps.to.add=actual.labeled.replicates, lab.shifts=c(R1.18O.GL.td.pos.resid.best.iteration.list$norm.correction, R2.18O.GL.td.pos.resid.best.iteration.list$norm.correction, R3.18O.GL.td.pos.resid.best.iteration.list$norm.correction, R1.13C.GL.td.pos.resid.best.iteration.list$norm.correction, R2.13C.GL.td.pos.resid.best.iteration.list$norm.correction, R3.13C.GL.td.pos.resid.best.iteration.list$norm.correction, R1.13C_N.GL.td.pos.resid.best.iteration.list$norm.correction, R2.13C_N.GL.td.pos.resid.best.iteration.list$norm.correction, R3.13C_N.GL.td.pos.resid.best.iteration.list$norm.correction, R1.12C_18O.GL.td.pos.resid.best.iteration.list$norm.correction, R2.12C_18O.GL.td.pos.resid.best.iteration.list$norm.correction, R3.12C_18O.GL.td.pos.resid.best.iteration.list$norm.correction, R1.12C_18O_N.GL.td.pos.resid.best.iteration.list$norm.correction, R2.12C_18O_N.GL.td.pos.resid.best.iteration.list$norm.correction, R3.12C_18O_N.GL.td.pos.resid.best.iteration.list$norm.correction), CI=0.90)
+      WAD.corr.list <- add.lab.WAD.corr.summary(summary.list=unlab.WAD.corr.list, reps.by.trt=WAD.by.taxon$reps.by.trt, lab.reps.to.add=actual.labeled.replicates, lab.shifts=actual.labeled.replicates.dots.corrections, CI=0.90)
       #Look at the results:
         names(WAD.corr.list)                           #names of the two data frames in the output list
         WAD.corr.list$WAD.norm.fit.parms               #looking at the first object -- a data frame
@@ -173,80 +175,63 @@ data.melted <- as.data.frame(lapply(data.melted, function(x) if(is.factor(x)) fa
         head(WAD.corr.list[[3]])                       #another way to look at the head of the third object
 
   #Apply the tube-level shifts to 'correct' the unlabeled WADs in 'data' (corrects all unlabeled replicates at once):
-    data.corr <- apply.unlabeled.correction(raw.data=data, correction.table=unlab.WAD.corr.GL.list$WAD.norm.fit.parms, reps.by.trt=WAD.by.taxon.GL$reps.by.trt, vars=c("Density.g.ml", "Sample", "iso.treat.eco"))
+    data.corr <- apply.unlabeled.correction(raw.data=data, correction.table=unlab.WAD.corr.list$WAD.norm.fit.parms, reps.by.trt=WAD.by.taxon$reps.by.trt, vars=c("Density_g_ml", "Tube", "ComboTrt"))
   #Apply the tube-level shift to 'correct' the labeled WADs in 'data.corr' (corrects one labeled replicate at a time):
-    data.corr <- apply.labeled.correction(raw.data=data, raw.data.corr=data.corr, lab.replicate="R1.18O.GL", correction.value=R1.18O.GL.td.pos.resid.best.iteration.list$norm.correction, reps.by.trt=WAD.by.taxon.GL$reps.by.trt, vars=c("Density.g.ml", "Sample", "iso.treat.eco"))
-    data.corr <- apply.labeled.correction(raw.data=data, raw.data.corr=data.corr, lab.replicate="R2.18O.GL", correction.value=R2.18O.GL.td.pos.resid.best.iteration.list$norm.correction, reps.by.trt=WAD.by.taxon.GL$reps.by.trt, vars=c("Density.g.ml", "Sample", "iso.treat.eco"))
-    data.corr <- apply.labeled.correction(raw.data=data, raw.data.corr=data.corr, lab.replicate="R3.18O.GL", correction.value=R3.18O.GL.td.pos.resid.best.iteration.list$norm.correction, reps.by.trt=WAD.by.taxon.GL$reps.by.trt, vars=c("Density.g.ml", "Sample", "iso.treat.eco"))
-    data.corr <- apply.labeled.correction(raw.data=data, raw.data.corr=data.corr, lab.replicate="R1.13C.GL", correction.value=R1.13C.GL.td.pos.resid.best.iteration.list$norm.correction, reps.by.trt=WAD.by.taxon.GL$reps.by.trt, vars=c("Density.g.ml", "Sample", "iso.treat.eco"))
-    data.corr <- apply.labeled.correction(raw.data=data, raw.data.corr=data.corr, lab.replicate="R2.13C.GL", correction.value=R2.13C.GL.td.pos.resid.best.iteration.list$norm.correction, reps.by.trt=WAD.by.taxon.GL$reps.by.trt, vars=c("Density.g.ml", "Sample", "iso.treat.eco"))
-    data.corr <- apply.labeled.correction(raw.data=data, raw.data.corr=data.corr, lab.replicate="R3.13C.GL", correction.value=R3.13C.GL.td.pos.resid.best.iteration.list$norm.correction, reps.by.trt=WAD.by.taxon.GL$reps.by.trt, vars=c("Density.g.ml", "Sample", "iso.treat.eco"))
-    data.corr <- apply.labeled.correction(raw.data=data, raw.data.corr=data.corr, lab.replicate="R1.13C_N.GL", correction.value=R1.13C_N.GL.td.pos.resid.best.iteration.list$norm.correction, reps.by.trt=WAD.by.taxon.GL$reps.by.trt, vars=c("Density.g.ml", "Sample", "iso.treat.eco"))
-    data.corr <- apply.labeled.correction(raw.data=data, raw.data.corr=data.corr, lab.replicate="R2.13C_N.GL", correction.value=R2.13C_N.GL.td.pos.resid.best.iteration.list$norm.correction, reps.by.trt=WAD.by.taxon.GL$reps.by.trt, vars=c("Density.g.ml", "Sample", "iso.treat.eco"))
-    data.corr <- apply.labeled.correction(raw.data=data, raw.data.corr=data.corr, lab.replicate="R3.13C_N.GL", correction.value=R3.13C_N.GL.td.pos.resid.best.iteration.list$norm.correction, reps.by.trt=WAD.by.taxon.GL$reps.by.trt, vars=c("Density.g.ml", "Sample", "iso.treat.eco"))
-    data.corr <- apply.labeled.correction(raw.data=data, raw.data.corr=data.corr, lab.replicate="R1.12C_18O.GL", correction.value=R1.12C_18O.GL.td.pos.resid.best.iteration.list$norm.correction, reps.by.trt=WAD.by.taxon.GL$reps.by.trt, vars=c("Density.g.ml", "Sample", "iso.treat.eco"))
-    data.corr <- apply.labeled.correction(raw.data=data, raw.data.corr=data.corr, lab.replicate="R2.12C_18O.GL", correction.value=R2.12C_18O.GL.td.pos.resid.best.iteration.list$norm.correction, reps.by.trt=WAD.by.taxon.GL$reps.by.trt, vars=c("Density.g.ml", "Sample", "iso.treat.eco"))
-    data.corr <- apply.labeled.correction(raw.data=data, raw.data.corr=data.corr, lab.replicate="R3.12C_18O.GL", correction.value=R3.12C_18O.GL.td.pos.resid.best.iteration.list$norm.correction, reps.by.trt=WAD.by.taxon.GL$reps.by.trt, vars=c("Density.g.ml", "Sample", "iso.treat.eco"))
-    data.corr <- apply.labeled.correction(raw.data=data, raw.data.corr=data.corr, lab.replicate="R1.12C_18O_N.GL", correction.value=R1.12C_18O_N.GL.td.pos.resid.best.iteration.list$norm.correction, reps.by.trt=WAD.by.taxon.GL$reps.by.trt, vars=c("Density.g.ml", "Sample", "iso.treat.eco"))
-    data.corr <- apply.labeled.correction(raw.data=data, raw.data.corr=data.corr, lab.replicate="R2.12C_18O_N.GL", correction.value=R2.12C_18O_N.GL.td.pos.resid.best.iteration.list$norm.correction, reps.by.trt=WAD.by.taxon.GL$reps.by.trt, vars=c("Density.g.ml", "Sample", "iso.treat.eco"))
-    data.corr <- apply.labeled.correction(raw.data=data, raw.data.corr=data.corr, lab.replicate="R3.12C_18O_N.GL", correction.value=R3.12C_18O_N.GL.td.pos.resid.best.iteration.list$norm.correction, reps.by.trt=WAD.by.taxon.GL$reps.by.trt, vars=c("Density.g.ml", "Sample", "iso.treat.eco"))
+    for (i in 1:length(actual.labeled.replicates)){
+      data.corr <- apply.labeled.correction(raw.data=data, raw.data.corr=data.corr, lab.replicate=actual.labeled.replicates[i], correction.value=actual.labeled.replicates.dots.corrections[i], reps.by.trt=WAD.by.taxon$reps.by.trt, vars=c("Density_g_ml", "Tube", "ComboTrt"))
+    }
 
   #Re-calculate number of copies per uL, based on relative abundance and total number of copies per uL:
-    ncopies.corr <- data.corr$neat.avg.16S.copies*data.corr[,7:(ncol(data.corr)-1)]
+    ncopies.corr <- data.corr$neat.avg.16S.copies*data.corr[,16:(ncol(data.corr)-1)]
     dim(ncopies.corr)
-    ncopies.corr <- cbind(data.corr[,1:6], ncopies.corr)  # add first 6 columns of data.corr to ncopies.corr
+    ncopies.corr <- cbind(data.corr[,1:15], ncopies.corr)  # add first 15 columns of data.corr to ncopies.corr
     dim(ncopies.corr)
     head(ncopies.corr)
 
   #Melt data.corr into long format by tube, sample, tmt, rep, fraction, DNA conc, and density;
   #Do this for copies.ul and for relative abundance, which is just our data.corr file. Merge these to into 1 masterfile: data.corr.melted
-    ncopies.corr.melted <- melt(ncopies.corr, id=c("Sample", "fraction", "iso.treat.eco", "neat.avg.16S.copies", "Density.g.ml", "DNA.ng.ul"), measure.vars=as.character(1:length(taxa.id$taxon)), variable.name="taxon", value.name="copies.ul")
-    rel.abundance.corr.melted <- melt(data.corr, id=c("Sample", "fraction", "iso.treat.eco", "neat.avg.16S.copies", "Density.g.ml", "DNA.ng.ul"), measure.vars=as.character(1:length(taxa.id$taxon)), variable.name="taxon", value.name="rel.abundance")
+    ncopies.corr.melted <- melt(ncopies.corr, id=c("Sample",  "Density_g_ml", "DNA_ng_uL"  , "DNA_ng_fraction", "DNA_proportion", "Week", "Soil", "Substrate", "IsotopeTreat", "soil_C_isotope", "ComboTrt", "Fraction", "Tube", "avg.neat.16S.copies", "Sequenced"), measure.vars=as.character(1:length(taxa.id$taxon)), variable.name="taxon", value.name="copies.ul")
+    rel.abundance.corr.melted <- melt(data.corr, id=c("Sample",  "Density_g_ml", "DNA_ng_uL"  , "DNA_ng_fraction", "DNA_proportion", "Week", "Soil", "Substrate", "IsotopeTreat", "soil_C_isotope", "ComboTrt", "Fraction", "Tube", "avg.neat.16S.copies", "Sequenced"), measure.vars=as.character(1:length(taxa.id$taxon)), variable.name="taxon", value.name="rel.abundance")
     data.corr.melted <- merge(ncopies.corr.melted, rel.abundance.corr.melted)
     head(data.corr.melted)
 
-  #Merge taxa data and reorder data frame by taxon and SampleID AND FRACTION
+  #Merge taxa data and reorder data frame by taxon and SampleID and fraction:
     data.corr.melted <- merge(data.corr.melted, taxa.id)
-    data.corr.melted <- data.corr.melted[order(data.corr.melted$taxon, data.corr.melted$Sample, data.corr.melted$fraction),]
+    data.corr.melted <- data.corr.melted[order(data.corr.melted$taxon, data.corr.melted$Sample, data.corr.melted$Fraction),]
     row.names(data.corr.melted) <- 1:dim(data.corr.melted)[1]   #rename observations to be sequential
     head(data.corr.melted)
 
 
-#Calculate corrected WADs for each tube and taxon (Grassland only):
-  data.corr.melted.GL <- data.corr.melted[data.corr.melted$iso.treat.eco %in% c("12C_18O_N.GL", "12C_18O.GL", "12C_N.GL", "12C.GL", "13C_N.GL", "13C.GL", "16O.GL", "18O.GL"),]
-  data.corr.melted.GL$taxon <- factor(data.corr.melted.GL$taxon)
-  data.corr.melted.GL$Sample <- factor(data.corr.melted.GL$Sample)
-  data.corr.melted.GL$iso.treat.eco <- factor(data.corr.melted.GL$iso.treat.eco)
-  row.names(data.corr.melted.GL) <- 1:dim(data.corr.melted.GL)[1]
-  WAD.by.taxon.GL.corr <- WAD.by.taxon.func(X=data.corr.melted.GL, vars=c("taxon", "Density.g.ml", "copies.ul", "Sample", "iso.treat.eco"))
+#Calculate corrected WADs for each tube and taxon:
+  WAD.by.taxon.corr <- WAD.by.taxon.func(X=data.corr.melted, vars=c("taxon", "Density_g_ml", "copies.ul", "Tube", "ComboTrt"))
   #Look at the results:
-    names(WAD.by.taxon.GL.corr)          #names of the two data frames in the output list
-    head(WAD.by.taxon.GL.corr$obs.wads)  #looking at the head of the first data frame
-    head(WAD.by.taxon.GL.corr[[1]])      #another way to look at the head of the first data frame
-    WAD.by.taxon.GL.corr$reps.by.trt     #looking at the head of the second data frame
-    WAD.by.taxon.GL.corr[[2]]            #another way to look at the head of the second data frame
+    names(WAD.by.taxon.corr)          #names of the two data frames in the output list
+    head(WAD.by.taxon.corr$obs.wads)  #looking at the head of the first data frame
+    head(WAD.by.taxon.corr[[1]])      #another way to look at the head of the first data frame
+    WAD.by.taxon.corr$reps.by.trt     #looking at the head of the second data frame
+    WAD.by.taxon.corr[[2]]            #another way to look at the head of the second data frame
 
   #Quick and dirty look at the level of replication among treatments and the occurrences of data for taxa in tubes 
-    table(data.corr.melted.GL$iso.treat.eco, data.corr.melted.GL$Sample)
-    table(data.corr.melted.GL$taxon, data.corr.melted.GL$Sample)
+    table(data.corr.melted$ComboTrt, data.corr.melted$Tube)
+    table(data.corr.melted$taxon, data.corr.melted.GL$Tube)
 
 
 #Plot standard error of WADs for each taxon and treatment:
   graphics.off()
-  pdf(file="qSIP_output/Figures/RM_DIM_GL_SE_WAD_by_taxon_plots.pdf", width=6, height=11)
-  WAD.SE.by.taxon.GL.corr <- SE.WAD.by.taxon.plot(LIST=WAD.by.taxon.GL.corr, percentile=0.95)
+  pdf(file="qSIP_output/Figures/BF_SE_WAD_by_taxon_plots.pdf", width=6, height=11)
+  WAD.SE.by.taxon.corr <- SE.WAD.by.taxon.plot(LIST=WAD.by.taxon.corr, percentile=0.95)
   dev.off()
   #look at the head of the output data frame:
-    head(WAD.SE.by.taxon.GL.corr)
+    head(WAD.SE.by.taxon.corr)
 
 
 #Spot-checking that SE's match up with observations:
-  WAD.by.taxon.GL.corr$reps.by.trt
-  head(WAD.by.taxon.GL.corr$obs.wads)
-  head(WAD.SE.by.taxon.GL.corr)
-  sum(as.numeric(apply(WAD.by.taxon.GL.corr$obs.wads[,16:18], 1, function(x) sd(x)/sqrt(sum(!is.na(x))))) != WAD.SE.by.taxon.GL.corr[,2], na.rm=TRUE)
-  sum(as.numeric(apply(WAD.by.taxon.GL.corr$obs.wads[,c(12,14,15)], 1, function(x) sd(x)/sqrt(sum(!is.na(x))))) != WAD.SE.by.taxon.GL.corr[,3], na.rm=TRUE)
-  sum(as.numeric(apply(WAD.by.taxon.GL.corr$obs.wads[,c(2,13,19)], 1, function(x) sd(x)/sqrt(sum(!is.na(x))))) != WAD.SE.by.taxon.GL.corr[,8], na.rm=TRUE)
+  WAD.by.taxon.corr$reps.by.trt
+  head(WAD.by.taxon.corr$obs.wads)
+  head(WAD.SE.by.taxon.corr)
+  sum(as.numeric(apply(WAD.by.taxon.corr$obs.wads[,16:18], 1, function(x) sd(x)/sqrt(sum(!is.na(x))))) != WAD.SE.by.taxon.corr[,2], na.rm=TRUE)
+  sum(as.numeric(apply(WAD.by.taxon.corr$obs.wads[,c(12,14,15)], 1, function(x) sd(x)/sqrt(sum(!is.na(x))))) != WAD.SE.by.taxon.corr[,3], na.rm=TRUE)
+  sum(as.numeric(apply(WAD.by.taxon.corr$obs.wads[,c(2,13,19)], 1, function(x) sd(x)/sqrt(sum(!is.na(x))))) != WAD.SE.by.taxon.corr[,8], na.rm=TRUE)
 
 
 #Identify missing replicates (tubes):
