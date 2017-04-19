@@ -52,12 +52,16 @@
   #The number serves as a unique identifier code for each taxon to the "taxa.id" data frame:
     
   #NOTE: treatment code names cannot contain spaces
-    data <- read.table("qSIP_data/BF_qSIP_data.txt", header=T, sep="\t", stringsAsFactors=T, check.names=F)
-    data <- read.table("qSIP_data/BF_qSIP_data_NEW_no_missing_fracs.txt", header=T, sep="\t", stringsAsFactors=T, check.names=F)
-    dim(data)
-    names(data)
-    head(data)
+    data.all <- read.table("qSIP_data/BF_qSIP_data.txt", header=T, sep="\t", stringsAsFactors=T, check.names=F)
+    dim(data.all)
+    names(data.all)
+    head(data.all)
     
+  #Quality screening of the data: exclude samples (fractions) without sequencing data:
+    data <- data.all[apply(is.na(data.all[, 16:dim(data.all)[2]]), 1, sum) != length(16:dim(data.all)[2]), ]
+  #Note that some samples (fractions) have zero 16S copies for qPCR data (these are left in for now):
+    data[data$avg.neat.16S.copies == 0, 1:15]
+  
   #Add a column for the sum of proportional abundance of all taxa by fraction
     data$sum.abundance <- rowSums(data[,16:ncol(data)])
     data$sum.abundance
@@ -97,9 +101,6 @@
     summary(Tcompare3)
     Tcompare3
 
-
-data.melted <- data.melted[data.melted$taxon %in% as.character(1:30), ]   #subset data for testing
-data.melted <- as.data.frame(lapply(data.melted, function(x) if(is.factor(x)) factor(x) else x))
 
 #Calculate corrected WADs for each tube and taxon:
   WAD.by.taxon <- WAD.by.taxon.func(X=data.melted, vars=c("taxon", "Density_g_ml", "copies.ul", "Tube", "ComboTrt"))
