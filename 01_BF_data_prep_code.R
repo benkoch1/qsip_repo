@@ -164,8 +164,10 @@
       actual.labeled.replicates <- all.possible.labeled.replicates[!(all.possible.labeled.replicates %in% missing.labeled.replicates)]
       actual.labeled.replicates.dots <- gsub(pattern="\\_", replacement="\\.", x=actual.labeled.replicates, perl=TRUE)
       actual.labeled.replicates.dots.corrections <- paste(actual.labeled.replicates.dots, "td.pos.resid.best.iteration.list$norm.correction", sep=".")
+      #Evaluate the names of the corrections to get a vector of the corrections themselves:
+      actual.labeled.replicates.dots.corrections.values <- unlist(lapply(as.list(actual.labeled.replicates.dots.corrections), function(x) eval(parse(text=x))))
     #Now, apply the tube-level shifts for all of those replicates:
-      WAD.corr.list <- add.lab.WAD.corr.summary(summary.list=unlab.WAD.corr.list, reps.by.trt=WAD.by.taxon$reps.by.trt, lab.reps.to.add=actual.labeled.replicates, lab.shifts=actual.labeled.replicates.dots.corrections, CI=0.90)
+      WAD.corr.list <- add.lab.WAD.corr.summary(summary.list=unlab.WAD.corr.list, reps.by.trt=WAD.by.taxon$reps.by.trt, lab.reps.to.add=actual.labeled.replicates, lab.shifts=actual.labeled.replicates.dots.corrections.values, CI=0.90)
       #Look at the results:
         names(WAD.corr.list)                           #names of the two data frames in the output list
         WAD.corr.list$WAD.norm.fit.parms               #looking at the first object -- a data frame
@@ -179,7 +181,7 @@
     data.corr <- apply.unlabeled.correction(raw.data=data, correction.table=unlab.WAD.corr.list$WAD.norm.fit.parms, reps.by.trt=WAD.by.taxon$reps.by.trt, vars=c("Density_g_ml", "Tube", "ComboTrt"))
   #Apply the tube-level shift to 'correct' the labeled WADs in 'data.corr' (corrects one labeled replicate at a time):
     for (i in 1:length(actual.labeled.replicates)){
-      data.corr <- apply.labeled.correction(raw.data=data, raw.data.corr=data.corr, lab.replicate=actual.labeled.replicates[i], correction.value=actual.labeled.replicates.dots.corrections[i], reps.by.trt=WAD.by.taxon$reps.by.trt, vars=c("Density_g_ml", "Tube", "ComboTrt"))
+      data.corr <- apply.labeled.correction(raw.data=data, raw.data.corr=data.corr, lab.replicate=actual.labeled.replicates[i], correction.value=eval(parse(text=actual.labeled.replicates.dots.corrections[i])), reps.by.trt=WAD.by.taxon$reps.by.trt, vars=c("Density_g_ml", "Tube", "ComboTrt"))
     }
 
   #Re-calculate number of copies per uL, based on relative abundance and total number of copies per uL:
