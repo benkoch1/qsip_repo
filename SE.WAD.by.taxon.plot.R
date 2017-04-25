@@ -27,8 +27,11 @@
     all.se <- matrix(NA, nrow=dim(obs.wads.by.taxon)[1], ncol=dim(reps.by.trt)[1])
     for (m in 1:dim(reps.by.trt)[1]){
       curr.reps <- as.character(unlist(reps.by.trt[m,2:dim(reps.by.trt)[2]]))
+      curr.reps <- curr.reps[!is.na(curr.reps)]
       curr.data <- cbind(taxon=obs.wads.by.taxon[,1], obs.wads.by.taxon[,names(obs.wads.by.taxon) %in% curr.reps])
-      all.se[,m] <- apply(curr.data[,2:dim(curr.data)[2]], 1, function(x) sd(x, na.rm=TRUE)/sqrt(sum(!is.na(x))))
+      if (length(2:dim(curr.data)[2]) > 1){
+        all.se[,m] <- apply(curr.data[,2:dim(curr.data)[2]], 1, function(x) sd(x, na.rm=TRUE)/sqrt(sum(!is.na(x))))
+      }  else  all.se[,m] <- rep(NA, dim(curr.data)[1])
     }
     x.min <- 0
     x.max <- max(all.se, na.rm=TRUE)
@@ -45,9 +48,16 @@
     #Plot of SE of observed WADS for all taxa by treatment:
     for (m in 1:dim(reps.by.trt)[1]){
       curr.reps <- as.character(unlist(reps.by.trt[m,2:dim(reps.by.trt)[2]]))
-      curr.data <- cbind(taxon=obs.wads.by.taxon[,1], obs.wads.by.taxon[,names(obs.wads.by.taxon) %in% curr.reps])
-      curr.data$se <- apply(curr.data[,2:dim(curr.data)[2]], 1, function(x) sd(x, na.rm=TRUE)/sqrt(sum(!is.na(x))))
-      curr.data$n <- apply(curr.data[,2:(dim(curr.data)[2]-1)], 1, function(x) sum(!is.na(x)))
+      curr.reps <- curr.reps[!is.na(curr.reps)]
+      curr.data <- data.frame(taxon=obs.wads.by.taxon[,1], obs.wads.by.taxon[,names(obs.wads.by.taxon) %in% curr.reps])
+      names(curr.data)[2:dim(curr.data)[2]] <- names(obs.wads.by.taxon)[names(obs.wads.by.taxon) %in% curr.reps]
+      if (length(2:dim(curr.data)[2]) > 1){
+        curr.data$se <- apply(curr.data[,2:dim(curr.data)[2]], 1, function(x) sd(x, na.rm=TRUE)/sqrt(sum(!is.na(x))))
+        curr.data$n <- apply(curr.data[,2:(dim(curr.data)[2]-1)], 1, function(x) sum(!is.na(x)))
+      }  else  if (length(2:dim(curr.data)[2]) <= 1){
+        curr.data$se <- rep(NA, dim(curr.data)[1])
+        curr.data$n <- as.numeric(!is.na(curr.data[,2:(dim(curr.data)[2]-1)]))
+      }
       curr.data <- curr.data[order(as.numeric(as.character(curr.data[,1]))),]
       row.names(curr.data) <- 1:dim(curr.data)[1]
       par(mai=c(0.44,0.57,0.22,1.60), cex=1, mex=0.75)				#set the margins (bottom, left, top, right) in inches
