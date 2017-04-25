@@ -71,12 +71,12 @@ graphics.off()	#close all graphics windows
       mtext("Taxon", side=2, line=1.35, cex=0.75)
     }
 
-    ape.add.panel(comparisonID=1)
-    ape.add.panel(comparisonID=2)
-    ape.add.panel(comparisonID=3)
-    ape.add.panel(comparisonID=4)
-    ape.add.panel(comparisonID=5)
-    ape.add.panel(comparisonID=6)
+    ape.add.panel(DATA=all.comparisons.1, comparisonID=1)
+    ape.add.panel(DATA=all.comparisons.1, comparisonID=2)
+    ape.add.panel(DATA=all.comparisons.1, comparisonID=3)
+    ape.add.panel(DATA=all.comparisons.1, comparisonID=4)
+    ape.add.panel(DATA=all.comparisons.1, comparisonID=5)
+    ape.add.panel(DATA=all.comparisons.1, comparisonID=6)
     rm(ape.add.panel)
     par(mfrow=c(1,1))
 
