@@ -4,7 +4,6 @@
 
 #Set working directory and load libraries & scripts:
   setwd("/Users/bk/Research/Projects/SIP_Modeling/qSIP")
-  # setwd("C:/Users/Bri/Documents/qSIP")
   library(reshape2)
   library(VennDiagram)
   source("qSIP_repo/sample.vec.R")                      #sample.vec
@@ -216,7 +215,7 @@
 
   #Quick and dirty look at the level of replication among treatments and the occurrences of data for taxa in tubes 
     table(data.corr.melted$ComboTrt, data.corr.melted$Tube)
-    table(data.corr.melted$taxon, data.corr.melted.GL$Tube)
+    table(data.corr.melted$taxon, data.corr.melted$Tube)
 
 
 #Plot standard error of WADs for each taxon and treatment:
@@ -232,9 +231,8 @@
   WAD.by.taxon.corr$reps.by.trt
   head(WAD.by.taxon.corr$obs.wads)
   head(WAD.SE.by.taxon.corr)
-  sum(as.numeric(apply(WAD.by.taxon.corr$obs.wads[,16:18], 1, function(x) sd(x)/sqrt(sum(!is.na(x))))) != WAD.SE.by.taxon.corr[,2], na.rm=TRUE)
-  sum(as.numeric(apply(WAD.by.taxon.corr$obs.wads[,c(12,14,15)], 1, function(x) sd(x)/sqrt(sum(!is.na(x))))) != WAD.SE.by.taxon.corr[,3], na.rm=TRUE)
-  sum(as.numeric(apply(WAD.by.taxon.corr$obs.wads[,c(2,13,19)], 1, function(x) sd(x)/sqrt(sum(!is.na(x))))) != WAD.SE.by.taxon.corr[,8], na.rm=TRUE)
+  sum(as.numeric(apply(WAD.by.taxon.corr$obs.wads[,16:19], 1, function(x) sd(x)/sqrt(sum(!is.na(x))))) != WAD.SE.by.taxon.corr[,2], na.rm=TRUE)
+  sum(as.numeric(apply(WAD.by.taxon.corr$obs.wads[,c(11,12,14,15)], 1, function(x) sd(x)/sqrt(sum(!is.na(x))))) != WAD.SE.by.taxon.corr[,17], na.rm=TRUE)
 
 
 #Identify missing replicates (tubes):
