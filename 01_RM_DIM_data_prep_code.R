@@ -29,6 +29,8 @@
   source("qSIP_repo/select.rep.R")                      #select.rep
   source("qSIP_repo/explore.filter.taxa.R")             #explore.filter.taxa
   source("qSIP_repo/filter.taxa.R")                     #filter.taxa
+  source("qSIP_repo/explore.filter.fractions.taxa.R")   #explore.filter.fractions.taxa
+  source("qSIP_repo/filter.fractions.taxa.R")           #filter.fractions.taxa  
   source("qSIP_repo/WAD.by.taxon.func.R")               #WAD.by.taxon.func
   source("qSIP_repo/SE.WAD.by.taxon.plot.R")            #SE.WAD.by.taxon.plot
   source("qSIP_repo/find.unlabeled.correction.R")       #find.unlabeled.correction
