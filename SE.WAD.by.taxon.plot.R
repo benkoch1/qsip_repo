@@ -62,8 +62,12 @@
       row.names(curr.data) <- 1:dim(curr.data)[1]
       par(mai=c(0.44,0.57,0.22,1.60), cex=1, mex=0.75)				#set the margins (bottom, left, top, right) in inches
       plot(x=curr.data$se, y=as.numeric(as.character(curr.data$taxon)), type="n", xlab="", ylab="", xaxt="n", yaxt="n", xlim=c(x.min, x.max))
-        rect(xleft=x.max*-100, ybottom=as.numeric(as.character(curr.data$taxon[curr.data$n == 0]))-0.5, xright=x.max*100, ytop=as.numeric(as.character(curr.data$taxon[curr.data$n == 0]))+0.5, col=ink[1], border="grey60", lwd=1)
-        rect(xleft=x.max*-100, ybottom=as.numeric(as.character(curr.data$taxon[curr.data$n == 1]))-0.5, xright=x.max*100, ytop=as.numeric(as.character(curr.data$taxon[curr.data$n == 1]))+0.5, col=ink[2], border="grey60", lwd=1)
+        if (sum(curr.data$n == 0) > 0){
+          rect(xleft=x.max*-100, ybottom=as.numeric(as.character(curr.data$taxon[curr.data$n == 0]))-0.5, xright=x.max*100, ytop=as.numeric(as.character(curr.data$taxon[curr.data$n == 0]))+0.5, col=ink[1], border="grey60", lwd=1)
+        }
+        if (sum(curr.data$n == 1) > 0){
+          rect(xleft=x.max*-100, ybottom=as.numeric(as.character(curr.data$taxon[curr.data$n == 1]))-0.5, xright=x.max*100, ytop=as.numeric(as.character(curr.data$taxon[curr.data$n == 1]))+0.5, col=ink[2], border="grey60", lwd=1)
+        }
         abline(v=quantile(curr.data$se, probs=percentile, na.rm=TRUE), lwd=2.5, lty=2, col="grey70")
         text(x=quantile(curr.data$se, probs=percentile, na.rm=TRUE), y=min(as.numeric(as.character(curr.data$taxon)))-(0.04*(max(as.numeric(as.character(curr.data$taxon)))-1)), labels=paste(eval(percentile*100), "%", sep=""), adj=c(1.1,-0.25), col="grey70", cex=0.75)
         text(x=quantile(curr.data$se, probs=percentile, na.rm=TRUE), y=max(as.numeric(as.character(curr.data$taxon)))+(0.04*(max(as.numeric(as.character(curr.data$taxon)))-1)), labels=paste(eval(percentile*100), "%", sep=""), adj=c(1.1,1.25), col="grey70", cex=0.75)
