@@ -31,6 +31,8 @@
   source(paste(func.path, "/select.rep.R", sep=""))                     #select.rep
   source(paste(func.path, "/explore.filter.taxa.R", sep=""))            #explore.filter.taxa
   source(paste(func.path, "/filter.taxa.R", sep=""))                    #filter.taxa
+  source(paste(func.path, "/explore.filter.fractions.taxa.R", sep=""))  #explore.filter.fractions.taxa
+  source(paste(func.path, "/filter.fractions.taxa.R", sep=""))          #filter.fractions.taxa
   source(paste(func.path, "/WAD.by.taxon.func.R", sep=""))              #WAD.by.taxon.func
   source(paste(func.path, "/SE.WAD.by.taxon.plot.R", sep=""))           #SE.WAD.by.taxon.plot
   source(paste(func.path, "/find.unlabeled.correction.R", sep=""))      #find.unlabeled.correction
