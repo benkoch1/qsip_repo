@@ -153,3 +153,9 @@ system.time(unlab.WAD.corr.list <- find.unlabeled.correction(LIST=WAD.by.taxon, 
 
         
 
+
+#Save workspace:
+  save(list=ls(all.names=TRUE), file="qSIP_workspaces/MH_AS_01/.RData", envir=.GlobalEnv)
+
+
+
