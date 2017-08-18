@@ -46,7 +46,7 @@
      for (m in 1:num.trts){
        reps.by.trt[m,2:(2+length(reps.by.trt.list[[m]])-1)] <- reps.by.trt.list[[m]]
      }
-     reps.by.trt <- data.frame(lapply(reps.by.trt, function(x) factor(as.character(x))))  #convert columns to factors
+     reps.by.trt <- data.frame(lapply(reps.by.trt, function(x) factor(as.character(x))), check.names=FALSE)  #convert columns to factors
 
   return(list(obs.wads=obs.wads.by.taxon, reps.by.trt=reps.by.trt))
 
