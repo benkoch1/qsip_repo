@@ -1697,6 +1697,49 @@ graphics.off()	#close all graphics windows
   #}
 
 
+#Graph the bootstrapped C fluxes only, without phyla (horizontal layout - formatted for powerpoint):___________________________________________________
+  #{
+    #Fluxes - in units of micrograms C per gram soil per day (originally was in picograms C per gram soil per day):
+      graphics.off()
+      # dev.new(width=10, height=5)
+      pdf(file="qSIP_output/Figures/TM_Taxa_flux_horizontal_slide.pdf", width=10, height=5)
+      par(mai=c(0.49,0.88,0.06,0.03), cex=1, mex=0.75)				#set the margins (bottom, left, top, right) in inches
+      phyla.cols <- cols.for.phyla$col
+      ranks <- order(all.rates$f.gross.boot.median, decreasing=TRUE)
+      tax.order <- data.frame(axis.loc=seq(1, dim(all.rates)[1]), ranks)
+      y.mins.f <- c(all.rates$f.gross.boot.median, all.rates$f.gross.boot.CI.L)
+      y.maxs.f <- c(all.rates$f.gross.boot.median, all.rates$f.gross.boot.CI.U)
+      y.min.f <- min(y.mins.f[y.mins.f != -Inf], na.rm=TRUE)
+      y.max.f <- max(y.maxs.f[y.maxs.f != Inf], na.rm=TRUE)
+
+      f.add.panel <- function(DATA){
+        plot(y=DATA$f.gross.boot.median[tax.order$ranks]/1000000, x=1:dim(DATA)[1], type="n", bty="l", xlab="", ylab="", xaxt="n", yaxt="n", ylim=c(y.min.f/1000000, y.max.f/1000000), main="")
+        curr.comp.ranked <- DATA[tax.order$ranks,]
+        mids.f <- curr.comp.ranked$f.gross.boot.median/1000000
+        lowers.f <- curr.comp.ranked$f.gross.boot.CI.L/1000000
+        uppers.f <- curr.comp.ranked$f.gross.boot.CI.U/1000000
+        tax.nums <- 1:length(mids.f)
+
+        arrows(x0=tax.nums, y0=lowers.f, x1=tax.nums, y1=uppers.f, length=0, angle=90, code=3, col="black", lwd=1.5)
+        points(x=tax.nums, y=mids.f, pch=21, cex=1.5, col="black", bg="orange")
+
+        abline(h=0, col=as.character(phyla.cols[2]), lty=1, lwd=1.5)
+        par(mgp=c(3,0,0))			#set spacing for the x-axis labels (the second value)
+        axis(side=1, at=1:dim(DATA)[1], labels=rep(NA, 103), tck=-0.010, las=1, cex.axis=1.0)
+        mtext("Ranked genus", side=1, line=1.4, cex=1.6)
+        par(mgp=c(3,0.45,0))				  #set spacing for the y-axis labels (the second value)
+        axis(side=2, tck=-0.010, las=1, cex.axis=1.0)
+        mtext(expression(paste("Production (", mu, "g C g soil"^-1, " day"^-1, ")", sep="")), side=2, line=3.25, cex=1.6)
+      }
+
+      f.add.panel(DATA=all.rates)
+      rm(f.add.panel)
+      par(mfrow=c(1,1))
+
+      dev.off()
+  #}
+
+
 #Plot rough graph of rates vs. number of copies/g.soil for all 3 rates (r.net, b, d) at both levels of abundance (T0 & Tt):____________________________________
   #{
     #Check normality of variables in regressions:
