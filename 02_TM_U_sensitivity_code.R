@@ -882,11 +882,11 @@ graphics.off()	#close all graphics windows
         assemblage.turnover.b.lin <- sum(all.growth.abund.lin$r.gross.boot.median) / sum(all.growth.abund.lin$tot.copies.g.soil.t0.boot.median)
         assemblage.turnover.b.lin
 
-    #Import literature values for bacterial assemblage-level turnover from Rousk & Baath 2011 (Table 1):
+    #Import quick & dirty literature values for bacterial assemblage-level turnover from Rousk & Baath 2011 (Table 1):
       Lit.turnover <- read.table("qSIP_data/Lit_turnover_for_R.txt", header=TRUE, sep="\t")
       summary(Lit.turnover)
       
-    #Graph literature turnover values to compare with those from these data (rough graph):
+    #Graph quick & dirty literature turnover values to compare with those from these data (rough graph):
       graphics.off()
       x.values.lit <- (1:dim(Lit.turnover)[1])-1
       plot(y=Lit.turnover$mean.turnover.rate.days, x=x.values.lit, bty="l", type="p", pch=21, col="black", bg="black", xlim=c(0,100), ylim=c(0,max(Lit.turnover[,4:6], na.rm=TRUE)), xaxt="n", xlab="", ylab="Assemblage turnover rate (day-1)")
