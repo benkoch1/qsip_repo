@@ -2261,7 +2261,9 @@ graphics.off()	#close all graphics windows
 
           dev.off()
 
-    #Calculate the minimum and maximum values of the more comprehensive selected collection of literature values:
+    #Calculate the mean, median, minimum, and maximum values of the more comprehensive selected collection of literature values:
+      mean(Lit.turnover2$median.turnover.rate.d)
+      median(Lit.turnover2$median.turnover.rate.d)
       min(Lit.turnover2$median.turnover.rate.d)
       max(Lit.turnover2$median.turnover.rate.d)
 
