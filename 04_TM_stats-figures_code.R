@@ -2065,7 +2065,7 @@ graphics.off()	#close all graphics windows
   #}
 
 
-#Estimate assemblage-level turnover rates and compare to literature values using radiolabeled nucleotides/amino acids:_________________________________________
+#Estimate assemblage-level turnover rates and compare to quick & dirty literature values using radiolabeled nucleotides/amino acids:___________________________
   #{
     #Calculate assemblage-level turnover using death rates and initial abundances (convert death rates to positive values):
       graphics.off()
@@ -2081,9 +2081,9 @@ graphics.off()	#close all graphics windows
       assemblage.turnover.b.CI.L <- quantile(assemblage.turnover.b.boots, probs=0.05, na.rm=TRUE)
       assemblage.turnover.b.CI.U <- quantile(assemblage.turnover.b.boots, probs=0.95, na.rm=TRUE)
 
-    #Literature values for bacterial assemblage-level turnover from Rousk & Baath 2011 (Table 1) (literature data imported earlier):
+    #Quick & dirty literature values for bacterial assemblage-level turnover from Rousk & Baath 2011 (Table 1) (this literature data was imported earlier):
       summary(Lit.turnover)
-    #Graph literature turnover values to compare with those from these data (rough graph):
+    #Graph quick & dirty literature turnover values to compare with those from these data (rough graph):
       x.values.lit <- (1:dim(Lit.turnover)[1])-1
       plot(y=Lit.turnover$mean.turnover.rate.days, x=x.values.lit, bty="l", type="p", pch=21, col="black", bg="black", xlim=c(0,100), ylim=c(0,max(Lit.turnover[,4:6], na.rm=TRUE)))
       arrows(x0=x.values.lit, y0=Lit.turnover$min.turnover.rate.days, x1=x.values.lit, y1=Lit.turnover$max.turnover.rate.days, length=0, angle=90, code=3)
@@ -2098,7 +2098,7 @@ graphics.off()	#close all graphics windows
         assemblage.turnover.d.median
         assemblage.turnover.d.CI.L
         assemblage.turnover.d.CI.U
-      #Literature values (bulk radiolabeling of the bacterial assemblage):
+      #Quick & dirty literature values (bulk radiolabeling of the bacterial assemblage):
         mean(Lit.turnover$mean.turnover.rate.days, na.rm=TRUE)
         median(Lit.turnover$mean.turnover.rate.days, na.rm=TRUE)
         min(Lit.turnover$min.turnover.rate.days, na.rm=TRUE)
@@ -2108,7 +2108,7 @@ graphics.off()	#close all graphics windows
   #}
 
 
-#Graph the literature bacterial assemblage turnover rates in comparison to those estimated here):______________________________________________________________
+#Graph the quick & dirty literature bacterial assemblage turnover rates in comparison to those estimated here):________________________________________________
   #{
     #Turnover rates - in units of day-1:
       graphics.off()
@@ -2139,7 +2139,7 @@ graphics.off()	#close all graphics windows
   #}
 
 
-#Graph the literature bacterial assemblage turnover rates in comparison to those estimated here - formatted for powerpoint):___________________________________
+#Graph the quick & dirty literature bacterial assemblage turnover rates in comparison to those estimated here - formatted for powerpoint:______________________
   #{
     #Turnover rates - in units of day-1:
       graphics.off()
@@ -2169,7 +2169,7 @@ graphics.off()	#close all graphics windows
   #}
 
 
-#Graph the literature bacterial assemblage turnover rates only - formatted for powerpoint):____________________________________________________________________
+#Graph the quick & dirty literature bacterial assemblage turnover rates only - formatted for powerpoint:_______________________________________________________
   #{
     #Turnover rates - in units of day-1:
       graphics.off()
@@ -2194,6 +2194,154 @@ graphics.off()	#close all graphics windows
       mtext(expression(paste("Assemblage turnover rate (day"^-1, ")", sep="")), side=2, line=2.6, cex=1.6)
 
       dev.off()
+  #}
+
+
+#Estimate assemblage-level turnover rates and compare to a more comprehensive selected collection of literature values using various methods:__________________
+  #{
+    #Import a more comprehensive set of selected literature values for bacterial assemblage-level turnover:
+      Lit.turnover2 <- read.table("qSIP_data/Lit_turnover_for_R_selected.txt", header=TRUE, sep="\t")
+      summary(Lit.turnover2)
+    #Calculate median and 90%CIs of turnover rate for all literature values:
+      Lit.turnover2$median.turnover.rate.d <- NA
+      Lit.turnover2$CI.L.turnover.rate.d <- NA
+      Lit.turnover2$CI.U.turnover.rate.d <- NA
+      set.seed(100)
+      for (i in 1:dim(Lit.turnover2)[1]){
+        if (!is.na(Lit.turnover2$mean.turnover.time.d[i]) & Lit.turnover2$author[i] != "Baath" & Lit.turnover2$year[i] != 1998){   #Baath 1998 has turnover times and rates already provided
+          temp.times.d <- rnorm(1000, mean=Lit.turnover2$mean.turnover.time.d[i], sd=Lit.turnover2$sd.turnover.time.d[i])
+          temp.rates.d <- 1/temp.times.d
+          Lit.turnover2$mean.turnover.rate.d[i] <- mean(temp.rates.d, na.rm=TRUE)
+          Lit.turnover2$sd.turnover.rate.d[i] <- sd(temp.rates.d, na.rm=TRUE)
+          Lit.turnover2$median.turnover.rate.d[i] <- median(temp.rates.d, na.rm=TRUE)
+          Lit.turnover2$CI.L.turnover.rate.d[i] <- quantile(temp.rates.d, probs=0.05, na.rm=TRUE)
+          Lit.turnover2$CI.U.turnover.rate.d[i] <- quantile(temp.rates.d, probs=0.95, na.rm=TRUE)
+        } else if (!is.na(Lit.turnover2$mean.turnover.rate.d[i])){
+          if (Lit.turnover2$author[i] == "Hunt et al."){   #Hunt et al. only have one estimate -- set this as the median
+            Lit.turnover2$mean.turnover.rate.d[i] <- 1.20/365   #ALSO CHANGE THIS VALUE BACK TO THE ORIGINAL VALUE REPORTED IN THEIR PAPER (EVEN THOUGH THAT IS WRONG) TO AVOID HAVING TO INCLUDE ALL THE TEXT EXPLAINING WHY IT IS WRONG AND HOW IT SHOULD BE CORRECTED; SAVE THAT FOR THE TURNOVER META-ANALYSIS THAT USES ALL DATA
+            temp.rates.d <- rnorm(1000, mean=Lit.turnover2$mean.turnover.rate.d[i], sd=Lit.turnover2$sd.turnover.rate.d[i])
+            Lit.turnover2$median.turnover.rate.d[i] <- Lit.turnover2$mean.turnover.rate.d[i]
+          } else if (Lit.turnover2$author[i] != "Hunt et al."){
+            temp.rates.d <- rnorm(1000, mean=Lit.turnover2$mean.turnover.rate.d[i], sd=Lit.turnover2$sd.turnover.rate.d[i])
+            Lit.turnover2$median.turnover.rate.d[i] <- median(temp.rates.d, na.rm=TRUE)
+            Lit.turnover2$CI.L.turnover.rate.d[i] <- quantile(temp.rates.d, probs=0.05, na.rm=TRUE)
+            Lit.turnover2$CI.U.turnover.rate.d[i] <- quantile(temp.rates.d, probs=0.95, na.rm=TRUE)
+          }
+        }
+      }
+
+    #Graph the more comprehensive set of selected literature bacterial assemblage turnover rates in comparison to those estimated here:
+        #Turnover rates - in units of day-1:
+          graphics.off()
+          # dev.new(width=3.0, height=3.0)
+          pdf(file="qSIP_output/Figures/TM_assemblage_turnover_comparison_selected.pdf", width=3.0, height=3.0)
+          par(mai=c(0.29,0.47,0.02,0.02), cex=1, mex=0.75)				#set the margins (bottom, left, top, right) in inches
+          y.mins <- c(0, as.numeric(unlist(Lit.turnover2[,26:28])), assemblage.turnover.d.CI.L)
+          y.maxs <- c(0, as.numeric(unlist(Lit.turnover2[,26:28])), assemblage.turnover.d.CI.U)
+          y.min <- min(y.mins[y.mins != -Inf], na.rm=TRUE)
+          y.max <- max(y.maxs[y.maxs != Inf], na.rm=TRUE)
+          x.values.lit <- (1:dim(Lit.turnover2)[1])-1
+          y.medians.lit <- Lit.turnover2$median.turnover.rate.d[order(Lit.turnover2$median.turnover.rate.d, decreasing=FALSE)]
+          y.CI.L.lit <- Lit.turnover2$CI.L.turnover.rate.d[order(Lit.turnover2$median.turnover.rate.d, decreasing=FALSE)]
+          y.CI.U.lit <- Lit.turnover2$CI.U.turnover.rate.d[order(Lit.turnover2$median.turnover.rate.d, decreasing=FALSE)]
+
+          plot(y=c(1,1), x=c(0, max(x.values.lit)+7), type="n", bty="l", xlab="", ylab="", xaxt="n", yaxt="n", ylim=c(y.min, y.max), main="")
+          arrows(x0=x.values.lit, y0=y.CI.L.lit, x1=x.values.lit, y1=y.CI.U.lit, length=0, angle=90, code=3, col="black", lwd=1.5)
+          points(x=x.values.lit, y=y.medians.lit, pch=21, cex=1.0, col="black", bg="black", lwd=1.5)
+          arrows(x0=33.22, y0=assemblage.turnover.d.CI.L, x1=33.22, y1=assemblage.turnover.d.CI.U, length=0, angle=90, code=3, col="black", lwd=1.5)
+          points(x=33.22, y=assemblage.turnover.d.median, pch=21, cex=1.0, col="black", bg="white", lwd=1.5)    #death rate is more reflective of true turnover than is birth rate
+
+          par(mgp=c(3,0,0))			#set spacing for the x-axis labels (the second value)
+          axis(side=1, at=0:15, labels=NA, tck=0, las=1, cex.axis=1.0)
+          mtext("Literature values", side=1, line=0.4, at=29/2, cex=0.75)
+          mtext("This study", side=1, line=0.4, at=33.22, cex=0.75)
+          par(mgp=c(3,0.45,0))				  #set spacing for the y-axis labels (the second value)
+          axis(side=2, tck=-0.015, las=1, cex.axis=0.6)
+          mtext(expression(paste("Assemblage turnover rate (day"^-1, ")", sep="")), side=2, line=1.7, cex=0.75)
+
+          dev.off()
+
+
+    #Graph the more comprehensive set of selected literature bacterial assemblage turnover rates in comparison to those estimated here - formatted for powerpoint:__________________
+      #{
+        #Turnover rates - in units of day-1:
+          graphics.off()
+          # dev.new(width=3.5, height=5)
+          pdf(file="qSIP_output/Figures/TM_assemblage_turnover_comparison_selected_slide.pdf", width=3.5, height=5)
+          par(mai=c(0.49,0.80,0.03,0.03), cex=1, mex=0.75)				#set the margins (bottom, left, top, right) in inches
+          y.mins <- c(0, as.numeric(unlist(Lit.turnover2[,26:28])), assemblage.turnover.d.CI.L)
+          y.maxs <- c(0, as.numeric(unlist(Lit.turnover2[,26:28])), assemblage.turnover.d.CI.U)
+          y.min <- min(y.mins[y.mins != -Inf], na.rm=TRUE)
+          y.max <- max(y.maxs[y.maxs != Inf], na.rm=TRUE)
+          x.values.lit <- (1:dim(Lit.turnover2)[1])-1
+
+          plot(y=c(1,1), x=c(0, max(x.values.lit)+7), type="n", bty="l", xlab="", ylab="", xaxt="n", yaxt="n", ylim=c(y.min, y.max), main="")
+          arrows(x0=x.values.lit, y0=y.CI.L.lit, x1=x.values.lit, y1=y.CI.U.lit, length=0, angle=90, code=3, col="black", lwd=2)
+          points(x=x.values.lit, y=y.medians.lit, pch=21, cex=1.5, col="black", bg="black", lwd=1.5)
+          arrows(x0=33.22, y0=assemblage.turnover.d.CI.L, x1=33.22, y1=assemblage.turnover.d.CI.U, length=0, angle=90, code=3, col="red", lwd=2)
+          points(x=33.22, y=assemblage.turnover.d.median, pch=21, cex=1.5, col="black", bg="red", lwd=1.5)    #death rate is more reflective of true turnover than is birth rate
+
+          par(mgp=c(3,0,0))			#set spacing for the x-axis labels (the second value)
+          axis(side=1, at=0:15, labels=NA, tck=0, las=1, cex.axis=1.0)
+          mtext("Literature values", side=1, line=1.4, at=29/2, cex=1.6)
+          par(mgp=c(3,0.45,0))				  #set spacing for the y-axis labels (the second value)
+          axis(side=2, tck=-0.010, las=1, cex.axis=1.0)
+          mtext(expression(paste("Assemblage turnover rate (day"^-1, ")", sep="")), side=2, line=2.6, cex=1.6)
+
+          dev.off()
+      #}
+
+
+    #Graph the more comprehensive set of selected literature bacterial assemblage turnover rates only - formatted for powerpoint:___________________________________________________
+      #{
+        #Turnover rates - in units of day-1:
+          graphics.off()
+          # dev.new(width=3.5, height=5)
+          pdf(file="qSIP_output/Figures/TM_assemblage_turnover_literature_only_selected_slide.pdf", width=3.5, height=5)
+          par(mai=c(0.49,0.80,0.03,0.03), cex=1, mex=0.75)				#set the margins (bottom, left, top, right) in inches
+          y.mins <- c(0, as.numeric(unlist(Lit.turnover2[,26:28])), assemblage.turnover.d.CI.L)
+          y.maxs <- c(0, as.numeric(unlist(Lit.turnover2[,26:28])), assemblage.turnover.d.CI.U)
+          y.min <- min(y.mins[y.mins != -Inf], na.rm=TRUE)
+          y.max <- max(y.maxs[y.maxs != Inf], na.rm=TRUE)
+          x.values.lit <- (1:dim(Lit.turnover2)[1])-1
+
+          plot(y=c(1,1), x=c(0, max(x.values.lit)+7), type="n", bty="l", xlab="", ylab="", xaxt="n", yaxt="n", ylim=c(y.min, y.max), main="")
+          arrows(x0=x.values.lit, y0=y.CI.L.lit, x1=x.values.lit, y1=y.CI.U.lit, length=0, angle=90, code=3, col="black", lwd=2)
+          points(x=x.values.lit, y=y.medians.lit, pch=21, cex=1.5, col="black", bg="black", lwd=1.5)
+
+          # plot(y=c(1,1), x=c(0,15), type="n", bty="l", xlab="", ylab="", xaxt="n", yaxt="n", ylim=c(y.min, y.max), main="")
+          # arrows(x0=x.values.lit, y0=Lit.turnover$min.turnover.rate.days, x1=x.values.lit, y1=Lit.turnover$max.turnover.rate.days, length=0, angle=90, code=3, col="black", lwd=2)
+          # points(x=x.values.lit, y=Lit.turnover$mean.turnover.rate.days, pch=21, cex=1.5, col="black", bg="black", lwd=1.5)
+
+          par(mgp=c(3,0,0))			#set spacing for the x-axis labels (the second value)
+          axis(side=1, at=0:15, labels=NA, tck=0, las=1, cex.axis=1.0)
+          mtext("Literature values", side=1, line=1.4, at=29/2, cex=1.6)
+          par(mgp=c(3,0.45,0))				  #set spacing for the y-axis labels (the second value)
+          axis(side=2, tck=-0.010, las=1, cex.axis=1.0)
+          mtext(expression(paste("Assemblage turnover rate (day"^-1, ")", sep="")), side=2, line=2.6, cex=1.6)
+
+          dev.off()
+      #}
+
+
+    #Calculate the mean, median, minimum, and maximum values of the more comprehensive selected collection of literature values:
+      mean(Lit.turnover2$median.turnover.rate.d)
+      median(Lit.turnover2$median.turnover.rate.d)
+      min(Lit.turnover2$median.turnover.rate.d)
+      max(Lit.turnover2$median.turnover.rate.d)
+
+    #Calculate the minimum and maximum values of just the radiolabeled-derived values of the more comprehensive selected collection of literature values:
+      Lit.turnover2[c(4:13,20:22),c(1:2,8,9,12,13,26:28)]
+      Lit.turnover2$median.turnover.rate.d[c(4:13,20:22)]
+      min(Lit.turnover2$median.turnover.rate.d[c(4:13,20:22)])
+      max(Lit.turnover2$median.turnover.rate.d[c(4:13,20:22)])
+
+    #Calculate the minimum and maximum values of just the Baath/Bloem radiolabeled-derived values of the more comprehensive selected collection of literature values:
+      Lit.turnover2[c(4:13),c(1:2,8,9,12,13,26:28)]
+      Lit.turnover2$median.turnover.rate.d[c(4:13)]
+      min(Lit.turnover2$median.turnover.rate.d[c(4:13)])
+      max(Lit.turnover2$median.turnover.rate.d[c(4:13)])
+
   #}
 
 
