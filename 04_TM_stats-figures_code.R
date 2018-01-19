@@ -1606,7 +1606,8 @@ graphics.off()	#close all graphics windows
           mtext("Ranked genus", side=1, line=0.4, cex=0.75)
           par(mgp=c(3,0.45,0))				  #set spacing for the y-axis labels (the second value)
           axis(side=2, tck=-0.015, las=1, cex.axis=0.6)
-          mtext(expression(paste("Abundance (10"^6, " 16S copies g soil"^-1, ")", sep="")), side=2, line=1.7, at=NA, cex=0.75)
+          # mtext(expression(paste("Abundance (10"^6, " 16S copies g soil"^-1, ")", sep="")), side=2, line=1.7, at=NA, cex=0.75)     #alternative version of axis-label
+          mtext(expression(paste("Abundance (10"^6, " 16S copies / g soil)", sep="")), side=2, line=1.7, at=NA, cex=0.75)
           text(x=(min(1:dim(DATA)[1])+(((max(1:dim(DATA)[1])-min(1:dim(DATA)[1]))))*1.03), y=y.max.N*1.03, "A", adj=c(1,1), cex=0.75)
         }
 
@@ -2144,7 +2145,8 @@ graphics.off()	#close all graphics windows
         par(mgp=c(3,0,0))			        #set spacing for the x-axis labels (the second value)
         axis(side=1, at=AT, labels=(10^AT)/(10^6), tck=-0.015, las=1, cex.axis=0.6)
         axis(side=1, at=AT.minor, labels=NA, tck=-0.0075, las=1, cex.axis=0.6)
-        mtext(expression(paste("Day 10 abundance (10"^6, " 16S copies g soil"^-1, ")", sep="")), side=1, line=1.4, cex=0.75)
+        # mtext(expression(paste("Day 10 abundance (10"^6, " 16S copies g soil"^-1, ")", sep="")), side=1, line=1.4, cex=0.75)     #alternative version of axis-label
+        mtext(expression(paste("Day 10 abundance (10"^6, " 16S copies / g soil)", sep="")), side=1, line=1.4, cex=0.75)
         par(mgp=c(3,0.45,0))				  #set spacing for the y-axis labels (the second value)
         axis(side=2, tck=-0.015, las=1, cex.axis=0.6)
         mtext(expression(paste(italic("b")~" (day"^-1, ")", sep="")), side=2, line=1.7, at=NA, cex=0.75)
@@ -2173,7 +2175,8 @@ graphics.off()	#close all graphics windows
         par(mgp=c(3,0,0))			        #set spacing for the x-axis labels (the second value)
         axis(side=1, at=AT, labels=(10^AT)/(10^6), tck=-0.015, las=1, cex.axis=0.6)
         axis(side=1, at=AT.minor, labels=NA, tck=-0.0075, las=1, cex.axis=0.6)
-        mtext(expression(paste("Day 0 abundance (10"^6, " 16S copies g soil"^-1, ")", sep="")), side=1, line=1.4, cex=0.75)
+        # mtext(expression(paste("Day 0 abundance (10"^6, " 16S copies g soil"^-1, ")", sep="")), side=1, line=1.4, cex=0.75)     #alternative version of axis-label
+        mtext(expression(paste("Day 0 abundance (10"^6, " 16S copies / g soil)", sep="")), side=1, line=1.4, cex=0.75)
         par(mgp=c(3,0.45,0))				  #set spacing for the y-axis labels (the second value)
         axis(side=2, tck=-0.015, las=1, cex.axis=0.6)
         mtext(expression(paste(italic("d")~" (day"^-1, ")", sep="")), side=2, line=1.7, at=NA, cex=0.75)
