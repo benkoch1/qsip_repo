@@ -1,0 +1,3 @@
+comparisonID	iso.compare	trt.code.1	trt.code.2	trt.refs	days	notes
+1	18O	Soil1_16O	Soil1_18O	Soil1_16O	7	NA
+2	18O	Soil2_16O	Soil2_18O	Soil2_16O	7	NA
