@@ -86,9 +86,6 @@ set.seed(100)
 
 system.time(all.comparisons<- all.taxa.calcs(X.all=data.melted, comparisons=Tcompare, vars=c( "taxon", "Density_g_ml","copies.ul", "Tube", "Soil_isotope",  "DNA_ng_uL"), growth.model="exponential", prop.O.from.water=0.33, v.frac=50, copies.cell=6, pgC.cell=0.1, CI=0.90, draws=1000, tailed.test=1))
 
-bootstrapped.filenames <- paste("qSIP_output/", c("bootstrapped_wad1.txt", "bootstrapped_wad2.txt", "bootstrapped_wad_diff.txt", "bootstrapped_ape.txt"), sep="")
-new.bootstrapped.filenames <- paste("qSIP_output/", "BF_AN_", c("bootstrapped_wad1.txt", "bootstrapped_wad2.txt", "bootstrapped_wad_diff.txt", "bootstrapped_ape.txt"), sep="")
-file.rename(from=bootstrapped.filenames, to=new.bootstrapped.filenames)
 head(all.comparisons)
 ```
 
