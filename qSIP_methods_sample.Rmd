@@ -13,11 +13,11 @@ knitr::opts_chunk$set(echo = TRUE)
 
 # 1 Import the data (full data table, taxa id table, and treatment table of treatments to perform)
 ```{r }
-setwd("C:/Users/bkf24/Documents/Graduate_Research/qSIP/qSIP_data")
+setwd("C:/Users/bkf24/Documents/Graduate_Research/qSIP")
 
-data.rel <- read.csv("sample_dataset.txt", sep = "\t")
-taxa.id <- read.csv("sample_taxa_ID.txt", sep = "\t")
-Tcompare <- read.table("sample_treatment_comparisons.txt", header=TRUE, sep="\t", colClasses=c("numeric","factor","character","character","character","numeric","character"))
+data.rel <- read.csv("qSIP_data/sample_dataset.txt", sep = "\t")
+taxa.id <- read.csv("qSIP_data/sample_taxa_ID.txt", sep = "\t")
+Tcompare <- read.table("qSIP_data/sample_treatment_comparisons.txt", header=TRUE, sep="\t", colClasses=c("numeric","factor","character","character","character","numeric","character"))
 
 
 names(data.rel) = c("Sample_ID","Density_g_ml", "DNA_ng_uL", 
@@ -46,7 +46,7 @@ head(data.copies, 3)
 # 2.3. Transform wide data frame into a long data frame
 Melt the relative abundance (data.rel) and gene copy (data.copies) data frames into a long format:
 
-* First, for the relative abundance data (Bri, I removed the measures.var argument - not needed)
+* First, for the relative abundance data
 ```{r}
 library(reshape2)
 data.rel.melted <- melt(data.rel, id=c("Sample_ID", "Isotope_Treatment", "Tube", "Fraction", "Soil_isotope", "Density_g_ml", "DNA_ng_uL", "Total_16S_copies"), 
@@ -70,7 +70,6 @@ head(data.melted, 3)
 
 #2.4. Perform all.taxa.calcs function
 ```{r }
-setwd("C:/Users/bkf24/Documents/Graduate_Research/qSIP")
 source("all.taxa.calcs.R")                  #all.taxa.calcs
 source("sample.vec.R")                      #sample.vec
 source("WAD.func.R")                        #WAD.func
@@ -84,12 +83,7 @@ source("comparison.message.R")              #comparison.message
 
 set.seed(100)
 
-system.time(all.comparisons<- all.taxa.calcs(X.all=data.melted, comparisons=Tcompare, vars=c( "taxon", "Density_g_ml","copies.ul", "Tube", "Soil_isotope",  "DNA_ng_uL"), growth.model="exponential", prop.O.from.water=0.33, v.frac=50, copies.cell=6, pgC.cell=0.1, CI=0.90, draws=1000, tailed.test=1))
-
+system.time(all.comparisons<- all.taxa.calcs(X.all=data.melted, comparisons=Tcompare, vars=c( "taxon", "Density_g_ml","copies.ul", "Tube", "Soil_isotope",  "DNA_ng_uL"), CI=0.90, draws=1000, tailed.test=1))
 head(all.comparisons)
-```
-
-```{r }
-setwd("C:/Users/bkf24/Documents/Graduate_Research/qSIP/qSIP_workspaces")
 
 ```
